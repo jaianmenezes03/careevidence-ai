@@ -1,6 +1,6 @@
 # H6 EvalOps Lane — State
 
-- **Plan:** `docs/plans/H6-plan.md`, proposed on 2026-12-28 and waiting for orchestrator review
+- **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28
 - **Implemented:** nothing. No scorer, gate or evaluation result exists yet
 - **Merges and labels:** done by the orchestrator only
 
@@ -11,10 +11,19 @@
 - [ ] T3 split access and audits
 - [ ] T4 citation and scope scorers
 - [ ] T5 temporal, schema and abstention scorers
+- [ ] T10 retrieval and requirement metrics
 - [ ] T6 statistics and ADR-037
+- [ ] T11 CareEvidenceBench case specification
 - [ ] T7 gate engine, failing candidate and ADR-038
 - [ ] T8 Promptfoo and Pytest gate design
 - [ ] T9 calibration protocol and ADR-039, then stop for Jaian
+
+## Decisions in Force (orchestrator, 2026-12-28)
+
+- **D1:** the 24 H1 cases are contract fixtures only, with no held-out claim. The release gets a new held-out set, with labels out of the public repository until use. The protocol belongs to H6-F.
+- **D2:** `careevidence.evaluation` owns Recall@K, MRR, nDCG and requirement F1, in T10. H3 and H2 T12 use them in evaluations and tests only, never in production code.
+- **D3:** the backend lane owns the CareEvidenceBench generator, in `ingestion/`. This lane writes the case specification.
+- Thresholds stay provisional until Jaian decides D5.
 
 ## Requests to the Orchestrator
 
@@ -26,9 +35,10 @@ These touch files this lane does not own.
 - **R4, with T7:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
-- **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` when the plan is approved.
+- **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
+- **R8, after T11:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`.
 
 ## Waiting For
 
-- **Orchestrator:** D1 (held-out split), D2 (owner of retrieval and draft metrics), D3 (owner of CareEvidenceBench)
-- **Jaian:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)
+- **Orchestrator:** merge of the plan, before T1 starts
+- **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)

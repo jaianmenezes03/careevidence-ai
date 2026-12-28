@@ -1,8 +1,8 @@
 # Phase H6 Execution Plan: EvalOps, Stages A, B and E First
 
-**Status:** Proposed on 2026-12-28, waiting for orchestrator review. No code is written before approval.
+**Status:** Approved on 2026-12-28 by the orchestrator. D1 to D3 are settled; D4 to D6 wait for Jaian. Nothing is implemented yet.
 **Sources:** `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md` (authoritative for H6), spec sections 5, 12 and 16 (H6), ADR-012, ADR-013, ADR-023
-**Base:** `main` at `dd9c74a`. Progress is tracked in `docs/plans/H6-STATE.md`.
+**Base:** written on `main` at `dd9c74a`. Progress is tracked in `docs/plans/H6-STATE.md`.
 
 ## Objective
 
@@ -12,7 +12,7 @@ Build the part of the evaluation system that needs no model, no paid service and
 
 **In this plan**
 - **H6-A:** inventory, ADR-036, evaluation contract and deduplication key.
-- **H6-B, deterministic part:** scorers for citation validity, scope, temporal validity, schema and abstention.
+- **H6-B, deterministic part:** scorers for citation validity, scope, temporal validity, schema and abstention, then retrieval and requirement metrics (D2).
 - **H6-E, local part:** split and leakage audits, statistics, gate engine, controlled failing candidate, and the Promptfoo and Pytest design.
 
 **Planned but not run**
@@ -41,7 +41,7 @@ Build the part of the evaluation system that needs no model, no paid service and
 - Any draft, retrieval result, tool call or agent output. The API creates a queued run and nothing executes it.
 
 **Problems found while reading**
-1. **The H1 test labels are already public.** `tests/unit/test_oracle.py` lists the expected statuses of all 24 cases, including the 4 test cases, and `ingestion/scenarios.py` authors them. They were seen while preparing this plan; `test.jsonl` itself was not opened. This split cannot support a held-out claim (D1).
+1. **The H1 test labels are already public.** `tests/unit/test_oracle.py` lists the expected statuses of all 24 cases, including the 4 test cases, and `ingestion/scenarios.py` authors them. They were seen while preparing this plan; `test.jsonl` itself was not opened. This split cannot support a held-out claim (D1), so the 24 cases are contract fixtures only.
 2. **Selection and confirmation have one group each:** 4 cases and 2 patients per split, all in one writing style. A bootstrap by group has nothing to resample there.
 3. **Gold IDs and runtime IDs differ.** The oracle uses `ev_syn_001_1_01`; `EvidenceRef.evidence_id` is a hash of source and location. They must be matched by resource version and location, not by ID.
 4. **Gold locations are coarse.** Document evidence points to the whole attachment, with no page or span. Exact quote accuracy cannot be scored against the oracle yet.
@@ -61,7 +61,7 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 7. **Gate order is fixed.** Hard gates are evaluated first, and no quality score can offset one. Each gate returns `pass`, `fail` or `inconclusive`, and only `pass` on every required gate gives exit code 0.
 8. **Policy data, not code.** Thresholds live in `evals/gates/release.yaml`, with a version and content hash in every decision.
 
-`careevidence.evaluation` may import `domain` and the read functions of `ingestion`. No production package may import it (R1).
+`careevidence.evaluation` may import `domain` and the read functions of `ingestion`. No production package may import it (R1). Evaluations and tests of other lanes may.
 
 ## Tasks
 
@@ -110,9 +110,19 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 - **Work:** sampling by slice, seeded errors, the human rubric, blinding, agreement measures, the rule for choosing a scorer fixed in advance, and a cost estimate based on published prices with their date.
 - **Proof:** the document lists what Jaian must decide: labelers, judge models and budget. No label, score or judge call is made.
 
+### T10. Retrieval and requirement metrics (D2, runs after T5)
+- **Files:** `src/careevidence/evaluation/scorers/{retrieval,requirements}.py`, `evals/fixtures/`, matching tests
+- **Work:** Recall@K, MRR, nDCG@K, and macro and micro F1 for requirement statuses. State how alternative evidence, duplicates and ties count. Queries with no answer are counted apart, never as zero. A status with no labeled case is reported as uncovered.
+- **Proof:** hand-computed rankings and confusion tables, including an empty result, fewer than K items and alternative evidence sets.
+
+### T11. CareEvidenceBench case specification (D3, runs after T10)
+- **Files:** `docs/evaluation/case-specification.md`
+- **Work:** the fields, slices, minimum clusters per split, grouping rules and quote-level gold that the backend lane needs to build the generator. It covers the missing cases of G7 and says which labels must stay out of the public repository.
+- **Proof:** every slice of spec 5.5 has a rule or a stated exclusion, and the cluster counts follow the statistics of T6. If T6 is not merged, T11 waits for it.
+
 ## Order
 
-T1, T2, T3, then T4 and T5, then T6, T7, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
+T1, T2, T3, T4, T5, T10, T6, T11, T7, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
 
 ## What the Statistics Will Allow
 
@@ -137,7 +147,7 @@ The current selection and confirmation splits are therefore good for testing the
 - **G3, H2 T10 and T11:** no stored `EvidenceRef` and no runtime verifier. The parity test waits.
 - **G4, H2 T8:** page locations are checked against hand-built parsed documents until the real parser lands.
 - **G5, H4 and H5:** no tools, state machine or MCP. BC-01 to BC-08 are designed, not run.
-- **G6:** CareEvidenceBench with 300 cases has no owner or generator. Calibration (50 to 100 cases) and any promotion depend on it (D3).
+- **G6:** CareEvidenceBench with 300 cases does not exist. The backend lane owns its generator (D3). Calibration (50 to 100 cases) and any promotion depend on it.
 - **G7:** quote-level gold, `CONTRADICTORY` cases outside test, out-of-scope questions, and cross-tenant duplicates are missing from the data. Scorer fixtures cover the code, not the benchmark.
 
 ## Test Strategy
@@ -153,27 +163,27 @@ The current selection and confirmation splits are therefore good for testing the
 - [ ] Every metric has a definition, version, owner, direction, range and rule for not applicable (T1, T2).
 - [ ] Errors, timeouts and missing scores never become zero or a pass (T2, T7).
 - [ ] No evaluation code can read the test split (T3).
-- [ ] The five scorers match hand-computed fixtures, including every failure reason (T4, T5).
+- [ ] The scorers match hand-computed fixtures, including every failure reason (T4, T5, T10).
 - [ ] The statistics match hand-computed cases and refuse samples that are too small (T6).
 - [ ] A candidate that breaks scope is refused with perfect quality scores (T7).
 - [ ] Simulated and measured results cannot be mixed (T2, T7).
 - [ ] No number in the repository describes a real candidate, because none was run.
 
-## Decisions Needed
+## Decisions
 
-**From the orchestrator, before T1**
-1. **D1, held-out split.** Recommended: treat the 24 H1 cases as contract fixtures only, and create a new held-out set for the release, with labels kept out of the public repository until it is used. Removing the labels from the current test would not help, because the history is public.
-2. **D2, retrieval and draft metrics.** Recall@K, MRR, nDCG and requirement F1 are not in this lane's brief, but G-RETRIEVAL and G-DRAFT need them. Recommended: this package owns the definitions and H3 and H2 T12 import them, in one extra task after T5.
-3. **D3, owner of CareEvidenceBench.** The generator lives in `ingestion/`, which this lane cannot edit.
+**Settled on 2026-12-28 by the orchestrator**
+1. **D1, held-out split:** the 24 H1 cases are contract fixtures only, with no held-out claim. The release uses a new held-out set, with labels kept out of the public repository until it is used. Its protocol belongs to H6-F.
+2. **D2, retrieval and draft metrics:** `careevidence.evaluation` owns the definitions of Recall@K, MRR, nDCG and requirement F1 (T10). H3 and H2 T12 use them in evaluations and tests only, never in production code, so R1 stands.
+3. **D3, CareEvidenceBench:** the generator belongs to the backend lane, in `ingestion/`. This lane writes the case specification (T11) and records the request (R8).
 
-**From Jaian, not blocking T1 to T6**
+**Open, for Jaian. They do not block T1 to T6**
 4. **D4, minimum detectable effect** for each primary metric. ADR-012 requires owner approval.
-5. **D5, freezing the thresholds** of `release.yaml`. Until then every quality gate is marked provisional.
+5. **D5, freezing the thresholds** of `release.yaml`. Until then every threshold is provisional.
 6. **D6, calibration:** labelers, judges and budget (T9).
 
 ## Risks
 
 - Scorers tested only on fixtures may not fit real outputs. The first H3 and H5 outputs should pass through them before those phases close.
 - A hand-made failing candidate proves the gate refuses what we imagined. It does not prove detection of new failures.
-- Lanes may define competing metrics while D2 is open.
+- Lanes may define competing metrics before T10 lands. H3 and H2 T12 should wait for it or replace theirs.
 - The contract may need a version 2 when H5 defines the draft. Results carry their version, so old ones stay readable.
