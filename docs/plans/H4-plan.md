@@ -1,6 +1,6 @@
 # Phase H4 Execution Plan: Multi-hop, Graph and Structured Data Tools
 
-**Status:** Proposed on 2026-12-28, waiting for orchestrator review. No code is written before approval.
+**Status:** Approved on 2026-12-28 by the orchestrator, with D1 to D5 as recommended. The decisions are recorded in `docs/plans/H45-STATE.md`.
 **Spec Reference:** `careevidence-ai-spec.md` Sections 6.3, 9.1, 9.3, 9.4, 16 (H4); ADR-006, ADR-009, ADR-010, ADR-019, ADR-023
 **Base:** `main` at `dd9c74a`
 **Tracking:** `docs/plans/H45-STATE.md`, which also holds the requests for shared files
