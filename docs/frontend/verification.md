@@ -36,4 +36,16 @@ The detection script was taken from the workflow file and run in throwaway repos
 - File in `frontend/`, file moved out of `frontend/`, and the workflow itself: full run
 - Push to `main`, and a pull request not checked out as a merge commit: full run
 
-Not covered until a pull request without frontend changes runs on GitHub: the skipped path there.
+The skipped path was then seen on GitHub in pull request 18 (run 52407848886): the job passed with Node, install, checks and audit skipped.
+
+## F0.4 Typed API layer (2026-12-28, Windows 11, Node 24.24.0)
+
+- `npm run check`: exit 0; 89 tests passed, 82% line coverage, 552 lockfile packages with 0 license problems
+- 401, 403, 404, 409, 422 (both shapes), 429, 500 and 503, network failure, broken contract and aborted request: tested with MSW
+- Start run: an automatic retry sends the same key; the same key with another request gives 409
+- `npm run test:live` against `uvicorn` with the in-memory data: 2 tests passed (list, detail, run, replay, 409, 422, 401, and 404 for the case of another patient)
+- `npm run api:drift`: exit 0; renaming one field in the snapshot made both `api:drift` and `api:types` fail
+- Bundle check: the live build has no MSW, fixture or dev identity text
+- Chromium: the fixture build shows the banner, answers from MSW and refuses an API call without a fixture; the live build registers no worker; the dev proxy reaches the real API. No page-level horizontal scroll at 390 and 360 px
+
+Not covered: no screen uses the client yet, and the live test does not run in CI.
