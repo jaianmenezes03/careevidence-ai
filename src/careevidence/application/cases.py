@@ -51,7 +51,7 @@ class ListCasesUseCase:
 
     def execute(self, actor: ActorContext) -> list[SyntheticCase]:
         cases = self._case_repo.list_by_tenant(actor.tenant_id)
-        return [c for c in cases if actor.can_access_case(c.tenant_id, c.patient_id)]
+        return [c for c in cases if actor.can_access_patient(c.tenant_id, c.patient_id)]
 
 
 class GetCaseUseCase:
@@ -62,7 +62,7 @@ class GetCaseUseCase:
 
     def execute(self, actor: ActorContext, case_id: str) -> SyntheticCase:
         case = self._case_repo.get_by_id(tenant_id=actor.tenant_id, case_id=case_id)
-        if case is None or not actor.can_access_case(case.tenant_id, case.patient_id):
+        if case is None or not actor.can_access_patient(case.tenant_id, case.patient_id):
             raise NotFoundError("Case not found.")
         return case
 
@@ -88,7 +88,7 @@ class CreateRunUseCase:
             raise ValidationError("Idempotency-Key header is required.")
 
         case = self._case_repo.get_by_id(tenant_id=actor.tenant_id, case_id=data.case_id)
-        if case is None or not actor.can_access_case(case.tenant_id, case.patient_id):
+        if case is None or not actor.can_access_patient(case.tenant_id, case.patient_id):
             raise NotFoundError("Case not found.")
 
         fingerprint = compute_request_fingerprint(data)

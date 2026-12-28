@@ -17,6 +17,9 @@ class Role(StrEnum):
     PUBLIC_DEMO = "public_demo"
 
 
+PATIENT_READING_ROLES = frozenset({Role.REVIEWER, Role.ADMIN, Role.PUBLIC_DEMO})
+
+
 class RunStatus(StrEnum):
     """Durable lifecycle states for a prior-authorization documentation run."""
 
@@ -55,15 +58,16 @@ class ActorContext:
     roles: frozenset[Role]
     assigned_patient_ids: frozenset[str] = field(default_factory=frozenset)
 
-    def can_access_case(self, tenant_id: str, patient_id: str) -> bool:
-        """Return True iff the actor belongs to the tenant and is authorized for the patient."""
-        if self.tenant_id != tenant_id:
-            return False
-        if Role.ADMIN in self.roles:
-            return True
-        if Role.REVIEWER in self.roles or Role.PUBLIC_DEMO in self.roles:
-            return not self.assigned_patient_ids or patient_id in self.assigned_patient_ids
-        return False
+    def can_access_patient(self, tenant_id: str, patient_id: str) -> bool:
+        """Single patient access rule: same tenant, reading role and explicit assignment.
+
+        An empty assignment grants no patient, whatever the role.
+        """
+        return (
+            self.tenant_id == tenant_id
+            and not self.roles.isdisjoint(PATIENT_READING_ROLES)
+            and patient_id in self.assigned_patient_ids
+        )
 
 
 @dataclass(frozen=True, slots=True)

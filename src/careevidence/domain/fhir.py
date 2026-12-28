@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 
-from careevidence.domain.entities import ActorContext, Role
+from careevidence.domain.entities import ActorContext
 from careevidence.domain.errors import NotFoundError, ValidationError
 from careevidence.domain.validation import require, require_aware
 
@@ -19,7 +19,6 @@ RECORDED_AT_URL = f"{FHIR_BASE}/StructureDefinition/recorded-at"
 _DOMAIN_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
 _FHIR_ID = re.compile(r"(?=.*[A-Za-z0-9])[A-Za-z0-9.-]{1,64}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
-_READING_ROLES = frozenset({Role.REVIEWER, Role.ADMIN, Role.PUBLIC_DEMO})
 
 
 class ResourceType(StrEnum):
@@ -101,7 +100,7 @@ class FhirScope:
     @classmethod
     def for_actor(cls, actor: ActorContext, patient_id: str) -> FhirScope:
         """Grant scope only for an explicitly assigned patient, whatever the role."""
-        if not (actor.roles & _READING_ROLES) or patient_id not in actor.assigned_patient_ids:
+        if not actor.can_access_patient(actor.tenant_id, patient_id):
             raise NotFoundError
         return cls(actor.actor_id, actor.tenant_id, patient_id)
 

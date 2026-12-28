@@ -41,6 +41,7 @@ def test_cross_tenant_and_patient_scope_isolation() -> None:
             "X-Dev-Actor-Id": "rev_beta",
             "X-Dev-Tenant-Id": "tenant_beta",
             "X-Dev-Roles": "reviewer",
+            "X-Dev-Patients": "patient_syn_b1",
         },
     ).json()["items"]
     beta_case_id = beta_cases[0]["case_id"]
@@ -52,6 +53,7 @@ def test_cross_tenant_and_patient_scope_isolation() -> None:
             "X-Dev-Actor-Id": "rev_alpha",
             "X-Dev-Tenant-Id": "tenant_alpha",
             "X-Dev-Roles": "reviewer",
+            "X-Dev-Patients": "patient_syn_a1,patient_syn_b1",
         },
     )
     assert cross_read.status_code == 404

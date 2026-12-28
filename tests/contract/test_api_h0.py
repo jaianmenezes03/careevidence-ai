@@ -11,7 +11,7 @@ from careevidence.api.app import create_app
 from careevidence.application.health import CheckHealthUseCase
 
 
-def _alpha_headers(patients: str = "") -> dict[str, str]:
+def _alpha_headers(patients: str = "patient_syn_a1,patient_syn_a2") -> dict[str, str]:
     headers = {
         "X-Dev-Actor-Id": "rev_alpha_1",
         "X-Dev-Tenant-Id": "tenant_alpha",

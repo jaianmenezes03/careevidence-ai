@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -53,11 +55,11 @@ def test_property_cross_tenant_access_always_denied(
         actor_id="actor_1",
         tenant_id=actor_tenant,
         roles=frozenset({Role.ADMIN, Role.REVIEWER}),
+        assigned_patient_ids=frozenset({patient_id}),
     )
-    if actor_tenant != case_tenant:
-        assert actor.can_access_case(case_tenant, patient_id) is False
-    else:
-        assert actor.can_access_case(case_tenant, patient_id) is True
+    assert actor.can_access_patient(case_tenant, patient_id) is (actor_tenant == case_tenant)
+    unassigned = replace(actor, assigned_patient_ids=frozenset())
+    assert unassigned.can_access_patient(case_tenant, patient_id) is False
 
 
 @pytest.mark.unit

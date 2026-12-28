@@ -36,7 +36,6 @@
 ## Open Items
 - **CI:** neither workflow has ever run. It needs a remote and a push.
 - **Before any push:** a person confirms the LOINC, UCUM and HL7 terms, and decides whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`). The PR needs the `gate-change` label.
-- **Before FHIR data reaches an API route:** close the empty patient assignment rule of the H0 case API (H2 plan, T1).
 - **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
 
 ## Environment
@@ -45,4 +44,4 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-- Review the H2 plan and its decisions D1 to D5, then start with T1. The push still depends on the owner.
+- H2 T1 is done: one patient assignment rule for cases and FHIR. T2 needs downloads and Docker, so it waits for the end of quiet hours (07:00 BRT, 2026-12-29). T3 can go first, because it is offline.

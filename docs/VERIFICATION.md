@@ -1,7 +1,7 @@
 # CareEvidence AI — Verification & Acceptance Matrix
 
 **Last Updated:** 2026-12-28 (UTC-3)  
-**Active Phase:** none; H1 completed locally, H2 not started
+**Active Phase:** H2 (in progress)
 
 ## 1. Observed Host Resources (Phase H0 Measurement)
 
@@ -84,6 +84,15 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | `uv run poe check` | PASS (exit 0) | 365 passed; coverage **97.16%**, at the commit that adds ADR-021 to ADR-023 |
 | `uv run poe data-validate` | PASS (exit 0) | 31 files, 318 resource versions, 24 cases, 0 issues; only the manifest hash of `synthea/README.md` changed, corpus SHA-256 unchanged |
 
+### H2 Task Evidence
+
+From here on, the steps of `poe check` may run at the same time, with the suite split in two pytest processes. Every step and test still runs.
+
+| Task | Result | Exact Summary |
+|---|---|---|
+| Baseline | PASS | at `a30a5e6`, every `poe check` step exit 0 (run concurrently), 365 passed, coverage 97%; this also covers the renumbering commit `e1b1e07`, which was never checked alone |
+| T1 | PASS | the new tests failed first: `reviewer`, `admin` and `public_demo` without assignment could read cases, and `reviewer` and `admin` could create runs; after the fix every `poe check` step exit 0 (run concurrently), 409 passed, coverage 97%; removing the tenant, role or assignment condition makes 3, 4 and 14 tests fail |
+
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
 **PASS** means that everything the requirement asks for was measured, in the scope written next to it. **PENDING** means that something is missing, even when a part already passed.
@@ -100,7 +109,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | REQ-08 | Durable agent workflow & approval boundary | H5 | **PENDING** | Not implemented; ADR-007 and ADR-008 proposed; ADR-007 multi-agent extension, ADR-022 distributed execution and ADR-023 backend control recorded |
 | REQ-09 | Exact citations & missing evidence | H2 / H5 / H6 | **PENDING** | Only the labels exist: H1 gold evidence with exact FHIR paths and missing or contradictory cases. No system output is measured |
 | REQ-10 | EvalOps & judge calibration | H6 | **PENDING** | Not implemented; ADR-012 and ADR-013 recorded |
-| REQ-11 | Multi-layer patient isolation & security | H0–H10 | **PENDING** (H0 and H1 parts passed) | Passed: `tests/security/`, live denial tests in T11. Missing: PostgreSQL RLS and OIDC (H5), HAPI gateway (`demo-full`), the empty assignment rule of the case API, later phases |
+| REQ-11 | Multi-layer patient isolation & security | H0–H10 | **PENDING** (H0 and H1 parts passed) | Passed: `tests/security/`, live denial tests in T11, one patient assignment rule for cases and FHIR (H2 T1). Missing: PostgreSQL RLS (H2 patient tables, H5 for the rest) and OIDC (H5), HAPI gateway (`demo-full`), later phases |
 | REQ-12 | Adaptation & model benchmark | H7 | **PENDING** | Not implemented; ADR-014 proposed |
 | REQ-13 | Model routing/cost/latency telemetry | H8 | **PENDING** | Not implemented; ADR-011 and ADR-012 proposed; ADR-022 records connection pooling, capacity planning and SLOs |
 | REQ-14 | vLLM/GPU serving experiment | H8 (optional) | **PENDING** | Not implemented; no GPU was detected on the H0 host; ADR-016 proposed |

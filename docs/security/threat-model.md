@@ -1,6 +1,6 @@
 # CareEvidence AI — Threat Model (STRIDE + OWASP LLM Top 10)
 
-**Version:** 1.1 (Phase H1)  
+**Version:** 1.2 (Phase H2, in progress)  
 **Scope:** Synthetic-data-only administrative documentation preparation platform.
 
 ## 1. Protected Assets
@@ -40,13 +40,18 @@
 | Writing to a real server | Separate import client that refuses any target that is not loopback and never overwrites different content | `tests/unit/test_fhir_import.py` |
 | Labels or splits leaking into content | Leakage audit aborts the build | `tests/security/test_label_leakage.py` |
 
-### Open Risks After H1
+### Patient Assignment (H2)
+
+| Threat | Control | Evidence |
+|---|---|---|
+| Actor without an assigned patient reads the whole tenant | One rule for the case API and FHIR reads: same tenant, reading role and explicit assignment, `admin` included; denied and missing cases return the same 404 | `tests/security/test_patient_assignment.py` |
+
+### Open Risks
 
 - HAPI has no authentication. It must stay on localhost until the gateway exists.
 - HAPI's own access log contains patient IDs in URLs.
 - Log redaction does not recognize a patient ID inside free text. No code logs one today.
-- In the H0 case API, a reviewer with an empty patient assignment can see every patient of the tenant. FHIR reads do not follow that rule. Decide before FHIR data reaches an API route.
-- Tenant isolation by PostgreSQL RLS is planned for H5.
+- PostgreSQL RLS does not exist yet. H2 adds it to the new patient tables; the H0 tables follow in H5 (ADR-010).
 
 ## 4. OWASP LLM Top 10 Mitigations
 
