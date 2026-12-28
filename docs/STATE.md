@@ -2,7 +2,7 @@
 
 - **Current Phase:** H0 — Foundation, harness and vertical slice (**Completed locally**)
 - **Last Verified:** 2026-12-28 (UTC-3)
-- **Repository:** `/workspace/careevidence-ai` (independent, zero external repo coupling)
+- **Repository:** independent, zero external repo coupling
 - **Python / Tooling:** Python 3.12.16 (via `uv 0.13.8`), `uv.lock` committed, `poethepoet`
 
 ## Shipped in Phase H0
@@ -33,9 +33,15 @@
 - `uv run poe worker-ping`: `careevidence-worker-h0` `idle_ready`
 
 ## Environment Constraints / Blockers
-- **Docker unavailable on this box** (`docker` CLI/daemon not installed): live `docker compose` startup and live PostgreSQL RLS integration are blocked here and must run on a Docker-enabled host or GitHub Actions.
-- **No GPU on this box** (8 vCPU, 15 GiB RAM, 40 GiB free disk): CPU-only local verification.
-- **GitHub Actions live PR run:** workflows committed locally; not pushed (requires owner authorization).
+- **Current host:** Windows 11, Python 3.12.12, `uv 0.9.26`. H0 gate re-verified here on 2026-12-28 (76 tests, 95.40% coverage).
+- **Docker available:** CLI and daemon 29.1.5 respond. No container has been started yet, so live Compose, HAPI and PostgreSQL remain unverified here.
+- **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
+- **GitHub Actions:** workflows are committed locally only; no remote exists and pushing requires owner authorization.
+
+## Phase H1 (in progress)
+- Plan approved: `docs/plans/H1-plan.md`; branch `feat/h1-synthetic-fhir` from `ac64d4a`.
+- Owner decisions: fictional codes replace SNOMED/CPT; live RLS tests move to H5; HAPI stays on localhost with the auth gateway documented as pending.
+- Done: T0 (baseline, LF line endings, environment facts).
 
 ## Next Action
-- Review H0 trade-offs and the ADR refinement with owner; upon approval, plan and start **Phase H1** (Synthea pin, deterministic 12-patient / 24-request synthetic corpus, fictional policy registry, and HAPI FHIR R4 adapter).
+- T1: ADR-021, runtime dependencies, and the `pytest>=9.0.3` evaluation (PYSEC-2026-1845).

@@ -1,7 +1,7 @@
 # CareEvidence AI — Verification & Acceptance Matrix
 
 **Last Updated:** 2026-12-28 (UTC-3)  
-**Active Phase:** H0 (Completed locally)
+**Active Phase:** H1 (in progress)
 
 ## 1. Observed Host Resources (Phase H0 Measurement)
 
@@ -31,6 +31,16 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | `uv run poe worker-ping` | PASS (exit 0) | `careevidence-worker-h0`, profile `test`, status `idle_ready` |
 | `docker compose --profile demo-lite up` | BLOCKED | Docker CLI/daemon unavailable on this box |
 | GitHub Actions `pr.yml` live run | PENDING PUSH | Workflow committed locally; push requires explicit owner authorization |
+
+### H1 Baseline on Windows (T0, 2026-12-28, from `ac64d4a`)
+
+| Command | Result | Exact Summary |
+|---|---|---|
+| `uv sync --locked` | PASS (exit 0) | 53 packages installed, Python 3.12.12, `uv 0.9.26` |
+| `uv run poe check` | PASS (exit 0) | 76 passed; coverage **95.40%**; 4 import contracts kept; 33 source files typed |
+| `uv run poe data-fixture` | PASS (exit 0) | SHA-256 unchanged: `ffb640f034706aa7ca3ff3db9f10fa391db19b66a9be6977902983d010a07623` |
+| `uv run poe worker-ping` | PASS (exit 0) | status `idle_ready` |
+| `docker info` | PASS | Server 29.1.5 responds; no container started |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
