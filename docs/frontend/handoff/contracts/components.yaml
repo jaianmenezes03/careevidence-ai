@@ -1,0 +1,98 @@
+# Design contract, not a promise of existing endpoints. ADR-026 (docs/adr/ADR-026.md) overrides it on icons and package manager.
+schema_version: "1.0"
+product: CareEvidence AI
+implementation:
+  default_profile: public-original
+  primitive_stack: [React, TypeScript, shadcn/ui, Radix, Tailwind, Motion, lucide-react]
+  original_design: true
+  license:
+    verified_free_example: {name: Card, url: "https://www.affectui.com/components/card", verified_as: MIT}
+    catalog: "https://www.affectui.com/"
+    docs: "https://www.affectui.com/docs/installation"
+    pricing: "https://www.affectui.com/pricing"
+    pro_source: "Do not install, copy or redistribute absent explicit approval and verified license rights."
+    third_party_notices: "Record actual imported source, license and attribution; do not commit credentials."
+    reference_status_note: "Pro references are behavioral inspiration only. Re-check terms at implementation."
+tokens:
+  colors:
+    canvas: "#F8F7F3"
+    surface: "#FFFFFF"
+    surface_subtle: "#F1F3EF"
+    ink: "#173C35"
+    text: "#232B28"
+    secondary: "#56635D"
+    border: "#DCE2DB"
+    forest: "#245C48"
+    sage: "#E5EEE6"
+    success: "#226447"
+    warning: "#815B17"
+    warning_bg: "#FAF0DC"
+    danger: "#963C39"
+    danger_bg: "#F9EAE7"
+    info: "#315D79"
+    info_bg: "#EAF2F7"
+    focus: "#287D65"
+  font:
+    body: "Inter, system-ui, sans-serif"
+    editorial: "Georgia, serif"
+    body_px: 14
+    page_title_px: [28, 36]
+    section_title_px: [17, 22]
+    min_metadata_px: 12
+  spacing_px: [4, 8, 12, 16, 20, 24, 32]
+  radius_px: [8, 10]
+  touch_target_px: 44
+component_registry:
+  AppShell: {kind: primitive, purpose: horizontal navigation and scoped profile; no global sidebar}
+  EvidenceInbox: {kind: original, reference: agent-mailroom, license: pro-reference-only, inputs: [authorized_cases, cursor, filters], behavior: server-backed queue}
+  WorkQueueTransition: {kind: original, reference: agent-mailroom, license: pro-reference-only, behavior: animate real queue transitions only}
+  RequirementStatusBar: {kind: original, inputs: [actual_counts, denominator], behavior: labelled segment states}
+  CaseSummary: {kind: original, inputs: [authorized_case, run_summary]}
+  RequirementMatrix: {kind: original, inputs: [requirements, draft_revision], behavior: select requirement and its evidence}
+  SourceList: {kind: original, inputs: [permitted_evidence_refs], behavior: version-aware source selection}
+  DocumentViewer: {kind: original, library: pdfjs-dist, inputs: [document_id, version_id, locator], behavior: private content + exact highlight}
+  CitationInspector: {kind: original, reference: source-map, license: pro-reference-only, inputs: [evidence_ref, locator_resolution, semantic_support]}
+  ConflictInspector: {kind: original, reference: conflict-radar, license: pro-reference-only, inputs: [actual_conflict, scoped_excerpts], behavior: show source pair and applicability}
+  HumanReviewGate: {kind: original, reference: approval-gates, license: pro-reference-only, inputs: [eligibility, blockers, draft_revision, actor_capabilities], behavior: server-confirmed review; immutable denies}
+  EvidenceGraph: {kind: original, reference: source-map, license: pro-reference-only, library: "@xyflow/react", inputs: [authorized_nodes, typed_edges], alternative: RelationTable}
+  RelationTable: {kind: original, library: TanStack Table, inputs: [same_nodes, same_edges]}
+  VersionComparison: {kind: original, inputs: [authorized_versions, exact_diff]}
+  RunHeader: {kind: original, inputs: [run_status, connection_status, pinned_config, timestamps]}
+  AgentRunTree: {kind: original, reference: agent-crew, license: pro-reference-only, inputs: [actual_task_tree, states, attempts], behavior: disclosure, node selection and state transitions}
+  WorkflowBranchView: {kind: original, reference: agent-branches, license: pro-reference-only, inputs: [actual_branch_lineage], behavior: immutable parent/child run lineage}
+  AgentLanes: {kind: original, reference: agent-lanes, license: pro-reference-only, inputs: [server_spans, run_start, last_server_time], alternative: sorted_span_table}
+  SourceEventTrail: {kind: original, reference: belief-trail, license: pro-reference-only, inputs: [safe_events, evidence_refs], behavior: qualitative evidence changes and source links; no belief score or reasoning}
+  AgentActivityFeed: {kind: original, inputs: [sanitized_events], behavior: ordered filtering and follow toggle}
+  CheckpointInspector: {kind: original, inputs: [actual_checkpoints, blockers]}
+  SteeringBar: {kind: original, reference: agent-steering, license: pro-reference-only, inputs: [allowed_command_enums, checkpoint_revision, actor_capabilities], behavior: bounded server-confirmed command or unavailable}
+  RetrievalConfigForm: {kind: original, inputs: [approved_configs, allowed_cases, corpus_version, bounds]}
+  RankComparison: {kind: original, reference: rerank-list, license: pro-reference-only, inputs: [baseline_candidates, challenger_candidates, stable_candidate_ids], behavior: rank delta for intersection only}
+  RetrievalStageStrip: {kind: original, inputs: [actual_stage_records], behavior: show recorded stage and optional measured time}
+  EvalComparison: {kind: original, reference: judge-bracket, license: pro-reference-only, inputs: [versioned_reports, metrics, intervals, compatibility], behavior: comparison only when comparable; actual pairwise results only}
+  SliceTable: {kind: original, inputs: [recorded_slices, metric_counts]}
+  FailureInspector: {kind: original, inputs: [authorized_failure, expected, observed, rubric, evidence_refs]}
+  ReleaseGateList: {kind: original, inputs: [versioned_gates, measured_results]}
+  ModelRouteFlow: {kind: original, reference: model-router, license: pro-reference-only, inputs: [actual_gateway_route, fallback_reason, measured_counts]}
+  RunCostWaterfall: {kind: original, reference: cost-waterfall, license: pro-reference-only, library: Recharts, inputs: [deduped_usage_ledger, currency, pricing_version, measurement_kind]}
+  RouteComparison: {kind: original, inputs: [comparable_route_reports, metric_denominators], behavior: sandbox only}
+  UsageDetail: {kind: original, inputs: [authorized_ledger_records, trace_refs]}
+  CapabilityMatrix: {kind: original, reference: autonomy-dial, license: pro-reference-only, inputs: [effective_policy, capabilities, immutable_denies], behavior: inspect role not impersonate}
+  ReviewModeSelector: {kind: original, reference: autonomy-dial, license: pro-reference-only, inputs: [server_allowed_modes, policy_revision, actor_capabilities], behavior: readonly unless authorized mutation}
+  ToolCapabilityMap: {kind: original, reference: tool-access-map, license: pro-reference-only, inputs: [actual_tool_policies], behavior: allowed/human-only/blocked}
+  AuditTrail: {kind: original, inputs: [authorized_sanitized_audit_events], behavior: chronological filter}
+references:
+  agent-crew: "https://www.affectui.com/components/agent-crew"
+  agent-branches: "https://www.affectui.com/components/agent-branches"
+  agent-mailroom: "https://www.affectui.com/components/agent-mailroom"
+  agent-lanes: "https://www.affectui.com/components/agent-lanes"
+  belief-trail: "https://www.affectui.com/components/belief-trail"
+  source-map: "https://www.affectui.com/components/source-map"
+  rerank-list: "https://www.affectui.com/components/rerank-list"
+  conflict-radar: "https://www.affectui.com/components/conflict-radar"
+  agent-steering: "https://www.affectui.com/components/agent-steering"
+  autonomy-dial: "https://www.affectui.com/components/autonomy-dial"
+  approval-gates: "https://www.affectui.com/components/approval-gates"
+  cost-waterfall: "https://www.affectui.com/components/cost-waterfall"
+  model-router: "https://www.affectui.com/components/model-router"
+  tool-access-map: "https://www.affectui.com/components/tool-access-map"
+  judge-bracket: "https://www.affectui.com/components/judge-bracket"

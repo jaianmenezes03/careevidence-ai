@@ -1,0 +1,40 @@
+# Design contract, not a promise of existing endpoints. ADR-026 (docs/adr/ADR-026.md) overrides it on icons and package manager.
+schema_version: "1.0"
+library: "motion/react and CSS"
+policy:
+  purpose: semantic state and spatial continuity
+  truth: event-driven only; no fabricated progress, rank, duration or confidence
+  reduced_motion: "Disable nonessential layout, translation, animated graphs and pulses; keep instant status, text, and all controls."
+  accessibility: "No color-only meaning, no flashing, batched polite announcements, stable focus."
+  offscreen: stop nonessential animation when hidden or removed
+  layout: "Do not shift action targets while interacting; stable IDs; reserve content geometry."
+tokens:
+  durations_ms: {instant: 0, micro: 120, fast: 180, normal: 240, slow: 320}
+  easing:
+    enter: [0.2, 0.0, 0.0, 1.0]
+    exit: [0.4, 0.0, 1.0, 1.0]
+    layout: [0.2, 0.0, 0.2, 1.0]
+patterns:
+  - {id: queue-transition, component: WorkQueueTransition, trigger: confirmed_case_state_change, duration_ms: 240, property: layout_and_opacity, reduced: instant}
+  - {id: tree-disclosure, component: AgentRunTree, trigger: user_expand_collapse, duration_ms: 180, property: height_and_opacity, reduced: instant}
+  - {id: agent-state, component: AgentRunTree, trigger: durable_node_state_event, duration_ms: 120, property: background_and_icon, reduced: instant}
+  - {id: running-indicator, component: AgentRunTree, trigger: fresh_running_state, duration_ms: 1600, property: subtle_pulse, repeat: while_running_and_visible, reduced: static_running_icon}
+  - {id: trail-insert, component: SourceEventTrail, trigger: newly_committed_event, duration_ms: 180, property: opacity_and_translate_y_max_4px, reduced: instant_non_scrolling}
+  - {id: lane-span, component: AgentLanes, trigger: actual_span_start_or_end, duration_ms: 180, property: width, constraint: no_forecast_freeze_when_stale, reduced: instant}
+  - {id: branch-select, component: WorkflowBranchView, trigger: node_selection, duration_ms: 120, property: focus_and_border, reduced: instant}
+  - {id: citation-highlight, component: DocumentViewer, trigger: verified_locator_loaded, duration_ms: 180, property: highlight_opacity, reduced: static_highlight}
+  - {id: graph-select, component: EvidenceGraph, trigger: actual_node_selection, duration_ms: 180, property: dim_non_neighbors_and_optional_pan, reduced: no_smooth_pan}
+  - {id: rerank-order, component: RankComparison, trigger: actual_completed_comparison, duration_ms: 320, property: layout_with_stable_candidate_ids, reduced: instant}
+  - {id: stage-select, component: RetrievalStageStrip, trigger: recorded_stage_selection, duration_ms: 120, property: background, reduced: instant}
+  - {id: evidence-drawer, component: CitationInspector, trigger: user_open_close, duration_ms: 240, property: opacity_and_translate, reduced: instant_focus_restore}
+  - {id: gate-update, component: HumanReviewGate, trigger: authenticated_revision_update, duration_ms: 180, property: status_color_and_text, reduced: instant}
+  - {id: cost-update, component: RunCostWaterfall, trigger: ledger_reconciled, duration_ms: 240, property: bar_height, constraint: values_immediately_correct, reduced: instant}
+  - {id: route-flow, component: ModelRouteFlow, trigger: recorded_route_event, duration_ms: 240, property: short_edge_accent, repeat: never, reduced: static_edge}
+  - {id: audit-insertion, component: AuditTrail, trigger: authorized_event_confirmation, duration_ms: 120, property: opacity, reduced: instant}
+replay:
+  controls: [play, pause, step, reset]
+  source: recorded_synthetic_event_fixture
+  seeking: local_cursor_only
+  live_execution_control: false
+  autoplay: false
+  reduced_motion: events_still_step_without_motion

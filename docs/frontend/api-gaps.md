@@ -1,0 +1,63 @@
+# Frontend API Gaps
+
+What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `ae0aed7` on 2026-12-28.
+
+**Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`.
+
+"Phase" is when the backend is expected to deliver, taken from the spec and the H2 plan. It is not a commitment. "Spec" means the endpoint is proposed in spec section 10.2; "New" means no contract has been proposed and the backend must decide.
+
+## Contract of the existing endpoints
+
+| ID | Screen | Gap | Phase |
+|---|---|---|---|
+| GAP-01 | All | OpenAPI does not declare the 401, 404 and 409 `application/problem+json` responses | Requested now |
+| GAP-02 | All | OpenAPI declares no security scheme | Requested now |
+| GAP-03 | S01 | 422 has two shapes: FastAPI's `HTTPValidationError` and `problem+json` from domain errors. Only the first is declared | To be agreed |
+| GAP-04 | All | No session endpoint or real login; only dev identity headers, for local use | To be agreed |
+
+## Missing data and endpoints
+
+| ID | Screen | Needed | Source | Phase |
+|---|---|---|---|---|
+| GAP-10 | S01 | Case or latest run `status`, and `updated_at`, in the case list | New fields | To be agreed |
+| GAP-11 | S01 | Filters, sorting and keyset pagination on `GET /v1/cases` | Spec | To be agreed |
+| GAP-12 | S01 | Request title or type, document count, requirement counts with denominator | New fields | To be agreed |
+| GAP-13 | S01 | Totals per queue for the authorized scope | New | To be agreed |
+| GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
+| GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | H2 (T11) |
+| GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content`, with range requests | Spec | H2 (T11); range not in that task |
+| GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
+| GAP-23 | S02, S08 | `POST /v1/runs/{run_id}/review` with the expected draft revision | Spec | H5 |
+| GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
+| GAP-30 | S03 | Authorized graph of claims, evidence and sources | New | H4 |
+| GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
+| GAP-32 | S03 | `GET /v1/admin/indexes` | Spec | H3 |
+| GAP-40 | S04 | `GET /v1/runs/{run_id}/events` (SSE) with a versioned event schema | Spec | H5 |
+| GAP-41 | S04 | `POST /v1/runs/{run_id}/cancel` | Spec | H5 |
+| GAP-42 | S04 | Task tree and server timestamps per attempt | New | H5 |
+| GAP-43 | S04 | Bounded steering commands and replay branches | New | H5 or H6 |
+| GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
+| GAP-51 | S05 | Candidate ranks per stage, with stable IDs, versions and latency | New | H3 |
+| GAP-60 | S06 | `GET /v1/evaluations` and `GET /v1/evaluations/{eval_id}` | Spec | H6 |
+| GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
+| GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
+| GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
+
+## Run events may change (GAP-40, GAP-42, GAP-43)
+
+The orchestrator is under review: Temporal is being evaluated in ADR-027. The contents of `docs/frontend/handoff/contracts/events.yaml` are therefore a proposal that may change.
+
+- The event reducer depends only on the versioned event schema (`schema_version`, `run_id`, `event_id`, `sequence`, `occurred_at`, `type`, `payload`), never on names or concepts of an engine.
+- Checkpoints, attempts and branches are optional in the UI until the backend confirms them.
+- An unknown schema version makes the UI reload the run snapshot and say so. It never guesses.
+
+## Names that differ from the handoff
+
+The backend enums win.
+
+| Handoff | Backend |
+|---|---|
+| `succeeded` | `FINALIZED` |
+| `canceled` | `CANCELLED` |
+| Conflict | `CONTRADICTORY` |
+| not present | `REJECTED` |

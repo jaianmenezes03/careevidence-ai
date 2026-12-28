@@ -1,0 +1,187 @@
+# Design contract, not a promise of existing endpoints. ADR-026 (docs/adr/ADR-026.md) overrides it on icons and package manager.
+schema_version: "1.0"
+product: CareEvidence AI
+scope: H9 addendum only
+locale: en
+mode:
+  live: "Synthetic workspace — real backend processing of synthetic fixtures"
+  replay: "Recorded simulation — illustrative, no live mutations"
+  fallback: "Explicit unavailable; never silently switch to replay"
+navigation:
+  shell: horizontal
+  groups:
+    - {label: Cases, landing: S01, screens: [S01, S02]}
+    - {label: Knowledge, landing: S03, screens: [S03], subviews: [authorized_sources, policy_revisions, index_freshness]}
+    - {label: AI Lab, landing: S04, screens: [S04, S05, S06, S07]}
+    - {label: Governance, landing: S08, screens: [S08], subviews: [audit, effective_policy]}
+  settings: compact workspace menu; permitted mode, version, health, docs
+responsive:
+  desktop: {min_width: 1280, gutter_px: 28, layout: multi_pane}
+  compact: {min_width: 900, max_width: 1279, gutter_px: 20, layout: inspector_drawer}
+  mobile: {min_width: 360, max_width: 899, gutter_px: 14, layout: stacked_tabs_and_sheet}
+  targets: ["1440x900", "1280x800", "390x844", "360x800"]
+global_states: [loading, ready, empty, partial, stale, offline, unauthorized, error, capability_unavailable]
+global_rules:
+  - no live data fabricated or replay silently substituted
+  - all case and run selectors scoped by authorized workspace
+  - role checks on backend; UI controls reflect returned capabilities
+  - all source versions and configurations explicit
+  - no real PHI or autonomous clinical or payer action
+  - preserve keyboard and reduced motion paths
+screens:
+  - id: S01
+    title: Evidence inbox
+    route: "/cases"
+    group: Cases
+    phase: FE1
+    reference: design/prints/01-cases-inbox.png
+    layout: [queue_filters, case_table, case_summary]
+    components: [AppShell, EvidenceInbox, WorkQueueTransition, RequirementStatusBar, CaseSummary]
+    existing_api:
+      - "GET /v1/cases"
+      - "GET /v1/cases/{case_id}"
+      - "POST /v1/cases/{case_id}/runs"
+    interactions:
+      - {action: filter_sort, effect: authorized server filter and keyset pagination, states: [loading, ready, empty, error]}
+      - {action: select_case, effect: show summary and safe deep link}
+      - {action: start_run, effect: version-pinned authorized request and navigate after accepted ID, mutation: true, idempotency: true}
+      - {action: case_state_update, effect: animate only actual server status change}
+    acceptance: [server_queue_matches, filter_cursor, empty_and_denied, idempotent_start, mobile_drawer]
+  - id: S02
+    title: Evidence review
+    route: "/cases/:caseId/evidence?run=:runId"
+    group: Cases
+    phase: FE1
+    reference: design/prints/02-evidence-workspace.png
+    layout: [requirements_and_sources, document_viewer, citation_inspector_and_review]
+    components: [AppShell, RequirementMatrix, SourceList, DocumentViewer, CitationInspector, ConflictInspector, HumanReviewGate]
+    existing_api:
+      - "GET /v1/cases/{case_id}"
+      - "GET /v1/runs/{run_id}/draft"
+      - "GET /v1/evidence/{evidence_id}"
+      - "GET /v1/documents/{document_id}/versions/{version_id}/content"
+      - "POST /v1/runs/{run_id}/review"
+      - "GET /v1/runs/{run_id}/export"
+    interactions:
+      - {action: select_requirement, effect: show linked evidence and status}
+      - {action: open_citation, effect: resolve exact immutable document revision and locator}
+      - {action: inspect_conflict, effect: compare permitted excerpts, applicability and source versions}
+      - {action: zoom_or_page, effect: transform normalized bbox with page viewport}
+      - {action: request_correction, effect: structured reason and expected draft revision, mutation: true}
+      - {action: review_draft, effect: authorized eligibility and revision check, mutation: true, server_confirmation_required: true}
+      - {action: export, effect: download only authorized finalized artifact}
+    acceptance: [pdf_locator_rotated_zoom, fhir_path, conflict_missing_blocker, stale_review_409, authorized_export]
+  - id: S03
+    title: Evidence map
+    route: "/knowledge/evidence/:caseId?run=:runId"
+    group: Knowledge
+    phase: FE3
+    reference: design/prints/03-evidence-map.png
+    layout: [relation_filters, graph_canvas, node_inspector]
+    components: [AppShell, EvidenceGraph, RelationTable, CitationInspector, ConflictInspector, VersionComparison]
+    existing_api:
+      - "GET /v1/runs/{run_id}/draft"
+      - "GET /v1/evidence/{evidence_id}"
+      - "GET /v1/admin/indexes"
+    contract_gap_if_missing: [authorized_graph_projection, source_revision_listing, authorized_source_diff]
+    interactions:
+      - {action: select_node_or_edge, effect: inspect actual provenance and semantic relation}
+      - {action: filter_by_type_or_status, effect: filter only authorized relations}
+      - {action: fit_zoom_pan, effect: local canvas transform}
+      - {action: open_source, effect: navigate to S02 exact revision}
+      - {action: switch_table, effect: accessible equivalent graph information}
+    acceptance: [edge_backend_match, table_parity, exact_source_deep_link, no_cross_case_edge, large_graph]
+  - id: S04
+    title: Live execution
+    route: "/ai-lab/runs/:runId"
+    group: AI Lab
+    phase: FE2
+    reference: design/prints/04-live-run.png
+    layout: [run_header, agent_tree, source_event_trail, timeline_lanes, checkpoint_strip]
+    components: [AppShell, RunHeader, AgentRunTree, WorkflowBranchView, SourceEventTrail, AgentActivityFeed, AgentLanes, CheckpointInspector, SteeringBar]
+    existing_api:
+      - "GET /v1/runs/{run_id}"
+      - "GET /v1/runs/{run_id}/events"
+      - "POST /v1/runs/{run_id}/cancel"
+    contract_gap_if_missing: [run_span_projection, typed_checkpoint_steering, authorized_replay_branch]
+    interactions:
+      - {action: select_task_or_span, effect: synchronize tree lanes and event inspector}
+      - {action: filter_events, effect: visible subset only; preserve full event state}
+      - {action: reconnect, effect: resume from last committed SSE cursor; reconcile snapshot}
+      - {action: cancel, effect: cooperative cancel with accepted and terminal separate, mutation: true}
+      - {action: request_bounded_steering, effect: queued enum action only at allowed checkpoint, requires: server_capability, mutation: true}
+      - {action: play_pause_step_reset, effect: local replay cursor, requires: offline_replay}
+    acceptance: [real_sse, sequence_dedupe_gap, concurrency, stale_freeze, retry_and_cancel, human_checkpoint, no_raw_reasoning]
+  - id: S05
+    title: Retrieval laboratory
+    route: "/ai-lab/retrieval"
+    group: AI Lab
+    phase: FE3
+    reference: design/prints/05-retrieval-lab.png
+    layout: [config_form, baseline_candidates, challenger_candidates, passage_inspector]
+    components: [AppShell, RetrievalConfigForm, RankComparison, CitationInspector, RetrievalStageStrip]
+    existing_api:
+      - "POST /v1/sandbox/runs"
+      - "GET /v1/runs/{run_id}"
+      - "GET /v1/evidence/{evidence_id}"
+    contract_gap_if_missing: [version_pinned_retrieval_result, stage_ranks_and_latency, approved_experiment_config]
+    interactions:
+      - {action: compare, effect: async same-input authorized comparison, mutation: true}
+      - {action: select_candidate, effect: show exact source and real rank stage scores}
+      - {action: toggle_stage, effect: show recorded candidate stage; animate stable IDs}
+      - {action: inspect_source, effect: navigate to authorized immutable source}
+    acceptance: [identical_frozen_inputs, rank_trace_match, no_missing_as_zero, comparable_cohort, source_scope]
+  - id: S06
+    title: Evaluation studio
+    route: "/ai-lab/evaluations?baseline=:baseline&challenger=:challenger"
+    group: AI Lab
+    phase: FE4
+    reference: design/prints/06-evaluations.png
+    layout: [benchmark_selector, metric_comparison, slice_filter, failure_inspector, release_gates]
+    components: [AppShell, EvalComparison, SliceTable, FailureInspector, ReleaseGateList, CitationInspector]
+    existing_api:
+      - "GET /v1/evaluations"
+      - "GET /v1/evaluations/{eval_id}"
+    interactions:
+      - {action: choose_runs, effect: check benchmark split rubric version and cohort compatibility}
+      - {action: select_slice_or_metric, effect: filter recorded examples and denominators}
+      - {action: inspect_failure, effect: expected vs observed, source and config}
+      - {action: open_report, effect: authorized report if supplied}
+    acceptance: [report_reconcile, intervals_optional, incompatible_comparison, failure_and_gate, access_denial]
+  - id: S07
+    title: Model routing & FinOps
+    route: "/ai-lab/routing"
+    group: AI Lab
+    phase: FE4
+    reference: design/prints/07-model-routing.png
+    layout: [profile_selector, routing_flow, cost_waterfall, route_comparison]
+    components: [AppShell, ModelRouteFlow, RunCostWaterfall, RouteComparison, UsageDetail]
+    existing_api:
+      - "GET /v1/ops/usage"
+      - "POST /v1/sandbox/runs"
+      - "GET /v1/evaluations/{eval_id}"
+    contract_gap_if_missing: [route_decision_projection, run_usage_ledger, approved_route_options]
+    interactions:
+      - {action: select_route, effect: sandbox choice only, live_deployment_changed: false}
+      - {action: compare_routes, effect: same-input authorized experiment with budget, mutation: true}
+      - {action: click_flow_or_cost_step, effect: select actual usage detail and trace}
+    acceptance: [actual_vs_estimated_labeled, no_double_count, total_reconcile, sample_size, no_deployment_mutation]
+  - id: S08
+    title: Permissions & human review
+    route: "/governance/permissions?run=:runId"
+    group: Governance
+    phase: FE5
+    reference: design/prints/08-permissions-review.png
+    layout: [agent_role_and_capabilities, review_gate, audit_trail]
+    components: [AppShell, CapabilityMatrix, ReviewModeSelector, ToolCapabilityMap, HumanReviewGate, AuditTrail]
+    existing_api:
+      - "GET /v1/runs/{run_id}/draft"
+      - "POST /v1/runs/{run_id}/review"
+    contract_gap_if_missing: [effective_policy_projection, authorized_audit_projection, permitted_policy_mutation]
+    interactions:
+      - {action: inspect_agent, effect: read authorized effective role; no impersonation}
+      - {action: select_mode, effect: server-listed safe mode only, requires: explicit_admin_capability, mutation: true}
+      - {action: review_or_correct, effect: same revisioned gate as S02, mutation: true}
+      - {action: inspect_audit, effect: authorized sanitized event details}
+    permanent_denies: [scope_expansion, clinical_decision, ehr_write, payer_submission, bypass_human_review, access_other_patient]
+    acceptance: [no_locked_action, admin_denied, audit_after_confirm, revision_conflict, real_backend_gate]

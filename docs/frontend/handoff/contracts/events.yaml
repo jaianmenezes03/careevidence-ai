@@ -1,0 +1,76 @@
+# Design contract, not a promise of existing endpoints. ADR-026 (docs/adr/ADR-026.md) overrides it on icons and package manager.
+schema_version: "1.0"
+status: proposed frontend consumption contract; map to current OpenAPI and backend event schema
+transport:
+  existing_api:
+    snapshot: "GET /v1/runs/{run_id}"
+    events: "GET /v1/runs/{run_id}/events"
+  protocol: SSE
+  authentication: existing approved same-origin auth; never put token in URL
+  resume: "Last-Event-ID or documented equivalent; snapshot cursor must reconcile"
+  event_sequence: monotonic per run
+  connection_states: [connecting, live, reconnecting, stale, unauthorized, unavailable, closed]
+  retry: bounded exponential backoff and jitter; respect server retry; stop unauthorized
+  heartbeat_and_stale: configured from actual server contract, not fabricated
+  on_gap: bounded buffer, recover authoritative snapshot and reconnect
+  on_duplicate: ignore by run and sequence/event_id
+  unknown_optional: record sanitized diagnostic, preserve sequence, no invented UI
+  unknown_incompatible: authoritative snapshot and explicit incompatible state
+  close: on navigation, workspace change, logout, terminal reconciliation
+  replay: separate offline simulation; no live mutations
+envelope:
+  description: semantic mapping only; generated API types remain authoritative
+  required_semantics:
+    schema_version: string
+    run_id: opaque_id
+    event_id: opaque_id
+    sequence: integer
+    occurred_at: utc_timestamp
+    type: enum
+    payload: sanitized_typed_object
+  optional_semantics: [node_id, attempt_id, parent_node_id, checkpoint_id, evidence_id, draft_revision]
+  forbidden: [raw_model_reasoning, raw_prompt, unredacted_patient_data, secrets, credentials, signed_source_urls]
+run_state_mapping: [queued, running, awaiting_review, succeeded, failed, canceled]
+task_state_mapping: [queued, running, succeeded, failed, skipped, canceled, waiting, retrying]
+semantic_events:
+  run.started: {fields: [run_start, pinned_config], updates: [RunHeader, AgentRunTree]}
+  node.queued: {fields: [node_id, role, parent_node_id], updates: [AgentRunTree]}
+  node.started: {fields: [node_id, attempt_id, start_at], updates: [AgentRunTree, AgentLanes]}
+  node.completed: {fields: [node_id, attempt_id, end_at, state], updates: [AgentRunTree, AgentLanes]}
+  node.retry_scheduled: {fields: [node_id, attempt_id, sanitized_reason], updates: [AgentRunTree, AgentActivityFeed]}
+  node.failed: {fields: [node_id, attempt_id, end_at, sanitized_reason], updates: [AgentRunTree, AgentLanes]}
+  node.skipped: {fields: [node_id, sanitized_reason], updates: [AgentRunTree]}
+  source.retrieved: {fields: [evidence_id, source_version, permitted_locator_summary], updates: [SourceEventTrail]}
+  policy.resolved: {fields: [policy_id, version, effective_date, applicability], updates: [SourceEventTrail]}
+  requirement.status_changed: {fields: [requirement_id, status, evidence_ids, reason_code], updates: [SourceEventTrail, RequirementMatrix]}
+  evidence.conflict_detected: {fields: [requirement_id, conflict_id, evidence_ids, reason_code], updates: [SourceEventTrail, ConflictInspector]}
+  evidence.locator_verified: {fields: [evidence_id, locator_status, semantic_support_status], updates: [CitationInspector, SourceEventTrail]}
+  checkpoint.opened: {fields: [checkpoint_id, revision, allowed_action_enums, blockers], updates: [CheckpointInspector, SteeringBar]}
+  steering.request_state_changed: {fields: [command_id, status, reason_code], updates: [SteeringBar, AgentActivityFeed]}
+  draft.revision_created: {fields: [draft_id, draft_revision], updates: [RequirementMatrix, HumanReviewGate]}
+  review.required: {fields: [draft_revision, blockers], updates: [HumanReviewGate, RunHeader]}
+  review.recorded: {fields: [draft_revision, decision, audit_id], updates: [HumanReviewGate, AuditTrail]}
+  route.selected: {fields: [call_id, route_id, model_id, sanitized_reason], updates: [ModelRouteFlow]}
+  usage.recorded: {fields: [ledger_id, billable_call_id, measurement_kind, currency, amount, pricing_version], updates: [RunCostWaterfall]}
+  run.cancel_requested: {fields: [request_id], updates: [RunHeader]}
+  run.terminal: {fields: [terminal_state, end_at], updates: [RunHeader, AgentRunTree, AgentLanes]}
+mutations:
+  create_run: {contract: "POST /v1/cases/{case_id}/runs", idempotency: true, optimistic: false}
+  cancel_run: {contract: "POST /v1/runs/{run_id}/cancel", idempotency: true, optimistic: false}
+  review_draft: {contract: "POST /v1/runs/{run_id}/review", expected_revision: draft_revision, optimistic: false, authorization: required}
+  steer:
+    enabled_only_if: actual_authorized_backend_contract_exists
+    expected_revision: checkpoint_revision
+    commands_examples: [recheck_effective_dates, rerun_scoped_retrieval, request_human_review]
+    status: proposed enums; backend allowlist authoritative
+    forbidden: [free_form_commands, patient_scope_change, acl_expansion, ehr_write, payer_submission, human_review_bypass]
+    idempotency: true
+    optimistic: false
+  sandbox_run: {contract: "POST /v1/sandbox/runs", allowlisted: true, quota: server_enforced, deployed_config_mutation: false}
+integrity:
+  cost: dedupe ledger_id and actual backend billing rules; missing not zero; no parent child double counting
+  span: backend start and end; wall_time distinct from aggregate spans; stale freezes
+  review: mandatory eligibility from backend; actual revision; no optimistic approval
+  evidence: locator resolution distinct from semantic support; no fabricated link
+  metrics: actual reports with denominator, version, unit and provenance
+  state: latest durable authoritative snapshot supersedes local visual prediction
