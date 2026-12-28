@@ -50,6 +50,7 @@ Enforced via `import-linter` (`uv run poe imports`):
 - Tenant and patient scoping must be enforced at API, application, and persistence layers — never via model prompt instructions alone.
 - Cross-tenant resource lookups return consistent `404` (RFC 9457 `application/problem+json`) without leaking existence.
 - Telemetry and logs pass through deterministic redaction before emission.
+- `Test and Gate Integrity` protects the harness, `tools/`, the workflows and the frontend gate: Vite, Vitest, Playwright, ESLint, TypeScript, axe, Prettier and bundle budget configuration, `frontend/scripts/`, the test setup, and the scripts in `frontend/package.json`. It also finds skipped, focused, renamed or deleted tests and silenced checks. Such a change needs the `gate-change` label.
 - No floating Docker image tags (`:latest`) and no non-localhost port bindings in `compose.yaml`.
 
 ## 6. Stopping & Handoff Protocol
