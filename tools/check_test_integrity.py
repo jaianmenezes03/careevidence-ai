@@ -8,9 +8,16 @@ and fails (exit 1) unless the 'gate-change' label is present when the diff:
 * touches a protected harness/gate path:
   .github/workflows/, tools/, pyproject.toml, AGENTS.md,
   CLAUDE.md, .claude/settings.json, .pre-commit-config.yaml;
+* touches a frontend gate configuration, in frontend/ or any folder below it:
+  Vite and Vitest, Playwright, ESLint, TypeScript, axe, Prettier, bundle budget,
+  .npmrc, .nvmrc, frontend/scripts/ and the shared test setup;
+* changes the "scripts" or "engines" of frontend/package.json, or adds a field
+  that can hold a gate configuration. Dependency updates alone are free;
 * adds a test-weakening pattern inside test files (tests/ or test_*.py /
   *_test.py): @pytest.mark.skip, pytest.skip(, # type: ignore,
   # noqa, pragma: no cover;
+* skips or focuses a frontend test, or deletes or renames one;
+* silences the linter, the compiler or the coverage anywhere in frontend code;
 * deletes a test function (a removed line defining 'def test_' or
   'async def test_') inside test files.
 
@@ -29,6 +36,7 @@ Exit codes: 0 when the diff is acceptable, 1 on violation or error.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -55,6 +63,49 @@ WEAKENING_PATTERNS: tuple[str, ...] = (
     "# type: ignore",
     "# noqa",
     "pragma: no cover",
+)
+
+FRONTEND = "frontend/"
+FRONTEND_PACKAGE = "frontend/package.json"
+FRONTEND_PREFIXES: tuple[str, ...] = ("frontend/scripts/", "frontend/src/test/setup")
+FRONTEND_CONFIG = re.compile(
+    r"^(?:(?:vite|vitest|playwright|eslint|prettier|axe|size-limit|bundlesize|lighthouserc)"
+    r"(?:[.-][\w.-]+)?\.(?:[cm]?[jt]s|json|ya?ml)"
+    r"|tsconfig(?:\.[\w-]+)?\.json"
+    r"|\.(?:eslint|prettier|axe|size-limit|bundlesize|lighthouse)[\w.-]*"
+    r"|\.npmrc|\.nvmrc)$",
+    re.IGNORECASE,
+)
+# Only outside frontend/src, where a "budget" is a screen of the product.
+FRONTEND_BUDGET = re.compile(r"^(?:bundle-?)?budgets?(?:\.[\w-]+)?\.(?:json|[cm]?[jt]s|ya?ml)$")
+# The rest of package.json is identity and dependencies, which the lockfile, the
+# license check and the audit already cover.
+FREE_PACKAGE_FIELDS: frozenset[str] = frozenset(
+    {
+        "name",
+        "version",
+        "description",
+        "private",
+        "license",
+        "type",
+        "dependencies",
+        "devDependencies",
+        "optionalDependencies",
+        "peerDependencies",
+    }
+)
+FRONTEND_CODE = re.compile(r"\.(?:[cm]?[jt]s|[jt]sx)$")
+FRONTEND_TEST = re.compile(r"\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$")
+FRONTEND_TEST_TITLE = re.compile(
+    r"\b(?:it|test|describe|suite)(?:\.\w+(?:\([^)]*\))?)*\s*\(\s*(?P<quote>[\"'`])(?P<title>.+?)(?P=quote)"
+)
+FRONTEND_SKIP = re.compile(
+    r"\b(?:it|test|describe|suite)(?:\.\w+)*\.(?:skip|only|todo|fixme|fails|fail|skipIf|runIf)\b"
+    r"|\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\("
+    r"|\.disableRules\s*\("
+)
+FRONTEND_SILENCE = re.compile(
+    r"eslint-disable|@ts-(?:ignore|expect-error|nocheck)|(?:v8|c8|istanbul)\s+ignore|prettier-ignore"
 )
 
 TEST_DEF_PATTERN = re.compile(r"^\s*(?:async\s+)?def\s+test_")
@@ -109,8 +160,18 @@ def normalize_path(raw: str) -> str | None:
     return path.replace("\\", "/")
 
 
+def is_frontend_gate(path: str) -> bool:
+    """Return whether a frontend file decides what the frontend gate accepts."""
+    if not path.startswith(FRONTEND):
+        return False
+    name = PurePosixPath(path).name
+    if path.startswith(FRONTEND_PREFIXES) or FRONTEND_CONFIG.match(name):
+        return True
+    return not path.startswith("frontend/src/") and FRONTEND_BUDGET.match(name) is not None
+
+
 def is_protected(path: str) -> bool:
-    return path in PROTECTED_FILES or path.startswith(PROTECTED_PREFIXES)
+    return path in PROTECTED_FILES or path.startswith(PROTECTED_PREFIXES) or is_frontend_gate(path)
 
 
 def is_test_file(path: str) -> bool:
@@ -186,6 +247,46 @@ def find_violations(changes: Iterable[FileChange]) -> list[Violation]:
     return violations
 
 
+def _test_titles(lines: Iterable[str]) -> set[str]:
+    return {m.group("title") for line in lines if (m := FRONTEND_TEST_TITLE.search(line))}
+
+
+def find_frontend_violations(changes: Iterable[FileChange]) -> list[Violation]:
+    """Return skipped, silenced or deleted frontend tests and silenced checks."""
+    violations: list[Violation] = []
+    for change in changes:
+        path = change.display_path
+        if not any(p.startswith(FRONTEND) and FRONTEND_CODE.search(p) for p in change.paths):
+            continue
+        for line in change.added:
+            if match := FRONTEND_SILENCE.search(line):
+                violations.append(Violation(path, f"check silenced: {match.group()!r}"))
+        if not any(FRONTEND_TEST.search(p) for p in change.paths):
+            continue
+        for line in change.added:
+            if match := FRONTEND_SKIP.search(line):
+                violations.append(Violation(path, f"test skipped or focused: {match.group()!r}"))
+        for title in sorted(_test_titles(change.removed) - _test_titles(change.added)):
+            violations.append(Violation(path, f"frontend test deleted or renamed: {title!r}"))
+    return violations
+
+
+def package_violations(before: str | None, after: str | None) -> list[Violation]:
+    """Compare the fields of frontend/package.json that can change the gate."""
+    try:
+        old, new = (json.loads(text) if text else {} for text in (before, after))
+    except json.JSONDecodeError:
+        return [Violation(FRONTEND_PACKAGE, "not valid JSON")]
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return [Violation(FRONTEND_PACKAGE, "not a JSON object")]
+    fields = sorted((old.keys() | new.keys()) - FREE_PACKAGE_FIELDS)
+    return [
+        Violation(FRONTEND_PACKAGE, f"gate field modified: {name!r}")
+        for name in fields
+        if old.get(name) != new.get(name)
+    ]
+
+
 def parse_labels(raw: str | None) -> set[str]:
     if not raw:
         return set()
@@ -204,12 +305,22 @@ def run_git(args: Sequence[str]) -> str:
     return completed.stdout
 
 
-def git_diff(base: str, head: str) -> str:
-    """Diff the merge base of base/head against head (pull-request-owned changes only)."""
+def diff_start(base: str, head: str) -> str:
+    """Return the merge base, so that only changes owned by the pull request count."""
     try:
-        start = run_git(["merge-base", base, head]).strip() or base
+        return run_git(["merge-base", base, head]).strip() or base
     except subprocess.CalledProcessError:
-        start = base
+        return base
+
+
+def file_at(ref: str, path: str) -> str | None:
+    """Return a file at a commit, or None when it does not exist there."""
+    if not run_git(["ls-tree", "--name-only", ref, "--", path]).strip():
+        return None
+    return run_git(["show", f"{ref}:{path}"])
+
+
+def git_diff(start: str, head: str) -> str:
     return run_git(
         [
             "-c",
@@ -257,15 +368,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.diff_file is not None:
             diff_text = Path(args.diff_file).read_text(encoding="utf-8")
+            # A diff does not show which fields changed, so any change counts.
+            touched = any(FRONTEND_PACKAGE in c.paths for c in parse_diff(diff_text))
+            package = [Violation(FRONTEND_PACKAGE, "gate fields not checked")] if touched else []
         else:
-            diff_text = git_diff(args.base, args.head)
+            start = diff_start(args.base, args.head)
+            diff_text = git_diff(start, args.head)
+            package = package_violations(
+                file_at(start, FRONTEND_PACKAGE), file_at(args.head, FRONTEND_PACKAGE)
+            )
     except (OSError, UnicodeDecodeError, subprocess.CalledProcessError) as exc:
         detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
         print(f"test-integrity check: cannot obtain diff: {detail}", file=sys.stderr)
         return 1
 
     changes = parse_diff(diff_text)
-    violations = find_violations(changes)
+    violations = [*find_violations(changes), *find_frontend_violations(changes), *package]
     labels = parse_labels(args.labels)
 
     if not violations:

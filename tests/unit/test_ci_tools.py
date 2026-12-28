@@ -348,3 +348,155 @@ def test_merge_base_ignores_changes_only_on_base(tmp_path: Path) -> None:
     commit_change(repo, "pyproject.toml", '[project]\nname = "main-side"\n')
     result = run_script("check_test_integrity", "--base", "main", "--head", "feature", cwd=repo)
     assert result.returncode == 0, result.stdout
+
+
+# --- Frontend gate ----------------------------------------------------------
+
+FRONTEND_GATE_FILES = [
+    ".github/workflows/frontend.yml",
+    "frontend/vite.config.ts",
+    "frontend/vitest.config.mts",
+    "frontend/vitest.workspace.ts",
+    "frontend/playwright.config.ts",
+    "frontend/playwright.visual.config.ts",
+    "frontend/e2e/playwright.config.ts",
+    "frontend/eslint.config.js",
+    "frontend/.eslintrc.cjs",
+    "frontend/.eslintignore",
+    "frontend/tsconfig.json",
+    "frontend/tsconfig.app.json",
+    "frontend/axe.config.ts",
+    "frontend/.axerc.json",
+    "frontend/.size-limit.json",
+    "frontend/bundle-budget.json",
+    "frontend/budgets.json",
+    "frontend/lighthouserc.json",
+    "frontend/.prettierrc.json",
+    "frontend/.prettierignore",
+    "frontend/.npmrc",
+    "frontend/.nvmrc",
+    "frontend/scripts/check-licenses.mjs",
+    "frontend/src/test/setup.ts",
+]
+FRONTEND_ORDINARY_FILES = [
+    "frontend/index.html",
+    "frontend/package-lock.json",
+    "frontend/src/app/App.tsx",
+    "frontend/src/app/budget.ts",
+    "frontend/src/features/config.ts",
+    "frontend/src/test/handlers.ts",
+    "frontend/e2e/cases.spec.ts",
+    "docs/frontend/tsconfig.json",
+]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("path", FRONTEND_GATE_FILES)
+def test_frontend_gate_file_is_protected(path: str) -> None:
+    change = integrity.FileChange(old_path=path, new_path=path)
+    assert [v.path for v in integrity.find_violations([change])] == [path]
+    moved = integrity.FileChange(old_path=path, new_path="frontend/old.txt")
+    assert integrity.find_violations([moved]) != []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("path", FRONTEND_ORDINARY_FILES)
+def test_ordinary_frontend_file_is_free(path: str) -> None:
+    change = integrity.FileChange(old_path=path, new_path=path, added=["const a = 1;"])
+    assert integrity.find_violations([change]) == []
+    assert integrity.find_frontend_violations([change]) == []
+
+
+def _frontend(path: str, added: list[str], removed: list[str]) -> list[str]:
+    change = integrity.FileChange(old_path=path, new_path=path, added=added, removed=removed)
+    return [v.reason for v in integrity.find_frontend_violations([change])]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "line",
+    [
+        'it.skip("a", () => {',
+        'test.only("a", () => {',
+        'describe.skip("a", () => {',
+        'test.describe.skip("a", () => {',
+        'it.todo("a");',
+        'test.fixme("a", () => {',
+        'it.concurrent.skip("a", () => {',
+        'it.skipIf(isCi)("a", () => {',
+        "  xit('a', () => {",
+        'const r = await new AxeBuilder({ page }).disableRules(["label"]).analyze();',
+    ],
+)
+def test_frontend_test_weakening_is_found(line: str) -> None:
+    assert len(_frontend("frontend/src/a.test.tsx", [line], [])) == 1
+    assert len(_frontend("frontend/e2e/a.spec.ts", [line], [])) == 1
+    assert _frontend("frontend/src/a.tsx", [line], []) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "line",
+    [
+        "// eslint-disable-next-line jsx-a11y/no-autofocus",
+        "/* eslint-disable */",
+        "// @ts-expect-error later",
+        "// @ts-nocheck",
+        "/* v8 ignore next */",
+        "{/* prettier-ignore */}",
+    ],
+)
+def test_silenced_frontend_check_is_found_anywhere(line: str) -> None:
+    for path in ("frontend/src/a.tsx", "frontend/src/a.test.tsx", "frontend/dev/x.mjs"):
+        assert len(_frontend(path, [line], [])) == 1
+    assert _frontend("frontend/README.md", [line], []) == []
+
+
+@pytest.mark.unit
+def test_deleted_or_renamed_frontend_test_is_found() -> None:
+    path = "frontend/src/a.test.tsx"
+    old = ['it("shows the case", () => {', "  expect(1).toBe(1);"]
+    assert _frontend(path, [], old) == ["frontend test deleted or renamed: 'shows the case'"]
+    assert len(_frontend(path, ['it("other", () => {'], old)) == 1
+    assert _frontend(path, ['it("shows the case", async () => {'], old) == []
+    assert _frontend(path, ['it("one more", () => {'], []) == []
+    assert _frontend(path, ["const it = 1;"], ["const split = 2;"]) == []
+
+
+@pytest.mark.unit
+def test_package_json_guards_the_gate_and_frees_dependencies(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path)
+    package = "frontend/package.json"
+    start = (
+        '{"scripts": {"check": "npm run lint && npm test"}, "devDependencies": {"vite": "8.4.6"}}'
+    )
+    commit_change(repo, package, start)
+    created = check(repo)
+    assert created.returncode == 1
+    assert "gate field modified: 'scripts'" in created.stdout
+
+    commit_change(repo, package, start.replace("8.4.6", "8.4.7"))
+    assert check(repo).returncode == 0
+
+    commit_change(repo, package, start.replace("npm run lint && ", ""))
+    assert "gate field modified: 'scripts'" in check(repo).stdout
+    assert check(repo, "gate-change").returncode == 0
+
+    commit_change(repo, package, start.replace("{", '{"size-limit": [], ', 1))
+    assert "'size-limit'" in check(repo).stdout
+    commit_change(repo, package, "not json")
+    assert "not valid JSON" in check(repo).stdout
+    commit_change(repo, package, None)
+    commit_change(repo, "src/app.py", "VALUE = 3\n")
+    assert check(repo).returncode == 0
+
+
+@pytest.mark.unit
+def test_package_json_in_a_diff_file_fails_closed(tmp_path: Path) -> None:
+    diff = tmp_path / "change.diff"
+    name = "frontend/package.json"
+    diff.write_text(
+        f"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n@@ -1 +1 @@\n-{{}}\n+[]\n",
+        encoding="utf-8",
+    )
+    assert run_script("check_test_integrity", "--diff-file", str(diff)).returncode == 1
