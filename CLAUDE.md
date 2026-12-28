@@ -1,8 +1,11 @@
-# CLAUDE.md
+@AGENTS.md
+@docs/STATE.md
 
-Canonical engineering rules, verification commands, import boundaries, and security invariants live in [`AGENTS.md`](AGENTS.md). Do not duplicate policy here.
+## Compact Instructions
 
-Before planning or editing:
-1. Read [`AGENTS.md`](AGENTS.md).
-2. Read [`docs/STATE.md`](docs/STATE.md) for current phase, shipped scope, blockers, and next action.
-3. Read the active phase plan in `docs/plans/` and relevant ADRs in `docs/adr/`.
+When compacting, always preserve:
+- Active phase/wave, branch names, and worktree paths
+- Declared file ownership per task
+- Unresolved review findings and failing check outputs
+- Exact file paths and commands already verified
+- Decisions and approvals given by the owner, and what is still waiting for them

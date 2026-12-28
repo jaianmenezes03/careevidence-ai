@@ -165,7 +165,8 @@ data-fixture = "careevidence generate-fixture"
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 
-check = { sequence = ["lint", "format-check", "typecheck", "imports", "test-unit"], help = "Canonical Python quality gate (lint, format, mypy --strict, import-linter, unit/contract/security tests + coverage)" }
+state-check = { cmd = "python -c \"import sys; from pathlib import Path; p = Path('docs/STATE.md'); n = len(p.read_text(encoding='utf-8').splitlines()) if p.is_file() else -1; print('docs/STATE.md: missing') if n < 0 else print(f'docs/STATE.md: {n} lines (limit 60)'); sys.exit(0 if 0 <= n <= 60 else 1)\"", help = "Fail if docs/STATE.md is missing or exceeds 60 lines" }
+check = { sequence = ["lint", "format-check", "typecheck", "imports", "state-check", "test-unit"], help = "Canonical Python quality gate (lint, format, mypy --strict, import-linter, STATE.md size, unit/contract/security tests + coverage)" }
 
 # Future-phase canonical commands (explicitly unimplemented in H0; fail loudly instead of faking success)
 test-integration = { expr = "sys.exit('Planned in Phase H1 (requires Docker services)')" }

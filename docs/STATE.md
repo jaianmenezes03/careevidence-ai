@@ -21,6 +21,11 @@
 - `ADR-018`: baseline-preserving feature flags and versioned retrieval/reranker manifests.
 - `docs/ROADMAP.md` updated for H2, H3, H5, H6, H7, H8, H10.
 
+## Harness Additions (2026-12-28)
+- **Orca:** `orca.yaml` (`uv sync --locked` setup, `wait-for-setup`) and `.worktreeinclude` to propagate harness files into new worktrees.
+- **Claude Code:** lean `CLAUDE.md` (`@AGENTS.md`, `@docs/STATE.md`, Compact Instructions); `.claude/settings.json` (empty attribution, deny rules for secret files and destructive git/terraform/gh commands in Bash and PowerShell, `SessionStart` hooks); skills `show-me-your-work` and `deliver-wave`; local `.claude/` state gitignored.
+- **Gate:** `state-check` (docs/STATE.md exists and <= 60 lines) added to `uv run poe check`.
+
 ## Verified Evidence (Exit Code 0)
 - `uv sync --locked` (53 packages synced)
 - `uv run poe check`: `ruff` (0 issues), `ruff format --check` (45 files), `mypy --strict` (33 files), `import-linter` (4/4 kept), `pytest` (14 passed, 95.40% coverage)

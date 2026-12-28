@@ -1,0 +1,4 @@
+scripts:
+  setup: |
+    uv sync --locked
+setupAgentStartupPolicy: wait-for-setup
