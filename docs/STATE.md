@@ -11,6 +11,15 @@
 - **Vertical Slice:** FastAPI `/healthz`, `/readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs` (202 + `Idempotency-Key` replay & 409 RFC 9457 conflict).
 - **Security & Telemetry:** `Settings` rejects dev identity in `staging`/`public`/`demo-full`; tenant + patient scope isolation; `structlog` JSON logging with correlation IDs and deterministic PII/secret redaction.
 - **Persistence & Ops:** Alembic `0001_h0_foundation` verified via reversible upgrade/downgrade/upgrade test; deterministic fixture CLI (`uv run poe data-fixture`); worker heartbeat (`uv run poe worker-ping`); pinned `compose.yaml`; GitHub Actions `pr.yml` & `integration.yml`.
+- **Architecture spec:** official specification stored at `docs/architecture/careevidence-ai-spec.md`.
+
+## ADR Refinement (2026-12-28, docs only)
+- `ADR-004`: structure-aware parent-child chunking, table-safe splits, content-addressed chunk identity and embedding cache key, per-document ingestion states with fail-closed publish gates, server-side citation allowlist, optional contextual retrieval challenger.
+- `ADR-005`: rerank over the wide pool before cutoff, fail-open reranker fallback, single rerank over the sub-query union, cross-source fusion experiment, local cross-encoder default with opt-in LLM reranker challengers.
+- `ADR-011`: component cost attribution, per-stage latency summary, content-filter fallback telemetry, circuit-breaker rate limiting.
+- `ADR-012` / `ADR-013`: power analysis, selection vs. confirmation splits, paired bootstrap with Holm-Bonferroni, benchmark spend cap, contradiction precondition (>= 2 evidence IDs, >= 2 sources).
+- `ADR-018`: baseline-preserving feature flags and versioned retrieval/reranker manifests.
+- `docs/ROADMAP.md` updated for H2, H3, H5, H6, H7, H8, H10.
 
 ## Verified Evidence (Exit Code 0)
 - `uv sync --locked` (53 packages synced)
@@ -24,4 +33,4 @@
 - **GitHub Actions live PR run:** workflows committed locally; not pushed (requires owner authorization).
 
 ## Next Action
-- Review H0 trade-offs with owner; upon approval, plan and start **Phase H1** (Synthea pin, deterministic 12-patient / 24-request synthetic corpus, fictional policy registry, and HAPI FHIR R4 adapter).
+- Review H0 trade-offs and the ADR refinement with owner; upon approval, plan and start **Phase H1** (Synthea pin, deterministic 12-patient / 24-request synthetic corpus, fictional policy registry, and HAPI FHIR R4 adapter).
