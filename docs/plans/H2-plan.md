@@ -121,7 +121,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 ### T14. Optional MongoDB adapter [DOWNLOAD] (D4)
 - **Files:** `src/careevidence/adapters/projections/mongo.py`, `adapters/config.py`, `compose.yaml`, `pyproject.toml`, `tests/integration/test_mongo_projections.py`, `tests/security/test_projection_scope.py`
 - **Gate:** no image pull before the usage terms are confirmed from an official source. If they stay unclear, mark T14 blocked in `docs/STATE.md` and continue with the other tasks.
-- **Status (2026-12-28):** blocked. The official pages do not state the terms; the license files are inside the image. Its page also reports telemetry, turned off with `DO_NOT_TRACK=1`, which the profile must set if T14 is unblocked.
+- **Status (2026-12-28):** blocked. The `mongot` license inside the image requires a purchased MongoDB Atlas subscription (`docs/data/sources-and-rights.md`).
 - **Work:** `mongo` Compose profile pinned by digest, on localhost, with a memory limit and a least-privilege user. `pymongo` goes in an optional group. The adapter accepts no raw queries, always adds tenant and patient filters, and splits or externalizes records well before the 16 MiB limit. Vector and text search stay in H3.
 - **Proof:** the T13 suite passes on live MongoDB; cross-tenant and filter-bypass attempts find nothing; an oversized record is refused before the write; MongoDB stopped mid-run recovers by replay. The default stack and `poe check` pass with neither the container nor `pymongo`. When MongoDB is selected but down, `/readyz` fails without fallback.
 

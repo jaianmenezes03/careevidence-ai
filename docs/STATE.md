@@ -37,7 +37,7 @@
 - **CI:** neither workflow has ever run. It needs a remote and a push.
 - **Before any push:** a person confirms the LOINC, UCUM and HL7 terms, and decides whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`). The PR needs the `gate-change` label.
 - **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
-- **H2 T14 (MongoDB) is blocked:** official pages do not state the terms of `mongodb/mongodb-atlas-local`. To unblock, Jaian allows a pull only to read the license files inside it, or decides without it.
+- **H2 T14 (MongoDB) is blocked by license:** the image's `mongot` requires a purchased Atlas subscription and forbids publishing benchmarks (`docs/data/sources-and-rights.md`). Jaian decides: Community server only, without search, or drop it.
 
 ## Environment
 - Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.

@@ -27,6 +27,25 @@ References: [ND HHS PHQ-9 and GAD-7](https://www.hhs.nd.gov/sites/www/files/docu
 
 `data/synthea/loinc-allowlist.json` holds the approved codes. Any other LOINC code becomes a fictional `fict-assess-NNN` code when the seed is built, and validation rejects it if it appears in the corpus.
 
+## MongoDB Atlas Local Image
+
+Read on 2026-12-28 inside `mongodb/mongodb-atlas-local:8.3.2` (`sha256:f345b83b0a93b6ea0450b1ff3b241f18bc2a90512478824ac3b79cc600d8220b`). The image was pulled only for this, the database was never started, and the image was removed afterwards.
+
+| Component | File in the image | Terms |
+|---|---|---|
+| `mongot` (search and vector search) | `/opt/mongot/LICENSE.txt`, SHA-256 `d8e84533d52bdb759f05dca211f527521a372820829793351dfa9167e3369e55` | Proprietary MongoDB agreement |
+| `mongod` | `/usr/share/licenses/mongodb/LICENSE.txt`, `/usr/share/doc/mongodb-org-server/LICENSE-Community.txt` | Server Side Public License v1 |
+| Runner, `mongosh`, database tools | `/usr/share/licenses/mongodb/runner/LICENSE.txt`, `/usr/share/licenses/mongodb-mongosh/LICENSE-mongosh`, `/usr/share/doc/mongodb-database-tools/LICENSE.md` | Apache-2.0 |
+| `mongosh` crypt library | `/usr/share/licenses/mongodb-mongosh/LICENSE-crypt-library` | MongoDB Customer Agreement |
+
+What the `mongot` agreement says:
+
+- Section 1 grants use "subject to You having purchased a MongoDB Atlas subscription", and "you may only install and use the Software for testing and development purposes and not for production use cases".
+- Section 2(v) forbids to "publicly disseminate performance information about or analysis of the Software, including benchmarking or other test results".
+- Section 7 has the user consent to usage data collection.
+
+**Decision: not used.** Local testing is allowed only with a purchased Atlas subscription, which this project does not have. The benchmark rule also conflicts with the public PostgreSQL and MongoDB comparison planned in ADR-021 for H6 and H9. H2 task T14 stays blocked until Jaian decides.
+
 ## To Confirm Before Publishing
 
 - **LOINC:** loinc.org refuses automated access (HTTP 403), so the current license text and the external copyright field of the 26 laboratory codes were not read at the source. A person must check both.
