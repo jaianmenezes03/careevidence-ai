@@ -1,4 +1,4 @@
-"""Async worker skeleton for Celery/outbox execution (wired in Phase H5)."""
+"""Async worker skeleton for outbox dispatch and Temporal execution (ADR-027)."""
 
 from careevidence.workers.skeleton import WorkerHeartbeat, build_worker_heartbeat
 
