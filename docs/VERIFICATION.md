@@ -77,6 +77,13 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 
 **Review of the full phase diff (`ac64d4a..HEAD`), including security.** Fixed: a record nested about 1,200 levels deep escaped as an unhandled error (HTTP 500 once an API route uses the reader); it is now a sanitized upstream error, with a test that failed before the fix. No secrets matched the credential patterns. The review was done by the same author as the code, not by an independent reviewer. Accepted for now: `ingestion` and `adapters.fhir` import each other's modules. Other open risks are listed in `docs/security/threat-model.md`.
 
+### ADR Integration (2026-12-28, Windows host, docs only)
+
+| Command | Result | Exact Summary |
+|---|---|---|
+| `uv run poe check` | PASS (exit 0) | 365 passed; coverage **97.16%**, at the commit that adds ADR-021 to ADR-023 |
+| `uv run poe data-validate` | PASS (exit 0) | 31 files, 318 resource versions, 24 cases, 0 issues; only the manifest hash of `synthea/README.md` changed, corpus SHA-256 unchanged |
+
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
 **PASS** means that everything the requirement asks for was measured, in the scope written next to it. **PENDING** means that something is missing, even when a part already passed.

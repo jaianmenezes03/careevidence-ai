@@ -1,7 +1,7 @@
 # CareEvidence AI — State
 
 - **Current Phase:** H1 — Synthetic data and healthcare interoperability (**Completed locally**, 2026-12-28 UTC-3)
-- **Next Phase:** H2 — not started; needs a plan approved by the owner
+- **Next Phase:** H2 — not started; plan proposed in `docs/plans/H2-plan.md`, waiting for review
 - **Repository:** independent, no remote; H1 is on local `main` (fast-forward to `330d256`); work branch `docs/h2-plan`; pushing requires owner authorization
 - **Proof:** `docs/VERIFICATION.md` (commands, H1 task evidence, REQ-01..REQ-18 matrix)
 
@@ -36,7 +36,7 @@
 ## Open Items
 - **CI:** neither workflow has ever run. It needs a remote and a push.
 - **Before any push:** a person confirms the LOINC, UCUM and HL7 terms, and decides whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`). The PR needs the `gate-change` label.
-- **Before FHIR data reaches an API route:** decide the empty patient assignment rule of the H0 case API (`docs/security/threat-model.md`, open risks).
+- **Before FHIR data reaches an API route:** close the empty patient assignment rule of the H0 case API (H2 plan, T1).
 - **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
 
 ## Environment
@@ -45,4 +45,4 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-- Wait for the owner: review H1, decide on the push, and approve a plan for H2.
+- Review the H2 plan and its decisions D1 to D5, then start with T1. The push still depends on the owner.
