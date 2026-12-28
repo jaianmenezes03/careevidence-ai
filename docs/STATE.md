@@ -45,7 +45,7 @@
 
 ## Next Action
 T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what comes next, one pull request each, merged only with every check green:
-1. T4 pull request, then `docs/readme-notice-footer`: move the README license section to the end as a short footer named "License", keep the LOINC notice word for word in one quote, keep the notice test green, remove nothing from `NOTICE.md`.
+1. Done: T4 (pull request 7) and the short README license footer. The LOINC notice must stay word for word in the README, because its license asks for it on the download page.
 2. **Temporal is the durable execution engine (decided by the owner).** The authority is his specification, `../careevidence-ai-handoffs/temporal-durable-execution.pt-BR.md`. Commit it as `docs/architecture/temporal-durable-execution.pt-BR.md` and write ADR-027 in English. It supersedes the Celery line in spec section 2 (line 202), which gets a note.
    - Self-hosted only, no paid service, never introduce Celery. LangGraph runs through `temporalio-langgraph`; FastAPI is the control plane; PostgreSQL is the official source.
    - Confirm at the source: `InMemorySaver` with interrupts, no LangGraph Stores, `custom` streaming only and repeated per attempt, tracing bridge to Langfuse and OTel, self-hosted Worker Versioning and Priority and Fairness in the pinned version.

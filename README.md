@@ -68,11 +68,11 @@ uv run poe api
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
 - `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-025).
 - `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and rights review.
-- `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7 and Synthea.
+- `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7, Synthea and the Bitstream Vera font.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.
 
-## License and Third-Party Content
+## License
 
-The project is under the MIT license (`LICENSE`), which does not cover third-party content. See `NOTICE.md`.
+The code is under the MIT license (`LICENSE`). Third-party content has its own terms, listed in `NOTICE.md`.
 
 > This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
