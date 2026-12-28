@@ -36,7 +36,7 @@
 ## Open Items
 - **LOINC:** a person with access to loinc.org compares the notice with the current license and checks the third-party field of the 26 codes (`docs/data/sources-and-rights.md`).
 - **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
-- **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
+- **Not verified here:** PostgreSQL, Redis and OpenSearch in Compose.
 - **H2 T14 (MongoDB) is blocked by license:** the image's `mongot` requires a purchased Atlas subscription and forbids publishing benchmarks (`docs/data/sources-and-rights.md`). Jaian decides: Community server only, without search, or drop it.
 
 ## Environment
@@ -45,4 +45,4 @@
 
 ## Next Action
 - H2 T1 (access rule), T3 (document contracts) and T9 (chunking) are done and on `main`.
-- Next are the pull requests of T2 (Docling, OCR and Garage measurements, ADR-025) and T5 (object store), then T4, T6 and T7.
+- T2 (measurements, ADR-025) and T5 (object store on filesystem and Garage) are done. Next are T4 (document renderer), T6 (schema and RLS) and T7 (intake checks).

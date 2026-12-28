@@ -26,6 +26,7 @@
 | `uv run poe data-validate` | Validate files, rights, FHIR schema, labels and leakage | Any change under `data/` |
 | `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
 | `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
+| `uv run poe objects-up`, `test-objects`, `objects-down` | Object store contract against real Garage (Docker) | Object store adapter or Garage config changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 
 Future-phase commands (`test-e2e`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.

@@ -55,15 +55,25 @@ services:
       retries: 15
 
   object-store:
-    image: dxflrs/garage:v1.0.1
-    profiles: ["demo-lite", "demo-full"]
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    profiles: ["demo-lite", "demo-full", "objects"]
+    mem_limit: 512m
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      # Local development values only; every other profile must set its own.
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-00000000000000000000000000000000000000000000000000000000000000de}
+      GARAGE_DEFAULT_ACCESS_KEY: ${CAREEVIDENCE_OBJECT_STORE_ACCESS_KEY:-GK0000000000000000000000de}
+      GARAGE_DEFAULT_SECRET_KEY: ${CAREEVIDENCE_OBJECT_STORE_SECRET_KEY:-00000000000000000000000000000000000000000000000000000000000000de}
+      GARAGE_DEFAULT_BUCKET: ${CAREEVIDENCE_OBJECT_STORE_BUCKET:-careevidence-synthetic}
     ports:
       - "127.0.0.1:${OBJECT_STORE_PORT:-3900}:3900"
     volumes:
+      - ./deploy/garage/garage.toml:/etc/garage.toml:ro
       - object_store_data:/var/lib/garage
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3903/health || exit 1"]
-      interval: 10s
+      # The image has no shell or wget, only the garage binary.
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
       timeout: 5s
       retries: 10
 

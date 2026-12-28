@@ -211,7 +211,10 @@ synthea-verify = "python scripts/synthea/regenerate.py"
 fhir-up = "docker compose --profile fhir up -d hapi-fhir"
 fhir-import = "careevidence import-fhir"
 fhir-down = "docker compose --profile fhir down"
-test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/integration -m integration" }], help = "Real HAPI suite; run fhir-up first. Fails when the server is unreachable" }
+objects-up = "docker compose --profile objects up -d --wait object-store"
+objects-down = "docker compose --profile objects down"
+test-objects = "pytest tests/integration/test_object_store.py -m integration"
+test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/integration/test_fhir_hapi.py -m integration" }], help = "Real HAPI suite; run fhir-up first. Fails when the server is unreachable" }
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 
