@@ -13,6 +13,7 @@ from careevidence.adapters.memory import (
     SystemClock,
 )
 from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
+from careevidence.api.openapi import CareEvidenceAPI
 from careevidence.api.routes.cases import router as cases_router
 from careevidence.api.routes.health import router as health_router
 from careevidence.application.cases import (
@@ -33,7 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         json_logs=resolved_settings.log_json,
     )
 
-    app = FastAPI(
+    app = CareEvidenceAPI(
         title="CareEvidence AI",
         version=__version__,
         description=(

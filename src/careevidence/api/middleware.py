@@ -8,6 +8,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
+from careevidence.api.problems import PROBLEM_MEDIA_TYPE, ProblemDetails
 from careevidence.domain.errors import (
     AuthorizationError,
     CareEvidenceError,
@@ -41,14 +42,14 @@ def _problem_response(
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
-        media_type="application/problem+json",
-        content={
-            "type": f"https://careevidence.local/problems/{error_type}",
-            "title": title,
-            "status": status_code,
-            "detail": detail,
-            "trace_id": get_correlation_id(),
-        },
+        media_type=PROBLEM_MEDIA_TYPE,
+        content=ProblemDetails(
+            type=f"https://careevidence.local/problems/{error_type}",
+            title=title,
+            status=status_code,
+            detail=detail,
+            trace_id=get_correlation_id(),
+        ).model_dump(),
     )
 
 

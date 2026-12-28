@@ -47,9 +47,8 @@
 T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what comes next, one pull request each, merged only with every check green:
 1. Done: T4 (pull request 7) and the short README license footer. The LOINC notice must stay word for word in the README, because its license asks for it on the download page.
 2. **Temporal is the durable execution engine (decided by the owner).** Done: his specification in `docs/architecture/temporal-durable-execution.pt-BR.md` and ADR-027, with the facts checked at the source. Self-hosted only, never introduce Celery.
-   - Next: revise the H2 plan (local Temporal, minimal workflow, restart test, `DocumentIngestionWorkflow`) and ROADMAP H5, H6, H8 and H9. **The owner reviews the revised plan before any code.**
-3. OpenAPI: declare the problem+json answers 401, 404, 409 and domain 422 on the `/v1` routes and the development security scheme, with a schema test. Same pull request: note in STATE and ROADMAP that the frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026).
-4. `docs/evalops-h6-addendum`: commit `../careevidence-ai-handoffs/evalops-ragas-h6-addendum.pt-BR.md` to `docs/architecture/`, cite it in ROADMAP H6 as authoritative and note it here. No new dependency; its ADR waits for H6.
-5. Then T6 (schema and RLS), T7 (intake checks) and the rest of the H2 plan.
+   - The revised H2 plan is approved. Order: T17, T18, T6, T7, T8, T19, T10, T20, T11 to T16. T17 pulls images, so it respects the quiet hours: on 2026-12-28 no heavy Docker work after 21:20, and containers down by 21:50.
+3. Done: OpenAPI declares the problem+json answers and the development identity on the `/v1` routes. The frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026). Case status, update time, pagination and `GET /v1/runs/{id}` wait for their phases (`docs/frontend/api-gaps.md`).
+4. Done: the owner's H6 addendum is in `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md`. It is authoritative for H6. Its ADR, which complements ADR-012, is written when H6 starts. Do not add Ragas, DeepEval or Promptfoo before that.
 
 ADR-026 and `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.

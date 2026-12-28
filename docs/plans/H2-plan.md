@@ -1,6 +1,7 @@
 # Phase H2 Execution Plan: Document Intelligence & Evidence Lineage
 
 **Status:** Approved on 2026-12-28 by the orchestrator, under autonomy delegated by the owner, with D3 revised to bring RLS into H2. Progress is tracked in `docs/STATE.md`.
+**Revision (approved on 2026-12-28 by the orchestrator):** adds Temporal (ADR-027) as T17 to T20 and changes T10, T13 and T16. T1 to T5 and T9 are done and unchanged.
 **Spec Reference:** `careevidence-ai-spec.md` Sections 5.3, 6.2, 6.3, 10.2, 16 (H2); ADR-004, ADR-010, ADR-013, ADR-020, ADR-021, ADR-024
 **Base:** local `main` at `812d91e` plus the ADR and plan commits on `docs/h2-plan`
 
@@ -10,7 +11,7 @@ Turn the H1 synthetic records into PDFs, forms, tables and scans, store the orig
 
 ## Operating Constraints
 
-- Work only inside this repository. No remote, no push, no history rewrite, no paid API, no cloud.
+- Work only inside this repository. One branch and one pull request per task, merged only with every check green. No history rewrite, no paid API, no cloud, no Temporal Cloud.
 - Synthetic data only. The H0 and H1 fixture checksums must not change.
 - `uv run poe check` stays free of Docker, network, model files and MongoDB.
 - Heavy work respects the quiet hours in `docs/STATE.md`; confirm the window for each new day.
@@ -98,10 +99,30 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Work:** implement the ADR-004 rules: structural parents, children of 250 to 500 tokens, whole sentences and table rows, repeated table headers, bounded merging of small sections, SHA-256 identity and `splitter_version`. Record the tokenizer used.
 - **Proof:** property tests show that every child quote matches its source exactly and that no identifier, value and unit are separated; two runs give the same IDs; only a new source or `splitter_version` changes them.
 
+### T17. Local Temporal on PostgreSQL [DOWNLOAD]
+- **Files:** `compose.yaml`, `deploy/temporal/`, `pyproject.toml`, `uv.lock`, `src/careevidence/adapters/config.py`, `docs/data/sources-and-rights.md`, `docs/adr/ADR-027.md`
+- **Work:** a `temporal` Compose profile with its own PostgreSQL service, databases and credentials; a one-off `admin-tools` job that creates the schemas; the server and the UI, all pinned by digest, on localhost, with memory limits and the version check off. Add `temporalio` at the pinned version. Import-linter forbids it in `domain` and `application`. Resolve `temporalio-langgraph` with it in a throwaway environment, without adding it.
+- **Proof:** a clean start creates the schemas and a second start changes nothing; the application role cannot connect to the Temporal databases, and the reverse; no port is open outside localhost; measured image size, memory and start time in ADR-027.
+
+### T18. Minimal workflow and recovery
+- **Files:** `src/careevidence/workflows/`, `src/careevidence/workers/`, `tests/unit/test_workflow_replay.py`, `tests/integration/test_temporal_recovery.py`, `.github/workflows/integration.yml`
+- **Work:** a worker process and one small workflow with an activity that fails and retries, a timer and a signal. It is a test of the platform, not a business feature. Add `poe temporal-up`, `test-temporal`, `temporal-down`.
+- **Proof:** on the real server, the activity retries and the workflow ends; the worker is killed in the middle and a new one finishes without repeating the completed step; the server and its PostgreSQL restart while the workflow waits, and it continues; a signal sent twice counts once. A saved history replays in `poe check`, and a changed step order makes that test fail. Time-skipping covers a 72-hour wait.
+
+### T19. Outbox dispatcher and reconciler
+- **Files:** `src/careevidence/application/dispatch.py`, `src/careevidence/adapters/temporal/`, `src/careevidence/workers/`, `tests/contract/workflow_starter_contract.py`, `tests/integration/test_outbox_dispatch.py`
+- **Work:** read committed outbox events, start the workflow, and mark the event only after Temporal accepts it. The workflow ID is deterministic, derived from tenant, document version and event ID. It is started with a reuse policy that rejects duplicates and a conflict policy that returns the workflow already running. The ID, search attributes and memo hold opaque IDs only, never patient data. A reconciler finds runs without a workflow and closed workflows without a final state.
+- **Proof:** a crash before and after the start leaves exactly one workflow; two dispatchers together do the same; a Temporal outage leaves the event pending and loses nothing; a rolled-back transaction starts nothing; dispatching the same event again, while the workflow runs and after it closes, creates no second one; the ID, search attributes and memo of a real run contain no patient ID or name; a second active ingestion of the same document version is refused by PostgreSQL.
+
 ### T10. Staged ingestion, versions and tombstones
 - **Files:** `src/careevidence/application/ingestion.py`, `src/careevidence/cli/main.py`, `tests/unit/test_ingestion_pipeline.py`, `tests/integration/test_ingestion.py`
-- **Work:** object, parse, blocks, chunks, state and event, each step restartable. A new revision supersedes the old one, which stays readable by `as_of`. Duplicates are detected inside a tenant only. Below 80% text coverage the document stays `INCOMPLETE`. An empty or sharply smaller source listing aborts before any tombstone. Command: `careevidence ingest-documents`.
+- **Work:** the steps themselves, as plain application functions with no Temporal import, so T20 can call them as activities. Object, parse, blocks, chunks, state and event, each step restartable. A new revision supersedes the old one, which stays readable by `as_of`. Duplicates are detected inside a tenant only. Below 80% text coverage the document stays `INCOMPLETE`. An empty or sharply smaller source listing aborts before any tombstone. Command: `careevidence ingest-documents`.
 - **Proof:** a repeated run creates zero rows, objects or events; a crash injected after each step recovers to the same final state; an amended version, a tombstone and the deletion fuse behave as described; the same file in two tenants reveals nothing across them.
+
+### T20. DocumentIngestionWorkflow
+- **Files:** `src/careevidence/workflows/document_ingestion.py`, `src/careevidence/workers/activities/`, `tests/integration/test_ingestion_workflow.py`, `tests/security/test_workflow_history.py`
+- **Work:** run the T10 steps as activities over the object store (T5) and the parser (T8), on the queues `case-orchestration` and `document-processing`. Each activity has a timeout, a maximum number of attempts, a heartbeat when it is long, and a list of errors that must not be retried. Embedding and indexing join in H3.
+- **Proof:** the worker is killed during parsing, and again after a write but before its confirmation: the document ends in the same state as an undisturbed run, with no duplicated row, object, event or audit record, and finished steps do not run again. A hostile file goes to quarantine without retries. Cancelling stops the parser container and keeps the audit. Every activity refuses the wrong tenant or patient. A scan of the exported history finds no document text, patient name or secret.
 
 ### T11. Evidence and source reads
 - **Files:** `src/careevidence/evidence/{locator,verification}.py`, `application/evidence.py`, `api/routes/{evidence,documents}.py`, `tests/contract/test_api_evidence.py`, `tests/security/test_evidence_scope.py`
@@ -115,7 +136,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 
 ### T13. Projection contract and consumer
 - **Files:** `domain/ports.py`, `src/careevidence/application/projections.py`, `src/careevidence/adapters/projections/{memory,postgres}.py`, `tests/contract/projection_contract.py`, `tests/security/test_projection_scope.py`
-- **Work:** a projection port for FHIR snapshots, document records and chunks. A PostgreSQL JSONB adapter is the baseline. A one-shot command reads the outbox, applies events, reports lag, reconciles and rebuilds. Celery dispatch stays in H5.
+- **Work:** a projection port for FHIR snapshots, document records and chunks. A PostgreSQL JSONB adapter is the baseline. A one-shot command reads the outbox, applies events, reports lag, reconciles and rebuilds. It shares the outbox reader of T19 and stays a plain command: a projection does not need a workflow.
 - **Proof:** duplicate, shuffled and late events give the same final state; a late event cannot revive a tombstone; a full rebuild equals the incremental result; scope filters are mandatory arguments. The consumer sets the RLS scope of each event before touching patient tables and never uses a bypass role.
 
 ### T14. Optional MongoDB adapter [DOWNLOAD] (D4)
@@ -132,18 +153,23 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 
 ### T16. Close the phase
 - **Files:** `docs/{STATE,VERIFICATION,ROADMAP,LESSONS}.md`, `docs/adr/ADR-004.md`, `docs/security/threat-model.md`, `docs/data/`, `.github/workflows/integration.yml`, `README.md`
-- **Work:** review the full diff, including security; record observed outputs; mark ADR-004 accepted only for what H2 proved. CI jobs are written but reported as unverified until a push is authorized.
+- **Work:** review the full diff, including security; record observed outputs; mark ADR-004 accepted only for what H2 proved, and list in ADR-027 what is still unproven.
 - **Proof:** all final commands at exit 0 in the same session, plus a clean clone.
 
 ## Order
 
-T1 is first and blocks every document route. T2 and T3 follow. Then T4, T5 and T6 can proceed in parallel. T7 depends on T4; T8 on T2, T4 and T7; T9 on T3; T10 on T5 to T9; T11 on T10; T12 on T8. T13 depends on T6 and T10, and T14 on T13. T15 is independent after T12. T16 is last.
+T1 is first and blocks every document route. T2 and T3 follow. Then T4, T5 and T6 can proceed in parallel. T7 depends on T4; T8 on T2, T4 and T7; T9 on T3; T10 on T5 to T9; T11 on T10; T12 on T8. T13 depends on T6, T10 and T19, and T14 on T13.
 
-If T14 is blocked, T1 to T13 can still be completed and reported, but the ADR-021 part of H2 stays pending and the phase is not called complete.
+Temporal: T17 comes next, because it depends on nothing and shows early whether the server fits this PC. T18 follows. T19 depends on T6 and T18; T20 on T8, T10 and T19. The order from here is T17, T18, T6, T7, T8, T19, T10, T20, T11, T12, T13, T14, T15, T16.
+
+T15 is independent after T12. T16 is last.
+
+If T17 shows that the server does not fit this PC, stop and take the numbers to the owner before T18.
 
 ## ADR Scope in H2
 
 - **ADR-021:** document adapters, FHIR projections, outbox contract, consumer foundation and `mongo` profile (T6, T13, T14).
+- **ADR-027:** local server, recovery proof, outbox dispatch and document ingestion (T17 to T20). LangGraph, human review, payload encryption and `CaseProcessingWorkflow` start in H5. `EvidenceReassessmentWorkflow` starts in H5 too, because it needs evidence results to invalidate.
 - **ADR-007, ADR-022, ADR-023:** no H2 deliverable; they start in H5. H2 only avoids blocking them: evidence IDs come from the server, denials are the default, and consumers are idempotent.
 - **ADR-004, moved out of H2:** embedding cache, index aliases and smoke queries go to H3; the per-run citation allowlist goes to H5. Contextual retrieval goes to H7, because it needs a language model.
 
@@ -155,9 +181,11 @@ If T14 is blocked, T1 to T13 can still be completed and reported, but the ADR-02
 - [ ] Extraction report with clean and scan slices from a real run; VLM measured or explicitly not run (T12, T15).
 - [ ] PostgreSQL itself denies other tenants and patients on every new patient table (T6).
 - [ ] Repeated ingestion is idempotent; earlier versions and tombstones verified (T10).
+- [ ] Ingestion continues after the worker dies and after the Temporal server restarts, with no duplicated effect (T18, T20).
+- [ ] No document text, patient name or secret in the workflow history (T20).
 - [ ] Projections converge under duplicate and out-of-order events, and the default stack runs without MongoDB (T13, T14).
 
-Final commands: `uv sync --locked`, `uv run poe check`, `uv run poe migrate-check`, `uv run poe data-generate`, `uv run poe data-validate`, `uv run poe test-integration`, `uv run poe test-documents`.
+Final commands: `uv sync --locked`, `uv run poe check`, `uv run poe migrate-check`, `uv run poe data-generate`, `uv run poe data-validate`, `uv run poe test-integration`, `uv run poe test-documents`, `uv run poe test-temporal`.
 
 ## Decisions
 
@@ -171,6 +199,9 @@ Settled on 2026-12-28 by the orchestrator, under delegated autonomy. Costs, paid
 
 ## Risks
 
+- Temporal adds a server, a UI and a second PostgreSQL to a Docker VM with 15 GB. T17 measures them, and each profile starts alone.
+- Workflow code must stay deterministic. The replay test in the gate catches a change that would break running workflows.
+- H2 grows by four tasks, so its end moves later.
 - Docling may be slow or heavy on CPU; T2 measures it before anything depends on it.
 - PDF and image bytes may differ between platforms; T4 checks both and falls back to hashing decoded content, stated openly.
 - Rendered documents are cleaner than real ones, and 12 patients are a small sample, so scores support engineering claims only.
