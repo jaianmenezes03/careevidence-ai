@@ -48,7 +48,7 @@ T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what c
 1. Done: T4 (pull request 7) and the short README license footer. The LOINC notice must stay word for word in the README, because its license asks for it on the download page.
 2. **Temporal is the durable execution engine (decided by the owner).** Done: his specification in `docs/architecture/temporal-durable-execution.pt-BR.md` and ADR-027, with the facts checked at the source. Self-hosted only, never introduce Celery.
    - The revised H2 plan (T17 to T20) and ROADMAP are in a pull request on `docs/h2-plan-temporal`. **No Temporal code before the owner approves it.**
-3. OpenAPI: declare the problem+json answers 401, 404, 409 and domain 422 on the `/v1` routes and the development security scheme, with a schema test. Same pull request: note in STATE and ROADMAP that the frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026).
+3. Done: OpenAPI declares the problem+json answers and the development identity on the `/v1` routes. The frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026). Case status, update time, pagination and `GET /v1/runs/{id}` wait for their phases (`docs/frontend/api-gaps.md`).
 4. `docs/evalops-h6-addendum`: commit `../careevidence-ai-handoffs/evalops-ragas-h6-addendum.pt-BR.md` to `docs/architecture/`, cite it in ROADMAP H6 as authoritative and note it here. No new dependency; its ADR waits for H6.
 5. Then T6 (schema and RLS), T7 (intake checks) and the rest of the H2 plan.
 
