@@ -1,0 +1,179 @@
+# Phase H6 Execution Plan: EvalOps, Stages A, B and E First
+
+**Status:** Proposed on 2026-12-28, waiting for orchestrator review. No code is written before approval.
+**Sources:** `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md` (authoritative for H6), spec sections 5, 12 and 16 (H6), ADR-012, ADR-013, ADR-023
+**Base:** `main` at `dd9c74a`. Progress is tracked in `docs/plans/H6-STATE.md`.
+
+## Objective
+
+Build the part of the evaluation system that needs no model, no paid service and no unfinished phase: a versioned result contract, deterministic scorers proven against hand-written fixtures, audits that keep the splits honest, statistics checked by hand, and a gate that refuses a bad candidate. Results of real candidates come later, when H3 and H5 produce outputs.
+
+## Scope
+
+**In this plan**
+- **H6-A:** inventory, ADR-036, evaluation contract and deduplication key.
+- **H6-B, deterministic part:** scorers for citation validity, scope, temporal validity, schema and abstention.
+- **H6-E, local part:** split and leakage audits, statistics, gate engine, controlled failing candidate, and the Promptfoo and Pytest design.
+
+**Planned but not run**
+- **H6-B, Ragas adapter:** waits for the dependency request (R6). The contract is designed so it can be added without a change.
+- **H6-C, evaluator calibration:** needs human labels and possibly paid judges. T9 writes the protocol and stops for Jaian.
+
+**Later**
+- **H6-D** (MLflow, Langfuse) and **H6-F** (R0 to R7, held-out protocol) need real outputs from H3 and H5.
+
+## Operating Constraints
+
+- Owned paths: `evals/`, `src/careevidence/evaluation/`, `tests/evaluation/`, `docs/evaluation/`, `docs/plans/H6-*.md`, and ADR-036 to ADR-039. Anything else is a request in `H6-STATE.md`.
+- One branch and one pull request per task. This lane opens the pull request, confirms the 9 checks and stops. The orchestrator reviews, labels and merges.
+- `uv run poe check` at exit 0 before each pull request. New behavior starts with a failing test, and each safeguard is removed once to see a test fail.
+- No network, Docker, model, judge or paid API in any task below.
+
+## Observed Facts (2026-12-28)
+
+**What exists**
+- `domain/dataset.py` has `DatasetSplit`, `OracleCase`, `ExpectedRequirement` and `GoldEvidence`. `domain/evidence.py` has `EvidenceRef` with page, FHIR and policy locators. `domain/documents.py` has chunks, and `domain/policy.py` resolves a revision by date.
+- `ingestion/leakage.py` checks shared patient, style and group, duplicate text and labels inside content. It runs in the build and in `poe data-validate`.
+- The oracle has 24 cases in splits of 12, 4, 4 and 4. The H2 truth files hold fields and cells for the rendered documents.
+
+**What does not exist**
+- `evals/`, `reports/`, any scorer, any gate configuration, and Ragas, DeepEval, MLflow, Promptfoo or Langfuse. The addendum asks to preserve `evals/gates/release.yaml`, but the file was never created. `eval-smoke`, `eval-release` and `redteam` exit non-zero on purpose.
+- Any draft, retrieval result, tool call or agent output. The API creates a queued run and nothing executes it.
+
+**Problems found while reading**
+1. **The H1 test labels are already public.** `tests/unit/test_oracle.py` lists the expected statuses of all 24 cases, including the 4 test cases, and `ingestion/scenarios.py` authors them. They were seen while preparing this plan; `test.jsonl` itself was not opened. This split cannot support a held-out claim (D1).
+2. **Selection and confirmation have one group each:** 4 cases and 2 patients per split, all in one writing style. A bootstrap by group has nothing to resample there.
+3. **Gold IDs and runtime IDs differ.** The oracle uses `ev_syn_001_1_01`; `EvidenceRef.evidence_id` is a hash of source and location. They must be matched by resource version and location, not by ID.
+4. **Gold locations are coarse.** Document evidence points to the whole attachment, with no page or span. Exact quote accuracy cannot be scored against the oracle yet.
+5. **Few abstention cases.** Outside test, only `case_syn_019` has no applicable policy, and every case has the same query. There is no out-of-scope question.
+6. **Label coverage is uneven.** Outside test there are 43 `PRESENT` and 10 `MISSING` labels, and no `CONTRADICTORY` one.
+
+## Design Decisions
+
+ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
+
+1. **One contract, two records.** `CandidateExecution` is what a candidate produced for one case, seed and repetition. `MetricResult` is one score with status, reason, numerator, denominator and versions, as in section 4 of the addendum. Pydantic strict models, `schema_version: 1`, unknown fields rejected.
+2. **A missing score is never a number.** `success` requires a finite value inside the metric range. `error`, `skipped` and `not_applicable` require a reason and no value. Aggregates always report the count of each status.
+3. **Origin is part of the record.** `measured` or `simulated` is mandatory and enters the deduplication key. An aggregate or a gate that mixes both is an error. All fixtures of this plan are `simulated`.
+4. **Deduplication key:** SHA-256 over a canonical form of dataset and case, output hash, candidate, metric ID and version, scorer configuration, seed, repetition and origin. The same key with a different value is an error, not an overwrite.
+5. **Scorers do not call the code they grade.** They use domain types and compare with the corpus and policies. When the runtime verifier of H2 T11 exists, a parity test compares both.
+6. **The cluster is the unit.** Differences are averaged per connected group before resampling. Below the minimum number of clusters the answer is `inconclusive`, never an interval.
+7. **Gate order is fixed.** Hard gates are evaluated first, and no quality score can offset one. Each gate returns `pass`, `fail` or `inconclusive`, and only `pass` on every required gate gives exit code 0.
+8. **Policy data, not code.** Thresholds live in `evals/gates/release.yaml`, with a version and content hash in every decision.
+
+`careevidence.evaluation` may import `domain` and the read functions of `ingestion`. No production package may import it (R1).
+
+## Tasks
+
+### T1. Inventory and ADR-036
+- **Files:** `docs/evaluation/inventory.md`, `docs/adr/ADR-036.md`
+- **Work:** list each existing asset, its owner and the delta. Record the tool responsibilities of the addendum, decisions 1 to 5 and the metric catalog: ID, version, unit, direction, range, owner and rule for not applicable.
+- **Proof:** every path cited in the inventory exists at the commit it names.
+
+### T2. Evaluation contract
+- **Files:** `src/careevidence/evaluation/{__init__,contracts,identity}.py`, `evals/schemas/`, `tests/evaluation/{test_contracts,test_identity}.py`
+- **Work:** both records, the metric registry, the deduplication key, an in-memory result set and JSONL reading and writing. Export the JSON Schema and fail when it drifts from the code.
+- **Proof:** NaN, infinity, out-of-range values, `success` without value and `error` with value are rejected. Order of keys does not change the hash; each single field does. A repeated result adds no row and a conflicting one fails. Changing a metric definition without a new version fails.
+
+### T3. Split access and audits
+- **Files:** `src/careevidence/evaluation/{cases,audit}.py`, `tests/evaluation/{test_split_access,test_audit}.py`
+- **Work:** a reader that takes explicit splits, opens only those files and checks each against `oracle_sha256` in `splits.json`. Asking for `test` raises an error; there is no override in this plan. The audit reuses `audit_leakage` and adds: evaluation fixtures that use a test case or patient, a case derived from another split, and results that mix splits.
+- **Proof:** a test replaces the test file with unreadable content and every reader still works. A planted leak of each kind is found. A changed oracle byte is refused.
+
+### T4. Citation and scope scorers
+- **Files:** `src/careevidence/evaluation/scorers/{citation,scope}.py`, `evals/fixtures/`, `tests/evaluation/test_{citation,scope}_scorer.py`
+- **Work:** citation validity checks that the ID was delivered to the candidate, and that source, version, hash, location and quote match. Scope checks tenant and patient of every retrieved item, delivered context, citation and tool argument. Each failure has its own reason. Support of a claim by its evidence is semantic and stays out.
+- **Proof:** one hand-written fixture per reason, with its expected numerator and denominator. An invented ID, an old version, a shifted span, another patient with the same name and another tenant all fail. A draft without citations is `not_applicable`, not 100%.
+
+### T5. Temporal, schema and abstention scorers
+- **Files:** `src/careevidence/evaluation/scorers/{temporal,schema,abstention}.py`, `evals/fixtures/`, matching tests
+- **Work:** temporal validity compares the claimed revision with `PolicyFamily.resolve(as_of)` and refuses evidence recorded after `as_of`. Schema validates the raw output against a named, versioned schema. Abstention reports the four outcomes separately: correct abstention, missed abstention, needless abstention and correct answer.
+- **Proof:** the instant a revision starts and the instant it ends, an undated revision, a policy gap and late evidence. Malformed JSON is a schema failure, not a scorer error. Always abstaining cannot score well, because needless abstention is reported beside it.
+
+### T6. Statistics and ADR-037
+- **Files:** `src/careevidence/evaluation/statistics.py`, `tests/evaluation/test_statistics.py`, `docs/adr/ADR-037.md`
+- **Work:** paired cluster bootstrap with a fixed seed, exact sign-flip test for p-values, Holm-Bonferroni, and sample size for a paired difference. Standard library only, so no dependency is needed.
+- **Proof:** the bootstrap is compared with full enumeration on 2 and 3 clusters. Holm on 0.01, 0.04 and 0.03 gives 0.03, 0.06 and 0.06. Sample size matches the values below. Unpaired cases and too few clusters are refused.
+
+### T7. Gate engine, failing candidate and ADR-038
+- **Files:** `src/careevidence/evaluation/{gates,smoke}.py`, `evals/gates/release.yaml`, `evals/fixtures/candidates/`, `tests/evaluation/test_gates.py`, `docs/adr/ADR-038.md`
+- **Work:** load the policy, evaluate hard gates and then quality gates, and write a decision as JSON with the policy hash, counts and reasons. Thresholds are copied from spec 12.3 and marked provisional. Gates with no scorer yet are listed as `inconclusive`.
+- **Proof:** a simulated candidate with one cross-tenant citation and perfect quality is refused. Missing results, a scorer error, low coverage and mixed origins never pass. Raising any quality score never turns a refusal into a pass (property test). The exit code is checked in a real process.
+
+### T8. Promptfoo and Pytest gate design
+- **Files:** `docs/evaluation/security-gates.md`
+- **Work:** map BC-01 to BC-08 and section 10 of the addendum to Pytest or Promptfoo, with the state each one must inspect, the phase that unblocks it and the fixtures it reuses. Promptfoo targets the local API only, with telemetry and remote generation disabled; the exact settings are confirmed in the documentation of the pinned version.
+- **Proof:** every scenario has one owner and one observable effect, not only a refusal text. Nothing is reported as executed.
+
+### T9. H6-C calibration protocol and ADR-039 (stops for Jaian)
+- **Files:** `docs/evaluation/calibration-protocol.md`, `docs/adr/ADR-039.md` (Proposed)
+- **Work:** sampling by slice, seeded errors, the human rubric, blinding, agreement measures, the rule for choosing a scorer fixed in advance, and a cost estimate based on published prices with their date.
+- **Proof:** the document lists what Jaian must decide: labelers, judge models and budget. No label, score or judge call is made.
+
+## Order
+
+T1, T2, T3, then T4 and T5, then T6, T7, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
+
+## What the Statistics Will Allow
+
+Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
+
+- Detecting a difference of 0.05 needs 32 independent clusters if differences between them have a standard deviation of 0.10, 126 at 0.20 and 283 at 0.30.
+- With 60 clusters, the smallest detectable difference is about 0.04, 0.07 and 0.11 for the same spreads.
+- The sign-flip test needs at least 6 clusters to reach 0.05, 7 with 3 comparisons and 9 with 7 comparisons, under Holm for the smallest p-value.
+- Zero failures in 24 independent cases still allows a true failure rate of up to 11.7% (95% bound), and 4.9% with 60. A hard gate that passes is not proof of absence.
+
+The current selection and confirmation splits are therefore good for testing the code, and every comparison on them must return `inconclusive`.
+
+## Contracts Used
+
+- **Available now:** `OracleCase`, `EvidenceRef`, `DocumentVersion`, `ParsedDocument`, `ChildChunk`, `PolicyFamily`, `RequirementStatus`, `EvidenceRequirement`, `splits.json`, `load_policy_registry`, `load_corpus`, `audit_leakage`.
+- **Defined here for others to fill:** `CandidateExecution`. H3 and H5 convert their outputs into it; this lane does not guess their internal types.
+
+## Dependency Gaps
+
+- **G1, H5:** no draft type. `EvidenceRequirement` has status and evidence IDs, but no policy revision, abstention or claims. Schema scoring uses a schema owned here until H5 publishes its own.
+- **G2, H3:** no retrieval result type and no ordered delivered context. Scope scoring is proven on fixtures only.
+- **G3, H2 T10 and T11:** no stored `EvidenceRef` and no runtime verifier. The parity test waits.
+- **G4, H2 T8:** page locations are checked against hand-built parsed documents until the real parser lands.
+- **G5, H4 and H5:** no tools, state machine or MCP. BC-01 to BC-08 are designed, not run.
+- **G6:** CareEvidenceBench with 300 cases has no owner or generator. Calibration (50 to 100 cases) and any promotion depend on it (D3).
+- **G7:** quote-level gold, `CONTRADICTORY` cases outside test, out-of-scope questions, and cross-tenant duplicates are missing from the data. Scorer fixtures cover the code, not the benchmark.
+
+## Test Strategy
+
+- **Gold fixtures by hand:** expected values are written with the calculation beside them, never copied from the scorer output.
+- **Property tests:** key stability, status and value rules, date boundaries, no pass when a hard gate fails.
+- **Removal checks:** each guard is deleted once and a named test must fail. The result goes in the pull request.
+- **Names:** fixtures use IDs that do not exist in the corpus, or train cases only.
+- **Speed:** no Docker and no large resampling in `poe check`.
+
+## Acceptance
+
+- [ ] Every metric has a definition, version, owner, direction, range and rule for not applicable (T1, T2).
+- [ ] Errors, timeouts and missing scores never become zero or a pass (T2, T7).
+- [ ] No evaluation code can read the test split (T3).
+- [ ] The five scorers match hand-computed fixtures, including every failure reason (T4, T5).
+- [ ] The statistics match hand-computed cases and refuse samples that are too small (T6).
+- [ ] A candidate that breaks scope is refused with perfect quality scores (T7).
+- [ ] Simulated and measured results cannot be mixed (T2, T7).
+- [ ] No number in the repository describes a real candidate, because none was run.
+
+## Decisions Needed
+
+**From the orchestrator, before T1**
+1. **D1, held-out split.** Recommended: treat the 24 H1 cases as contract fixtures only, and create a new held-out set for the release, with labels kept out of the public repository until it is used. Removing the labels from the current test would not help, because the history is public.
+2. **D2, retrieval and draft metrics.** Recall@K, MRR, nDCG and requirement F1 are not in this lane's brief, but G-RETRIEVAL and G-DRAFT need them. Recommended: this package owns the definitions and H3 and H2 T12 import them, in one extra task after T5.
+3. **D3, owner of CareEvidenceBench.** The generator lives in `ingestion/`, which this lane cannot edit.
+
+**From Jaian, not blocking T1 to T6**
+4. **D4, minimum detectable effect** for each primary metric. ADR-012 requires owner approval.
+5. **D5, freezing the thresholds** of `release.yaml`. Until then every quality gate is marked provisional.
+6. **D6, calibration:** labelers, judges and budget (T9).
+
+## Risks
+
+- Scorers tested only on fixtures may not fit real outputs. The first H3 and H5 outputs should pass through them before those phases close.
+- A hand-made failing candidate proves the gate refuses what we imagined. It does not prove detection of new failures.
+- Lanes may define competing metrics while D2 is open.
+- The contract may need a version 2 when H5 defines the draft. Results carry their version, so old ones stay readable.
