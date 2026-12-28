@@ -13,7 +13,7 @@
 | FastAPI H0 vertical slice (`/healthz`, `/readyz`, `/v1/cases`, `/v1/cases/{id}/runs`) | H0 | Implemented |
 | Alembic foundation migrations (`0001_h0_foundation`) + reversible roundtrip test | H0 | Implemented |
 | Deterministic synthetic fixture generator & worker heartbeat CLI | H0 | Implemented |
-| GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Written; never run, because the repository has no remote yet |
+| GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Implemented; required on every pull request |
 | Synthetic corpus (pinned Synthea seed, 2 tenants, 12 patients, 24 requests), fictional policies, case oracle and grouped splits | H1 | Implemented |
 | Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; no API route uses it yet |
 | Document intelligence, hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H2–H10 | Planned |
@@ -65,7 +65,7 @@ uv run poe api
 - `docs/STATE.md` — Current phase, verified evidence, and next action.
 - `docs/ROADMAP.md` — Phase-by-phase delivery plan (H0–H10).
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
-- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-024).
+- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-025).
 - `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and rights review.
 - `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7 and Synthea.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.

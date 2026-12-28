@@ -8,11 +8,14 @@ requires-python = ">=3.12,<3.14"
 authors = [{ name = "Jaian Menezes" }]
 dependencies = [
   "alembic>=1.14.0,<2.0.0",
+  "boto3>=1.45.0,<2.0.0",
   "fastapi>=0.115.0,<1.0.0",
   "httpx>=0.28.0,<1.0.0",
   "jsonschema>=4.26.0,<5.0.0",
+  "psycopg[binary]>=3.3.0,<4.0.0",
   "pydantic>=2.10.0,<3.0.0",
   "pydantic-settings>=2.7.0,<3.0.0",
+  "pypdf>=7.4.0,<8.0.0",
   "sqlalchemy>=2.0.36,<3.0.0",
   "structlog>=24.4.0,<26.0.0",
   "typer>=0.15.0,<1.0.0",
@@ -20,7 +23,14 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Document rendering tools, never installed with the runtime
+docgen = [
+  "pillow>=13.0.0,<14.0.0",
+  "pypdfium2>=5.16.0,<6.0.0",
+  "reportlab>=5.2.0,<6.0.0",
+]
 dev = [
+  { include-group = "docgen" },
   "hypothesis>=6.122.0,<7.0.0",
   "import-linter>=2.1.0,<3.0.0",
   "mypy>=1.14.0,<2.0.0",
@@ -51,8 +61,11 @@ line-length = 100
 src = ["src", "tests", "migrations"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "N", "S", "T20", "RUF"]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "S", "T20", "TID251", "RUF"]
 ignore = ["S101"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath".msg = "Crashes on crafted images (CVE-2026-137940); see ADR-025."
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
@@ -68,6 +81,10 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
 packages = ["careevidence"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "pypdfium2.*", "reportlab.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -115,6 +132,15 @@ forbidden_modules = [
   "alembic",
   "httpx",
   "jsonschema",
+  "boto3",
+  "botocore",
+  "docling",
+  "docling_core",
+  "PIL",
+  "psycopg",
+  "pypdf",
+  "pypdfium2",
+  "reportlab",
 ]
 
 [[tool.importlinter.contracts]]
@@ -131,6 +157,15 @@ forbidden_modules = [
   "alembic",
   "httpx",
   "jsonschema",
+  "boto3",
+  "botocore",
+  "docling",
+  "docling_core",
+  "PIL",
+  "psycopg",
+  "pypdf",
+  "pypdfium2",
+  "reportlab",
 ]
 
 [[tool.importlinter.contracts]]

@@ -73,7 +73,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | `uv run poe migrate-check`, `worker-ping` | PASS (exit 0) | 1 passed; status `idle_ready` |
 | `pip-audit` over the exported lock | PASS | No known vulnerabilities found |
 | Clean clone: `uv sync --locked`, `poe check` | PASS (exit 0) | 365 passed, coverage 97.16%, from a fresh clone of the closing tree |
-| GitHub Actions `pr.yml`, `integration.yml` | PENDING PUSH | Never run; no remote exists |
+| GitHub Actions `pr.yml`, `integration.yml` | PASS | All five jobs succeeded on `main` on 2026-12-28 (runs 52395165100 and 52395165057) |
 
 **Review of the full phase diff (`ac64d4a..HEAD`), including security.** Fixed: a record nested about 1,200 levels deep escaped as an unhandled error (HTTP 500 once an API route uses the reader); it is now a sanitized upstream error, with a test that failed before the fix. No secrets matched the credential patterns. The review was done by the same author as the code, not by an independent reviewer. Accepted for now: `ingestion` and `adapters.fhir` import each other's modules. Other open risks are listed in `docs/security/threat-model.md`.
 
@@ -94,6 +94,8 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 | T1 | PASS | the new tests failed first: `reviewer`, `admin` and `public_demo` without assignment could read cases, and `reviewer` and `admin` could create runs; after the fix every `poe check` step exit 0 (run concurrently), 409 passed, coverage 97%; removing the tenant, role or assignment condition makes 3, 4 and 14 tests fail |
 | T3 | PASS | every `poe check` step exit 0 (run concurrently), 499 passed, coverage 97.53%; each of 18 safeguards removed one at a time (box origin and rotation, state transitions, safe IDs, evidence identity, hidden text) makes tests fail |
 | T9 | PASS | every `poe check` step exit 0 (run concurrently), 522 passed, coverage 97.66%; 18 safeguards removed one at a time all make tests fail, after two that first survived (whole form fields, table row ranges) got their own tests. Token counts use a simple regex counter, not a model tokenizer. Not yet run on real parser output (T8) |
+| Publication | PASS | `uv run poe check` exit 0 (522 passed, coverage 97.66%) and gitleaks v8.30.1 with no findings over 24 commits, both before the first push; the five GitHub Actions jobs then succeeded on `main` |
+| T2 | PASS (measured) | Docling with RapidOCR and EasyOCR run without network on one digital and one scanned page; Garage v2.6.0 overwrite, versioning and health behavior observed; numbers in ADR-025. `pip-audit`: no known vulnerabilities, 1 ignored (CVE-2026-137940, ADR-025). One page only, so this is not a quality benchmark |
 | T14 | BLOCKED | license files read inside the image, which was then removed: `mongot` requires "having purchased a MongoDB Atlas subscription" and forbids publishing benchmarks (`docs/data/sources-and-rights.md`) |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
@@ -102,9 +104,9 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 
 | Req ID | Requirement | Target Phase | Status | Evidence or What Is Missing |
 |---|---|---|---|---|
-| REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **PENDING** (local part passed) | Passed: `uv sync --locked` and `poe check` from a clean clone. Missing: a live CI run and the H10 release bootstrap |
+| REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **PENDING** (local part passed) | Passed: `uv sync --locked` and `poe check` from a clean clone. CI runs live since 2026-12-28. Missing: the H10 release bootstrap |
 | REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **PENDING** (H1 part passed) | Passed: `poe data-validate`, `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`. The LOINC, UCUM and HL7 terms were reviewed before publishing. Missing: a person compares the LOINC notice and third-party field at the source (`docs/data/sources-and-rights.md`); H6 benchmark splits |
-| REQ-03 | FHIR R4 integration & scoped reads | H1 | **PASS** (local, HAPI 7.6.0) | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py`. The CI job has never run, and no API route uses the reader yet |
+| REQ-03 | FHIR R4 integration & scoped reads | H1 | **PASS** (local, HAPI 7.6.0) | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py`. The CI job passes on `main`, and no API route uses the reader yet |
 | REQ-04 | Document extraction & page/cell provenance | H2 | **PENDING** | Not implemented; ADR-004 proposed |
 | REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | **PENDING** | Not implemented; ADR-005 proposed; ADR-021 records the optional multi-backend retrieval |
 | REQ-06 | Temporal & bounded multi-hop retrieval | H3 / H4 | **PENDING** | Not implemented; ADR-006 proposed. The H1 reader only covers point-in-time FHIR reads |

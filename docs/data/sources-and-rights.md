@@ -46,6 +46,23 @@ What the `mongot` agreement says:
 
 **Decision: not used.** Local testing is allowed only with a purchased Atlas subscription, which this project does not have. The benchmark rule also conflicts with the public PostgreSQL and MongoDB comparison planned in ADR-021 for H6 and H9. H2 task T14 stays blocked until Jaian decides.
 
+## H2 Tools
+
+None of these is redistributed here; they are installed from their own sources. Licenses come from the package metadata or the model card.
+
+| Tool | License |
+|---|---|
+| Docling, `docling-core`, `docling-parse`, `docling-ibm-models` | MIT |
+| Layout model `docling-layout-heron` | Apache-2.0 |
+| Table model `docling-models` | CDLA-Permissive-2.0 |
+| RapidOCR package | Apache-2.0; the license of its PP-OCR model files is still to be checked in T8 |
+| `torch` (CPU) | Apache-2.0 and BSD, with bundled components |
+| `boto3` | Apache-2.0 |
+| `psycopg` | LGPL-3.0-only, used unmodified |
+| `pypdf`, `reportlab` | BSD |
+| `pypdfium2` | BSD-3-Clause and Apache-2.0 |
+| `pillow` | MIT-CMU |
+
 ## Publication Review (2026-12-28)
 
 The owner approved publishing this repository. What was checked, and how:
