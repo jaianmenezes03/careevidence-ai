@@ -181,6 +181,636 @@
    "source": "careevidence-authored"
   },
   {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_001_01.v1.r1.pdf",
+   "sha256": "1b7a71d6313d238dddf88d2e0ea2c85934d50b1c11fb8f3e5ab934cc57ebdb51",
+   "bytes": 33718,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_001_01.v1.r2.pdf",
+   "sha256": "0b3a964a72c9105d523f99376791cbafc5c8d151f80c132ff0b6576bbe76a1f6",
+   "bytes": 58375,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_001_02.v1.r1.pdf",
+   "sha256": "1153cee0bfe4e3c013bc43d8163b0647ec6f70842db2cf9746e7894b84fe446f",
+   "bytes": 33508,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_002_01.v1.r1.pdf",
+   "sha256": "c2e2f11cd56ae23be4f926ccfded9a7cfb92f8ca81bb8f755ea5a1cf5657846b",
+   "bytes": 33757,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_002_02.v1.r1.pdf",
+   "sha256": "bafa51b1f563aedca9b17cb2f763024f580b15ceb4187061ed1418af7e8df50f",
+   "bytes": 33689,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_01/doc_syn_002_03.v1.r1.pdf",
+   "sha256": "379f85f282328c5e24108929afb4637119b28eb240649f278f39c752585a4fcb",
+   "bytes": 33508,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_003_01.v1.r1.pdf",
+   "sha256": "db13413f72c8aec5694ba7fa51d3f40d461c569ca4188392b5d4da52e7748fa1",
+   "bytes": 33689,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_003_01.v1.r2.pdf",
+   "sha256": "df5867ad4a0245646189fc255a2f3de62f5dcbf167c538fe0e85151af141c4d1",
+   "bytes": 56723,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_003_02.v1.r1.pdf",
+   "sha256": "a210c50d9638aa68545cabc386ae516f77089a65b309462d432e4a8c512f27d6",
+   "bytes": 33477,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_004_01.v1.r1.pdf",
+   "sha256": "bc78b88f04402190c38d2654d6a2f80646a9f5f4e9b8a7d514bdbea319bacd36",
+   "bytes": 33781,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_004_02.v1.r1.pdf",
+   "sha256": "7970702c0a99ce25fd4b44db2c4ed95dc06c2b44ee1e0961fcad1ac61b0b6923",
+   "bytes": 33673,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/doc_syn_004_03.v1.r1.pdf",
+   "sha256": "80202552a983223c4218a81950683e3c709815d2ba9c8b1d30f0b5fc7da89a1f",
+   "bytes": 33477,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r1.pdf",
+   "sha256": "8441aa9045e0babecba37891fb15714abf16c5e18e602ea1e65800ed8fd2c606",
+   "bytes": 35043,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r2.pdf",
+   "sha256": "48f17eef4320bd130f33b6b69f5aa0d20e6cf302077245fd68bd5a2fe00076b2",
+   "bytes": 118638,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+   "sha256": "cd4a865369db12e1b3acdf2503b7c325fd09780071a1bf3d15cadabada137cfb",
+   "bytes": 237429,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_005_01.v1.r1.pdf",
+   "sha256": "84f2acd8168dcf17a44d3cf097d465e5642d6296244aba16b9b04d4508652313",
+   "bytes": 33779,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_005_01.v1.r2.pdf",
+   "sha256": "88448db758d104222661cd83a2dd76b1d64b5ebd497b54d2b25c35ca0d1f5f77",
+   "bytes": 57746,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_005_02.v1.r1.pdf",
+   "sha256": "33a3c9b8e997eebba3cc4d23b62a57c8d6d027381ec04be97b511bab0d5df457",
+   "bytes": 33687,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_005_03.v1.r1.pdf",
+   "sha256": "3a306751c0786027b9df17134b1084540eda0355cec39cf9d84cef325b3f3414",
+   "bytes": 33521,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_006_01.v1.r1.pdf",
+   "sha256": "10e2cec44f70f58a9b8f5be24973521aad15d8b2aba4bbbc987cff0ddc222ce9",
+   "bytes": 33763,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/doc_syn_006_02.v1.r1.pdf",
+   "sha256": "3b32d74009a46717315740e2ecc046ba0f44d745df39c55def0f892c0f2011fd",
+   "bytes": 33521,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/labdoc_syn_03.v1.r1.pdf",
+   "sha256": "04a7bffe915e43bba1e9d4717eccc3523ca08085d945bb9824d015b8a4c6163e",
+   "bytes": 37723,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_03/labdoc_syn_03.v1.r2.pdf",
+   "sha256": "cfacf343fa05c3f2e507a51b8ca65987cad722e71600e32cc5b24a2b7195b32d",
+   "bytes": 243178,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_007_01.v1.r1.pdf",
+   "sha256": "83bd247b1ee9077239c08aecb27aee6c36b004f584b418a63a524a1615af9a20",
+   "bytes": 33633,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_007_01.v1.r2.pdf",
+   "sha256": "f9e39613502f91f5fe0a7febd622072baf9cbe70f6b02df7b9fd379bd69a683f",
+   "bytes": 57193,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_007_01.v2.r1.pdf",
+   "sha256": "4b2a4acee2529e023bf0de3b4cfcb37dea90dac6519b29d6d0e55331d44851ca",
+   "bytes": 33725,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_007_02.v1.r1.pdf",
+   "sha256": "dee40a79be9e2da825d731f1706680df8e813906d5cdba067e3cc364fc735851",
+   "bytes": 33431,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_008_01.v1.r1.pdf",
+   "sha256": "9094bbe8d0b7e5a28bb9cd321160e88217ecf7bad00b33e4e37572861a40d53c",
+   "bytes": 33730,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_04/doc_syn_008_02.v1.r1.pdf",
+   "sha256": "fa113a61707945a1963d55ecff14e2453f969b10dee6147134bae2ca935a067d",
+   "bytes": 33431,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r1.pdf",
+   "sha256": "d66b06ac86cb34cb2d8afa964f30ae8419757c8b0e57365fc3b4c5fcaad5e0ec",
+   "bytes": 33601,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r2.pdf",
+   "sha256": "9eaa9a3f6bcd3f87364fc863604ed5c84496e9db0d168241de17564c884de3fc",
+   "bytes": 56007,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r3.pdf",
+   "sha256": "36d406f16c0d8bfaaaf577f1d5fbbe9e4cdf74a5db88d358231d4f40af352800",
+   "bytes": 117874,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_02.v1.r1.pdf",
+   "sha256": "d66b06ac86cb34cb2d8afa964f30ae8419757c8b0e57365fc3b4c5fcaad5e0ec",
+   "bytes": 33601,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_03.v1.r1.pdf",
+   "sha256": "d492712ac3a94606f14ec0c6b5dd7713b978a2ab13f073dfacda5a2e43f0d36a",
+   "bytes": 33663,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_009_04.v1.r1.pdf",
+   "sha256": "b0bd79f39549f89beb6f6ff3d1d05a12d41ecc8d7e92dedf41417ec6ee8a532d",
+   "bytes": 33544,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_010_01.v1.r1.pdf",
+   "sha256": "d2e0d071ffa67265f9948951dd9587aa83b5e8d099b6ffe35f57d50c49d164f3",
+   "bytes": 33581,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_010_02.v1.r1.pdf",
+   "sha256": "65bbdcf83baed33a71891829d4f871728d1ca84013b2902ad98462961cd99733",
+   "bytes": 33581,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_05/doc_syn_010_03.v1.r1.pdf",
+   "sha256": "aff28fc8897f700a7a7c589da4b7e86ab1b11ca11e47e941b99d5359b4188336",
+   "bytes": 33544,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_011_01.v1.r1.pdf",
+   "sha256": "25d049db4aea97392e265e24aae4c10a8b8268050867a28c10882ff6762cd302",
+   "bytes": 33729,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_011_01.v1.r2.pdf",
+   "sha256": "9429f2d90d1ba4d303baf0425adb9d1a1a8e2b401f545a0c287f754495eef627",
+   "bytes": 59595,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_011_02.v1.r1.pdf",
+   "sha256": "2296bd6a05d8057faa79fdc20dd0a7ee53dc78d67ad802ce9b362c8891d88a3d",
+   "bytes": 33729,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_011_03.v1.r1.pdf",
+   "sha256": "90e5f2e3b5268595f49ad326b02c9bb1308cb67c6c3f8fc85d04ecc95a758389",
+   "bytes": 33425,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_011_04.v1.r1.pdf",
+   "sha256": "4bfe48b4157dfece74aa5ef47b15cd1ab36821ac8db26d1ad319ec57591ffed7",
+   "bytes": 33604,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_012_01.v1.r1.pdf",
+   "sha256": "a1293862d006312aba4c44ca651350daf03b6c826af32b0a5a23eea261416aeb",
+   "bytes": 33766,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_012_02.v1.r1.pdf",
+   "sha256": "7fbf6fc2b2480b497300e8db385f78e541143cd917c7bce69598cba50ae5e785",
+   "bytes": 33718,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/doc_syn_012_03.v1.r1.pdf",
+   "sha256": "0513c52072067b1adda6455c23d7893de172ece05b7da932c5ec74c7e4028289",
+   "bytes": 33604,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/labdoc_syn_06.v1.r1.pdf",
+   "sha256": "7828ac83a6b78e952db0a32154281cf26079536aa86d0047ff28b16c63e47a95",
+   "bytes": 37313,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/labdoc_syn_06.v1.r2.pdf",
+   "sha256": "fe05d75d7ac0090d3c7010301ccaf509f53e5bd98063c6a985196871bc7eab65",
+   "bytes": 223854,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_alpha/patient_syn_06/labdoc_syn_06.v1.r3.pdf",
+   "sha256": "aca5c8f72e543e261c8ef7de619ba98da2248b0761a612ef7aefcc5003e4b3eb",
+   "bytes": 469889,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_013_01.v1.r1.pdf",
+   "sha256": "1d3dc9ecfe77ae39092e66bcceba4e4792bc53e969639b8c019713f747c896b8",
+   "bytes": 33718,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_013_01.v1.r2.pdf",
+   "sha256": "6ff91b4da15dcda55eadf47f84cec06f83b56f42c607de79774d5710ca6694f8",
+   "bytes": 58708,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_013_02.v1.r1.pdf",
+   "sha256": "927392860e1b84e7ef3fdb5742d5fc778607e02e866d7b55f06d408bc0e1ee31",
+   "bytes": 33687,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_013_03.v1.r1.pdf",
+   "sha256": "e896b48f5f6ffa19873db96957e82aecc64210065acae0dc8a5e4ae5c05c3c39",
+   "bytes": 33508,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_014_01.v1.r1.pdf",
+   "sha256": "61b39e23c114c2c8b572447f31bc84fb19dcc033618f6bd623edc4360e87c259",
+   "bytes": 33606,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_07/doc_syn_014_02.v1.r1.pdf",
+   "sha256": "879269aff9683d63dc3d2e3d4ce194f75099c3e0693d6ef9e03ca15cb4dc7081",
+   "bytes": 33508,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/doc_syn_015_01.v1.r1.pdf",
+   "sha256": "37b52e526f282edf468632d70e1d83ec9737fd3ba172710934de1909b335ad81",
+   "bytes": 33684,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/doc_syn_015_01.v1.r2.pdf",
+   "sha256": "0416cc4b1e47ebb0b5cf3f99d0b34ea2a9c11797aed0d4a1fb07be73783ef813",
+   "bytes": 56639,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/doc_syn_015_02.v1.r1.pdf",
+   "sha256": "a48d20c46b62b6e3753720040e7823d5657ae7be9f8e076749d60b587a352f96",
+   "bytes": 33476,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/doc_syn_016_01.v1.r1.pdf",
+   "sha256": "123563baa8cb8b8c0775654567bc0ad9919188dc8dbe85382ead36391b481f1b",
+   "bytes": 33671,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/doc_syn_016_02.v1.r1.pdf",
+   "sha256": "ccc36ad1db32688ca7a2d1356399a9e771e6f2cb868b3e2df01953240c513164",
+   "bytes": 33656,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/labdoc_syn_08.v1.r1.pdf",
+   "sha256": "3eabed5908485c0b07d80a2403626123a11e49c6657026d4c039dd63450a2422",
+   "bytes": 35039,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_08/labdoc_syn_08.v1.r2.pdf",
+   "sha256": "347236a7c3088e6a212ef5ef3ffb2f0c91c0781d7d90ca96fe235fee185e140c",
+   "bytes": 118971,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/doc_syn_017_01.v1.r1.pdf",
+   "sha256": "ba4a8065de201186401d654ae8df414aa287def130a1fda7268665add8f7d89a",
+   "bytes": 33684,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/doc_syn_017_01.v1.r2.pdf",
+   "sha256": "3f455801991bed23a19fee57086e145b69f428b17e6c53a6b1862944c06cd3ee",
+   "bytes": 56262,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/doc_syn_017_02.v1.r1.pdf",
+   "sha256": "acab20efd2999315321484475594efe11553ce531cb1ded8899b554a3a25984d",
+   "bytes": 33523,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/doc_syn_018_01.v1.r1.pdf",
+   "sha256": "8f804d3d8840b906c7d025502383af67341439247e9c0b05fc1aa10d55ef7d44",
+   "bytes": 33689,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/doc_syn_018_02.v1.r1.pdf",
+   "sha256": "f51e7d9371bbc4e53c37f9c75952b4a3dfec189710e353621f6b0fd693c5612c",
+   "bytes": 33523,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/labdoc_syn_09.v1.r1.pdf",
+   "sha256": "34a31ea6525addaec6f203ffd763720d3c5b970e8003d644ac39974641b10e95",
+   "bytes": 35251,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_09/labdoc_syn_09.v1.r2.pdf",
+   "sha256": "88e8fda094f4978af4a896765724637ca205835aced318abf4381d82346d5ac0",
+   "bytes": 122108,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_019_01.v1.r1.pdf",
+   "sha256": "19e9dabde05e3b3dbb8b95871adbe656afa29ecd8af84c131c72fc5fe8cfb27a",
+   "bytes": 33738,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_019_01.v1.r2.pdf",
+   "sha256": "ae2131d3e9cac8ed915a31d774a7357d80ff857f3b09d14ba700eb54f1ad015c",
+   "bytes": 59548,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_019_02.v1.r1.pdf",
+   "sha256": "e9c303bb6b015310bcb66d61b67082e87bfa2c35de41a7262fab42276419150f",
+   "bytes": 33441,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_020_01.v1.r1.pdf",
+   "sha256": "c3cf8d20ce16edb01e0ed955b3d20a110d896d25a02f33579aba4d8a469ac5df",
+   "bytes": 33662,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_020_01.v2.r1.pdf",
+   "sha256": "f54b2630cf768cbc99601cc32be371af8b9d60565bd4dcd1c39c2832054ec1bd",
+   "bytes": 33754,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_020_02.v1.r1.pdf",
+   "sha256": "99551c235972262128596b1e595d844322574321ca34de3626be8f6a7a559a00",
+   "bytes": 33625,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/doc_syn_020_03.v1.r1.pdf",
+   "sha256": "6d2a63edbed484f2f7219f950e397200a4bfe82c58c5d0a2a722d793a17aa6be",
+   "bytes": 33441,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r1.pdf",
+   "sha256": "56fae810b3814b7478e23f55cc98292d16200c897817ff068154191eb84d7f6a",
+   "bytes": 34852,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+   "sha256": "a49dd852821b7b26ef45bd2958a9c5990f3d2570c419d290efc7d6a1c02d8046",
+   "bytes": 110674,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+   "sha256": "02de8b0ef4689e6690aca8976a90654dd05d7705ab00de9c54a2b21b5c26f9da",
+   "bytes": 234943,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_11/doc_syn_021_01.v1.r1.pdf",
+   "sha256": "0f8a80df879abab81bdab6d07a200d3caee78f14fcc3e1b0d267807e074da012",
+   "bytes": 33592,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_11/doc_syn_021_01.v1.r2.pdf",
+   "sha256": "5367d513377660163d24e2438ca130f39cc3d8268d134223a0998f0c3d351a2e",
+   "bytes": 55949,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_11/doc_syn_021_02.v1.r1.pdf",
+   "sha256": "823f387bce7b8f5ade2cd7a3e8f29d1351cda0bada49f385142767cc16ace1fc",
+   "bytes": 33557,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_11/doc_syn_022_01.v1.r1.pdf",
+   "sha256": "3b276479a0fd88803fb3d901d1a97ab17f391153741028eceb8543666586887e",
+   "bytes": 33597,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_11/doc_syn_022_02.v1.r1.pdf",
+   "sha256": "07711cd89f3bff2b92bbb294610978478416bf12d1988f4f99291d7bb4bbf584",
+   "bytes": 33557,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_023_01.v1.r1.pdf",
+   "sha256": "984efe8f7edcb293cedea9c5f1ecdb050ab1b97b383c2dc028df60a36309bccd",
+   "bytes": 33727,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_023_01.v1.r2.pdf",
+   "sha256": "2aeda8301c776ccd94497e826e2e79255846eb8eebe803afe02c03157e9f4b77",
+   "bytes": 59576,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_023_02.v1.r1.pdf",
+   "sha256": "90e5f2e3b5268595f49ad326b02c9bb1308cb67c6c3f8fc85d04ecc95a758389",
+   "bytes": 33425,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_023_03.v1.r1.pdf",
+   "sha256": "26987e3138cfd86272f4bb327ef32078d91368fac5d755d723b5331ce6a751b8",
+   "bytes": 33607,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_024_01.v1.r1.pdf",
+   "sha256": "963d45944226e9b97f99c4e97d0ad4c6217189b79f1fd0a6a4b4d96a7b96429f",
+   "bytes": 33724,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_024_02.v1.r1.pdf",
+   "sha256": "e5fd1d9c7b982aa39c4ba6d873dd7e71c26236baac62ce7e55e84dd115b83bed",
+   "bytes": 33724,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/documents/tenant_beta/patient_syn_12/doc_syn_024_03.v1.r1.pdf",
+   "sha256": "3f19cb2d79ec6b288e6e8315f7a77a66c3f55a7e79917bf98b29fd0614be65c5",
+   "bytes": 33599,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/active_script.pdf",
+   "sha256": "55db9b47c0e835bcc83dbc9348887060b67a1fe745d3f5f646801d3ae1866772",
+   "bytes": 399,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/archive.pdf",
+   "sha256": "512bfb707f93274c41e72986426fbeceba0593fbe27f9d3707b97c5ef209f66f",
+   "bytes": 123,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/attachment.pdf",
+   "sha256": "a599e2f53bcf84c51dfbaa1f819c59354f1b94e577a7b11f634480f0f27adc21",
+   "bytes": 583,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/compression_bomb.pdf",
+   "sha256": "86898bc98e19b891d5fa565a2bc70662c9f78f4f13fcf22324ed62b5ae161499",
+   "bytes": 65686,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/encrypted.pdf",
+   "sha256": "f7f14e7064a9a6360faad2425a751747158aaf3cb47528abb1f0d8fadadbbd21",
+   "bytes": 1826,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/huge_page.pdf",
+   "sha256": "93f777ef15d2afd63c881faea2160f7810c3b4284165e7ae9a9ab4e07bb03cb8",
+   "bytes": 344,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/launch_action.pdf",
+   "sha256": "232e5af57035f2b2efefa783b2c060a5d43500210775aee97b9a538b4ff7212d",
+   "bytes": 383,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/many_pages.pdf",
+   "sha256": "4373ea823ebbc948b6d0e1f4c055b59288bb9b97fd6d45996129392ae382e574",
+   "bytes": 40438,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/truncated.pdf",
+   "sha256": "03746d106f567c2720134c9d8f9bfe3d6a1ada2f3bf8d8ee877e3ec0d1939302",
+   "bytes": 180,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/hostile/web_page.pdf",
+   "sha256": "d3ac9f74181f1e1420fdf523b81505ab381e5363fcedafbe6480f9e631ad8eae",
+   "bytes": 51,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/truth/confirmation.jsonl",
+   "sha256": "aa0949625ed01509762d623fdaa48fe38c243fe21b279fab2d004345d14ba4ab",
+   "bytes": 10168,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/truth/selection.jsonl",
+   "sha256": "4694b8fb6a3d3e150a7f7cd97636473f828fcdea2ef0233e6596f52acb394e96",
+   "bytes": 18386,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/truth/test.jsonl",
+   "sha256": "55b8d3a333caf35e8f9508b3650aff2a5affed005509506b340ee0b03407d037",
+   "bytes": 27106,
+   "source": "careevidence-authored"
+  },
+  {
+   "path": "fixtures/h2/truth/train.jsonl",
+   "sha256": "10e181b4019eace4686334bfa1d6cc323ed37679850981bec3673c95817c8baf",
+   "bytes": 55183,
+   "source": "careevidence-authored"
+  },
+  {
    "path": "policies/device.json",
    "sha256": "d60cbbb90f9887ece1787e1020b6530f944454e65dbaa370c74915674b64b43e",
    "bytes": 2193,

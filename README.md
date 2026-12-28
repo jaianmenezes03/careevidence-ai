@@ -16,7 +16,8 @@
 | GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Implemented; required on every pull request |
 | Synthetic corpus (pinned Synthea seed, 2 tenants, 12 patients, 24 requests), fictional policies, case oracle and grouped splits | H1 | Implemented |
 | Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; no API route uses it yet |
-| Document intelligence, hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H2–H10 | Planned |
+| Synthetic PDFs, scans and tables with separate truth, immutable object store, document contracts and chunking | H2 | Implemented; parsing, intake and storage of metadata are next |
+| Hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H3–H10 | Planned |
 
 ## Architecture Overview
 
@@ -67,11 +68,11 @@ uv run poe api
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
 - `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-025).
 - `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and rights review.
-- `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7 and Synthea.
+- `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7, Synthea and the Bitstream Vera font.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.
 
-## License and Third-Party Content
+## License
 
-The project is under the MIT license (`LICENSE`), which does not cover third-party content. See `NOTICE.md`.
+The code is under the MIT license (`LICENSE`). Third-party content has its own terms, listed in `NOTICE.md`.
 
 > This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.

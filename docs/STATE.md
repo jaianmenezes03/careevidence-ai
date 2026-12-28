@@ -44,5 +44,14 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-- H2 T1 (access rule), T3 (document contracts) and T9 (chunking) are done and on `main`.
-- T2 (measurements, ADR-025) and T5 (object store on filesystem and Garage) are done. Next are T4 (document renderer), T6 (schema and RLS) and T7 (intake checks).
+T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what comes next, one pull request each, merged only with every check green:
+1. Done: T4 (pull request 7) and the short README license footer. The LOINC notice must stay word for word in the README, because its license asks for it on the download page.
+2. **Temporal is the durable execution engine (decided by the owner).** The authority is his specification, `../careevidence-ai-handoffs/temporal-durable-execution.pt-BR.md`. Commit it as `docs/architecture/temporal-durable-execution.pt-BR.md` and write ADR-027 in English. It supersedes the Celery line in spec section 2 (line 202), which gets a note.
+   - Self-hosted only, no paid service, never introduce Celery. LangGraph runs through `temporalio-langgraph`; FastAPI is the control plane; PostgreSQL is the official source.
+   - Confirm at the source: `InMemorySaver` with interrupts, no LangGraph Stores, `custom` streaming only and repeated per attempt, tracing bridge to Langfuse and OTel, self-hosted Worker Versioning and Priority and Fairness in the pinned version.
+   - New H2 tasks: local Temporal on PostgreSQL with its own schemas and credentials, a minimal workflow, a restart test, and `DocumentIngestionWorkflow` over the parser and object store.
+   - Revise the H2 plan and ROADMAP (H5, H6, H8, H9), and **show the revised plan before writing code**.
+3. OpenAPI: declare the problem+json answers 401, 404, 409 and domain 422 on the `/v1` routes and the development security scheme, with a schema test. Same pull request: note in STATE and ROADMAP that the frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026).
+4. Then T6 (schema and RLS), T7 (intake checks) and the rest of the H2 plan.
+
+ADR-026 and `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.

@@ -16,6 +16,10 @@ Units in the synthetic records use codes from the Unified Code for Units of Meas
 
 `data/schemas/` contains the unmodified FHIR R4 JSON Schema, and some records use HL7 code systems. HL7 publishes FHIR R4 and HL7 Terminology under Creative Commons Zero (CC0). HL7®, HEALTH LEVEL SEVEN® and FHIR® are trademarks owned by Health Level Seven International, registered with the United States Patent and Trademark Office. No endorsement is implied.
 
+## Bitstream Vera
+
+The PDF files in `data/fixtures/h2` embed parts of the Bitstream Vera Sans font. Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc. The full permission notice is in `licenses/bitstream-vera.txt`.
+
 ## Synthea
 
 `data/synthea/` contains normalized output of the [Synthea](https://github.com/synthetichealth/synthea) patient generator, which is under the Apache License 2.0. The patients are not real.

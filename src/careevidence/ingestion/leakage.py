@@ -98,7 +98,8 @@ def _compare_texts(texts: list[_Text]) -> LeakageAudit:
     return LeakageAudit(tuple(findings), highest)
 
 
-def _labels_in_content(corpus: Corpus, cases: tuple[OracleCase, ...]) -> list[LeakFinding]:
+def label_markers(cases: tuple[OracleCase, ...]) -> frozenset[str]:
+    """Return every label text that must never appear in what a system reads."""
     markers = set(_LABEL_FIELDS)
     for case in cases:
         markers |= {case.case_id, case.template_family, case.source_group_id, case.policy_id}
@@ -106,6 +107,11 @@ def _labels_in_content(corpus: Corpus, cases: tuple[OracleCase, ...]) -> list[Le
         for expected in case.expected:
             markers.add(expected.requirement_id)
             markers |= {gold.evidence_id for gold in expected.gold_evidence}
+    return frozenset(markers)
+
+
+def _labels_in_content(corpus: Corpus, cases: tuple[OracleCase, ...]) -> list[LeakFinding]:
+    markers = label_markers(cases)
     return [
         LeakFinding(LeakKind.LABEL_IN_CONTENT, f"{marker} in {r['resourceType']}/{r['id']}")
         for bundle in corpus.bundles

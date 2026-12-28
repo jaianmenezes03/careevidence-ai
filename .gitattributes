@@ -1,2 +1,3 @@
 # Canonical LF endings: committed fixture checksums must match on Windows and Linux.
 * text=auto eol=lf
+*.pdf binary
