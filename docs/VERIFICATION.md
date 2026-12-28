@@ -1,7 +1,7 @@
 # CareEvidence AI — Verification & Acceptance Matrix
 
 **Last Updated:** 2026-12-28 (UTC-3)  
-**Active Phase:** H1 (in progress)
+**Active Phase:** none; H1 completed locally, H2 not started
 
 ## 1. Observed Host Resources (Phase H0 Measurement)
 
@@ -59,25 +59,45 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | T10 | PASS | `uv run poe check` exit 0, 364 passed, coverage 97.16%; real HAPI 7.6.0 through `poe fhir-up` on 127.0.0.1:8080: first `poe fhir-import` created 318 versions, second created 0; a one-off, uncommitted run of the shared contract suite passed against it; `poe fhir-down` removed the container; removing any of 11 importer or hash safeguards makes tests fail. `$validate` and the committed integration suite are T11 |
 | T11 | PASS | `uv run poe test-integration` exit 0 against real HAPI 7.6.0, also from a fresh container (318 versions imported, 26 passed): same contract suite as the fixture reader, equal projection, hash, version and time for 318 versions, equal context and listings for 24 cases with pages of 2 and 100, deleted record reads as not found, `$validate` with 0 errors in 318 versions and a broken control record rejected. Warnings remain (missing narrative, local extension, LOINC not loaded in the server), so this is not a conformance claim. With no server the import and the suite exit 1. `uv run poe check` exit 0, 364 passed, coverage 97.16%. The `hapi-fhir` CI job has never run |
 
+### H1 Closing Run (T12, 2026-12-28, one session, Windows host)
+
+| Command | Result | Exact Summary |
+|---|---|---|
+| `uv sync --locked` | PASS (exit 0) | See the clean clone row |
+| `uv run poe check` | PASS (exit 0) | 365 passed; coverage **97.16%**; 4 import contracts kept; 55 source files typed; 88 files formatted |
+| `uv run poe test-integration` | PASS (exit 0) | Fresh HAPI 7.6.0 container; 318 versions imported; 26 passed. Repeated after the T12 code fix |
+| `uv run poe data-generate`, then `--check` | PASS (exit 0) | No file changed; corpus SHA-256 `e3abf9d5ca4bf9811838985ac71ef1c4d74e9da2d7b3540d3d27dec691b37fea` |
+| `uv run poe data-validate` | PASS (exit 0) | 31 files, 318 resource versions, 24 cases, 0 issues |
+| `uv run poe synthea-verify` | PASS (exit 0) | Two container runs match the pin `d0cb4cd769e698af4ac7ef29ab24ae7a9b080562c915f297e8d28e6682b1be79` |
+| `uv run poe data-fixture` | PASS (exit 0) | H0 SHA-256 unchanged: `ffb640f034706aa7ca3ff3db9f10fa391db19b66a9be6977902983d010a07623` |
+| `uv run poe migrate-check`, `worker-ping` | PASS (exit 0) | 1 passed; status `idle_ready` |
+| `pip-audit` over the exported lock | PASS | No known vulnerabilities found |
+| Clean clone: `uv sync --locked`, `poe check` | PASS (exit 0) | 365 passed, coverage 97.16%, from a fresh clone of the closing tree |
+| GitHub Actions `pr.yml`, `integration.yml` | PENDING PUSH | Never run; no remote exists |
+
+**Review of the full phase diff (`ac64d4a..HEAD`), including security.** Fixed: a record nested about 1,200 levels deep escaped as an unhandled error (HTTP 500 once an API route uses the reader); it is now a sanitized upstream error, with a test that failed before the fix. No secrets matched the credential patterns. The review was done by the same author as the code, not by an independent reviewer. Accepted for now: `ingestion` and `adapters.fhir` import each other's modules. Other open risks are listed in `docs/security/threat-model.md`.
+
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
-| Req ID | Requirement | Target Phase | Status | Evidence / Test Path |
+**PASS** means that everything the requirement asks for was measured, in the scope written next to it. **PENDING** means that something is missing, even when a part already passed.
+
+| Req ID | Requirement | Target Phase | Status | Evidence or What Is Missing |
 |---|---|---|---|---|
-| REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **H0 Verified (local)** | `pyproject.toml`, `uv.lock`, `uv sync --locked`, `uv run poe check`, `.github/workflows/pr.yml` |
-| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **H1 part verified (local)** | `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`, `docs/data/sources-and-rights.md` |
-| REQ-03 | FHIR R4 integration & scoped reads | H1 | **H1 Verified (local)** | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py` |
-| REQ-04 | Document extraction & page/cell provenance | H2 | Planned | ADR-004 recorded |
-| REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | Planned | ADR-005 recorded |
-| REQ-06 | Temporal & bounded multi-hop retrieval | H3 / H4 | Planned | ADR-006 recorded |
-| REQ-07 | MCP read tools & structured data | H4 | Planned | ADR-009, ADR-019 recorded |
-| REQ-08 | Durable agent workflow & approval boundary | H5 | Planned | ADR-007, ADR-008 recorded |
-| REQ-09 | Exact citations & missing evidence | H2 / H5 / H6 | Planned | Domain `RequirementStatus` & `EvidenceRequirement` defined |
-| REQ-10 | EvalOps & judge calibration | H6 | Planned | ADR-012, ADR-013 recorded |
-| REQ-11 | Multi-layer patient isolation & security | H0–H10 | **H0 Verified** | `docs/security/threat-model.md`, `tests/security/test_tenant_isolation.py`, `tests/unit/test_redaction_and_secrets.py`, `tests/unit/test_domain_and_config.py` |
-| REQ-12 | Adaptation & model benchmark | H7 | Planned | ADR-014 recorded |
-| REQ-13 | Model routing/cost/latency telemetry | H8 | Planned | ADR-011, ADR-012 recorded |
-| REQ-14 | vLLM/GPU serving experiment | H8 (optional) | Planned (No GPU on box) | ADR-016 recorded |
-| REQ-15 | Accessible full UI using real contracts | H9 | Planned | ADR-017 recorded |
-| REQ-16 | Local K8s deployment & rollback | H10 | Planned | ADR-015 recorded |
-| REQ-17 | Source/model/data release provenance | H10 | Planned | ADR-020 recorded |
-| REQ-18 | Public claims grounded in measured results | H10 | Enforced from H0 | `README.md` & `docs/VERIFICATION.md` contain only measured H0 facts |
+| REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **PENDING** (local part passed) | Passed: `uv sync --locked` and `poe check` from a clean clone. Missing: a live CI run and the H10 release bootstrap |
+| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **PENDING** (H1 part passed) | Passed: `poe data-validate`, `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`. Missing: a person confirms the LOINC, UCUM and HL7 terms (`docs/data/sources-and-rights.md`); H6 benchmark splits |
+| REQ-03 | FHIR R4 integration & scoped reads | H1 | **PASS** (local, HAPI 7.6.0) | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py`. The CI job has never run, and no API route uses the reader yet |
+| REQ-04 | Document extraction & page/cell provenance | H2 | **PENDING** | Not implemented; ADR-004 proposed |
+| REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | **PENDING** | Not implemented; ADR-005 proposed |
+| REQ-06 | Temporal & bounded multi-hop retrieval | H3 / H4 | **PENDING** | Not implemented; ADR-006 proposed. The H1 reader only covers point-in-time FHIR reads |
+| REQ-07 | MCP read tools & structured data | H4 | **PENDING** | Not implemented; ADR-009 and ADR-019 recorded |
+| REQ-08 | Durable agent workflow & approval boundary | H5 | **PENDING** | Not implemented; ADR-007 and ADR-008 proposed |
+| REQ-09 | Exact citations & missing evidence | H2 / H5 / H6 | **PENDING** | Only the labels exist: H1 gold evidence with exact FHIR paths and missing or contradictory cases. No system output is measured |
+| REQ-10 | EvalOps & judge calibration | H6 | **PENDING** | Not implemented; ADR-012 and ADR-013 recorded |
+| REQ-11 | Multi-layer patient isolation & security | H0–H10 | **PENDING** (H0 and H1 parts passed) | Passed: `tests/security/`, live denial tests in T11. Missing: PostgreSQL RLS and OIDC (H5), HAPI gateway (`demo-full`), the empty assignment rule of the case API, later phases |
+| REQ-12 | Adaptation & model benchmark | H7 | **PENDING** | Not implemented; ADR-014 proposed |
+| REQ-13 | Model routing/cost/latency telemetry | H8 | **PENDING** | Not implemented; ADR-011 and ADR-012 proposed |
+| REQ-14 | vLLM/GPU serving experiment | H8 (optional) | **PENDING** | Not implemented; no GPU was detected on the H0 host; ADR-016 proposed |
+| REQ-15 | Accessible full UI using real contracts | H9 | **PENDING** | Not implemented; ADR-017 proposed |
+| REQ-16 | Local K8s deployment & rollback | H10 | **PENDING** | Not implemented; ADR-015 recorded |
+| REQ-17 | Source/model/data release provenance | H10 | **PENDING** | Only the dataset manifest exists (`data/manifest.json`); no release manifest or SBOM |
+| REQ-18 | Public claims grounded in measured results | H10 | **PENDING** (rule in force) | `README.md` states only implemented items; the release review belongs to H10 |

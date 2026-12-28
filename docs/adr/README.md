@@ -6,7 +6,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 |---|---|---|
 | [ADR-001](ADR-001.md) | Independent Repository, Modular Monolith, Separate API/Worker/Research | Accepted (H0) |
 | [ADR-002](ADR-002.md) | Synthetic-Only Patient Data and Fictional Policy Oracle vs Public Reference Corpus | Accepted (Mandatory) |
-| [ADR-003](ADR-003.md) | FHIR R4 with HAPI Adapter and Fixture Parity | Proposed (H1) |
+| [ADR-003](ADR-003.md) | FHIR R4 with HAPI Adapter and Fixture Parity | Accepted (H1) |
 | [ADR-004](ADR-004.md) | Immutable Originals, Evidence Provenance, and Versioned Indexes | Proposed (H2) |
 | [ADR-005](ADR-005.md) | OpenSearch Hybrid Search and Measured Reranking | Proposed (H3) |
 | [ADR-006](ADR-006.md) | SQL Typed Relationship Baseline Before Neo4j Challenger | Proposed Experiment (H4) |

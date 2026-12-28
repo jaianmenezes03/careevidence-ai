@@ -1,6 +1,6 @@
 # CareEvidence AI — Threat Model (STRIDE + OWASP LLM Top 10)
 
-**Version:** 1.0 (Phase H0)  
+**Version:** 1.1 (Phase H1)  
 **Scope:** Synthetic-data-only administrative documentation preparation platform.
 
 ## 1. Protected Assets
@@ -29,6 +29,24 @@
 | **Information Disclosure** | Cross-tenant case read; PII/tokens in logs or stack traces | Tenant + patient scope checks returning consistent `404`; RFC 9457 sanitized errors; automatic `structlog` redaction; planned Postgres RLS | H0 / H1 |
 | **Denial of Service** | Unbounded workflow loops, large uploads, or API saturation | Bounded LangGraph step/token budgets, file-size limits, rate limits (`429`) | H2 / H5 |
 | **Elevation of Privilege** | `public_demo` role creating runs or calling admin/ingestion tools | Explicit role checks in use cases (`CreateRunUseCase` requires `reviewer`/`admin`); bounded read-only MCP tools | H0 / H4 |
+
+### FHIR Reads and Import (H1)
+
+| Threat | Control | Evidence |
+|---|---|---|
+| Reading another patient or tenant | Explicit patient scope; ownership checked again on every record; denied and missing reads return the same error | `tests/security/test_fhir_scope.py`, `tests/integration/test_fhir_hapi.py` |
+| Hostile or broken FHIR server | Bounded time, size, pages and retries; no redirects, foreign paging links or proxies; malformed or deeply nested records become a sanitized 502 | `tests/unit/test_hapi_adapter.py`, `tests/security/test_fhir_scope.py` |
+| Patient data in logs | HTTP library logs off; FHIR resources, sensitive fields and unknown objects redacted | `tests/security/test_log_redaction.py`, `tests/unit/test_hapi_adapter.py` |
+| Writing to a real server | Separate import client that refuses any target that is not loopback and never overwrites different content | `tests/unit/test_fhir_import.py` |
+| Labels or splits leaking into content | Leakage audit aborts the build | `tests/security/test_label_leakage.py` |
+
+### Open Risks After H1
+
+- HAPI has no authentication. It must stay on localhost until the gateway exists.
+- HAPI's own access log contains patient IDs in URLs.
+- Log redaction does not recognize a patient ID inside free text. No code logs one today.
+- In the H0 case API, a reviewer with an empty patient assignment can see every patient of the tenant. FHIR reads do not follow that rule. Decide before FHIR data reaches an API route.
+- Tenant isolation by PostgreSQL RLS is planned for H5.
 
 ## 4. OWASP LLM Top 10 Mitigations
 

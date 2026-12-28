@@ -22,9 +22,13 @@
 | `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR and task completion |
 | `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
+| `uv run poe data-generate` | Rebuild the H1 corpus, oracle, splits and manifest | Corpus, policy or template changes |
+| `uv run poe data-validate` | Validate files, rights, FHIR schema, labels and leakage | Any change under `data/` |
+| `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
+| `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 
-Future-phase commands (`test-integration`, `test-e2e`, `data-generate`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.
+Future-phase commands (`test-e2e`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.
 
 ## 4. Mechanically Enforced Import Boundaries
 

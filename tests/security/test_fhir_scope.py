@@ -107,6 +107,17 @@ def test_malformed_owned_record_is_an_upstream_error(corrupt: Callable[[Resource
 
 
 @pytest.mark.security
+def test_deeply_nested_record_is_an_upstream_error() -> None:
+    record = _resource("patient_syn_04", AMENDED_ORDER.resource_id)
+    nested: Resource = {}
+    for _ in range(5000):
+        nested = {"a": nested}
+    record["extra"] = nested
+    with pytest.raises(UpstreamDataError):
+        ScopedFhirReader(MisbehavingSource(record)).read_resource(ALPHA_4, AMENDED_ORDER)
+
+
+@pytest.mark.security
 def test_wrong_version_from_source_is_an_upstream_error() -> None:
     record = _resource("patient_syn_04", AMENDED_ORDER.resource_id)
     with pytest.raises(UpstreamDataError):

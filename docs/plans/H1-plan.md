@@ -1,6 +1,6 @@
 # Phase H1 Execution Plan: Synthetic Data & Healthcare Interoperability
 
-**Status:** Approved by the owner on 2026-12-28; in progress
+**Status:** Completed locally on 2026-12-28 (approved by the owner the same day)
 **Spec Reference:** `careevidence-ai-spec.md` Sections 5, 6.1, 16 (H1); ADR-002, ADR-003, ADR-010, ADR-013
 **Base:** local `main` at `ac64d4a` (CI/CD hardening; H0 and the ADR refinement approved by the owner)
 
@@ -119,10 +119,10 @@ If T4 is blocked, T8 and T9 can progress on small hand-authored FHIR samples, bu
 
 ## Acceptance
 
-- [ ] Fast fixture regenerates with the same logical IDs and checksums (T4, T5).
-- [ ] Real HAPI adapter reads scoped FHIR R4 records and denies other patients and tenants (T11).
-- [ ] Oracle and grouped split manifest are versioned; labels are absent from searchable inputs (T6).
-- [ ] No real PHI or proprietary data; licenses and caveats documented (T7).
+- [x] Fast fixture regenerates with the same logical IDs and checksums (T4, T5).
+- [x] Real HAPI adapter reads scoped FHIR R4 records and denies other patients and tenants (T11).
+- [x] Oracle and grouped split manifest are versioned; labels are absent from searchable inputs (T6).
+- [x] No real PHI or proprietary data; licenses and caveats documented (T7).
 
 Final commands: `uv sync --locked`, `uv run poe check`, `uv run poe data-generate`, `uv run poe data-validate`, `uv run poe test-integration`.
 

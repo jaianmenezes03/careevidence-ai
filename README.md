@@ -4,7 +4,7 @@
 
 > **Safety & scope notice:** CareEvidence AI is an administrative prior-authorization documentation preparation reference implementation evaluated exclusively on synthetic data. It is **not** a medical device, **not** HIPAA/SOC 2 certified, **not** a certified FHIR implementation, and does **not** make clinical decisions, determine coverage, or submit requests to real payers. Every generated draft requires human review.
 
-## Current Status: Phase H0 (Foundation, Harness & Vertical Slice)
+## Current Status: Phase H1 Completed Locally (Synthetic Data & FHIR Interoperability)
 
 | Capability | Phase | Status |
 |---|---|---|
@@ -13,8 +13,9 @@
 | FastAPI H0 vertical slice (`/healthz`, `/readyz`, `/v1/cases`, `/v1/cases/{id}/runs`) | H0 | Implemented |
 | Alembic foundation migrations (`0001_h0_foundation`) + reversible roundtrip test | H0 | Implemented |
 | Deterministic synthetic fixture generator & worker heartbeat CLI | H0 | Implemented |
-| GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 | Implemented |
-| Synthetic corpus (Synthea) & HAPI FHIR R4 integration | H1 | Planned |
+| GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Written; never run, because the repository has no remote yet |
+| Synthetic corpus (pinned Synthea seed, 2 tenants, 12 patients, 24 requests), fictional policies, case oracle and grouped splits | H1 | Implemented |
+| Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; no API route uses it yet |
 | Document intelligence, hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H2–H10 | Planned |
 
 ## Architecture Overview
@@ -31,14 +32,25 @@ Domain (pure stdlib entities, statuses, errors, ports — zero framework imports
 
 Architectural boundaries are mechanically enforced by `import-linter` in `uv run poe check`. See `docs/adr/README.md` for the full ADR register and `docs/security/threat-model.md` for the STRIDE + OWASP LLM Top 10 threat model.
 
-## Quickstart (Phase H0 — Local Test Profile, No Credentials Required)
+## Quickstart (Local Test Profile, No Credentials Required)
 
 ```bash
 uv sync --locked
 uv run poe check
 uv run poe data-fixture
+uv run poe data-validate
 uv run poe worker-ping
 ```
+
+To test the FHIR reader against a real HAPI server (needs Docker and about 2 GB of memory; port 8080, or set `HAPI_FHIR_PORT` and `CAREEVIDENCE_FHIR_BASE_URL`):
+
+```bash
+uv run poe fhir-up
+uv run poe test-integration
+uv run poe fhir-down
+```
+
+HAPI runs without authentication, on localhost only, and keeps its data in memory.
 
 To run the local API server on `127.0.0.1:8000`:
 
@@ -53,5 +65,6 @@ uv run poe api
 - `docs/STATE.md` — Current phase, verified evidence, and next action.
 - `docs/ROADMAP.md` — Phase-by-phase delivery plan (H0–H10).
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
-- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-020).
+- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-021).
+- `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and the LOINC notice.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.

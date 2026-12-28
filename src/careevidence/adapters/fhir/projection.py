@@ -173,5 +173,13 @@ def project(resource: Resource) -> ResourceView:
             attributes=tuple(sorted(attributes.items())),
             links=tuple(dict.fromkeys(_links(resource))),
         )
-    except (AttributeError, KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
+    except (
+        AttributeError,
+        KeyError,
+        IndexError,
+        RecursionError,
+        TypeError,
+        ValueError,
+        ValidationError,
+    ) as exc:
         raise UpstreamDataError from exc

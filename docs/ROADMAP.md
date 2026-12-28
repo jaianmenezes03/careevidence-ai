@@ -3,7 +3,7 @@
 | Phase | Title | Status | Key Gate / Deliverable |
 |---|---|---|---|
 | **H0** | Foundation, harness and vertical slice | **Completed (local)** | Clean repo, ADRs, threat model, `poe check`, FastAPI slice, Alembic, CI |
-| H1 | Synthetic data and healthcare interoperability | Planned | Synthea pin, deterministic 12-patient fixture, HAPI FHIR R4 adapter |
+| **H1** | Synthetic data and healthcare interoperability | **Completed (local)** | Synthea pin, deterministic 12-patient fixture, HAPI FHIR R4 adapter proven by `poe test-integration`; authentication gateway deferred to `demo-full`, live RLS to H5 |
 | H2 | Document intelligence and evidence lineage | Planned | Docling/OCR ingestion, immutable object store, evidence locators; structure-aware parent-child chunking with table-safe splits and repeated headers; SHA-256 chunk identity + `splitter_version`; per-document states and fail-closed publish gates; optional contextual retrieval challenger (ADR-004) |
 | H3 | Advanced retrieval and RAG baseline | Planned | OpenSearch BM25 + dense HNSW + RRF + reranker ablation (R0–R4); rerank over the wide pool before cutoff with pool recall ceiling logged; fail-open reranker with degradation telemetry; single rerank over sub-query union; cross-source fusion comparison; baseline-preserving flags (ADR-005, ADR-018) |
 | H4 | Multi-hop, graph and structured data tools | Planned | SQL typed edge store, bounded read-only MCP adapter |
