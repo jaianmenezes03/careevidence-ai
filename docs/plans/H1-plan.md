@@ -80,14 +80,14 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Proof:** `uv run poe data-validate` passes on the corpus and exits non-zero for each corrupted sample.
 
 ### T8. Fixture adapter and shared contract suite
-- **Files:** `src/careevidence/adapters/fhir/{fixture,projection}.py`, `tests/contract/fhir_contract.py`, `tests/contract/test_fhir_fixture.py`, `tests/security/test_fhir_scope.py`
+- **Files:** `src/careevidence/adapters/fhir/{fixture,projection,reader}.py`, `tests/contract/fhir_contract.py`, `tests/contract/test_fhir_fixture.py`, `tests/security/test_fhir_scope.py`
 - **Work:** implement the port over committed fixtures with minimal projection and history reads.
 - **Proof:** the shared suite covers current and historical reads, `as_of`, missing and invalid references, and wrong patient or tenant. Denied and missing reads return the same not-found error.
-- **Log safety:** today only top-level string fields are redacted; extend redaction to nested values before any FHIR payload field can reach a log.
+- **Log safety:** redact nested values, sensitive field names and whole FHIR resources before anything reaches a log.
 
 ### T9. HAPI adapter, offline
 - **Files:** `src/careevidence/adapters/fhir/hapi.py`, `adapters/config.py`, `tests/unit/test_hapi_adapter.py`
-- **Work:** GET-only client with an allowlisted query set, fixed base URL, timeouts, bounded retries, response size limit and bounded paging that never leaves the configured origin.
+- **Work:** GET-only client with an allowlisted query set, fixed base URL, timeouts, bounded retries, response size limit and bounded paging that never leaves the configured origin. Silence the `httpx` request log, which prints URLs with patient IDs outside structlog, and map upstream errors to a sanitized 502 in the API.
 - **Proof:** mock-transport tests for 404, 410, 5xx, timeout, malformed payload, foreign paging link and a response owned by another patient.
 
 ### T10. HAPI profile and importer

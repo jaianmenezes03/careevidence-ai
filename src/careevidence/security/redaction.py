@@ -3,6 +3,13 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
+from datetime import date
+from enum import Enum
+from pathlib import PurePath
+from typing import Any
+from uuid import UUID
 
 _REDACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[REDACTED_SSN]"),
@@ -26,6 +33,73 @@ def redact_sensitive_text(text: str) -> str:
     for pattern, replacement in _REDACTION_PATTERNS:
         redacted = pattern.sub(replacement, redacted)
     return redacted
+
+
+# Compared without case, underscores or hyphens, so X-Api-Key and birth_date also match.
+_SENSITIVE_KEYS = frozenset(
+    {
+        "accesstoken",
+        "address",
+        "apikey",
+        "authorization",
+        "birthdate",
+        "conclusion",
+        "cookie",
+        "data",
+        "div",
+        "family",
+        "given",
+        "password",
+        "patientname",
+        "refreshtoken",
+        "secret",
+        "setcookie",
+        "telecom",
+        "token",
+        "xapikey",
+    }
+)
+_MAX_DEPTH = 8
+
+
+def _is_sensitive_key(key: object) -> bool:
+    return str(key).lower().replace("_", "").replace("-", "") in _SENSITIVE_KEYS
+
+
+def redact_value(value: Any, *, _depth: int = 0) -> Any:
+    """Return a log-safe copy of any value, following containers at every level.
+
+    FHIR resources are dropped whole. Objects of unknown types are replaced by their type
+    name, because their text form could expose patient data.
+    """
+    if value is None or (isinstance(value, bool | int | float) and not isinstance(value, Enum)):
+        return value
+    if isinstance(value, str) and not isinstance(value, Enum):
+        return redact_sensitive_text(value)
+    if _depth >= _MAX_DEPTH:
+        return "[TRUNCATED]"
+    if isinstance(value, Mapping):
+        if "resourceType" in value:
+            return "[REDACTED_FHIR]"
+        return {
+            redact_sensitive_text(str(key)): (
+                "[REDACTED]" if _is_sensitive_key(key) else redact_value(item, _depth=_depth + 1)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list | tuple | AbstractSet):
+        return [redact_value(item, _depth=_depth + 1) for item in value]
+    if isinstance(value, bytes | bytearray):
+        return "[BYTES]"
+    if isinstance(value, Enum):
+        return redact_value(value.value, _depth=_depth + 1)
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, UUID | PurePath):
+        return redact_sensitive_text(str(value))
+    if isinstance(value, BaseException):
+        return redact_sensitive_text(f"{type(value).__name__}: {value}")
+    return f"[OBJECT {type(value).__name__}]"
 
 
 def contains_secret_pattern(text: str) -> bool:

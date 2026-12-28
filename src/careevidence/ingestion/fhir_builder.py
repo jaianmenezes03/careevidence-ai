@@ -7,14 +7,16 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from careevidence.domain.fhir import to_fhir_id
+from careevidence.domain.fhir import (
+    DOMAIN_ID_SYSTEM,
+    FHIR_BASE,
+    RECORDED_AT_URL,
+    TENANT_SYSTEM,
+    to_fhir_id,
+)
 from careevidence.ingestion.synthea import LOCAL_CODE_SYSTEM, Resource
 
-_BASE = "https://careevidence.example/fhir"
-DOMAIN_ID_SYSTEM = f"{_BASE}/identifier/domain-id"
-TENANT_SYSTEM = f"{_BASE}/CodeSystem/tenant"
-RECORDED_AT_URL = f"{_BASE}/StructureDefinition/recorded-at"
-INTAKE_FORM_URL = f"{_BASE}/Questionnaire/intake"
+INTAKE_FORM_URL = f"{FHIR_BASE}/Questionnaire/intake"
 PRIOR_REPORT_CODE = "fict-rep-01"
 REFERRAL_FORM_CODE = "fict-doc-referral"
 ORDER_FORM_CODE = "fict-doc-order"

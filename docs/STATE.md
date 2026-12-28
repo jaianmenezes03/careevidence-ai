@@ -49,6 +49,7 @@
 - Done: T6 (oracle for 24 requests checked against hand-written labels; splits 12/4/4/4 grouped by patient and style; leakage audit aborts the build).
 - Done: T7 (`poe data-validate` with the pinned R4 schema, hashed manifest, rights review; survey instruments now use fictional codes; 26 laboratory LOINC codes kept).
 - Before any push: a person must confirm LOINC/UCUM/HL7 terms, and decide whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`).
+- Done: T8 (`ScopedFhirReader` with fixture source, reusable contract suite in `tests/contract/fhir_contract.py`, nested log redaction).
 
 ## Next Action
-- T8: fixture FHIR adapter, nested log redaction and the shared contract suite.
+- T9: GET-only HAPI source behind the same reader, tested offline.

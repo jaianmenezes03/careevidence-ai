@@ -22,9 +22,15 @@ from typing import Any
 from jsonschema import Draft6Validator
 
 from careevidence.domain.errors import ValidationError
-from careevidence.domain.fhir import FhirReference, ResourceType, from_fhir_id, to_fhir_id
+from careevidence.domain.fhir import (
+    DOMAIN_ID_SYSTEM,
+    TENANT_SYSTEM,
+    FhirReference,
+    ResourceType,
+    from_fhir_id,
+    to_fhir_id,
+)
 from careevidence.ingestion.corpus import Corpus, CorpusBundle, load_corpus, recorded_at
-from careevidence.ingestion.fhir_builder import DOMAIN_ID_SYSTEM, TENANT_SYSTEM
 from careevidence.ingestion.leakage import audit_leakage, require_no_leakage
 from careevidence.ingestion.manifest import check_manifest
 from careevidence.ingestion.oracle import load_oracle, resolve_json_path

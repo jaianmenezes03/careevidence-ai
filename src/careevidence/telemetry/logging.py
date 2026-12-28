@@ -9,7 +9,7 @@ from typing import Any
 
 import structlog
 
-from careevidence.security.redaction import redact_sensitive_text
+from careevidence.security.redaction import redact_value
 
 _CORRELATION_ID: ContextVar[str] = ContextVar("careevidence_correlation_id", default="-")
 
@@ -36,10 +36,8 @@ def _redact_event_dict(
     _method_name: str,
     event_dict: MutableMapping[str, Any],
 ) -> MutableMapping[str, Any]:
-    for key, value in list(event_dict.items()):
-        if isinstance(value, str):
-            event_dict[key] = redact_sensitive_text(value)
-    return event_dict
+    redacted: dict[str, Any] = redact_value(dict(event_dict))
+    return redacted
 
 
 def configure_logging(*, level: str = "INFO", json_logs: bool = True) -> None:

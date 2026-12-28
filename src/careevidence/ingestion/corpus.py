@@ -12,7 +12,7 @@ from pathlib import Path
 from string import Template
 
 from careevidence.domain.errors import ValidationError
-from careevidence.domain.fhir import from_fhir_id
+from careevidence.domain.fhir import RECORDED_AT_URL, from_fhir_id
 from careevidence.ingestion import fhir_builder as fhir
 from careevidence.ingestion.scenarios import (
     COVERAGE_END,
@@ -438,7 +438,7 @@ def load_corpus(directory: Path) -> Corpus:
 def recorded_at(resource: Resource) -> datetime:
     """Return when a resource version became known, independently of server import time."""
     for extension in resource["extension"]:
-        if extension["url"] == fhir.RECORDED_AT_URL:
+        if extension["url"] == RECORDED_AT_URL:
             return datetime.fromisoformat(extension["valueInstant"])
     raise ValidationError("Resource has no recorded-at value.")
 

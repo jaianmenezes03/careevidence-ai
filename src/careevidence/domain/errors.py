@@ -36,6 +36,13 @@ class IdempotencyConflictError(CareEvidenceError):
         super().__init__(message, code="idempotency_conflict")
 
 
+class UpstreamDataError(CareEvidenceError):
+    """Raised when a data source returns records that are malformed or out of scope."""
+
+    def __init__(self, message: str = "The data source returned an invalid record.") -> None:
+        super().__init__(message, code="upstream_data_error")
+
+
 class ValidationError(CareEvidenceError):
     """Raised when a domain invariant or request constraint is violated."""
 

@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 
 from careevidence.domain.entities import ActorContext, Role
 from careevidence.domain.errors import NotFoundError, ValidationError
 from careevidence.domain.validation import require, require_aware
+
+FHIR_BASE = "https://careevidence.example/fhir"
+DOMAIN_ID_SYSTEM = f"{FHIR_BASE}/identifier/domain-id"
+TENANT_SYSTEM = f"{FHIR_BASE}/CodeSystem/tenant"
+RECORDED_AT_URL = f"{FHIR_BASE}/StructureDefinition/recorded-at"
 
 _DOMAIN_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
 _FHIR_ID = re.compile(r"(?=.*[A-Za-z0-9])[A-Za-z0-9.-]{1,64}")
@@ -128,7 +133,7 @@ class ResourceView:
 
     pointer: SourcePointer
     status: str | None
-    attributes: tuple[tuple[str, str], ...] = ()
+    attributes: tuple[tuple[str, str], ...] = field(default=(), repr=False)
     links: tuple[FhirReference, ...] = ()
 
 

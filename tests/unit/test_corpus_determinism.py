@@ -12,14 +12,19 @@ from typing import Any
 import pytest
 
 from careevidence.domain.errors import ValidationError
-from careevidence.domain.fhir import FhirReference, from_fhir_id
+from careevidence.domain.fhir import (
+    DOMAIN_ID_SYSTEM,
+    RECORDED_AT_URL,
+    TENANT_SYSTEM,
+    FhirReference,
+    from_fhir_id,
+)
 from careevidence.ingestion.corpus import (
     Corpus,
     build_corpus,
     load_corpus_inputs,
     render_corpus,
 )
-from careevidence.ingestion.fhir_builder import DOMAIN_ID_SYSTEM, RECORDED_AT_URL, TENANT_SYSTEM
 from careevidence.ingestion.files import check_files, write_files
 from careevidence.ingestion.fixtures import generate_h0_fixture
 from careevidence.ingestion.scenarios import SCENARIOS
