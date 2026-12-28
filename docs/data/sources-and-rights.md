@@ -79,6 +79,8 @@ None of these is redistributed here; they are installed from their own sources. 
 | `pypdfium2` | BSD-3-Clause and Apache-2.0 |
 | `pillow` | MIT-CMU |
 
+The committed PDFs embed parts of the Bitstream Vera Sans font that comes with `reportlab`. Its license allows this and asks for the notice kept in `licenses/bitstream-vera.txt`.
+
 ## Publication Review (2026-12-28)
 
 The owner approved publishing this repository. What was checked, and how:

@@ -72,6 +72,27 @@ def generate_dataset(
     typer.echo(json.dumps(payload, sort_keys=True))
 
 
+@app.command("generate-documents")
+def generate_documents(
+    data_dir: Annotated[Path, typer.Option(help="Repository data directory.")] = Path("data"),
+    check: Annotated[
+        bool, typer.Option(help="Compare with the files on disk without writing.")
+    ] = False,
+) -> None:
+    """Render the H2 documents, scans and hostile samples; needs the docgen group."""
+    from careevidence.ingestion.document_set import build_document_set
+
+    documents = build_document_set(data_dir)
+    output = data_dir / "fixtures" / "h2"
+    if check:
+        check_files(documents.files, output)
+    else:
+        write_files(documents.files, output)
+        (data_dir / MANIFEST_NAME).write_bytes(render_manifest(data_dir, {}))
+    payload = {**documents.counts, "bytes": sum(map(len, documents.files.values()))}
+    typer.echo(json.dumps({**payload, "written": not check}, sort_keys=True))
+
+
 @app.command("validate-dataset")
 def validate_dataset_command(
     data_dir: Annotated[Path, typer.Option(help="Repository data directory.")] = Path("data"),

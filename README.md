@@ -16,7 +16,8 @@
 | GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Implemented; required on every pull request |
 | Synthetic corpus (pinned Synthea seed, 2 tenants, 12 patients, 24 requests), fictional policies, case oracle and grouped splits | H1 | Implemented |
 | Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; no API route uses it yet |
-| Document intelligence, hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H2–H10 | Planned |
+| Synthetic PDFs, scans and tables with separate truth, immutable object store, document contracts and chunking | H2 | Implemented; parsing, intake and storage of metadata are next |
+| Hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H3–H10 | Planned |
 
 ## Architecture Overview
 

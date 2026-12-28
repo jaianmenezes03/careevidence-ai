@@ -23,6 +23,7 @@
 | `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
 | `uv run poe data-generate` | Rebuild the H1 corpus, oracle, splits and manifest | Corpus, policy or template changes |
+| `uv run poe docs-generate` | Rebuild the H2 PDFs, scans, hostile samples and their truth | Renderer, scan or corpus changes |
 | `uv run poe data-validate` | Validate files, rights, FHIR schema, labels and leakage | Any change under `data/` |
 | `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
 | `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
