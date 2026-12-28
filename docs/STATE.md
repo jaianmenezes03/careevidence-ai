@@ -34,7 +34,7 @@
 - HAPI stays on localhost; the authentication gateway is pending and belongs to `demo-full`.
 
 ## Open Items
-- **LOINC:** a person with access to loinc.org compares the notice with the current license and checks the third-party field of the 26 codes (`docs/data/sources-and-rights.md`).
+- **LOINC:** the third-party field of the 26 codes is still unchecked, because `Loinc.csv` needs a login (`docs/data/sources-and-rights.md`).
 - **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
 - **Not verified here:** PostgreSQL, Redis and OpenSearch in Compose.
 - **H2 T14 (MongoDB) is blocked by license:** the image's `mongot` requires a purchased Atlas subscription and forbids publishing benchmarks (`docs/data/sources-and-rights.md`). Jaian decides: Community server only, without search, or drop it.

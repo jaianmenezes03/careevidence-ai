@@ -4,7 +4,7 @@ The code, policies, templates and scenarios in this repository are under the MIT
 
 ## LOINC
 
-> This material contains content from LOINC (http://loinc.org). LOINC is copyright © 1995-2020, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+> This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
 
 Only 26 laboratory codes and names are included, listed in `data/synthea/loinc-allowlist.json`. Survey instruments and other third-party content are not. Read the LOINC license before reusing them.
 

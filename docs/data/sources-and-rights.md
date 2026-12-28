@@ -68,14 +68,14 @@ None of these is redistributed here; they are installed from their own sources. 
 The owner approved publishing this repository. What was checked, and how:
 
 - **LOINC codes:** a scan of every data file found exactly the 26 codes of the allowlist. All are laboratory tests or laboratory panels; none is a survey, scale or assessment instrument.
-- **LOINC notice:** loinc.org refuses automated access (HTTP 403), so the notice below was copied word for word from the [HL7 Terminology license page](https://terminology.hl7.org/6.3.0/license.html), including its year range.
+- **LOINC notice:** copied word for word from Section 10 of the [LOINC license](https://loinc.org/license), last updated August 6, 2026 and consulted on 2026-12-28. It replaces an earlier copy taken from the HL7 Terminology page, which still had the years 1995-2020. `tests/unit/test_loinc_notice.py` keeps every copy identical.
 - **LOINC third-party content:** HL7 states that such content, for example some assessment scales, is marked in the `EXTERNAL_COPYRIGHT_NOTICE` field of the LOINC table. That table was **not read**. The conclusion that the 26 codes carry no such notice rests on their being plain laboratory terms.
 - **UCUM:** the [license](https://ucum.org/license), version 1.2 of December 2026, was read through an automated summary. It asks for a copyright notice, a reference to the license and its disclaimer, and a link; it forbids changing the content or using it to create a different unit standard. This repository uses single unit codes unchanged and does not include the UCUM table.
 - **HL7 code systems:** the [HL7 Terminology license page](https://terminology.hl7.org/6.3.0/license.html) and the `condition-clinical` page both state the CC0 designation. The [FHIR R4 license page](https://www.hl7.org/fhir/R4/license.html) states CC0 as well.
 - **Git history:** early local commits held labels, codes and synthetic answers of the five survey instruments. They were squashed before the first push. The codes now appear only in the table above and in a test that rejects them.
 
-A person with access to loinc.org should still compare the notice with the current license and check that field for the 26 codes.
+**Known open item:** the `EXTERNAL_COPYRIGHT_NOTICE` field of the 26 codes is only in `Loinc.csv`, which needs a LOINC login. It has not been checked, and nothing here should be read as if it had.
 
 ## LOINC Notice
 
-This material contains content from LOINC (http://loinc.org). LOINC is copyright © 1995-2020, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
