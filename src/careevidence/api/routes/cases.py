@@ -8,6 +8,7 @@ from fastapi import APIRouter, Header, Request, status
 from pydantic import BaseModel, Field
 
 from careevidence.adapters.config import Settings
+from careevidence.api.problems import DOMAIN_VALIDATION, problem_responses
 from careevidence.application.cases import (
     CreateRunInput,
     CreateRunUseCase,
@@ -86,7 +87,7 @@ def _to_run_dto(run: CaseRun) -> RunAcceptedResponse:
     )
 
 
-@router.get("", response_model=CaseListResponse)
+@router.get("", response_model=CaseListResponse, responses=problem_responses(401))
 def list_cases(request: Request) -> CaseListResponse:
     """List synthetic cases authorized for the caller."""
     actor = _resolve_actor(request)
@@ -95,7 +96,7 @@ def list_cases(request: Request) -> CaseListResponse:
     return CaseListResponse(items=[_to_case_dto(c) for c in cases], count=len(cases))
 
 
-@router.get("/{case_id}", response_model=CaseDTO)
+@router.get("/{case_id}", response_model=CaseDTO, responses=problem_responses(401, 404))
 def get_case(case_id: str, request: Request) -> CaseDTO:
     """Return authorized case context and metadata."""
     actor = _resolve_actor(request)
@@ -107,6 +108,8 @@ def get_case(case_id: str, request: Request) -> CaseDTO:
     "/{case_id}/runs",
     response_model=RunAcceptedResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses=problem_responses(401, 404, 409),
+    openapi_extra=DOMAIN_VALIDATION,
 )
 def create_run(
     case_id: str,
