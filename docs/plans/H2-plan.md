@@ -1,7 +1,7 @@
 # Phase H2 Execution Plan: Document Intelligence & Evidence Lineage
 
 **Status:** Approved on 2026-12-28 by the orchestrator, under autonomy delegated by the owner, with D3 revised to bring RLS into H2. Progress is tracked in `docs/STATE.md`.
-**Revision (2026-12-28, waiting for the owner's approval):** adds Temporal (ADR-027) as T17 to T20 and changes T10, T13 and T16. T1 to T5 and T9 are done and unchanged.
+**Revision (approved on 2026-12-28 by the orchestrator):** adds Temporal (ADR-027) as T17 to T20 and changes T10, T13 and T16. T1 to T5 and T9 are done and unchanged.
 **Spec Reference:** `careevidence-ai-spec.md` Sections 5.3, 6.2, 6.3, 10.2, 16 (H2); ADR-004, ADR-010, ADR-013, ADR-020, ADR-021, ADR-024
 **Base:** local `main` at `812d91e` plus the ADR and plan commits on `docs/h2-plan`
 
@@ -111,8 +111,8 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 
 ### T19. Outbox dispatcher and reconciler
 - **Files:** `src/careevidence/application/dispatch.py`, `src/careevidence/adapters/temporal/`, `src/careevidence/workers/`, `tests/contract/workflow_starter_contract.py`, `tests/integration/test_outbox_dispatch.py`
-- **Work:** read committed outbox events, start the workflow under an ID built by the server, and mark the event only after Temporal accepts it. A reconciler finds runs without a workflow and closed workflows without a final state.
-- **Proof:** a crash before and after the start leaves exactly one workflow; two dispatchers together do the same; a Temporal outage leaves the event pending and loses nothing; a rolled-back transaction starts nothing; a second active ingestion of the same document version is refused by PostgreSQL.
+- **Work:** read committed outbox events, start the workflow, and mark the event only after Temporal accepts it. The workflow ID is deterministic, derived from tenant, document version and event ID. It is started with a reuse policy that rejects duplicates and a conflict policy that returns the workflow already running. The ID, search attributes and memo hold opaque IDs only, never patient data. A reconciler finds runs without a workflow and closed workflows without a final state.
+- **Proof:** a crash before and after the start leaves exactly one workflow; two dispatchers together do the same; a Temporal outage leaves the event pending and loses nothing; a rolled-back transaction starts nothing; dispatching the same event again, while the workflow runs and after it closes, creates no second one; the ID, search attributes and memo of a real run contain no patient ID or name; a second active ingestion of the same document version is refused by PostgreSQL.
 
 ### T10. Staged ingestion, versions and tombstones
 - **Files:** `src/careevidence/application/ingestion.py`, `src/careevidence/cli/main.py`, `tests/unit/test_ingestion_pipeline.py`, `tests/integration/test_ingestion.py`
