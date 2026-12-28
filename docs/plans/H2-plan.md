@@ -158,6 +158,29 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 
 ## Order
 
+Tick a task in the pull request that finishes it. The session start hook shows the first open one.
+
+- [x] T1
+- [x] T2
+- [x] T3
+- [x] T9
+- [x] T5
+- [x] T4
+- [ ] T17
+- [ ] T18
+- [ ] T6
+- [ ] T7
+- [ ] T8
+- [ ] T19
+- [ ] T10
+- [ ] T20
+- [ ] T11
+- [ ] T12
+- [ ] T13
+- [ ] T14
+- [ ] T15
+- [ ] T16
+
 T1 is first and blocks every document route. T2 and T3 follow. Then T4, T5 and T6 can proceed in parallel. T7 depends on T4; T8 on T2, T4 and T7; T9 on T3; T10 on T5 to T9; T11 on T10; T12 on T8. T13 depends on T6, T10 and T19, and T14 on T13.
 
 Temporal: T17 comes next, because it depends on nothing and shows early whether the server fits this PC. T18 follows. T19 depends on T6 and T18; T20 on T8, T10 and T19. The order from here is T17, T18, T6, T7, T8, T19, T10, T20, T11, T12, T13, T14, T15, T16.
