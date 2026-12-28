@@ -40,7 +40,7 @@
         },
         {
           "requirement_id": "dated-report",
-          "description": "Prior diagnostic report issued within 180 days before the request.",
+          "description": "Prior imaging report issued within 180 days before the request.",
           "evidence_kind": "diagnostic_report",
           "max_age_days": 180
         }
@@ -64,7 +64,7 @@
         },
         {
           "requirement_id": "dated-report",
-          "description": "Prior diagnostic report issued within 120 days before the request.",
+          "description": "Prior imaging report issued within 120 days before the request.",
           "evidence_kind": "diagnostic_report",
           "max_age_days": 120
         },

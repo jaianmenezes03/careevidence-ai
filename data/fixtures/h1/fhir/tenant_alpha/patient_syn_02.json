@@ -1,0 +1,1440 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond.syn.02.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2024-11-24T03:07:39+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cond_syn_02_01"
+     }
+    ],
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "resolved"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-cond-004",
+       "display": "Fictional condition 004"
+      }
+     ],
+     "text": "Fictional condition 004"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.01"
+    },
+    "onsetDateTime": "2024-11-24T03:07:39+00:00",
+    "recordedDate": "2024-11-24T03:07:39+00:00"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond.syn.02.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cond_syn_02_02"
+     }
+    ],
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "resolved"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-cond-008",
+       "display": "Fictional condition 008"
+      }
+     ],
+     "text": "Fictional condition 008"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "onsetDateTime": "2025-11-16T03:07:39+00:00",
+    "recordedDate": "2025-11-16T03:07:39+00:00"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond.syn.02.03",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T04:06:37+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cond_syn_02_03"
+     }
+    ],
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-cond-016",
+       "display": "Fictional condition 016"
+      }
+     ],
+     "text": "Fictional condition 016"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "onsetDateTime": "2025-11-16T04:06:37+00:00",
+    "recordedDate": "2025-11-16T04:06:37+00:00"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Coverage",
+    "id": "cov.syn.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cov_syn_02"
+     }
+    ],
+    "status": "active",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-plan-01",
+       "display": "Fictional health plan"
+      }
+     ],
+     "text": "Fictional health plan"
+    },
+    "beneficiary": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2025-01-01",
+     "end": "2027-12-31"
+    },
+    "payor": [
+     {
+      "reference": "Organization/org.alpha.payer"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "report.req.004",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-27T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "report_req_004"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-rep-01",
+       "display": "Fictional prior imaging report"
+      }
+     ],
+     "text": "Fictional prior imaging report"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "effectiveDateTime": "2025-11-27T14:00:00+00:00",
+    "issued": "2025-11-27T14:00:00+00:00",
+    "performer": [
+     {
+      "reference": "Practitioner/prac.alpha.01"
+     }
+    ],
+    "conclusion": "Earlier pictures were received by our front desk and placed in the folder."
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "report.syn.02.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "report_syn_02_01"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "51990-0",
+       "display": "Basic metabolic panel - Blood"
+      }
+     ],
+     "text": "Basic metabolic panel - Blood"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+    "issued": "2025-11-16T03:07:39.075+00:00",
+    "result": [
+     {
+      "reference": "Observation/obs.syn.02.04"
+     },
+     {
+      "reference": "Observation/obs.syn.02.03"
+     },
+     {
+      "reference": "Observation/obs.syn.02.02"
+     },
+     {
+      "reference": "Observation/obs.syn.02.01"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "report.syn.02.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T04:42:52.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "report_syn_02_02"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-assess-001",
+       "display": "Fictional assessment 001"
+      }
+     ],
+     "text": "Fictional assessment 001"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T04:42:52+00:00",
+    "issued": "2025-11-16T04:42:52.075+00:00",
+    "result": [
+     {
+      "reference": "Observation/obs.syn.02.05"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc.syn.003.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-02-05T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "doc_syn_003_01"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-order",
+       "display": "Order form"
+      }
+     ],
+     "text": "Order form"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "date": "2026-02-05T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/prac.alpha.02"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/org.alpha.clinic"
+    },
+    "description": "Order form: Fictional imaging study Cedar",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "U2VydmljZSBvcmRlciBzdW1tYXJ5CgpQbGVhc2UgYXJyYW5nZSBGaWN0aW9uYWwgaW1hZ2luZyBzdHVkeSBDZWRhciBmb3IgTmlrb2xlNTYgSmVzZW5pYTIyMyBUaGllbDE3MiwgZGF0ZSBvZiBiaXJ0aCAwOCAwOSAxOTYzLgpFbnRlcmVkIGludG8gdGhlIG9yZGVyIGJvb2sgb24gMDUgMDIgMjAyNi4KCkVsZWN0cm9uaWMgYXV0aGVudGljYXRpb24gcGVuZGluZwo=",
+       "size": 206,
+       "title": "Order form"
+      }
+     }
+    ],
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc.req.003"
+      }
+     ],
+     "related": [
+      {
+       "reference": "ServiceRequest/req.syn.003"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc.syn.003.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-02-04T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "doc_syn_003_02"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-letter",
+       "display": "Correspondence"
+      }
+     ],
+     "text": "Correspondence"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "date": "2026-02-04T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/prac.alpha.02"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/org.alpha.clinic"
+    },
+    "description": "Correspondence",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "QmlsbGluZyBkZXNrIG1lc3NhZ2UKCkhlbGxvIE5pa29sZTU2IEplc2VuaWEyMjMgVGhpZWwxNzIsIG91ciBiaWxsaW5nIGRlc2sgY2hhbmdlZCBpdHMgdGVsZXBob25lIHNjaGVkdWxlIG9uIDA0IDAyIDIwMjYuIE5vIGFjdGlvbiBpcyBuZWVkZWQuCg==",
+       "size": 142,
+       "title": "Correspondence"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc.syn.004.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-15T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "doc_syn_004_01"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-order",
+       "display": "Order form"
+      }
+     ],
+     "text": "Order form"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "date": "2026-06-15T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/prac.alpha.01"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/org.alpha.clinic"
+    },
+    "description": "Order form: Fictional imaging study Cedar",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "U2VydmljZSBvcmRlciBzdW1tYXJ5CgpQbGVhc2UgYXJyYW5nZSBGaWN0aW9uYWwgaW1hZ2luZyBzdHVkeSBDZWRhciBmb3IgTmlrb2xlNTYgSmVzZW5pYTIyMyBUaGllbDE3MiwgZGF0ZSBvZiBiaXJ0aCAwOCAwOSAxOTYzLgpFbnRlcmVkIGludG8gdGhlIG9yZGVyIGJvb2sgb24gMTUgMDYgMjAyNi4KCkVsZWN0cm9uaWNhbGx5IGF1dGhlbnRpY2F0ZWQ6IERyLiBSb2JpbiBFeGFtcGxlLU1hcmxvdyAvIDE1IDA2IDIwMjYK",
+       "size": 240,
+       "title": "Order form"
+      }
+     }
+    ],
+    "authenticator": {
+     "reference": "Practitioner/prac.alpha.01"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc.req.004"
+      }
+     ],
+     "related": [
+      {
+       "reference": "ServiceRequest/req.syn.004"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc.syn.004.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-06T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "doc_syn_004_02"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-note",
+       "display": "Visit note"
+      }
+     ],
+     "text": "Visit note"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "date": "2026-06-06T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/prac.alpha.01"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/org.alpha.clinic"
+    },
+    "description": "Visit note",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "Q2xpbmljIGVuY291bnRlciBzdW1tYXJ5CgpPbiAwNiAwNiAyMDI2IHdlIG1ldCB3aXRoIE5pa29sZTU2IEplc2VuaWEyMjMgVGhpZWwxNzIgdG8gZ28gb3ZlciBwYXBlcndvcmsgYW5kIHVwY29taW5nIHNlcnZpY2VzLiBObyBjaGFuZ2UgdG8gdGhlIGNvbnRhY3QgcGxhbi4KCkF1dGhvcjogRHIuIFJvYmluIEV4YW1wbGUtTWFybG93Cg==",
+       "size": 190,
+       "title": "Visit note"
+      }
+     }
+    ],
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc.note.004.02"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc.syn.004.03",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-14T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "doc_syn_004_03"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-letter",
+       "display": "Correspondence"
+      }
+     ],
+     "text": "Correspondence"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "date": "2026-06-14T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/prac.alpha.01"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/org.alpha.clinic"
+    },
+    "description": "Correspondence",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "QmlsbGluZyBkZXNrIG1lc3NhZ2UKCkhlbGxvIE5pa29sZTU2IEplc2VuaWEyMjMgVGhpZWwxNzIsIG91ciBiaWxsaW5nIGRlc2sgY2hhbmdlZCBpdHMgdGVsZXBob25lIHNjaGVkdWxlIG9uIDE0IDA2IDIwMjYuIE5vIGFjdGlvbiBpcyBuZWVkZWQuCg==",
+       "size": 142,
+       "title": "Correspondence"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.note.004.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-06T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_note_004_02"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2026-06-06T13:30:00+00:00",
+     "end": "2026-06-06T14:00:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/org.alpha.clinic"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.req.003",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-02-02T14:30:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_req_003"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2026-02-02T14:00:00+00:00",
+     "end": "2026-02-02T14:30:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/org.alpha.clinic"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.req.004",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-12T14:30:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_req_004"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2026-06-12T14:00:00+00:00",
+     "end": "2026-06-12T14:30:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/org.alpha.clinic"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.syn.02.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2024-11-24T05:18:47+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_syn_02_01"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-006",
+        "display": "Fictional encounter type 006"
+       }
+      ],
+      "text": "Fictional encounter type 006"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2024-11-24T03:07:39+00:00",
+     "end": "2024-11-24T05:18:47+00:00"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.syn.02.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T04:06:37+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_syn_02_02"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-001",
+        "display": "Fictional encounter type 001"
+       }
+      ],
+      "text": "Fictional encounter type 001"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2025-11-16T03:07:39+00:00",
+     "end": "2025-11-16T04:06:37+00:00"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc.syn.02.03",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-30T03:47:31+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "enc_syn_02_03"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-006",
+        "display": "Fictional encounter type 006"
+       }
+      ],
+      "text": "Fictional encounter type 006"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "period": {
+     "start": "2025-11-30T03:07:39+00:00",
+     "end": "2025-11-30T03:47:31+00:00"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs.syn.02.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "obs_syn_02_01"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "49765-1",
+       "display": "Calcium [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Calcium [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+    "issued": "2025-11-16T03:07:39.075+00:00",
+    "valueQuantity": {
+     "value": 9.56,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs.syn.02.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "obs_syn_02_02"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "38483-4",
+       "display": "Creatinine [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Creatinine [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+    "issued": "2025-11-16T03:07:39.075+00:00",
+    "valueQuantity": {
+     "value": 0.67,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs.syn.02.03",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "obs_syn_02_03"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6299-2",
+       "display": "Urea nitrogen [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Urea nitrogen [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+    "issued": "2025-11-16T03:07:39.075+00:00",
+    "valueQuantity": {
+     "value": 16.53,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs.syn.02.04",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T03:07:39.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "obs_syn_02_04"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2339-0",
+       "display": "Glucose [Mass/volume] in Blood"
+      }
+     ],
+     "text": "Glucose [Mass/volume] in Blood"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+    "issued": "2025-11-16T03:07:39.075+00:00",
+    "valueQuantity": {
+     "value": 74.51,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs.syn.02.05",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-11-16T04:42:52.075+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "obs_syn_02_05"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-assess-002",
+       "display": "Fictional assessment 002"
+      }
+     ],
+     "text": "Fictional assessment 002"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.syn.02.02"
+    },
+    "effectiveDateTime": "2025-11-16T04:42:52+00:00",
+    "issued": "2025-11-16T04:42:52.075+00:00",
+    "valueQuantity": {
+     "value": 0,
+     "unit": "{score}",
+     "system": "http://unitsofmeasure.org",
+     "code": "{score}"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "patient.syn.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "patient_syn_02"
+     }
+    ],
+    "name": [
+     {
+      "family": "Thiel172",
+      "given": [
+       "Nikole56",
+       "Jesenia223"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1963-09-08"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "req.syn.003",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-02-05T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "req_syn_003"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-svc-201",
+       "display": "Fictional imaging study Cedar"
+      }
+     ],
+     "text": "Fictional imaging study Cedar"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.req.003"
+    },
+    "authoredOn": "2026-02-05T14:00:00+00:00",
+    "requester": {
+     "reference": "Practitioner/prac.alpha.02"
+    },
+    "insurance": [
+     {
+      "reference": "Coverage/cov.syn.02"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "req.syn.004",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-15T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "req_syn_004"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-svc-201",
+       "display": "Fictional imaging study Cedar"
+      }
+     ],
+     "text": "Fictional imaging study Cedar"
+    },
+    "subject": {
+     "reference": "Patient/patient.syn.02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc.req.004"
+    },
+    "authoredOn": "2026-06-15T14:00:00+00:00",
+    "requester": {
+     "reference": "Practitioner/prac.alpha.01"
+    },
+    "insurance": [
+     {
+      "reference": "Coverage/cov.syn.02"
+     }
+    ]
+   }
+  }
+ ]
+}

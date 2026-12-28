@@ -1,0 +1,335 @@
+"""Derive, serialize and load ground-truth labels for the synthetic requests.
+
+Labels come from typed policy requirements and structured FHIR fields known at review time.
+Several evidence items under a PRESENT requirement are alternatives: any of them suffices.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from careevidence.domain.dataset import (
+    DatasetSplit,
+    ExpectedRequirement,
+    GoldEvidence,
+    OracleCase,
+)
+from careevidence.domain.entities import RequirementStatus
+from careevidence.domain.errors import ValidationError
+from careevidence.domain.fhir import FhirReference, ResourceType, to_fhir_id
+from careevidence.domain.policy import EvidenceKind, PolicyRequirement
+from careevidence.ingestion import fhir_builder as fhir
+from careevidence.ingestion.corpus import (
+    Corpus,
+    CorpusBundle,
+    patient_id_of,
+    request_id_of,
+    state_at,
+)
+from careevidence.ingestion.policies import PolicyRegistry
+from careevidence.ingestion.scenarios import SCENARIOS, Scenario, template_family_of, tenant_of
+from careevidence.ingestion.synthea import Resource
+
+_QUERY = "Prepare the administrative documentation checklist for this request."
+_PATH = re.compile(r"\$(?:\.[A-Za-z]+(?:\[\d+\])?)+")
+_PATH_STEP = re.compile(r"\.([A-Za-z]+)(?:\[(\d+)\])?")
+_DOCUMENT_TEXT = "$.content[0].attachment.data"
+
+
+@dataclass(frozen=True, slots=True)
+class SplitAssignment:
+    group_id: str
+    split: DatasetSplit
+
+
+@dataclass(frozen=True, slots=True)
+class _Review:
+    """Records visible when one request is reviewed."""
+
+    request_reference: str
+    service: str
+    requested_at: datetime
+    records: list[Resource]
+
+
+@dataclass(frozen=True, slots=True)
+class _Candidate:
+    resource: Resource
+    json_path: str
+    claim: str | None = None
+
+
+def resolve_json_path(resource: Resource, path: str) -> Any:
+    """Resolve the simple ``$.field[index].field`` paths used by gold evidence."""
+    if _PATH.fullmatch(path) is None:
+        raise ValidationError("Unsupported JSON path.")
+    value: Any = resource
+    try:
+        for name, index in _PATH_STEP.findall(path):
+            value = value[name]
+            if index:
+                value = value[int(index)]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValidationError("JSON path does not resolve.") from exc
+    return value
+
+
+def _is_recent(value: str, review: _Review, max_age_days: int | None) -> bool:
+    age = review.requested_at - datetime.fromisoformat(value)
+    return timedelta(0) <= age and (max_age_days is None or age <= timedelta(days=max_age_days))
+
+
+def _of_type(review: _Review, resource_type: ResourceType) -> list[Resource]:
+    return [r for r in review.records if r["resourceType"] == resource_type.value]
+
+
+def _code(resource: Resource, field: str) -> str:
+    return str(resource[field]["coding"][0]["code"])
+
+
+def _coverage(review: _Review, _requirement: PolicyRequirement) -> list[_Candidate]:
+    day = review.requested_at.date()
+    return [
+        _Candidate(r, "$.period")
+        for r in _of_type(review, ResourceType.COVERAGE)
+        if r["status"] == "active"
+        and date.fromisoformat(r["period"]["start"]) <= day
+        and day <= date.fromisoformat(r["period"]["end"])
+    ]
+
+
+def _documents(review: _Review, type_code: str) -> list[Resource]:
+    return [
+        r
+        for r in _of_type(review, ResourceType.DOCUMENT_REFERENCE)
+        if r["status"] == "current" and _code(r, "type") == type_code
+    ]
+
+
+def _request_form(type_code: str) -> Callable[[_Review, PolicyRequirement], list[_Candidate]]:
+    def find(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+        return [
+            _Candidate(r, _DOCUMENT_TEXT, claim=str(r["description"]).split(": ", 1)[1])
+            for r in _documents(review, type_code)
+            if {"reference": review.request_reference} in r["context"].get("related", [])
+            and (not requirement.signature_required or "authenticator" in r)
+        ]
+
+    return find
+
+
+def _visit_note(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+    return [
+        _Candidate(r, _DOCUMENT_TEXT)
+        for r in _documents(review, fhir.VISIT_NOTE_CODE)
+        if _is_recent(r["date"], review, requirement.max_age_days)
+    ]
+
+
+def _imaging_report(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+    return [
+        _Candidate(r, "$.issued")
+        for r in _of_type(review, ResourceType.DIAGNOSTIC_REPORT)
+        if r["status"] == "final"
+        and _code(r, "code") == fhir.PRIOR_REPORT_CODE
+        and _is_recent(r["issued"], review, requirement.max_age_days)
+    ]
+
+
+def _questionnaire(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+    return [
+        _Candidate(r, "$.authored")
+        for r in _of_type(review, ResourceType.QUESTIONNAIRE_RESPONSE)
+        if r["status"] == "completed"
+        and _is_recent(r["authored"], review, requirement.max_age_days)
+    ]
+
+
+_FINDERS: Mapping[EvidenceKind, Callable[[_Review, PolicyRequirement], list[_Candidate]]] = {
+    EvidenceKind.COVERAGE_RECORD: _coverage,
+    EvidenceKind.REFERRAL: _request_form(fhir.REFERRAL_FORM_CODE),
+    EvidenceKind.ORDER_FORM: _request_form(fhir.ORDER_FORM_CODE),
+    EvidenceKind.CLINICAL_NOTE: _visit_note,
+    EvidenceKind.DIAGNOSTIC_REPORT: _imaging_report,
+    EvidenceKind.QUESTIONNAIRE: _questionnaire,
+}
+
+
+def _label(review: _Review, requirement: PolicyRequirement, id_prefix: str) -> ExpectedRequirement:
+    candidates = _FINDERS[requirement.evidence_kind](review, requirement)
+    claims = {c.claim for c in candidates if c.claim is not None}
+    if len(claims) > 1:
+        status = RequirementStatus.CONTRADICTORY
+    elif not candidates or (claims and claims != {review.service}):
+        status, candidates = RequirementStatus.MISSING, []
+    else:
+        status = RequirementStatus.PRESENT
+    return ExpectedRequirement(
+        requirement_id=requirement.requirement_id,
+        status=status,
+        gold_evidence=tuple(
+            GoldEvidence(
+                evidence_id=f"{id_prefix}_{index:02d}",
+                reference=FhirReference(
+                    ResourceType(c.resource["resourceType"]),
+                    c.resource["id"],
+                    c.resource["meta"]["versionId"],
+                ),
+                json_path=c.json_path,
+            )
+            for index, c in enumerate(candidates, start=1)
+        ),
+    )
+
+
+def _derive_case(
+    number: int,
+    scenario: Scenario,
+    bundle: CorpusBundle,
+    policies: PolicyRegistry,
+    assignment: SplitAssignment,
+) -> OracleCase:
+    request_id = request_id_of(number)
+    records = state_at(bundle, scenario.as_of)
+    request = next(
+        r
+        for r in records
+        if r["resourceType"] == "ServiceRequest" and r["id"] == to_fhir_id(request_id)
+    )
+    review = _Review(
+        request_reference=f"ServiceRequest/{request['id']}",
+        service=str(request["code"]["text"]),
+        requested_at=datetime.fromisoformat(request["authoredOn"]),
+        records=records,
+    )
+    policy_id = f"fictional-policy-{scenario.family.value}"
+    revision = policies.resolve(policy_id, scenario.as_of)
+    requirements = () if revision is None else revision.requirements
+    return OracleCase(
+        case_id=f"case_syn_{number:03d}",
+        tenant_id=tenant_of(scenario.patient),
+        patient_id=patient_id_of(scenario.patient),
+        request_id=request_id,
+        policy_id=policy_id,
+        policy_revision=None if revision is None else revision.revision,
+        as_of=scenario.as_of,
+        template_family=template_family_of(scenario.patient),
+        source_group_id=assignment.group_id,
+        split=assignment.split,
+        expected=tuple(
+            _label(review, requirement, f"ev_syn_{number:03d}_{index}")
+            for index, requirement in enumerate(requirements, start=1)
+        ),
+        slice_tags=scenario.slice_tags,
+    )
+
+
+def derive_oracle(
+    corpus: Corpus, policies: PolicyRegistry, assignments: Mapping[str, SplitAssignment]
+) -> tuple[OracleCase, ...]:
+    """Label every authored request from the records known at its review time."""
+    bundles = {b.patient_id: b for b in corpus.bundles if b.patient_id is not None}
+    return tuple(
+        _derive_case(
+            number,
+            scenario,
+            bundles[patient_id_of(scenario.patient)],
+            policies,
+            assignments[patient_id_of(scenario.patient)],
+        )
+        for number, scenario in enumerate(SCENARIOS, start=1)
+    )
+
+
+def _to_json(case: OracleCase) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "case_id": case.case_id,
+        "tenant_id": case.tenant_id,
+        "patient_id": case.patient_id,
+        "request_id": case.request_id,
+        "policy_id": case.policy_id,
+        "policy_revision": case.policy_revision,
+        "as_of": case.as_of.isoformat(),
+        "query": _QUERY,
+        "expected_requirements": [
+            {
+                "requirement_id": e.requirement_id,
+                "status": e.status.value,
+                "gold_evidence_ids": [g.evidence_id for g in e.gold_evidence],
+                "gold_evidence": [
+                    {
+                        "evidence_id": g.evidence_id,
+                        "reference": str(g.reference),
+                        "json_path": g.json_path,
+                    }
+                    for g in e.gold_evidence
+                ],
+            }
+            for e in case.expected
+        ],
+        "slice_tags": list(case.slice_tags),
+        "split": case.split.value,
+        "template_family": case.template_family,
+        "source_group_id": case.source_group_id,
+    }
+
+
+def _from_json(payload: dict[str, Any]) -> OracleCase:
+    return OracleCase(
+        case_id=payload["case_id"],
+        tenant_id=payload["tenant_id"],
+        patient_id=payload["patient_id"],
+        request_id=payload["request_id"],
+        policy_id=payload["policy_id"],
+        policy_revision=payload["policy_revision"],
+        as_of=datetime.fromisoformat(payload["as_of"]),
+        template_family=payload["template_family"],
+        source_group_id=payload["source_group_id"],
+        split=DatasetSplit(payload["split"]),
+        expected=tuple(
+            ExpectedRequirement(
+                requirement_id=e["requirement_id"],
+                status=RequirementStatus(e["status"]),
+                gold_evidence=tuple(
+                    GoldEvidence(
+                        g["evidence_id"], FhirReference.parse(g["reference"]), g["json_path"]
+                    )
+                    for g in e["gold_evidence"]
+                ),
+            )
+            for e in payload["expected_requirements"]
+        ),
+        slice_tags=tuple(payload["slice_tags"]),
+    )
+
+
+def render_oracle(cases: tuple[OracleCase, ...]) -> dict[str, bytes]:
+    """Render one JSONL file per split, so the test labels stay in a file of their own."""
+    return {
+        f"{split.value}.jsonl": "".join(
+            json.dumps(_to_json(c), sort_keys=True) + "\n" for c in cases if c.split is split
+        ).encode("utf-8")
+        for split in DatasetSplit
+    }
+
+
+def load_oracle(directory: Path) -> tuple[OracleCase, ...]:
+    """Load every split file, ordered by case ID."""
+    try:
+        cases = [
+            _from_json(json.loads(line))
+            for path in directory.glob("*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValidationError("Malformed oracle file.") from exc
+    if not cases:
+        raise ValidationError("Oracle is empty.")
+    return tuple(sorted(cases, key=lambda c: c.case_id))

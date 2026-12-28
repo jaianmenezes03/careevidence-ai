@@ -49,13 +49,17 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | T1 | PASS | `poe check` exit 0, 77 passed, coverage 95.58%; `pip-audit`: no known vulnerabilities (pytest 9.2.0) |
 | T2 | PASS | `poe check` exit 0, 110 passed, coverage 95.93% |
 | T3 | PASS | every `poe check` step exit 0 (run concurrently), 136 passed, coverage 96.33% |
+| T4 | PASS | every `poe check` step exit 0 (run concurrently), 141 passed, coverage 96.23%; `poe synthea-verify` exit 0, two container runs match `bf58ccf9e7dacc98432a3bef7a767b6bb04955b723af0e19f4f4e60e536e8ebd` |
+| T5 | PASS | `uv run poe check` exit 0, 150 passed, coverage 96.93%; `poe data-generate` twice and `--check` give `231d85ebd24816ef333865baa8cce9c40a7a435fc1eaa098e4dd468ca32baae2`; 318 resource versions had 0 errors against the pinned R4 JSON Schema (one-off check, automated in T7) |
+| T6 | PASS | `uv run poe check` exit 0, 195 passed, coverage 97.40%; 24 cases (52 present, 11 missing, 2 contradictory labels) match hand-written expectations; highest text similarity between splits 0.1562 (limit 0.5); relabeling one committed test case as train made the leakage tests fail; corpus checksum is now `e30cd43e05a3b76366bda1995480b4981fd8044042ea9673cf66ca4025606753` because report wording became style-specific |
+| T7 | PASS | `uv run poe check` exit 0, 224 passed, coverage 97.38%; `poe data-validate` exit 0 (31 files, 318 resource versions, 24 cases, 0 issues); each corrupted sample rejected; `poe synthea-verify` exit 0 with new seed checksum `d0cb4cd769e698af4ac7ef29ab24ae7a9b080562c915f297e8d28e6682b1be79`; corpus checksum `e3abf9d5ca4bf9811838985ac71ef1c4d74e9da2d7b3540d3d27dec691b37fea` after survey codes became fictional |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
 | Req ID | Requirement | Target Phase | Status | Evidence / Test Path |
 |---|---|---|---|---|
 | REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **H0 Verified (local)** | `pyproject.toml`, `uv.lock`, `uv sync --locked`, `uv run poe check`, `.github/workflows/pr.yml` |
-| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | Planned | H0 deterministic fixture in `tests/unit/test_fixtures_determinism.py` |
+| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **H1 part verified (local)** | `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`, `docs/data/sources-and-rights.md` |
 | REQ-03 | FHIR R4 integration & scoped reads | H1 | Planned | ADR-003 recorded |
 | REQ-04 | Document extraction & page/cell provenance | H2 | Planned | ADR-004 recorded |
 | REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | Planned | ADR-005 recorded |

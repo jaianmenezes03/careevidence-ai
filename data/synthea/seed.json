@@ -1,0 +1,4628 @@
+[
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.01",
+  "name": [
+   {
+    "family": "Kris249",
+    "given": [
+     "Danette111",
+     "Junko239"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1957-06-09"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.01.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "period": {
+   "start": "2023-09-10T14:23:48+00:00",
+   "end": "2023-09-10T15:01:00+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.01.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "period": {
+   "start": "2024-09-15T14:23:48+00:00",
+   "end": "2024-09-15T15:06:17+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.01.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "period": {
+   "start": "2025-09-21T14:23:48+00:00",
+   "end": "2025-09-21T15:04:57+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.01.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-016",
+     "display": "Fictional condition 016"
+    }
+   ],
+   "text": "Fictional condition 016"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.02"
+  },
+  "onsetDateTime": "2024-09-15T15:06:17+00:00",
+  "recordedDate": "2024-09-15T15:06:17+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.01.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "onsetDateTime": "2025-09-21T14:23:48+00:00",
+  "recordedDate": "2025-09-21T14:23:48+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.01.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-017",
+     "display": "Fictional condition 017"
+    }
+   ],
+   "text": "Fictional condition 017"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "onsetDateTime": "2025-09-21T15:04:57+00:00",
+  "recordedDate": "2025-09-21T15:04:57+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.01.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-008",
+     "display": "Fictional assessment 008"
+    }
+   ],
+   "text": "Fictional assessment 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "effectiveDateTime": "2025-09-21T15:49:09+00:00",
+  "issued": "2025-09-21T15:49:09.257+00:00",
+  "valueQuantity": {
+   "value": 0,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.01.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "effectiveDateTime": "2025-09-21T16:28:12+00:00",
+  "issued": "2025-09-21T16:28:12.257+00:00",
+  "valueQuantity": {
+   "value": 2,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.01.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-007",
+     "display": "Fictional assessment 007"
+    }
+   ],
+   "text": "Fictional assessment 007"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "effectiveDateTime": "2025-09-21T15:49:09+00:00",
+  "issued": "2025-09-21T15:49:09.257+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.01.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.01.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.01"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.01.03"
+  },
+  "effectiveDateTime": "2025-09-21T16:28:12+00:00",
+  "issued": "2025-09-21T16:28:12.257+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.01.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.02",
+  "name": [
+   {
+    "family": "Thiel172",
+    "given": [
+     "Nikole56",
+     "Jesenia223"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1963-09-08"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.02.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "period": {
+   "start": "2024-11-24T03:07:39+00:00",
+   "end": "2024-11-24T05:18:47+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.02.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "period": {
+   "start": "2025-11-16T03:07:39+00:00",
+   "end": "2025-11-16T04:06:37+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.02.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "period": {
+   "start": "2025-11-30T03:07:39+00:00",
+   "end": "2025-11-30T03:47:31+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.02.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-004",
+     "display": "Fictional condition 004"
+    }
+   ],
+   "text": "Fictional condition 004"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.01"
+  },
+  "onsetDateTime": "2024-11-24T03:07:39+00:00",
+  "recordedDate": "2024-11-24T03:07:39+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.02.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "onsetDateTime": "2025-11-16T03:07:39+00:00",
+  "recordedDate": "2025-11-16T03:07:39+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.02.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-016",
+     "display": "Fictional condition 016"
+    }
+   ],
+   "text": "Fictional condition 016"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "onsetDateTime": "2025-11-16T04:06:37+00:00",
+  "recordedDate": "2025-11-16T04:06:37+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.02.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "49765-1",
+     "display": "Calcium [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Calcium [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+  "issued": "2025-11-16T03:07:39.075+00:00",
+  "valueQuantity": {
+   "value": 9.56,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.02.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "38483-4",
+     "display": "Creatinine [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Creatinine [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+  "issued": "2025-11-16T03:07:39.075+00:00",
+  "valueQuantity": {
+   "value": 0.67,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.02.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "6299-2",
+     "display": "Urea nitrogen [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Urea nitrogen [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+  "issued": "2025-11-16T03:07:39.075+00:00",
+  "valueQuantity": {
+   "value": 16.53,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.02.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2339-0",
+     "display": "Glucose [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+  "issued": "2025-11-16T03:07:39.075+00:00",
+  "valueQuantity": {
+   "value": 74.51,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.02.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T04:42:52+00:00",
+  "issued": "2025-11-16T04:42:52.075+00:00",
+  "valueQuantity": {
+   "value": 0,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.02.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "51990-0",
+     "display": "Basic metabolic panel - Blood"
+    }
+   ],
+   "text": "Basic metabolic panel - Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T03:07:39+00:00",
+  "issued": "2025-11-16T03:07:39.075+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.02.04"
+   },
+   {
+    "reference": "Observation/obs.syn.02.03"
+   },
+   {
+    "reference": "Observation/obs.syn.02.02"
+   },
+   {
+    "reference": "Observation/obs.syn.02.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.02.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.02"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.02.02"
+  },
+  "effectiveDateTime": "2025-11-16T04:42:52+00:00",
+  "issued": "2025-11-16T04:42:52.075+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.02.05"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.03",
+  "name": [
+   {
+    "family": "Terry864",
+    "given": [
+     "Evan94",
+     "Federico589"
+    ]
+   }
+  ],
+  "gender": "male",
+  "birthDate": "1974-12-25"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.03.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "period": {
+   "start": "2026-07-15T17:33:38+00:00",
+   "end": "2026-07-15T18:31:36+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.03.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "period": {
+   "start": "2026-07-22T17:33:38+00:00",
+   "end": "2026-07-22T17:48:38+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.03.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "period": {
+   "start": "2026-07-29T17:33:38+00:00",
+   "end": "2026-07-29T17:55:26+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.03.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-011",
+     "display": "Fictional condition 011"
+    }
+   ],
+   "text": "Fictional condition 011"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.01"
+  },
+  "onsetDateTime": "2026-07-15T18:31:36+00:00",
+  "recordedDate": "2026-07-15T18:31:36+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.03.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-013",
+     "display": "Fictional condition 013"
+    }
+   ],
+   "text": "Fictional condition 013"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.01"
+  },
+  "onsetDateTime": "2026-07-15T19:51:10+00:00",
+  "recordedDate": "2026-07-15T19:51:10+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.03.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "onsetDateTime": "2026-07-22T17:33:38+00:00",
+  "recordedDate": "2026-07-22T17:33:38+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "17861-6",
+     "display": "Calcium [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Calcium [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 10.03,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2345-7",
+     "display": "Glucose [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 68.14,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "20505-4",
+     "display": "Bilirubin.total [Mass/volume] in Urine by Test strip"
+    }
+   ],
+   "text": "Bilirubin.total [Mass/volume] in Urine by Test strip"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 0.58235,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "5792-7",
+     "display": "Glucose [Mass/volume] in Urine by Test strip"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Urine by Test strip"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 2.169,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2160-0",
+     "display": "Creatinine [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Creatinine [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 2.0116,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.06",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "3094-0",
+     "display": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 18.73,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.07",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "5811-5",
+     "display": "Specific gravity of Urine by Test strip"
+    }
+   ],
+   "text": "Specific gravity of Urine by Test strip"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 1.02,
+   "unit": "{nominal}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{nominal}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.03.08",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "5797-6",
+     "display": "Ketones [Mass/volume] in Urine by Test strip"
+    }
+   ],
+   "text": "Ketones [Mass/volume] in Urine by Test strip"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "valueQuantity": {
+   "value": 7.995,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.03.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "24357-6",
+     "display": "Urinalysis macro (dipstick) panel - Urine"
+    }
+   ],
+   "text": "Urinalysis macro (dipstick) panel - Urine"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.03.04"
+   },
+   {
+    "reference": "Observation/obs.syn.03.03"
+   },
+   {
+    "reference": "Observation/obs.syn.03.08"
+   },
+   {
+    "reference": "Observation/obs.syn.03.07"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.03.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "24321-2",
+     "display": "Basic metabolic 2000 panel - Serum or Plasma"
+    }
+   ],
+   "text": "Basic metabolic 2000 panel - Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.03"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.03.02"
+  },
+  "effectiveDateTime": "2026-07-22T17:33:38+00:00",
+  "issued": "2026-07-22T17:33:38.253+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.03.02"
+   },
+   {
+    "reference": "Observation/obs.syn.03.06"
+   },
+   {
+    "reference": "Observation/obs.syn.03.05"
+   },
+   {
+    "reference": "Observation/obs.syn.03.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.04",
+  "name": [
+   {
+    "family": "Smitham825",
+    "given": [
+     "Cathy455"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1955-11-28"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.04.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "period": {
+   "start": "2025-12-21T22:11:29+00:00",
+   "end": "2025-12-21T22:52:26+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.04.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "period": {
+   "start": "2026-03-23T21:41:14+00:00",
+   "end": "2026-03-23T22:20:35+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.04.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "period": {
+   "start": "2026-04-06T21:41:14+00:00",
+   "end": "2026-04-06T22:26:41+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.04.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "onsetDateTime": "2026-03-23T21:41:14+00:00",
+  "recordedDate": "2026-03-23T21:41:14+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.04.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-016",
+     "display": "Fictional condition 016"
+    }
+   ],
+   "text": "Fictional condition 016"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "onsetDateTime": "2026-03-23T22:20:35+00:00",
+  "recordedDate": "2026-03-23T22:20:35+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.04.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-003",
+     "display": "Fictional condition 003"
+    }
+   ],
+   "text": "Fictional condition 003"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "onsetDateTime": "2026-03-23T22:20:35+00:00",
+  "recordedDate": "2026-03-23T22:20:35+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.04.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "effectiveDateTime": "2026-03-23T23:36:57+00:00",
+  "issued": "2026-03-23T23:36:57.727+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.04.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-010",
+     "display": "Fictional assessment 010"
+    }
+   ],
+   "text": "Fictional assessment 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "effectiveDateTime": "2026-03-24T00:10:11+00:00",
+  "issued": "2026-03-24T00:10:11.727+00:00",
+  "valueQuantity": {
+   "value": 2,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.04.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "effectiveDateTime": "2026-03-23T23:36:57+00:00",
+  "issued": "2026-03-23T23:36:57.727+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.04.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.04.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-009",
+     "display": "Fictional assessment 009"
+    }
+   ],
+   "text": "Fictional assessment 009"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.04"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.04.02"
+  },
+  "effectiveDateTime": "2026-03-24T00:10:11+00:00",
+  "issued": "2026-03-24T00:10:11.727+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.04.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.05",
+  "name": [
+   {
+    "family": "Hidalgo930",
+    "given": [
+     "Elsa29",
+     "Isabel214"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1959-03-17"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.05.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "period": {
+   "start": "2026-05-05T07:05:16+00:00",
+   "end": "2026-05-05T07:20:16+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.05.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "period": {
+   "start": "2026-06-23T06:36:07+00:00",
+   "end": "2026-06-23T07:15:03+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.05.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "period": {
+   "start": "2026-07-07T06:36:07+00:00",
+   "end": "2026-07-07T07:14:00+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.05.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "onsetDateTime": "2026-06-23T06:36:07+00:00",
+  "recordedDate": "2026-06-23T06:36:07+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.05.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-010",
+     "display": "Fictional condition 010"
+    }
+   ],
+   "text": "Fictional condition 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "onsetDateTime": "2026-06-23T07:15:03+00:00",
+  "recordedDate": "2026-06-23T07:15:03+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.05.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-002",
+     "display": "Fictional condition 002"
+    }
+   ],
+   "text": "Fictional condition 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "onsetDateTime": "2026-06-23T07:15:03+00:00",
+  "recordedDate": "2026-06-23T07:15:03+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.05.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "effectiveDateTime": "2026-06-23T08:42:58+00:00",
+  "issued": "2026-06-23T08:42:58.051+00:00",
+  "valueQuantity": {
+   "value": 0,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.05.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-010",
+     "display": "Fictional assessment 010"
+    }
+   ],
+   "text": "Fictional assessment 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "effectiveDateTime": "2026-06-23T09:20:31+00:00",
+  "issued": "2026-06-23T09:20:31.051+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.05.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "effectiveDateTime": "2026-06-23T08:42:58+00:00",
+  "issued": "2026-06-23T08:42:58.051+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.05.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.05.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-009",
+     "display": "Fictional assessment 009"
+    }
+   ],
+   "text": "Fictional assessment 009"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.05"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.05.02"
+  },
+  "effectiveDateTime": "2026-06-23T09:20:31+00:00",
+  "issued": "2026-06-23T09:20:31.051+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.05.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.06",
+  "name": [
+   {
+    "family": "Altenwerth646",
+    "given": [
+     "Gilbert263",
+     "Geoffrey157"
+    ]
+   }
+  ],
+  "gender": "male",
+  "birthDate": "1966-12-22"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.06.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-005",
+      "display": "Fictional encounter type 005"
+     }
+    ],
+    "text": "Fictional encounter type 005"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "period": {
+   "start": "2025-04-28T03:05:13+00:00",
+   "end": "2025-04-28T08:58:13+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.06.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-007",
+      "display": "Fictional encounter type 007"
+     }
+    ],
+    "text": "Fictional encounter type 007"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "period": {
+   "start": "2025-05-05T02:55:16+00:00",
+   "end": "2025-05-05T08:11:12+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.06.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "period": {
+   "start": "2026-04-23T11:16:39+00:00",
+   "end": "2026-04-23T12:02:18+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.06.04",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-008",
+      "display": "Fictional encounter type 008"
+     }
+    ],
+    "text": "Fictional encounter type 008"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "period": {
+   "start": "2026-04-26T11:16:39+00:00",
+   "end": "2026-04-26T11:31:39+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.06.05",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "period": {
+   "start": "2026-05-07T11:16:39+00:00",
+   "end": "2026-05-07T11:36:45+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.06.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-007",
+     "display": "Fictional condition 007"
+    }
+   ],
+   "text": "Fictional condition 007"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.01"
+  },
+  "onsetDateTime": "2025-04-28T05:08:07+00:00",
+  "recordedDate": "2025-04-28T05:08:07+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.06.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-009",
+     "display": "Fictional condition 009"
+    }
+   ],
+   "text": "Fictional condition 009"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.02"
+  },
+  "onsetDateTime": "2025-05-05T08:01:36+00:00",
+  "recordedDate": "2025-05-05T08:01:36+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.06.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.03"
+  },
+  "onsetDateTime": "2026-04-23T11:16:39+00:00",
+  "recordedDate": "2026-04-23T11:16:39+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "18262-6",
+     "display": "Low Density Lipoprotein Cholesterol"
+    }
+   ],
+   "text": "Low Density Lipoprotein Cholesterol"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 85.74,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2571-8",
+     "display": "Triglycerides"
+    }
+   ],
+   "text": "Triglycerides"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 166.25,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2339-0",
+     "display": "Glucose [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 78.55,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2085-9",
+     "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 78.06,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "6299-2",
+     "display": "Urea nitrogen [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Urea nitrogen [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 18.52,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.06",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "38483-4",
+     "display": "Creatinine [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Creatinine [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 2.8961,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.07",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "49765-1",
+     "display": "Calcium [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Calcium [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 9.07,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.06.08",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2093-3",
+     "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+    }
+   ],
+   "text": "Cholesterol [Mass/volume] in Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "valueQuantity": {
+   "value": 181.39,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.06.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "24323-8",
+     "display": "Comprehensive metabolic 2000 panel - Serum or Plasma"
+    }
+   ],
+   "text": "Comprehensive metabolic 2000 panel - Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.06.03"
+   },
+   {
+    "reference": "Observation/obs.syn.06.05"
+   },
+   {
+    "reference": "Observation/obs.syn.06.06"
+   },
+   {
+    "reference": "Observation/obs.syn.06.07"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.06.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "57698-3",
+     "display": "Lipid panel with direct LDL - Serum or Plasma"
+    }
+   ],
+   "text": "Lipid panel with direct LDL - Serum or Plasma"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.06"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.06.04"
+  },
+  "effectiveDateTime": "2026-04-26T11:16:39+00:00",
+  "issued": "2026-04-26T11:16:39.097+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.06.08"
+   },
+   {
+    "reference": "Observation/obs.syn.06.02"
+   },
+   {
+    "reference": "Observation/obs.syn.06.01"
+   },
+   {
+    "reference": "Observation/obs.syn.06.04"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.07",
+  "name": [
+   {
+    "family": "Bayer639",
+    "given": [
+     "Daniele610"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1969-01-11"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.07.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "period": {
+   "start": "2023-04-08T18:57:55+00:00",
+   "end": "2023-04-08T19:43:47+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.07.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "period": {
+   "start": "2024-04-13T18:57:55+00:00",
+   "end": "2024-04-13T19:45:07+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.07.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "period": {
+   "start": "2025-04-19T18:57:55+00:00",
+   "end": "2025-04-19T19:30:29+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.07.04",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "period": {
+   "start": "2026-04-25T18:57:55+00:00",
+   "end": "2026-04-25T19:43:44+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.07.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-010",
+     "display": "Fictional condition 010"
+    }
+   ],
+   "text": "Fictional condition 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.01"
+  },
+  "onsetDateTime": "2023-04-08T19:43:47+00:00",
+  "recordedDate": "2023-04-08T19:43:47+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.07.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.02"
+  },
+  "onsetDateTime": "2024-04-13T18:57:55+00:00",
+  "recordedDate": "2024-04-13T18:57:55+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.07.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-016",
+     "display": "Fictional condition 016"
+    }
+   ],
+   "text": "Fictional condition 016"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.02"
+  },
+  "onsetDateTime": "2024-04-13T19:45:07+00:00",
+  "recordedDate": "2024-04-13T19:45:07+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.07.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.04"
+  },
+  "effectiveDateTime": "2026-04-25T20:40:24+00:00",
+  "issued": "2026-04-25T20:40:24.949+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.07.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-010",
+     "display": "Fictional assessment 010"
+    }
+   ],
+   "text": "Fictional assessment 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.04"
+  },
+  "effectiveDateTime": "2026-04-25T21:20:13+00:00",
+  "issued": "2026-04-25T21:20:13.949+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.07.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.04"
+  },
+  "effectiveDateTime": "2026-04-25T20:40:24+00:00",
+  "issued": "2026-04-25T20:40:24.949+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.07.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.07.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-009",
+     "display": "Fictional assessment 009"
+    }
+   ],
+   "text": "Fictional assessment 009"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.07"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.07.04"
+  },
+  "effectiveDateTime": "2026-04-25T21:20:13+00:00",
+  "issued": "2026-04-25T21:20:13.949+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.07.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.08",
+  "name": [
+   {
+    "family": "Ryan260",
+    "given": [
+     "Fausto876",
+     "Bennie663"
+    ]
+   }
+  ],
+  "gender": "male",
+  "birthDate": "1992-12-24"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.08.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-011",
+      "display": "Fictional encounter type 011"
+     }
+    ],
+    "text": "Fictional encounter type 011"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "period": {
+   "start": "2025-11-27T04:12:41+00:00",
+   "end": "2025-11-27T05:07:44+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.08.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "period": {
+   "start": "2025-12-04T04:12:41+00:00",
+   "end": "2025-12-04T04:27:41+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.08.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "period": {
+   "start": "2025-12-11T04:12:41+00:00",
+   "end": "2025-12-11T05:19:49+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.08.04",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "period": {
+   "start": "2026-05-14T04:12:41+00:00",
+   "end": "2026-05-14T04:54:16+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.08.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-002",
+     "display": "Fictional condition 002"
+    }
+   ],
+   "text": "Fictional condition 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.01"
+  },
+  "onsetDateTime": "2025-11-27T05:07:44+00:00",
+  "recordedDate": "2025-11-27T05:07:44+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.08.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-013",
+     "display": "Fictional condition 013"
+    }
+   ],
+   "text": "Fictional condition 013"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.01"
+  },
+  "onsetDateTime": "2025-11-27T06:22:40+00:00",
+  "recordedDate": "2025-11-27T06:22:40+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.08.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-018",
+     "display": "Fictional condition 018"
+    }
+   ],
+   "text": "Fictional condition 018"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "onsetDateTime": "2026-05-14T05:20:32+00:00",
+  "recordedDate": "2026-05-14T05:20:32+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.08.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2339-0",
+     "display": "Glucose [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T04:12:41+00:00",
+  "issued": "2026-05-14T04:12:41.133+00:00",
+  "valueQuantity": {
+   "value": 92,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.08.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "49765-1",
+     "display": "Calcium [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Calcium [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T04:12:41+00:00",
+  "issued": "2026-05-14T04:12:41.133+00:00",
+  "valueQuantity": {
+   "value": 9.73,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.08.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "38483-4",
+     "display": "Creatinine [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Creatinine [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T04:12:41+00:00",
+  "issued": "2026-05-14T04:12:41.133+00:00",
+  "valueQuantity": {
+   "value": 1.65,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.08.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "6299-2",
+     "display": "Urea nitrogen [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Urea nitrogen [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T04:12:41+00:00",
+  "issued": "2026-05-14T04:12:41.133+00:00",
+  "valueQuantity": {
+   "value": 19.04,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.08.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-004",
+     "display": "Fictional assessment 004"
+    }
+   ],
+   "text": "Fictional assessment 004"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T05:20:32+00:00",
+  "issued": "2026-05-14T05:20:32.133+00:00",
+  "valueQuantity": {
+   "value": 16,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.08.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "51990-0",
+     "display": "Basic metabolic panel - Blood"
+    }
+   ],
+   "text": "Basic metabolic panel - Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T04:12:41+00:00",
+  "issued": "2026-05-14T04:12:41.133+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.08.01"
+   },
+   {
+    "reference": "Observation/obs.syn.08.04"
+   },
+   {
+    "reference": "Observation/obs.syn.08.03"
+   },
+   {
+    "reference": "Observation/obs.syn.08.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.08.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-003",
+     "display": "Fictional assessment 003"
+    }
+   ],
+   "text": "Fictional assessment 003"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.08"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.08.04"
+  },
+  "effectiveDateTime": "2026-05-14T05:20:32+00:00",
+  "issued": "2026-05-14T05:20:32.133+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.08.05"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.09",
+  "name": [
+   {
+    "family": "Kuphal363",
+    "given": [
+     "Winston220",
+     "Shayne60"
+    ]
+   }
+  ],
+  "gender": "male",
+  "birthDate": "1985-05-05"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.09.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "period": {
+   "start": "2022-07-24T00:53:04+00:00",
+   "end": "2022-07-24T01:38:05+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.09.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "period": {
+   "start": "2025-05-11T00:53:04+00:00",
+   "end": "2025-05-11T01:40:30+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.09.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-005",
+      "display": "Fictional encounter type 005"
+     }
+    ],
+    "text": "Fictional encounter type 005"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "period": {
+   "start": "2025-05-18T00:53:04+00:00",
+   "end": "2025-05-18T02:03:16+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.09.04",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "period": {
+   "start": "2025-06-01T00:53:04+00:00",
+   "end": "2025-06-01T02:12:48+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.09.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-001",
+     "display": "Fictional condition 001"
+    }
+   ],
+   "text": "Fictional condition 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.01"
+  },
+  "onsetDateTime": "2022-07-24T03:35:06+00:00",
+  "recordedDate": "2022-07-24T03:35:06+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.09.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-014",
+     "display": "Fictional condition 014"
+    }
+   ],
+   "text": "Fictional condition 014"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.02"
+  },
+  "onsetDateTime": "2025-05-11T00:53:04+00:00",
+  "recordedDate": "2025-05-11T00:53:04+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.09.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-006",
+     "display": "Fictional condition 006"
+    }
+   ],
+   "text": "Fictional condition 006"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.02"
+  },
+  "onsetDateTime": "2025-05-11T00:53:04+00:00",
+  "recordedDate": "2025-05-11T00:53:04+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.09.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.02"
+  },
+  "effectiveDateTime": "2025-05-11T02:16:37+00:00",
+  "issued": "2025-05-11T02:16:37.284+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.09.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "789-8",
+     "display": "Erythrocytes [#/volume] in Blood by Automated count"
+    }
+   ],
+   "text": "Erythrocytes [#/volume] in Blood by Automated count"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.03"
+  },
+  "effectiveDateTime": "2025-05-18T00:53:04+00:00",
+  "issued": "2025-05-18T00:53:04.284+00:00",
+  "valueQuantity": {
+   "value": 4.7284,
+   "unit": "10*6/uL",
+   "system": "http://unitsofmeasure.org",
+   "code": "10*6/uL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.09.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "20570-8",
+     "display": "Hematocrit [Volume Fraction] of Blood"
+    }
+   ],
+   "text": "Hematocrit [Volume Fraction] of Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.03"
+  },
+  "effectiveDateTime": "2025-05-18T00:53:04+00:00",
+  "issued": "2025-05-18T00:53:04.284+00:00",
+  "valueQuantity": {
+   "value": 32.608,
+   "unit": "%",
+   "system": "http://unitsofmeasure.org",
+   "code": "%"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.09.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "6690-2",
+     "display": "Leukocytes [#/volume] in Blood by Automated count"
+    }
+   ],
+   "text": "Leukocytes [#/volume] in Blood by Automated count"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.03"
+  },
+  "effectiveDateTime": "2025-05-18T00:53:04+00:00",
+  "issued": "2025-05-18T00:53:04.284+00:00",
+  "valueQuantity": {
+   "value": 8.9256,
+   "unit": "10*3/uL",
+   "system": "http://unitsofmeasure.org",
+   "code": "10*3/uL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.09.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "718-7",
+     "display": "Hemoglobin [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Hemoglobin [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.03"
+  },
+  "effectiveDateTime": "2025-05-18T00:53:04+00:00",
+  "issued": "2025-05-18T00:53:04.284+00:00",
+  "valueQuantity": {
+   "value": 10.487,
+   "unit": "g/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "g/dL"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.09.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.02"
+  },
+  "effectiveDateTime": "2025-05-11T02:16:37+00:00",
+  "issued": "2025-05-11T02:16:37.284+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.09.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.09.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "58410-2",
+     "display": "CBC panel - Blood by Automated count"
+    }
+   ],
+   "text": "CBC panel - Blood by Automated count"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.09"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.09.03"
+  },
+  "effectiveDateTime": "2025-05-18T00:53:04+00:00",
+  "issued": "2025-05-18T00:53:04.284+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.09.05"
+   },
+   {
+    "reference": "Observation/obs.syn.09.03"
+   },
+   {
+    "reference": "Observation/obs.syn.09.04"
+   },
+   {
+    "reference": "Observation/obs.syn.09.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.10",
+  "name": [
+   {
+    "family": "Nolan344",
+    "given": [
+     "Zoraida650",
+     "Angele108"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1994-12-31"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2025-04-05T09:19:42+00:00",
+   "end": "2025-04-05T09:57:55+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-009",
+      "display": "Fictional encounter type 009"
+     }
+    ],
+    "text": "Fictional encounter type 009"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2025-11-01T09:19:42+00:00",
+   "end": "2025-11-01T09:34:42+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2026-04-11T09:19:42+00:00",
+   "end": "2026-04-11T10:15:00+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.04",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "EMER"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-003",
+      "display": "Fictional encounter type 003"
+     }
+    ],
+    "text": "Fictional encounter type 003"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2026-05-30T09:19:42+00:00",
+   "end": "2026-05-30T10:19:42+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.05",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-002",
+      "display": "Fictional encounter type 002"
+     }
+    ],
+    "text": "Fictional encounter type 002"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2026-07-11T09:19:42+00:00",
+   "end": "2026-07-11T09:34:42+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.10.06",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-010",
+      "display": "Fictional encounter type 010"
+     }
+    ],
+    "text": "Fictional encounter type 010"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "period": {
+   "start": "2026-07-18T09:19:42+00:00",
+   "end": "2026-07-18T09:35:50+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.10.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-015",
+     "display": "Fictional condition 015"
+    }
+   ],
+   "text": "Fictional condition 015"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.02"
+  },
+  "onsetDateTime": "2025-11-01T09:19:42+00:00",
+  "recordedDate": "2025-11-01T09:19:42+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.10.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-002",
+     "display": "Fictional condition 002"
+    }
+   ],
+   "text": "Fictional condition 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "onsetDateTime": "2026-04-11T10:15:00+00:00",
+  "recordedDate": "2026-04-11T10:15:00+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.10.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-013",
+     "display": "Fictional condition 013"
+    }
+   ],
+   "text": "Fictional condition 013"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "onsetDateTime": "2026-04-11T10:15:00+00:00",
+  "recordedDate": "2026-04-11T10:15:00+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.10.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-006",
+     "display": "Fictional assessment 006"
+    }
+   ],
+   "text": "Fictional assessment 006"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.01"
+  },
+  "effectiveDateTime": "2025-04-05T11:43:29+00:00",
+  "issued": "2025-04-05T11:43:29.327+00:00",
+  "valueQuantity": {
+   "value": 2,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.10.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "2339-0",
+     "display": "Glucose [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Glucose [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "effectiveDateTime": "2026-04-11T09:19:42+00:00",
+  "issued": "2026-04-11T09:19:42.327+00:00",
+  "valueQuantity": {
+   "value": 69.29,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.10.03",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "6299-2",
+     "display": "Urea nitrogen [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Urea nitrogen [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "effectiveDateTime": "2026-04-11T09:19:42+00:00",
+  "issued": "2026-04-11T09:19:42.327+00:00",
+  "valueQuantity": {
+   "value": 14.97,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.10.04",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "38483-4",
+     "display": "Creatinine [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Creatinine [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "effectiveDateTime": "2026-04-11T09:19:42+00:00",
+  "issued": "2026-04-11T09:19:42.327+00:00",
+  "valueQuantity": {
+   "value": 0.91,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.10.05",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "49765-1",
+     "display": "Calcium [Mass/volume] in Blood"
+    }
+   ],
+   "text": "Calcium [Mass/volume] in Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "effectiveDateTime": "2026-04-11T09:19:42+00:00",
+  "issued": "2026-04-11T09:19:42.327+00:00",
+  "valueQuantity": {
+   "value": 8.6,
+   "unit": "mg/dL",
+   "system": "http://unitsofmeasure.org",
+   "code": "mg/dL"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.10.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-005",
+     "display": "Fictional assessment 005"
+    }
+   ],
+   "text": "Fictional assessment 005"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.01"
+  },
+  "effectiveDateTime": "2025-04-05T11:43:29+00:00",
+  "issued": "2025-04-05T11:43:29.327+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.10.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.10.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "http://loinc.org",
+     "code": "51990-0",
+     "display": "Basic metabolic panel - Blood"
+    }
+   ],
+   "text": "Basic metabolic panel - Blood"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.10"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.10.03"
+  },
+  "effectiveDateTime": "2026-04-11T09:19:42+00:00",
+  "issued": "2026-04-11T09:19:42.327+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.10.02"
+   },
+   {
+    "reference": "Observation/obs.syn.10.03"
+   },
+   {
+    "reference": "Observation/obs.syn.10.04"
+   },
+   {
+    "reference": "Observation/obs.syn.10.05"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.11",
+  "name": [
+   {
+    "family": "Powlowski563",
+    "given": [
+     "Amee396",
+     "Genoveva361"
+    ]
+   }
+  ],
+  "gender": "female",
+  "birthDate": "1960-03-21"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.11.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-004",
+      "display": "Fictional encounter type 004"
+     }
+    ],
+    "text": "Fictional encounter type 004"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "period": {
+   "start": "2026-03-16T23:52:56+00:00",
+   "end": "2026-03-17T00:07:56+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.11.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "period": {
+   "start": "2026-03-23T23:52:56+00:00",
+   "end": "2026-03-24T00:27:31+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.11.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "period": {
+   "start": "2026-06-22T23:52:56+00:00",
+   "end": "2026-06-23T00:23:55+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.11.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-012",
+     "display": "Fictional condition 012"
+    }
+   ],
+   "text": "Fictional condition 012"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.01"
+  },
+  "onsetDateTime": "2026-03-16T23:52:56+00:00",
+  "recordedDate": "2026-03-16T23:52:56+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.11.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-008",
+     "display": "Fictional condition 008"
+    }
+   ],
+   "text": "Fictional condition 008"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "onsetDateTime": "2026-06-22T23:52:56+00:00",
+  "recordedDate": "2026-06-22T23:52:56+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.11.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-017",
+     "display": "Fictional condition 017"
+    }
+   ],
+   "text": "Fictional condition 017"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "onsetDateTime": "2026-06-23T00:23:55+00:00",
+  "recordedDate": "2026-06-23T00:23:55+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.11.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "effectiveDateTime": "2026-06-23T01:45:28+00:00",
+  "issued": "2026-06-23T01:45:28.200+00:00",
+  "valueQuantity": {
+   "value": 2,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.11.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-010",
+     "display": "Fictional assessment 010"
+    }
+   ],
+   "text": "Fictional assessment 010"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "effectiveDateTime": "2026-06-23T02:25:43+00:00",
+  "issued": "2026-06-23T02:25:43.200+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.11.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "effectiveDateTime": "2026-06-23T01:45:28+00:00",
+  "issued": "2026-06-23T01:45:28.200+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.11.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.11.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-009",
+     "display": "Fictional assessment 009"
+    }
+   ],
+   "text": "Fictional assessment 009"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.11"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.11.03"
+  },
+  "effectiveDateTime": "2026-06-23T02:25:43+00:00",
+  "issued": "2026-06-23T02:25:43.200+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.11.02"
+   }
+  ]
+ },
+ {
+  "resourceType": "Patient",
+  "id": "patient.syn.12",
+  "name": [
+   {
+    "family": "Galarza986",
+    "given": [
+     "Alfredo17",
+     "Gonzalo160"
+    ]
+   }
+  ],
+  "gender": "male",
+  "birthDate": "1981-03-25"
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.12.01",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "period": {
+   "start": "2018-07-04T06:11:55+00:00",
+   "end": "2018-07-04T06:40:55+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.12.02",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-001",
+      "display": "Fictional encounter type 001"
+     }
+    ],
+    "text": "Fictional encounter type 001"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "period": {
+   "start": "2025-04-09T06:11:55+00:00",
+   "end": "2025-04-09T07:03:39+00:00"
+  }
+ },
+ {
+  "resourceType": "Encounter",
+  "id": "enc.syn.12.03",
+  "status": "finished",
+  "class": {
+   "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+   "code": "AMB"
+  },
+  "type": [
+   {
+    "coding": [
+     {
+      "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+      "code": "fict-enc-006",
+      "display": "Fictional encounter type 006"
+     }
+    ],
+    "text": "Fictional encounter type 006"
+   }
+  ],
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "period": {
+   "start": "2025-04-23T06:11:55+00:00",
+   "end": "2025-04-23T06:39:15+00:00"
+  }
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.12.01",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-005",
+     "display": "Fictional condition 005"
+    }
+   ],
+   "text": "Fictional condition 005"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.01"
+  },
+  "onsetDateTime": "2018-07-04T06:11:55+00:00",
+  "recordedDate": "2018-07-04T06:11:55+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.12.02",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "active"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-017",
+     "display": "Fictional condition 017"
+    }
+   ],
+   "text": "Fictional condition 017"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "onsetDateTime": "2025-04-09T07:03:39+00:00",
+  "recordedDate": "2025-04-09T07:03:39+00:00"
+ },
+ {
+  "resourceType": "Condition",
+  "id": "cond.syn.12.03",
+  "clinicalStatus": {
+   "coding": [
+    {
+     "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+     "code": "resolved"
+    }
+   ]
+  },
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-cond-013",
+     "display": "Fictional condition 013"
+    }
+   ],
+   "text": "Fictional condition 013"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "onsetDateTime": "2025-04-09T08:32:27+00:00",
+  "recordedDate": "2025-04-09T08:32:27+00:00"
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.12.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-002",
+     "display": "Fictional assessment 002"
+    }
+   ],
+   "text": "Fictional assessment 002"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "effectiveDateTime": "2025-04-09T07:58:46+00:00",
+  "issued": "2025-04-09T07:58:46.863+00:00",
+  "valueQuantity": {
+   "value": 2,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "Observation",
+  "id": "obs.syn.12.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-006",
+     "display": "Fictional assessment 006"
+    }
+   ],
+   "text": "Fictional assessment 006"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "effectiveDateTime": "2025-04-09T08:32:27+00:00",
+  "issued": "2025-04-09T08:32:27.863+00:00",
+  "valueQuantity": {
+   "value": 1,
+   "unit": "{score}",
+   "system": "http://unitsofmeasure.org",
+   "code": "{score}"
+  }
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.12.01",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-001",
+     "display": "Fictional assessment 001"
+    }
+   ],
+   "text": "Fictional assessment 001"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "effectiveDateTime": "2025-04-09T07:58:46+00:00",
+  "issued": "2025-04-09T07:58:46.863+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.12.01"
+   }
+  ]
+ },
+ {
+  "resourceType": "DiagnosticReport",
+  "id": "report.syn.12.02",
+  "status": "final",
+  "code": {
+   "coding": [
+    {
+     "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+     "code": "fict-assess-005",
+     "display": "Fictional assessment 005"
+    }
+   ],
+   "text": "Fictional assessment 005"
+  },
+  "subject": {
+   "reference": "Patient/patient.syn.12"
+  },
+  "encounter": {
+   "reference": "Encounter/enc.syn.12.02"
+  },
+  "effectiveDateTime": "2025-04-09T08:32:27+00:00",
+  "issued": "2025-04-09T08:32:27.863+00:00",
+  "result": [
+   {
+    "reference": "Observation/obs.syn.12.02"
+   }
+  ]
+ }
+]

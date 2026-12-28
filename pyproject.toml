@@ -57,6 +57,8 @@ ignore = ["S101"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
 "migrations/**" = ["E501"]
+# CLI script: fixed docker command, https-only URL checked by the pin model, container /tmp
+"scripts/**" = ["S108", "S310", "S603", "T201"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -158,9 +160,9 @@ layers = [
 ]
 
 [tool.poe.tasks]
-lint = "ruff check src tests migrations"
-format = "ruff format src tests migrations"
-format-check = "ruff format --check src tests migrations"
+lint = "ruff check src tests migrations scripts"
+format = "ruff format src tests migrations scripts"
+format-check = "ruff format --check src tests migrations scripts"
 typecheck = "mypy src/careevidence"
 imports = "lint-imports"
 test-unit = "pytest -n auto --maxprocesses 8 -m 'not integration and not e2e' --cov=careevidence --cov-report=term-missing"
@@ -168,6 +170,9 @@ test-contract = "pytest tests/contract"
 test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
 data-fixture = "careevidence generate-fixture"
+data-generate = "careevidence generate-dataset"
+data-validate = "careevidence validate-dataset"
+synthea-verify = "python scripts/synthea/regenerate.py"
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 
@@ -177,8 +182,6 @@ check = { sequence = ["lint", "format-check", "typecheck", "imports", "state-che
 # Future-phase canonical commands (explicitly unimplemented in H0; fail loudly instead of faking success)
 test-integration = { expr = "sys.exit('Planned in Phase H1 (requires Docker services)')" }
 test-e2e = { expr = "sys.exit('Planned in Phase H5 (durable workflow E2E)')" }
-data-generate = { expr = "sys.exit('Planned in Phase H1 (Synthea synthetic corpus)')" }
-data-validate = { expr = "sys.exit('Planned in Phase H1 (dataset manifest validation)')" }
 index-build = { expr = "sys.exit('Planned in Phase H3 (OpenSearch hybrid index)')" }
 demo-smoke = { expr = "sys.exit('Planned in Phase H5 (full demo smoke)')" }
 eval-smoke = { expr = "sys.exit('Planned in Phase H6 (deterministic eval smoke)')" }

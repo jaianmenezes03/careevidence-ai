@@ -1,0 +1,147 @@
+"""Oracle labels: hand-written expectations, resolvable evidence and stable files."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+from careevidence.domain.dataset import OracleCase
+from careevidence.domain.entities import RequirementStatus
+from careevidence.domain.errors import ValidationError
+from careevidence.ingestion.corpus import Corpus, load_corpus, recorded_at
+from careevidence.ingestion.dataset import build_dataset, render_dataset
+from careevidence.ingestion.files import check_files
+from careevidence.ingestion.oracle import load_oracle, resolve_json_path
+from careevidence.ingestion.scenarios import SCENARIOS
+
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+FIXTURE_DIR = DATA_DIR / "fixtures" / "h1"
+
+P, M, C = (
+    RequirementStatus.PRESENT,
+    RequirementStatus.MISSING,
+    RequirementStatus.CONTRADICTORY,
+)
+REFERRAL, COVERAGE, NOTE = "signed-referral", "active-coverage", "recent-visit-note"
+IMAGING, REPORT = "imaging-order", "dated-report"
+DEVICE, INTAKE = "device-order", "intake-questionnaire"
+
+# Written by hand from the authored scenarios and policies, not from the derivation rules.
+EXPECTED: dict[int, tuple[str | None, dict[str, RequirementStatus]]] = {
+    1: ("v1", {REFERRAL: P, COVERAGE: P}),
+    2: ("v2", {REFERRAL: P, COVERAGE: P, NOTE: P}),
+    3: ("v1", {IMAGING: P, COVERAGE: P}),
+    4: ("v2", {IMAGING: P, COVERAGE: P, REPORT: M}),
+    5: ("v2", {REFERRAL: P, COVERAGE: P, NOTE: M}),
+    6: ("v2", {DEVICE: P, INTAKE: M, COVERAGE: P}),
+    7: ("v2", {DEVICE: P, INTAKE: P, COVERAGE: P}),
+    8: ("v2", {IMAGING: M, COVERAGE: P, REPORT: P}),
+    9: ("v2", {REFERRAL: P, COVERAGE: P, NOTE: P}),
+    10: ("v2", {DEVICE: P, INTAKE: P, COVERAGE: P}),
+    11: ("v2", {DEVICE: C, INTAKE: P, COVERAGE: P}),
+    12: ("v2", {REFERRAL: P, COVERAGE: P, NOTE: P}),
+    13: ("v2", {REFERRAL: M, COVERAGE: P, NOTE: P}),
+    14: ("v2", {IMAGING: P, COVERAGE: P, REPORT: P}),
+    15: ("v1", {DEVICE: P, INTAKE: P}),
+    16: ("v2", {REFERRAL: M, COVERAGE: P, NOTE: P}),
+    17: ("v1", {REFERRAL: P, COVERAGE: P}),
+    18: ("v2", {REFERRAL: M, COVERAGE: M, NOTE: P}),
+    19: (None, {}),
+    20: ("v2", {REFERRAL: M, COVERAGE: P, NOTE: P}),
+    21: ("v2", {DEVICE: P, INTAKE: M, COVERAGE: P}),
+    22: ("v2", {IMAGING: P, COVERAGE: P, REPORT: P}),
+    23: ("v2", {IMAGING: P, COVERAGE: P, REPORT: M}),
+    24: ("v2", {DEVICE: C, INTAKE: P, COVERAGE: P}),
+}
+
+
+@pytest.fixture(scope="module")
+def cases() -> tuple[OracleCase, ...]:
+    return load_oracle(FIXTURE_DIR / "oracle")
+
+
+@pytest.fixture(scope="module")
+def corpus() -> Corpus:
+    return load_corpus(FIXTURE_DIR / "fhir")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("number", sorted(EXPECTED))
+def test_labels_match_hand_written_expectations(cases: tuple[OracleCase, ...], number: int) -> None:
+    case = next(c for c in cases if c.request_id == f"req_syn_{number:03d}")
+    revision, labels = EXPECTED[number]
+    assert case.policy_revision == revision
+    assert {e.requirement_id: e.status for e in case.expected} == labels
+    assert ("missing_evidence" in case.slice_tags) == (M in labels.values())
+    assert ("contradictory_evidence" in case.slice_tags) == (C in labels.values())
+
+
+@pytest.mark.unit
+def test_every_request_has_exactly_one_case(cases: tuple[OracleCase, ...]) -> None:
+    assert len(cases) == len(SCENARIOS) == len(EXPECTED) == 24
+    assert len({c.case_id for c in cases}) == len({c.request_id for c in cases}) == 24
+
+
+@pytest.mark.unit
+def test_gold_evidence_resolves_to_a_version_known_at_review_time(
+    cases: tuple[OracleCase, ...], corpus: Corpus
+) -> None:
+    resources = {
+        (b.tenant_id, b.patient_id, r["resourceType"], r["id"], r["meta"]["versionId"]): r
+        for b in corpus.bundles
+        for r in b.resources
+    }
+    evidence_ids: list[str] = []
+    for case in cases:
+        for expected in case.expected:
+            for gold in expected.gold_evidence:
+                ref = gold.reference
+                resource = resources[
+                    (case.tenant_id, case.patient_id, ref.resource_type, ref.resource_id,
+                     ref.version)
+                ]  # fmt: skip
+                assert recorded_at(resource) <= case.as_of
+                assert resolve_json_path(resource, gold.json_path)
+                evidence_ids.append(gold.evidence_id)
+    assert evidence_ids
+    assert len(evidence_ids) == len(set(evidence_ids))
+
+
+@pytest.mark.unit
+def test_duplicate_record_yields_alternative_evidence(cases: tuple[OracleCase, ...]) -> None:
+    case = next(c for c in cases if c.request_id == "req_syn_009")
+    referral = next(e for e in case.expected if e.requirement_id == REFERRAL)
+    assert len({e.reference for e in referral.gold_evidence}) == 2
+
+
+@pytest.mark.unit
+def test_amended_record_cites_the_signed_version(cases: tuple[OracleCase, ...]) -> None:
+    case = next(c for c in cases if c.request_id == "req_syn_007")
+    order = next(e for e in case.expected if e.requirement_id == DEVICE)
+    assert [e.reference.version for e in order.gold_evidence] == ["2"]
+    assert case.as_of - next(s for s in SCENARIOS if s.as_of == case.as_of).requested_at == (
+        timedelta(days=2)
+    )
+
+
+@pytest.mark.unit
+def test_committed_dataset_matches_a_fresh_build() -> None:
+    first, second = render_dataset(build_dataset(DATA_DIR)), render_dataset(build_dataset(DATA_DIR))
+    assert first == second
+    check_files(first, FIXTURE_DIR)
+
+
+@pytest.mark.unit
+def test_json_path_resolution_and_malformed_oracle(tmp_path: Path) -> None:
+    resource = {"content": [{"attachment": {"data": "x"}}]}
+    assert resolve_json_path(resource, "$.content[0].attachment.data") == "x"
+    for path in ("$.content[1].attachment", "$.absent", "content", "$.content[*]"):
+        with pytest.raises(ValidationError):
+            resolve_json_path(resource, path)
+    with pytest.raises(ValidationError):
+        load_oracle(tmp_path)
+    (tmp_path / "train.jsonl").write_text('{"case_id": "x"}\n', encoding="utf-8")
+    with pytest.raises(ValidationError):
+        load_oracle(tmp_path)

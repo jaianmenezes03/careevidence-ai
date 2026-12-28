@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "corpus_sha256": "e3abf9d5ca4bf9811838985ac71ef1c4d74e9da2d7b3540d3d27dec691b37fea",
+  "policies_sha256": "61dd2c9d8ce9a18b0560041da61fda74a1364987d333bcacdbcb71b73740a8b5",
+  "grouped_by": [
+    "patient",
+    "template_family",
+    "identical_text"
+  ],
+  "near_duplicate_threshold": 0.5,
+  "max_cross_split_similarity": 0.1562,
+  "splits": {
+    "train": {
+      "groups": [
+        "group_syn_01",
+        "group_syn_02",
+        "group_syn_03"
+      ],
+      "patients": [
+        "patient_syn_01",
+        "patient_syn_02",
+        "patient_syn_03",
+        "patient_syn_07",
+        "patient_syn_08",
+        "patient_syn_09"
+      ],
+      "template_families": [
+        "style_a",
+        "style_b",
+        "style_c"
+      ],
+      "cases": [
+        "case_syn_001",
+        "case_syn_002",
+        "case_syn_003",
+        "case_syn_004",
+        "case_syn_005",
+        "case_syn_006",
+        "case_syn_013",
+        "case_syn_014",
+        "case_syn_015",
+        "case_syn_016",
+        "case_syn_017",
+        "case_syn_018"
+      ],
+      "oracle_sha256": "f5d251eb426156470182bbb37d4e111223f26788eece430f83b069276ac0ab02"
+    },
+    "selection": {
+      "groups": [
+        "group_syn_04"
+      ],
+      "patients": [
+        "patient_syn_04",
+        "patient_syn_10"
+      ],
+      "template_families": [
+        "style_d"
+      ],
+      "cases": [
+        "case_syn_007",
+        "case_syn_008",
+        "case_syn_019",
+        "case_syn_020"
+      ],
+      "oracle_sha256": "f4053333872a2fcb7b04502014a9d8ba215093d86bf0ac78230c70e585097396"
+    },
+    "confirmation": {
+      "groups": [
+        "group_syn_05"
+      ],
+      "patients": [
+        "patient_syn_05",
+        "patient_syn_11"
+      ],
+      "template_families": [
+        "style_e"
+      ],
+      "cases": [
+        "case_syn_009",
+        "case_syn_010",
+        "case_syn_021",
+        "case_syn_022"
+      ],
+      "oracle_sha256": "dc8e81c900894d7bb30e68276ad313fcbd9820167bc1d371641b2e3a28d8f779"
+    },
+    "test": {
+      "groups": [
+        "group_syn_06"
+      ],
+      "patients": [
+        "patient_syn_06",
+        "patient_syn_12"
+      ],
+      "template_families": [
+        "style_f"
+      ],
+      "cases": [
+        "case_syn_011",
+        "case_syn_012",
+        "case_syn_023",
+        "case_syn_024"
+      ],
+      "oracle_sha256": "72787196db7236148445713dfbd68eea9646a1339a6b8b3c45d2ceaa6d699d11"
+    }
+  }
+}

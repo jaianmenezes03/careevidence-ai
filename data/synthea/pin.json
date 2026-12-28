@@ -1,0 +1,29 @@
+{
+  "release": "v3.4.0",
+  "commit": "ed897583f1d10a449ccb20a2345ef83f84421c20",
+  "embedded_version": "v3.3.0-96-g17dd17e93",
+  "jar_url": "https://github.com/synthetichealth/synthea/releases/download/v3.4.0/synthea-with-dependencies.jar",
+  "jar_sha256": "38678aab1e667d26671163824aad60ee5e30fa366f3d59d5ea5765ebb5702432",
+  "runtime_image": "eclipse-temurin@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf",
+  "arguments": [
+    "-s",
+    "202601",
+    "-cs",
+    "202601",
+    "-r",
+    "20260801",
+    "-e",
+    "20260801",
+    "-p",
+    "12",
+    "-a",
+    "30-75",
+    "--generate.thread_pool_size=1",
+    "--generate.only_alive_patients=true",
+    "--exporter.years_of_history=2",
+    "--exporter.fhir.export=true",
+    "--exporter.hospital.fhir.export=true",
+    "--exporter.practitioner.fhir.export=true"
+  ],
+  "normalized_sha256": "d0cb4cd769e698af4ac7ef29ab24ae7a9b080562c915f297e8d28e6682b1be79"
+}

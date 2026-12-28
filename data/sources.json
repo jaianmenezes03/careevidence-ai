@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "careevidence-authored",
+      "title": "Policies, templates, scenarios and generated records written for this repository",
+      "uri": "https://careevidence.example",
+      "license": "MIT",
+      "version": "h1",
+      "retrieved_on": "2026-12-28",
+      "status": "approved",
+      "restrictions": "Synthetic data; not for clinical or coverage decisions.",
+      "paths": [
+        "README.md",
+        "fixtures/",
+        "policies/",
+        "schemas/README.md",
+        "sources.json",
+        "synthea/README.md",
+        "templates/"
+      ]
+    },
+    {
+      "source_id": "synthea",
+      "title": "Synthea patient generator output, normalized",
+      "uri": "https://github.com/synthetichealth/synthea",
+      "license": "Apache-2.0 (generator)",
+      "version": "v3.4.0",
+      "retrieved_on": "2026-12-28",
+      "status": "approved",
+      "restrictions": "Raw exports stay out of the repository.",
+      "paths": [
+        "synthea/pin.json",
+        "synthea/seed.json"
+      ]
+    },
+    {
+      "source_id": "loinc",
+      "title": "LOINC laboratory codes and names",
+      "uri": "https://loinc.org",
+      "license": "LOINC License",
+      "version": "as emitted by Synthea v3.4.0",
+      "retrieved_on": "2026-12-28",
+      "status": "approved",
+      "restrictions": "Keep the notice with every copy. Survey instruments are excluded.",
+      "paths": [
+        "synthea/loinc-allowlist.json"
+      ],
+      "notice": "This material contains content from LOINC (https://loinc.org). LOINC is copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at https://loinc.org/license."
+    },
+    {
+      "source_id": "hl7-fhir-r4",
+      "title": "FHIR R4 JSON Schema",
+      "uri": "https://hl7.org/fhir/R4/fhir.schema.json.zip",
+      "license": "CC0-1.0",
+      "version": "4.0.1",
+      "retrieved_on": "2026-12-28",
+      "status": "approved",
+      "restrictions": "FHIR is a registered trademark of Health Level Seven International; no endorsement is implied.",
+      "paths": [
+        "schemas/fhir-r4-4.0.1.schema.json.zip"
+      ]
+    },
+    {
+      "source_id": "cms-coverage",
+      "title": "CMS Medicare Coverage Database",
+      "uri": "https://www.cms.gov/medicare-coverage-database/downloads/downloads.aspx",
+      "license": "Not reviewed",
+      "version": "none",
+      "retrieved_on": null,
+      "status": "not_ingested",
+      "restrictions": "Design only. Nothing was downloaded and no license agreement was accepted.",
+      "paths": []
+    }
+  ]
+}

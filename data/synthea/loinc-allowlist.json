@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "system": "http://loinc.org",
+  "basis": "Laboratory terms reviewed on 2026-12-28 (docs/data/sources-and-rights.md). Any other LOINC code becomes a fictional code.",
+  "codes": {
+    "17861-6": "Calcium [Mass/volume] in Serum or Plasma",
+    "18262-6": "Low Density Lipoprotein Cholesterol",
+    "20505-4": "Bilirubin.total [Mass/volume] in Urine by Test strip",
+    "20570-8": "Hematocrit [Volume Fraction] of Blood",
+    "2085-9": "Cholesterol in HDL [Mass/volume] in Serum or Plasma",
+    "2093-3": "Cholesterol [Mass/volume] in Serum or Plasma",
+    "2160-0": "Creatinine [Mass/volume] in Serum or Plasma",
+    "2339-0": "Glucose [Mass/volume] in Blood",
+    "2345-7": "Glucose [Mass/volume] in Serum or Plasma",
+    "24321-2": "Basic metabolic 2000 panel - Serum or Plasma",
+    "24323-8": "Comprehensive metabolic 2000 panel - Serum or Plasma",
+    "24357-6": "Urinalysis macro (dipstick) panel - Urine",
+    "2571-8": "Triglycerides",
+    "3094-0": "Urea nitrogen [Mass/volume] in Serum or Plasma",
+    "38483-4": "Creatinine [Mass/volume] in Blood",
+    "49765-1": "Calcium [Mass/volume] in Blood",
+    "51990-0": "Basic metabolic panel - Blood",
+    "57698-3": "Lipid panel with direct LDL - Serum or Plasma",
+    "5792-7": "Glucose [Mass/volume] in Urine by Test strip",
+    "5797-6": "Ketones [Mass/volume] in Urine by Test strip",
+    "5811-5": "Specific gravity of Urine by Test strip",
+    "58410-2": "CBC panel - Blood by Automated count",
+    "6299-2": "Urea nitrogen [Mass/volume] in Blood",
+    "6690-2": "Leukocytes [#/volume] in Blood by Automated count",
+    "718-7": "Hemoglobin [Mass/volume] in Blood",
+    "789-8": "Erythrocytes [#/volume] in Blood by Automated count"
+  }
+}

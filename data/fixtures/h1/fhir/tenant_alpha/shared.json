@@ -1,0 +1,196 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Organization",
+    "id": "org.alpha.clinic",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "org_alpha_clinic"
+     }
+    ],
+    "active": true,
+    "name": "Fictional Clinic Alpha"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Organization",
+    "id": "org.alpha.payer",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "org_alpha_payer"
+     }
+    ],
+    "active": true,
+    "name": "Fictional Health Plan Alpha"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "prac.alpha.01",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "prac_alpha_01"
+     }
+    ],
+    "active": true,
+    "name": [
+     {
+      "family": "Example-Marlow",
+      "given": [
+       "Robin"
+      ],
+      "prefix": [
+       "Dr."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "prac.alpha.02",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "prac_alpha_02"
+     }
+    ],
+    "active": true,
+    "name": [
+     {
+      "family": "Example-Quill",
+      "given": [
+       "Sasha"
+      ],
+      "prefix": [
+       "Dr."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Questionnaire",
+    "id": "form.alpha.intake",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "form_alpha_intake"
+     }
+    ],
+    "url": "https://careevidence.example/fhir/Questionnaire/intake",
+    "version": "1",
+    "title": "Fictional administrative intake questionnaire",
+    "status": "active",
+    "subjectType": [
+     "Patient"
+    ],
+    "item": [
+     {
+      "linkId": "contact",
+      "text": "Preferred contact method",
+      "type": "string",
+      "required": true
+     },
+     {
+      "linkId": "language",
+      "text": "Preferred language for correspondence",
+      "type": "string",
+      "required": true
+     },
+     {
+      "linkId": "assistance",
+      "text": "Assistance needed at reception",
+      "type": "string",
+      "required": true
+     }
+    ]
+   }
+  }
+ ]
+}

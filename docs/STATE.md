@@ -34,7 +34,7 @@
 
 ## Environment Constraints / Blockers
 - **Current host:** Windows 11, Python 3.12.12, `uv 0.9.26`. H0 gate re-verified here on 2026-12-28 (76 tests, 95.40% coverage).
-- **Docker available:** CLI and daemon 29.1.5 respond. No container has been started yet, so live Compose, HAPI and PostgreSQL remain unverified here.
+- **Docker available:** CLI and daemon 29.1.5 respond. Synthea generation ran in containers; live Compose, HAPI and PostgreSQL remain unverified here.
 - **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
 - **GitHub Actions:** workflows are committed locally only; no remote exists and pushing requires owner authorization.
 
@@ -44,6 +44,11 @@
 - Done: T0 (baseline, LF line endings, environment facts); T1 (ADR-021, `httpx`/`jsonschema` runtime, pytest 9.2.0 for PYSEC-2026-1845, parallel unit gate).
 - Done: T2 (domain contracts for FHIR scope, references, versioned resources, policies and the case oracle).
 - Done: T3 (3 fictional policy families in `data/policies/`, strict loader with content checksum).
+- Done: T4 (Synthea v3.4.0 pinned; two isolated runs match the committed 12-patient seed; SNOMED CT replaced).
+- Done: T5 (deterministic FHIR corpus in `data/fixtures/h1/fhir`: 2 tenants, 12 patients, 24 requests, 61 documents; `poe data-generate`).
+- Done: T6 (oracle for 24 requests checked against hand-written labels; splits 12/4/4/4 grouped by patient and style; leakage audit aborts the build).
+- Done: T7 (`poe data-validate` with the pinned R4 schema, hashed manifest, rights review; survey instruments now use fictional codes; 26 laboratory LOINC codes kept).
+- Before any push: a person must confirm LOINC/UCUM/HL7 terms, and decide whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`).
 
 ## Next Action
-- T4: verify and pin the Synthea release, then run the seeded generation in Docker (outside quiet hours).
+- T8: fixture FHIR adapter, nested log redaction and the shared contract suite.

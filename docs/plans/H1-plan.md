@@ -65,18 +65,18 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Proof:** two container runs produce the same normalized SHA-256; the normalizer is also tested offline.
 
 ### T5. 12-patient / 24-request corpus
-- **Files:** `src/careevidence/ingestion/{corpus,fhir_builder}.py`, `data/fixtures/h1/fhir/`, `tests/unit/test_corpus_determinism.py`
+- **Files:** `src/careevidence/ingestion/{corpus,fhir_builder,scenarios}.py`, `data/templates/`, `data/fixtures/h1/fhir/`, `tests/unit/test_corpus_determinism.py`
 - **Work:** 2 tenants with 6 patients each and 2 requests per patient; add authored ServiceRequest, DocumentReference (about 60 document records), Coverage and Questionnaire resources; include amended versions, same-name patients, wrong-encounter and cross-tenant duplicate cases. PDF and scan rendering stays in H2.
 - **Proof:** `uv run poe data-generate` twice with identical IDs and checksums and no Docker; H0 fixture SHA-256 unchanged.
 
 ### T6. Oracle, splits and leakage audit
-- **Files:** `src/careevidence/ingestion/{oracle,splits}.py`, `data/fixtures/h1/{oracle,manifests}/`, `tests/unit/test_{oracle,splits}.py`, `tests/security/test_label_leakage.py`
+- **Files:** `src/careevidence/ingestion/{oracle,splits,leakage,dataset,files}.py`, `data/fixtures/h1/{oracle,manifests}/`, `tests/unit/test_{oracle,splits}.py`, `tests/security/test_label_leakage.py`
 - **Work:** derive labels from authored requirements with exact FHIR JSON paths; require at least 2 evidence IDs from 2 sources for contradictions; group splits by patient and template family; detect exact and near duplicates; keep labels outside searchable inputs.
 - **Proof:** every gold locator resolves; no group crosses splits; planted duplicates and planted label leaks are detected.
 
 ### T7. Validation, manifest and rights
 - **Files:** `src/careevidence/ingestion/{validation,manifest}.py`, `data/schemas/`, `docs/data/{dataset-card,sources-and-rights,cms-reference-adapter}.md`, `tests/unit/test_dataset_validation.py`
-- **Work:** reject invalid schema, dangling references, malformed dates, wrong FHIR version and unapproved sources; hash every file; document licenses and caveats. The CMS adapter is design only, with no download or license acceptance.
+- **Work:** reject invalid schema, dangling references, malformed dates, wrong FHIR version and unapproved sources; hash every file; document licenses and caveats, reviewing third-party copyright notices for each LOINC code in the seed. The CMS adapter is design only, with no download or license acceptance.
 - **Proof:** `uv run poe data-validate` passes on the corpus and exits non-zero for each corrupted sample.
 
 ### T8. Fixture adapter and shared contract suite
