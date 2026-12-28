@@ -1,12 +1,13 @@
 name: Frontend Checks
 
+# The job always reports a result, so it can be a required check. The heavy steps are
+# skipped only in a pull request that changes neither frontend/ nor this file.
+
 on:
   pull_request:
     branches: [main]
-    paths: ["frontend/**", ".github/workflows/frontend.yml"]
   push:
     branches: [main]
-    paths: ["frontend/**", ".github/workflows/frontend.yml"]
 
 permissions:
   contents: read
@@ -28,8 +29,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      - name: Detect frontend changes
+        id: changes
+        working-directory: .
+        run: |
+          set -euo pipefail
+          run=true
+          # A pull request is checked out as a merge commit, so HEAD^1 is the base branch.
+          # Anything else, including a push to main, runs in full.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse -q --verify 'HEAD^2' > /dev/null; then
+            files=$(git diff --name-only --no-renames 'HEAD^1' HEAD -- frontend .github/workflows/frontend.yml)
+            if [ -z "$files" ]; then
+              run=false
+              echo "No frontend changes: the heavy steps are skipped." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
       - name: Install the pinned Node version
+        if: steps.changes.outputs.run == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: frontend/.nvmrc
@@ -37,10 +57,13 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install locked dependencies
+        if: steps.changes.outputs.run == 'true'
         run: npm ci
 
       - name: Run the frontend quality gate
+        if: steps.changes.outputs.run == 'true'
         run: npm run check
 
       - name: Audit dependencies for known vulnerabilities
+        if: steps.changes.outputs.run == 'true'
         run: npm audit --audit-level=high
