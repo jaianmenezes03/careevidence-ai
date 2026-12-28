@@ -1,0 +1,57 @@
+"""Typed application configuration via pydantic-settings with security invariants."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Environment(StrEnum):
+    LOCAL = "local"
+    TEST = "test"
+    STAGING = "staging"
+    PUBLIC = "public"
+
+
+class ExecutionProfile(StrEnum):
+    TEST = "test"
+    DEMO_LITE = "demo-lite"
+    DEMO_FULL = "demo-full"
+    RESEARCH = "research"
+
+
+class Settings(BaseSettings):
+    """Runtime settings for CareEvidence AI."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="CAREEVIDENCE_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Environment = Field(default=Environment.TEST)
+    profile: ExecutionProfile = Field(default=ExecutionProfile.TEST)
+    log_level: str = Field(default="INFO")
+    log_json: bool = Field(default=True)
+    enable_dev_identity: bool = Field(default=True)
+    database_url: str = Field(default="sqlite+pysqlite:///:memory:")
+    redis_url: str = Field(default="redis://127.0.0.1:6379/0")
+    opensearch_url: str = Field(default="http://127.0.0.1:9200")
+    object_store_endpoint: str = Field(default="http://127.0.0.1:3900")
+    object_store_bucket: str = Field(default="careevidence-synthetic")
+
+    @model_validator(mode="after")
+    def _enforce_security_boundaries(self) -> Settings:
+        if self.enable_dev_identity and (
+            self.env in {Environment.STAGING, Environment.PUBLIC}
+            or self.profile == ExecutionProfile.DEMO_FULL
+        ):
+            msg = (
+                "CAREEVIDENCE_ENABLE_DEV_IDENTITY=true is forbidden in "
+                "staging/public environments or demo-full profile."
+            )
+            raise ValueError(msg)
+        return self

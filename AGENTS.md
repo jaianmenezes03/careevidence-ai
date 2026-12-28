@@ -1,0 +1,52 @@
+# CareEvidence AI — Canonical Engineering Harness (AGENTS.md)
+
+## 1. Mission & Hard Boundaries
+
+- **Independent repository**: Work strictly inside `careevidence-ai`. Never depend on or modify external portfolio or corporate repositories.
+- **Synthetic data only**: Never ingest real PHI, proprietary clinical/payer assets, or credentials. Treat synthetic patient records as sensitive anyway.
+- **Language policy**: All repository artifacts (code, contracts, tests, ADRs, docs, README, commits) must be in **English**.
+- **Honest reporting**: Distinguish *proposed* vs *implemented* vs *measured* vs *blocked*. Never fabricate benchmark numbers, citations, or passing checks.
+- **No unauthorized external side effects**: Never `git push`, create public assets, deploy cloud infrastructure, or incur paid API/cloud costs without explicit owner authorization.
+
+## 2. Start-of-Session Protocol
+
+1. Read `AGENTS.md`, `docs/STATE.md`, the active phase plan in `docs/plans/`, and relevant ADRs in `docs/adr/`.
+2. Execute small, reviewable tasks with explicit inputs, outputs, touched modules, and verifiable proof.
+3. Record an ADR in `docs/adr/` before introducing cross-cutting architectural changes or new external dependencies.
+
+## 3. Canonical Verification Commands
+
+| Command | Purpose | Required When |
+|---|---|---|
+| `uv sync --locked` | Reproducible dependency sync against `uv.lock` | Clean checkout & every dependency change |
+| `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR and task completion |
+| `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
+| `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
+| `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
+
+Future-phase commands (`test-integration`, `test-e2e`, `data-generate`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.
+
+## 4. Mechanically Enforced Import Boundaries
+
+Enforced via `import-linter` (`uv run poe imports`):
+
+1. `careevidence.domain` is pure stdlib: forbidden from importing `application`, `api`, `adapters`, `ingestion`, `retrieval`, `evidence`, `workflows`, `workers`, `mcp`, `security`, `telemetry`, `cli`, `fastapi`, `sqlalchemy`, `alembic`, `httpx`.
+2. `careevidence.application` depends only on `domain` and ports: forbidden from importing `api`, `adapters`, `workers`, `cli`, `fastapi`, `sqlalchemy`, `alembic`.
+3. Core capability packages (`ingestion`, `retrieval`, `evidence`, `workflows`, `mcp`, `security`, `telemetry`) never import `api` or `cli`.
+4. Strict layering: `api | cli | workers` -> `application` -> `domain`.
+
+## 5. Security & Governance Invariants
+
+- `CAREEVIDENCE_ENABLE_DEV_IDENTITY=true` is rejected at startup in `staging`, `public`, or `demo-full` profiles.
+- Tenant and patient scoping must be enforced at API, application, and persistence layers — never via model prompt instructions alone.
+- Cross-tenant resource lookups return consistent `404` (RFC 9457 `application/problem+json`) without leaking existence.
+- Telemetry and logs pass through deterministic redaction before emission.
+- No floating Docker image tags (`:latest`) and no non-localhost port bindings in `compose.yaml`.
+
+## 6. Stopping & Handoff Protocol
+
+On every completed task:
+1. Run `uv run poe check` and confirm exit code 0.
+2. Update `docs/STATE.md` (keep <= 60 lines) and `docs/VERIFICATION.md` with exact observed command outputs.
+3. Record generalizable engineering lessons in `docs/LESSONS.md`.
+4. Commit locally with Conventional Commits; stop before pushing unless explicitly authorized.

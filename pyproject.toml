@@ -1,0 +1,182 @@
+[project]
+name = "careevidence-ai"
+version = "0.1.0"
+description = "Healthcare Evidence Intelligence & Agentic Workflow Platform (synthetic reference implementation)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "Jaian Menezes" }]
+dependencies = [
+  "alembic>=1.14.0,<2.0.0",
+  "fastapi>=0.115.0,<1.0.0",
+  "pydantic>=2.10.0,<3.0.0",
+  "pydantic-settings>=2.7.0,<3.0.0",
+  "sqlalchemy>=2.0.36,<3.0.0",
+  "structlog>=24.4.0,<26.0.0",
+  "typer>=0.15.0,<1.0.0",
+  "uvicorn[standard]>=0.34.0,<1.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.0,<1.0.0",
+  "hypothesis>=6.122.0,<7.0.0",
+  "import-linter>=2.1.0,<3.0.0",
+  "mypy>=1.14.0,<2.0.0",
+  "poethepoet>=0.32.0,<1.0.0",
+  "pytest>=8.3.0,<9.0.0",
+  "pytest-cov>=6.0.0,<7.0.0",
+  "pyyaml>=6.0.2,<7.0.0",
+  "ruff>=0.9.0,<1.0.0",
+  "types-PyYAML>=6.0.12.20241230",
+]
+
+[project.scripts]
+careevidence = "careevidence.cli.main:app"
+careevidence-worker = "careevidence.workers.skeleton:main"
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/careevidence"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "S", "T20", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"migrations/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+packages = ["careevidence"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "unit: fast deterministic unit tests",
+  "contract: API and schema contract tests",
+  "security: deterministic security and isolation tests",
+  "integration: tests requiring live infrastructure containers",
+  "e2e: end-to-end workflow tests",
+]
+
+[tool.coverage.run]
+source = ["src/careevidence"]
+branch = true
+omit = ["src/careevidence/cli/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+
+[tool.importlinter]
+root_package = "careevidence"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain layer is pure and framework-independent"
+type = "forbidden"
+source_modules = ["careevidence.domain"]
+forbidden_modules = [
+  "careevidence.application",
+  "careevidence.api",
+  "careevidence.adapters",
+  "careevidence.ingestion",
+  "careevidence.retrieval",
+  "careevidence.evidence",
+  "careevidence.workflows",
+  "careevidence.workers",
+  "careevidence.mcp",
+  "careevidence.security",
+  "careevidence.telemetry",
+  "careevidence.cli",
+  "fastapi",
+  "sqlalchemy",
+  "alembic",
+  "httpx",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application layer depends only on domain and ports"
+type = "forbidden"
+source_modules = ["careevidence.application"]
+forbidden_modules = [
+  "careevidence.api",
+  "careevidence.adapters",
+  "careevidence.workers",
+  "careevidence.cli",
+  "fastapi",
+  "sqlalchemy",
+  "alembic",
+]
+
+[[tool.importlinter.contracts]]
+name = "Core capability packages never import API or CLI entrypoints"
+type = "forbidden"
+source_modules = [
+  "careevidence.ingestion",
+  "careevidence.retrieval",
+  "careevidence.evidence",
+  "careevidence.workflows",
+  "careevidence.mcp",
+  "careevidence.security",
+  "careevidence.telemetry",
+]
+forbidden_modules = [
+  "careevidence.api",
+  "careevidence.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "Clean architectural layering"
+type = "layers"
+layers = [
+  "careevidence.api | careevidence.cli | careevidence.workers",
+  "careevidence.application",
+  "careevidence.domain",
+]
+
+[tool.poe.tasks]
+lint = "ruff check src tests migrations"
+format = "ruff format src tests migrations"
+format-check = "ruff format --check src tests migrations"
+typecheck = "mypy src/careevidence"
+imports = "lint-imports"
+test-unit = "pytest -m 'not integration and not e2e' --cov=careevidence --cov-report=term-missing"
+test-contract = "pytest tests/contract"
+test-security = "pytest tests/security"
+migrate-check = "pytest tests/unit/test_migrations.py"
+data-fixture = "careevidence generate-fixture"
+worker-ping = "careevidence-worker"
+api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
+
+check = { sequence = ["lint", "format-check", "typecheck", "imports", "test-unit"], help = "Canonical Python quality gate (lint, format, mypy --strict, import-linter, unit/contract/security tests + coverage)" }
+
+# Future-phase canonical commands (explicitly unimplemented in H0; fail loudly instead of faking success)
+test-integration = { expr = "sys.exit('Planned in Phase H1 (requires Docker services)')" }
+test-e2e = { expr = "sys.exit('Planned in Phase H5 (durable workflow E2E)')" }
+data-generate = { expr = "sys.exit('Planned in Phase H1 (Synthea synthetic corpus)')" }
+data-validate = { expr = "sys.exit('Planned in Phase H1 (dataset manifest validation)')" }
+index-build = { expr = "sys.exit('Planned in Phase H3 (OpenSearch hybrid index)')" }
+demo-smoke = { expr = "sys.exit('Planned in Phase H5 (full demo smoke)')" }
+eval-smoke = { expr = "sys.exit('Planned in Phase H6 (deterministic eval smoke)')" }
+eval-retrieval = { expr = "sys.exit('Planned in Phase H3/H6 (retrieval evaluation)')" }
+eval-release = { expr = "sys.exit('Planned in Phase H6 (frozen release eval)')" }
+benchmark = { expr = "sys.exit('Planned in Phase H8 (local load benchmark)')" }
+redteam = { expr = "sys.exit('Planned in Phase H6 (Promptfoo redteam)')" }
+verify-release = { expr = "sys.exit('Planned in Phase H10 (release manifest verification)')" }

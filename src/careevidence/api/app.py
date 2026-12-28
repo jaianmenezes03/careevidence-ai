@@ -1,0 +1,68 @@
+"""FastAPI application factory wiring H0 vertical slice dependencies."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+
+from careevidence import __version__
+from careevidence.adapters.config import Settings
+from careevidence.adapters.memory import (
+    InMemoryCaseRepository,
+    InMemoryRunRepository,
+    StaticHealthProbe,
+    SystemClock,
+)
+from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
+from careevidence.api.routes.cases import router as cases_router
+from careevidence.api.routes.health import router as health_router
+from careevidence.application.cases import (
+    CreateRunUseCase,
+    GetCaseUseCase,
+    ListCasesUseCase,
+)
+from careevidence.application.health import CheckHealthUseCase
+from careevidence.ingestion.fixtures import generate_h0_fixture
+from careevidence.telemetry.logging import configure_logging
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build and wire the CareEvidence AI FastAPI application."""
+    resolved_settings = settings if settings is not None else Settings()
+    configure_logging(
+        level=resolved_settings.log_level,
+        json_logs=resolved_settings.log_json,
+    )
+
+    app = FastAPI(
+        title="CareEvidence AI",
+        version=__version__,
+        description=(
+            "Synthetic-data-only healthcare administrative documentation intelligence API. "
+            "Not a medical device and not for real PHI."
+        ),
+    )
+
+    fixture = generate_h0_fixture()
+    case_repo = InMemoryCaseRepository(fixture.cases)
+    run_repo = InMemoryRunRepository()
+    clock = SystemClock()
+    probes = [
+        StaticHealthProbe(name="config", ready=True),
+        StaticHealthProbe(name="synthetic_fixture", ready=len(fixture.cases) > 0),
+    ]
+
+    app.state.settings = resolved_settings
+    app.state.check_health_use_case = CheckHealthUseCase(
+        profile=resolved_settings.profile.value,
+        probes=probes,
+    )
+    app.state.list_cases_use_case = ListCasesUseCase(case_repo)
+    app.state.get_case_use_case = GetCaseUseCase(case_repo)
+    app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)
+
+    app.middleware("http")(correlation_id_middleware)
+    register_exception_handlers(app)
+
+    app.include_router(health_router)
+    app.include_router(cases_router)
+    return app

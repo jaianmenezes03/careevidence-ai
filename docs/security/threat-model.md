@@ -1,0 +1,45 @@
+# CareEvidence AI — Threat Model (STRIDE + OWASP LLM Top 10)
+
+**Version:** 1.0 (Phase H0)  
+**Scope:** Synthetic-data-only administrative documentation preparation platform.
+
+## 1. Protected Assets
+
+- Synthetic patient records and FHIR context (treated as PHI even though synthetic).
+- Tenant memberships and patient-level reviewer assignments.
+- Uploaded/parsed documents, derived chunks, vector indexes, and graph projections.
+- Tool credentials, model gateway keys, prompts, and configuration manifests.
+- Audit trail, review decisions, and exported documentation packets.
+
+## 2. Adversaries
+
+1. Unauthenticated external visitor.
+2. Malicious or over-privileged tenant member attempting cross-tenant or cross-patient access (IDOR).
+3. Poisoned synthetic/public document containing prompt-injection instructions.
+4. Untrusted LLM output or malformed tool response.
+5. Accidental developer secret/PII leak in logs, traces, or commits.
+
+## 3. STRIDE Analysis & Controls
+
+| Threat | Scenario | Control | Phase |
+|---|---|---|---|
+| **Spoofing** | Forged dev identity headers or unsigned JWT | Dev identity disabled & rejected at startup in `staging`/`public`/`demo-full`; OIDC JWT signature/iss/aud/exp validation in full profile | H0 / H5 |
+| **Tampering** | Reusing `Idempotency-Key` with altered payload; modifying policy rules via public doc | Request SHA-256 fingerprint returns `409`; versioned policy registry isolated from public corpus | H0 / H1 |
+| **Repudiation** | Disputed reviewer approval or unattributed run creation | Append-only `audit_event` schema with actor, action, resource ref, outcome, correlation ID, UTC timestamp | H0 / H5 |
+| **Information Disclosure** | Cross-tenant case read; PII/tokens in logs or stack traces | Tenant + patient scope checks returning consistent `404`; RFC 9457 sanitized errors; automatic `structlog` redaction; planned Postgres RLS | H0 / H1 |
+| **Denial of Service** | Unbounded workflow loops, large uploads, or API saturation | Bounded LangGraph step/token budgets, file-size limits, rate limits (`429`) | H2 / H5 |
+| **Elevation of Privilege** | `public_demo` role creating runs or calling admin/ingestion tools | Explicit role checks in use cases (`CreateRunUseCase` requires `reviewer`/`admin`); bounded read-only MCP tools | H0 / H4 |
+
+## 4. OWASP LLM Top 10 Mitigations
+
+- **LLM01 Prompt Injection**: Retrieved documents are strictly untrusted data, never system/tool instructions; deterministic verifier validates citations and scope independently of the LLM.
+- **LLM02 Insecure Output Handling**: Structured Pydantic schemas validate all model outputs; frontend sanitizes rendered content.
+- **LLM06 Sensitive Information Disclosure**: Redaction before telemetry/log export; synthetic-only outbound policy; no raw prompt/completion capture in public mode.
+- **LLM08 Excessive Agency**: Model cannot approve/deny coverage, mutate EHR records, submit to payers, or query outside authorized tenant/patient scope.
+- **LLM09 Overreliance**: Outputs explicitly labeled as synthetic administrative drafts requiring human review; missing/contradictory evidence surfaced explicitly.
+
+## 5. Supply Chain & Secret Hygiene
+
+- Locked Python dependencies (`uv.lock`), pinned non-floating container tags in `compose.yaml`, localhost-only service bindings.
+- Gitleaks configured in `.pre-commit-config.yaml` and `.github/workflows/pr.yml`.
+- Unit test verifies secret-pattern detection on dynamically constructed in-memory synthetic patterns without committing any real secret.

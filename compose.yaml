@@ -1,0 +1,85 @@
+# CareEvidence AI — Local Execution Profiles (No Floating Tags, Localhost-Only Bindings)
+# Usage:
+#   docker compose --profile demo-lite up -d --wait
+#   docker compose --profile demo-lite down
+# Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
+
+name: careevidence-ai
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    profiles: ["demo-lite", "demo-full", "test"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-careevidence}
+      POSTGRES_USER: ${POSTGRES_USER:-careevidence}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-careevidence_local_dev_only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-careevidence} -d ${POSTGRES_DB:-careevidence}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4.2-alpine
+    profiles: ["demo-lite", "demo-full", "test"]
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    profiles: ["demo-lite", "demo-full"]
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:${OPENSEARCH_PORT:-9200}:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  object-store:
+    image: dxflrs/garage:v1.0.1
+    profiles: ["demo-lite", "demo-full"]
+    ports:
+      - "127.0.0.1:${OBJECT_STORE_PORT:-3900}:3900"
+    volumes:
+      - object_store_data:/var/lib/garage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3903/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  hapi-fhir:
+    image: hapiproject/hapi:v7.6.0
+    profiles: ["demo-full"]
+    environment:
+      - hapi.fhir.fhir_version=R4
+    ports:
+      - "127.0.0.1:${HAPI_FHIR_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/fhir/metadata || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+  opensearch_data:
+  object_store_data:

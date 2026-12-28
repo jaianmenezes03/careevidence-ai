@@ -1,0 +1,26 @@
+# Architecture Decision Records (ADR Register)
+
+This register implements Section 17 of the CareEvidence AI specification. ADRs marked **Accepted** are active in Phase H0; ADRs marked **Proposed** or **Proposed Experiment** define the planned architectural defaults to be verified in their respective phases.
+
+| ID | Decision | Status |
+|---|---|---|
+| [ADR-001](ADR-001.md) | Independent Repository, Modular Monolith, Separate API/Worker/Research | Accepted (H0) |
+| [ADR-002](ADR-002.md) | Synthetic-Only Patient Data and Fictional Policy Oracle vs Public Reference Corpus | Accepted (Mandatory) |
+| [ADR-003](ADR-003.md) | FHIR R4 with HAPI Adapter and Fixture Parity | Proposed (H1) |
+| [ADR-004](ADR-004.md) | Immutable Originals, Evidence Provenance, and Versioned Indexes | Proposed (H2) |
+| [ADR-005](ADR-005.md) | OpenSearch Hybrid Search and Measured Reranking | Proposed (H3) |
+| [ADR-006](ADR-006.md) | SQL Typed Relationship Baseline Before Neo4j Challenger | Proposed Experiment (H4) |
+| [ADR-007](ADR-007.md) | LangGraph Bounded Nodes, PostgreSQL Checkpointer, and Human Interrupt | Proposed (H5) |
+| [ADR-008](ADR-008.md) | PostgreSQL Transactional Outbox/Leases and Redis/Celery At-Least-Once Execution | Proposed (H5) |
+| [ADR-009](ADR-009.md) | Typed Authorized Tools and Bounded Read-Only MCP Adapter | Accepted (Mandatory) |
+| [ADR-010](ADR-010.md) | OIDC Identity, RBAC + Patient Scope, PostgreSQL RLS, and Data-Minimized Telemetry | Accepted (H0 Mandatory) |
+| [ADR-011](ADR-011.md) | Provider-Neutral Model Routing via LiteLLM with Approved Allowlists and Budgets | Proposed (H8) |
+| [ADR-012](ADR-012.md) | MLflow Evaluation Artifacts, DeepEval, Deterministic Scorers, and Langfuse Operations | Proposed (H6/H8) |
+| [ADR-013](ADR-013.md) | Freeze Dataset Splits and Release Criteria Before Held-Out Evaluation | Accepted (Mandatory) |
+| [ADR-014](ADR-014.md) | Model Specialization Promoted Only After Controlled Comparison | Proposed Experiment (H7) |
+| [ADR-015](ADR-015.md) | Local-First Execution Profiles, Docker Compose, kind/Helm, and Opt-In Cloud | Accepted (H0) |
+| [ADR-016](ADR-016.md) | GPU/vLLM and Quantization Measured Separately with Honest Blocker Reporting | Proposed Experiment (H8) |
+| [ADR-017](ADR-017.md) | Frontend as an Operational Evidence Workspace, Not a Clinical Decision Tool | Proposed (H9) |
+| [ADR-018](ADR-018.md) | Versioned Prompt, Model, Index, and Config Manifests with Rollback | Proposed (H5/H10) |
+| [ADR-019](ADR-019.md) | Optional Text-to-SQL Restricted to Curated Aggregate Views Only | Proposed Experiment (H4) |
+| [ADR-020](ADR-020.md) | Data Retention, Deletion Propagation, Artifact Publication, and License Governance | Accepted (Mandatory) |
