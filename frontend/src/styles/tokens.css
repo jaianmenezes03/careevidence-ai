@@ -1,0 +1,44 @@
+/* Design tokens from docs/frontend/handoff. tokens.test.ts checks their contrast. */
+@theme static {
+  --color-*: initial;
+  --color-canvas: #f8f7f3;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f3ef;
+  --color-ink: #173c35;
+  --color-text: #232b28;
+  --color-secondary: #56635d;
+  --color-line: #dce2db;
+  /* Darker than the handoff border, which is too faint to outline a control. */
+  --color-control: #77857d;
+  --color-forest: #245c48;
+  --color-sage: #e5eee6;
+  --color-success: #226447;
+  --color-warning: #815b17;
+  --color-warning-bg: #faf0dc;
+  --color-danger: #963c39;
+  --color-danger-bg: #f9eae7;
+  --color-info: #315d79;
+  --color-info-bg: #eaf2f7;
+  --color-focus: #287d65;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+
+  --breakpoint-*: initial;
+  --breakpoint-compact: 900px;
+  --breakpoint-desktop: 1280px;
+
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --animate-drawer-in: drawer-in 240ms var(--ease-enter);
+
+  /* Position only: the content must be readable even if the animation stalls. */
+  @keyframes drawer-in {
+    from {
+      transform: translateX(16px);
+    }
+  }
+}
