@@ -2,6 +2,7 @@
 # Usage:
 #   docker compose --profile demo-lite up -d --wait
 #   docker compose --profile demo-lite down
+#   docker compose --profile fhir up -d          # HAPI only; then: uv run poe fhir-import
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
 name: careevidence-ai
@@ -67,17 +68,15 @@ services:
       retries: 10
 
   hapi-fhir:
-    image: hapiproject/hapi:v7.6.0
-    profiles: ["demo-full"]
+    image: hapiproject/hapi:v7.6.0@sha256:4771a178e764896c83881c1b3a52bd487e53d06e1acc3653ea0db0c6f6b2b8a1
+    profiles: ["demo-full", "fhir"]
+    mem_limit: 2g
     environment:
       - hapi.fhir.fhir_version=R4
     ports:
       - "127.0.0.1:${HAPI_FHIR_PORT:-8080}:8080"
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/fhir/metadata || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 20
+    # No healthcheck: the image has no shell or wget. `careevidence import-fhir` waits from the
+    # host. Data lives in memory and is lost with the container; import it again after a restart.
 
 volumes:
   postgres_data:

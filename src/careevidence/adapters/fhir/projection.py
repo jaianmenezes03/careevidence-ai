@@ -51,6 +51,8 @@ def owner_of(resource: Resource) -> tuple[str, str | None] | None:
 def content_sha256(resource: Resource) -> str:
     """Hash canonical content without the metadata a FHIR server assigns on import."""
     meta = {k: v for k, v in resource.get("meta", {}).items() if k not in _SERVER_MANAGED_META}
+    if str(meta.get("source", "")).startswith("#"):
+        del meta["source"]  # HAPI stores its request ID here when a record declares no source
     canonical = json.dumps({**resource, "meta": meta}, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 

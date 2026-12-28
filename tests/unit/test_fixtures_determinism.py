@@ -33,3 +33,14 @@ def test_compose_yaml_valid_and_pinned_no_floating_tags() -> None:
         assert ":latest" not in image, f"Service {name} uses floating :latest tag"
         for port in svc.get("ports", []):
             assert str(port).startswith("127.0.0.1:"), f"Service {name} port not localhost-bound"
+
+
+@pytest.mark.unit
+def test_fhir_profile_starts_only_a_bounded_and_pinned_hapi() -> None:
+    compose_path = Path(__file__).resolve().parents[2] / "compose.yaml"
+    services = yaml.safe_load(compose_path.read_text(encoding="utf-8"))["services"]
+    assert [n for n, s in services.items() if "fhir" in s["profiles"]] == ["hapi-fhir"]
+    hapi = services["hapi-fhir"]
+    assert "@sha256:" in hapi["image"]
+    assert hapi["mem_limit"] == "2g"
+    assert "healthcheck" not in hapi  # the image has no shell to run one

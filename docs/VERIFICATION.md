@@ -56,6 +56,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | T8 | PASS | `uv run poe check` exit 0, 267 passed, coverage 97.40%; shared contract suite passes on the fixture source; removing the ownership, tenant, point-in-time, nested-redaction or FHIR-payload rule makes tests fail. Not yet run against HAPI (T11) |
 | T9 | PASS | `uv run poe check` exit 0, 346 passed, coverage 97.39%; shared contract suite passes through the HAPI adapter over a simulated server; log silence checked over a real loopback socket with a control request that does expose the ID; removing any of 15 safeguards one at a time makes tests fail. Not yet run against real HAPI (T11) |
 | T8 fix | PASS | when two versions share a recorded time, the reader now keeps the newest version whatever the source order; the new test failed in 2 of 4 cases before the fix; `uv run poe check` exit 0, 350 passed, coverage 97.40% |
+| T10 | PASS | `uv run poe check` exit 0, 364 passed, coverage 97.16%; real HAPI 7.6.0 through `poe fhir-up` on 127.0.0.1:8080: first `poe fhir-import` created 318 versions, second created 0; a one-off, uncommitted run of the shared contract suite passed against it; `poe fhir-down` removed the container; removing any of 11 importer or hash safeguards makes tests fail. `$validate` and the committed integration suite are T11 |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 

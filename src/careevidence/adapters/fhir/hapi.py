@@ -45,14 +45,14 @@ class HapiLimits:
     max_response_bytes: int = 5_000_000
 
 
-def _is_loopback(host: str) -> bool:
+def is_loopback(host: str) -> bool:
     try:
         return host == "localhost" or ip_address(host).is_loopback
     except ValueError:
         return False
 
 
-def _parse_base_url(value: str) -> httpx.URL:
+def parse_base_url(value: str) -> httpx.URL:
     """Accept HTTPS, or plain HTTP on this machine. Errors never echo the value."""
     try:
         url = httpx.URL(value.rstrip("/"))
@@ -60,7 +60,7 @@ def _parse_base_url(value: str) -> httpx.URL:
         raise ValueError("Invalid FHIR base URL.") from None
     if not url.host or url.userinfo or url.query or url.fragment:
         raise ValueError("The FHIR base URL must be absolute, without credentials or query.")
-    if url.scheme != "https" and not (url.scheme == "http" and _is_loopback(url.host)):
+    if url.scheme != "https" and not (url.scheme == "http" and is_loopback(url.host)):
         raise ValueError("The FHIR base URL must use HTTPS outside this machine.")
     return url
 
@@ -256,7 +256,7 @@ def open_hapi_reader(
     transport: httpx.BaseTransport | None = None,
 ) -> Iterator[ScopedFhirReader]:
     """Open a scoped reader over a HAPI server and close its connections at the end."""
-    url = _parse_base_url(base_url)
+    url = parse_base_url(base_url)
     silence_http_client_logs()
     # Proxy variables and .netrc must not reroute patient queries, so the environment is ignored.
     with httpx.Client(

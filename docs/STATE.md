@@ -34,7 +34,7 @@
 
 ## Environment Constraints / Blockers
 - **Current host:** Windows 11, Python 3.12.12, `uv 0.9.26`. H0 gate re-verified here on 2026-12-28 (76 tests, 95.40% coverage).
-- **Docker available:** CLI and daemon 29.1.5 respond. Synthea generation ran in containers; live Compose, HAPI and PostgreSQL remain unverified here.
+- **Docker available:** CLI and daemon 29.1.5 respond. Synthea generation ran in containers; HAPI starts through Compose (T10); the other services and PostgreSQL remain unverified here.
 - **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
 - **GitHub Actions:** workflows are committed locally only; no remote exists and pushing requires owner authorization.
 
@@ -50,7 +50,8 @@
 - Done: T7 (`poe data-validate` with the pinned R4 schema, hashed manifest, rights review; survey instruments now use fictional codes; 26 laboratory LOINC codes kept).
 - Before any push: a person must confirm LOINC/UCUM/HL7 terms, and decide whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`).
 - Done: T8 (`ScopedFhirReader` with fixture source, reusable contract suite in `tests/contract/fhir_contract.py`, nested log redaction).
-- Done: T9 (GET-only `open_hapi_reader` passes the shared suite over a simulated server; HTTP library logs off; upstream errors map to 502). Not yet run against real HAPI (T11).
+- Done: T9 (GET-only `open_hapi_reader` passes the shared suite over a simulated server; HTTP library logs off; upstream errors map to 502). Formal live proof is T11.
+- Done: T10 (`fhir` Compose profile pinned by digest; `poe fhir-up`, `fhir-import`, `fhir-down`). Real HAPI: 318 versions created, 0 on the second import; a one-off run of the shared suite passed.
 
 ## Next Action
-- T10: `fhir` Compose profile and the separate, local-only importer. Docker only outside quiet hours.
+- T11: commit the live HAPI integration suite (`poe test-integration`, `$validate`, parity). Docker only outside quiet hours.

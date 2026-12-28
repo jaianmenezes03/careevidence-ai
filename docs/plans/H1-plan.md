@@ -32,7 +32,7 @@ Deliver a reproducible synthetic corpus (12 patients, 2 tenants, 24 requests), a
 2. **Identifiers:** keep domain IDs unchanged and map them deterministically to FHIR-safe IDs. Store the domain ID in `identifier`.
 3. **Tenant and patient ownership:** tag each resource with its synthetic tenant, constrain queries by patient, and re-check ownership on every response. HAPI is never trusted as the authorization layer.
 4. **Point-in-time reads:** `as_of` uses clinical dates and a synthetic recorded-at value carried in the resource. HAPI `lastUpdated` is import time and must not drive `as_of`.
-5. **Resource hash:** hash canonical JSON excluding server-managed `meta.versionId` and `meta.lastUpdated`, so both adapters produce the same hash.
+5. **Resource hash:** hash canonical JSON excluding server-managed `meta.versionId` and `meta.lastUpdated`, so both adapters produce the same hash. T10 found that HAPI also adds a `#request-id` as `meta.source`, which is excluded too.
 6. **FHIR scope:** new reads require an explicit patient. An empty assignment never widens FHIR access.
 
 ## Tasks

@@ -10,8 +10,10 @@ from typing import Annotated
 import typer
 
 from careevidence.adapters.config import Settings
-from careevidence.domain.errors import ValidationError
+from careevidence.domain.errors import CareEvidenceError, ValidationError
+from careevidence.ingestion.corpus import load_corpus
 from careevidence.ingestion.dataset import build_dataset, render_dataset
+from careevidence.ingestion.fhir_import import import_corpus, open_local_importer
 from careevidence.ingestion.files import check_files, write_files
 from careevidence.ingestion.fixtures import generate_h0_fixture
 from careevidence.ingestion.manifest import MANIFEST_NAME, render_manifest
@@ -91,6 +93,26 @@ def validate_dataset_command(
     typer.echo(json.dumps(summary, sort_keys=True))
     if report.issues:
         raise typer.Exit(code=1)
+
+
+@app.command("import-fhir")
+def import_fhir(
+    data_dir: Annotated[Path, typer.Option(help="Repository data directory.")] = Path("data"),
+    wait_seconds: Annotated[
+        float, typer.Option(min=0, help="How long to wait for the server to start.")
+    ] = 120,
+) -> None:
+    """Import the validated corpus into the FHIR server on this machine."""
+    try:
+        if validate_dataset(data_dir).issues:
+            raise ValidationError("The dataset has issues; run validate-dataset.")
+        with open_local_importer(Settings().fhir_base_url) as client:
+            client.wait_until_ready(seconds=wait_seconds)
+            report = import_corpus(client, load_corpus(data_dir / "fixtures" / "h1" / "fhir"))
+    except (CareEvidenceError, ValueError) as exc:
+        typer.echo(json.dumps({"error": str(exc)}), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(json.dumps({"created": report.created, "unchanged": report.unchanged}))
 
 
 @app.command("check-config")

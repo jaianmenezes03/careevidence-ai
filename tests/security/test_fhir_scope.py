@@ -117,8 +117,11 @@ def test_wrong_version_from_source_is_an_upstream_error() -> None:
 def test_content_hash_ignores_only_server_managed_metadata() -> None:
     record = _resource("patient_syn_04", AMENDED_ORDER.resource_id)
     served = copy.deepcopy(record)
-    served["meta"].update(versionId="7", lastUpdated="2030-01-01T00:00:00Z")
+    served["meta"].update(versionId="7", lastUpdated="2030-01-01T00:00:00Z", source="#req1")
     assert content_sha256(served) == content_sha256(record)
+    served["meta"]["source"] = "https://example.org/other#req1"
+    assert content_sha256(served) != content_sha256(record)
+    del served["meta"]["source"]
     served["status"] = "entered-in-error"
     assert content_sha256(served) != content_sha256(record)
 
