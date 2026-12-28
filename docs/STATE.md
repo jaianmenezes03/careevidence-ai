@@ -19,7 +19,7 @@
 - **Validation and rights:** `poe data-validate` with the pinned R4 schema, hashed manifest, `docs/data/`.
 - **FHIR reader:** `ScopedFhirReader` over fixtures (`build_fixture_reader`) or GET-only HAPI (`open_hapi_reader`); shared suite in `tests/contract/fhir_contract.py`. No API route uses it yet.
 - **HAPI:** `fhir` Compose profile, local-only idempotent importer, `poe fhir-up`, `test-integration`, `fhir-down`.
-- **Decisions:** ADR-003 and ADR-021 accepted. ADR-004, 005, 011, 012, 013 and 018 were refined on 2026-12-28 for later phases.
+- **Decisions:** ADR-003 and ADR-024 accepted. ADR-004, 005, 011, 012, 013 and 018 were refined on 2026-12-28 for later phases.
 
 ## Owner Decisions in Force
 - Fictional codes replace SNOMED CT and CPT; 26 laboratory LOINC codes stay, with the license notice.

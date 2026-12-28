@@ -45,7 +45,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Proof:** `uv sync --locked`, `uv run poe check`, `uv run poe data-fixture` matching the recorded H0 SHA-256.
 
 ### T1. ADRs and dependencies
-- **Files:** `docs/adr/ADR-003.md`, `docs/adr/ADR-021.md`, `docs/adr/README.md`, `pyproject.toml`, `uv.lock`
+- **Files:** `docs/adr/ADR-003.md`, `docs/adr/ADR-024.md`, `docs/adr/README.md`, `pyproject.toml`, `uv.lock`
 - **Work:** record the decisions above; promote `httpx` to runtime; add the schema validator; forbid `httpx` in `application` through import-linter. Evaluate `pytest>=9.0.3` for PYSEC-2026-1845 and adopt it if the gate stays green.
 - **Proof:** `uv sync --locked`; import contracts kept; `pip-audit` over the exported lock.
 

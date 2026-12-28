@@ -65,6 +65,6 @@ uv run poe api
 - `docs/STATE.md` — Current phase, verified evidence, and next action.
 - `docs/ROADMAP.md` — Phase-by-phase delivery plan (H0–H10).
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
-- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-021).
+- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-024).
 - `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and the LOINC notice.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.

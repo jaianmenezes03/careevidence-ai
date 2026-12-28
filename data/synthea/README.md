@@ -5,6 +5,6 @@
 - Regenerate and compare (requires Docker, does not change `data/`): `uv run poe synthea-verify`
 - The v3.4.0 JAR identifies itself as `v3.3.0-96-g17dd17e93`; the pin relies on the JAR SHA-256.
 - SNOMED CT codes and descriptions are replaced with fictional local codes. Contact data, identifiers, narrative and facility names are dropped, because Synthea output uses real facility names.
-- Laboratory codes listed in `loinc-allowlist.json` keep LOINC by decision (see `docs/adr/ADR-021.md`). Every other LOINC code, including the PHQ-2, GAD-7, AUDIT-C, DAST-10 and HARK instruments, is replaced with a fictional assessment code. Keep the following notice with any copy of this data.
+- Laboratory codes listed in `loinc-allowlist.json` keep LOINC by decision (see `docs/adr/ADR-024.md`). Every other LOINC code, including the PHQ-2, GAD-7, AUDIT-C, DAST-10 and HARK instruments, is replaced with a fictional assessment code. Keep the following notice with any copy of this data.
 
 > This material contains content from LOINC (https://loinc.org). LOINC is copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at https://loinc.org/license.

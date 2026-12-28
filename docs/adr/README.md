@@ -24,4 +24,4 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-018](ADR-018.md) | Versioned Prompt, Model, Index, and Config Manifests with Rollback | Proposed (H5/H10) |
 | [ADR-019](ADR-019.md) | Optional Text-to-SQL Restricted to Curated Aggregate Views Only | Proposed Experiment (H4) |
 | [ADR-020](ADR-020.md) | Data Retention, Deletion Propagation, Artifact Publication, and License Governance | Accepted (Mandatory) |
-| [ADR-021](ADR-021.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
+| [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
