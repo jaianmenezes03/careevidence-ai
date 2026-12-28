@@ -176,6 +176,7 @@ synthea-verify = "python scripts/synthea/regenerate.py"
 fhir-up = "docker compose --profile fhir up -d hapi-fhir"
 fhir-import = "careevidence import-fhir"
 fhir-down = "docker compose --profile fhir down"
+test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/integration -m integration" }], help = "Real HAPI suite; run fhir-up first. Fails when the server is unreachable" }
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 
@@ -183,7 +184,6 @@ state-check = { cmd = "python -c \"import sys; from pathlib import Path; p = Pat
 check = { sequence = ["lint", "format-check", "typecheck", "imports", "state-check", "test-unit"], help = "Canonical Python quality gate (lint, format, mypy --strict, import-linter, STATE.md size, unit/contract/security tests + coverage)" }
 
 # Future-phase canonical commands (explicitly unimplemented in H0; fail loudly instead of faking success)
-test-integration = { expr = "sys.exit('Planned in Phase H1 (requires Docker services)')" }
 test-e2e = { expr = "sys.exit('Planned in Phase H5 (durable workflow E2E)')" }
 index-build = { expr = "sys.exit('Planned in Phase H3 (OpenSearch hybrid index)')" }
 demo-smoke = { expr = "sys.exit('Planned in Phase H5 (full demo smoke)')" }

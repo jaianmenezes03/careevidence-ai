@@ -52,6 +52,7 @@
 - Done: T8 (`ScopedFhirReader` with fixture source, reusable contract suite in `tests/contract/fhir_contract.py`, nested log redaction).
 - Done: T9 (GET-only `open_hapi_reader` passes the shared suite over a simulated server; HTTP library logs off; upstream errors map to 502). Formal live proof is T11.
 - Done: T10 (`fhir` Compose profile pinned by digest; `poe fhir-up`, `fhir-import`, `fhir-down`). Real HAPI: 318 versions created, 0 on the second import; a one-off run of the shared suite passed.
+- Done: T11 (`poe test-integration` against real HAPI 7.6.0: shared contract suite, parity of 318 versions and 24 cases, `$validate` with 0 errors). The CI job is written but has never run.
 
 ## Next Action
-- T11: commit the live HAPI integration suite (`poe test-integration`, `$validate`, parity). Docker only outside quiet hours.
+- T12: close H1 (full diff and security review, ADR-003 status, README, ROADMAP, LESSONS, and the list of implemented commands in `AGENTS.md`).

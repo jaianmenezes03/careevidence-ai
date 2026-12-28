@@ -57,6 +57,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | T9 | PASS | `uv run poe check` exit 0, 346 passed, coverage 97.39%; shared contract suite passes through the HAPI adapter over a simulated server; log silence checked over a real loopback socket with a control request that does expose the ID; removing any of 15 safeguards one at a time makes tests fail. Not yet run against real HAPI (T11) |
 | T8 fix | PASS | when two versions share a recorded time, the reader now keeps the newest version whatever the source order; the new test failed in 2 of 4 cases before the fix; `uv run poe check` exit 0, 350 passed, coverage 97.40% |
 | T10 | PASS | `uv run poe check` exit 0, 364 passed, coverage 97.16%; real HAPI 7.6.0 through `poe fhir-up` on 127.0.0.1:8080: first `poe fhir-import` created 318 versions, second created 0; a one-off, uncommitted run of the shared contract suite passed against it; `poe fhir-down` removed the container; removing any of 11 importer or hash safeguards makes tests fail. `$validate` and the committed integration suite are T11 |
+| T11 | PASS | `uv run poe test-integration` exit 0 against real HAPI 7.6.0, also from a fresh container (318 versions imported, 26 passed): same contract suite as the fixture reader, equal projection, hash, version and time for 318 versions, equal context and listings for 24 cases with pages of 2 and 100, deleted record reads as not found, `$validate` with 0 errors in 318 versions and a broken control record rejected. Warnings remain (missing narrative, local extension, LOINC not loaded in the server), so this is not a conformance claim. With no server the import and the suite exit 1. `uv run poe check` exit 0, 364 passed, coverage 97.16%. The `hapi-fhir` CI job has never run |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
@@ -64,7 +65,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 |---|---|---|---|---|
 | REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **H0 Verified (local)** | `pyproject.toml`, `uv.lock`, `uv sync --locked`, `uv run poe check`, `.github/workflows/pr.yml` |
 | REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **H1 part verified (local)** | `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`, `docs/data/sources-and-rights.md` |
-| REQ-03 | FHIR R4 integration & scoped reads | H1 | Planned | ADR-003 recorded |
+| REQ-03 | FHIR R4 integration & scoped reads | H1 | **H1 Verified (local)** | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py` |
 | REQ-04 | Document extraction & page/cell provenance | H2 | Planned | ADR-004 recorded |
 | REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | Planned | ADR-005 recorded |
 | REQ-06 | Temporal & bounded multi-hop retrieval | H3 / H4 | Planned | ADR-006 recorded |
