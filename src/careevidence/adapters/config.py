@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")
     object_store_endpoint: str = Field(default="http://127.0.0.1:3900")
     object_store_bucket: str = Field(default="careevidence-synthetic")
+    object_store_access_key: str | None = Field(default=None)
+    object_store_secret_key: SecretStr | None = Field(default=None)
 
     @model_validator(mode="after")
     def _enforce_security_boundaries(self) -> Settings:

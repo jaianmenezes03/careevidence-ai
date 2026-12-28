@@ -44,3 +44,15 @@ def test_fhir_profile_starts_only_a_bounded_and_pinned_hapi() -> None:
     assert "@sha256:" in hapi["image"]
     assert hapi["mem_limit"] == "2g"
     assert "healthcheck" not in hapi  # the image has no shell to run one
+
+
+@pytest.mark.unit
+def test_objects_profile_starts_only_a_bounded_and_pinned_garage() -> None:
+    root = Path(__file__).resolve().parents[2]
+    services = yaml.safe_load((root / "compose.yaml").read_text(encoding="utf-8"))["services"]
+    assert [n for n, s in services.items() if "objects" in s["profiles"]] == ["object-store"]
+    garage = services["object-store"]
+    assert "@sha256:" in garage["image"]
+    assert garage["mem_limit"] == "512m"
+    config = next(v for v in garage["volumes"] if v.endswith(":/etc/garage.toml:ro"))
+    assert (root / config.split(":")[0]).is_file()
