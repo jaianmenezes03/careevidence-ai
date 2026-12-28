@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 
 import { findProblems, isAllowed } from "./check-licenses.mjs";
@@ -25,6 +26,16 @@ describe("license check", () => {
   it("rejects banned packages even when the license is fine", () => {
     expect(findProblems(lock("lucide-react", "ISC"))).toHaveLength(1);
     expect(findProblems(lock("@affectui/react", "MIT"))).toHaveLength(1);
+  });
+
+  it("accepts the shipped Inter font only in the reviewed version and license", () => {
+    const inter = (version, license) => ({
+      packages: { "node_modules/@fontsource-variable/inter": { version, license } },
+    });
+    expect(findProblems(inter("6.0.1", "OFL-1.1"))).toEqual([]);
+    expect(findProblems(inter("6.0.2", "OFL-1.1"))).toHaveLength(1);
+    expect(findProblems(inter("6.0.1", "UNLICENSED"))).toHaveLength(1);
+    expect(findProblems(lock("other-font", "OFL-1.1"))).toHaveLength(1);
   });
 
   it("accepts a reviewed license for that package only, and only in development", () => {
