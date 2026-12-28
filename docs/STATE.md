@@ -2,7 +2,7 @@
 
 - **Current Phase:** H1 — Synthetic data and healthcare interoperability (**Completed locally**, 2026-12-28 UTC-3)
 - **Next Phase:** H2 — not started; needs a plan approved by the owner
-- **Repository:** independent, no remote, branch `feat/h1-synthetic-fhir` from `ac64d4a`; pushing requires owner authorization
+- **Repository:** independent, no remote; H1 is on local `main` (fast-forward to `330d256`); work branch `docs/h2-plan`; pushing requires owner authorization
 - **Proof:** `docs/VERIFICATION.md` (commands, H1 task evidence, REQ-01..REQ-18 matrix)
 
 ## Shipped in Phase H0
@@ -20,6 +20,13 @@
 - **FHIR reader:** `ScopedFhirReader` over fixtures (`build_fixture_reader`) or GET-only HAPI (`open_hapi_reader`); shared suite in `tests/contract/fhir_contract.py`. No API route uses it yet.
 - **HAPI:** `fhir` Compose profile, local-only idempotent importer, `poe fhir-up`, `test-integration`, `fhir-down`.
 - **Decisions:** ADR-003 and ADR-024 accepted. ADR-004, 005, 011, 012, 013 and 018 were refined on 2026-12-28 for later phases.
+
+## Architecture Decisions Approved on 2026-12-28 (docs only, nothing implemented)
+- **ADR-021:** optional MongoDB adapter for derived projections; PostgreSQL stays the System of Record. H2 scope: adapters, outbox contract, `mongo` profile.
+- **ADR-022:** scalability, HA and distributed execution (H5, H8, H10).
+- **ADR-007 extension:** LangGraph 1.x multi-agent design (H5 onward; tests LG-01..LG-14).
+- **ADR-023:** the backend holds authority, agents only propose (H5, H6; tests BC-01..BC-08).
+- **ADR-024:** the H1 FHIR record, including LOINC licensing, formerly numbered ADR-021. Commits up to `330d256` use the old number.
 
 ## Owner Decisions in Force
 - Fictional codes replace SNOMED CT and CPT; 26 laboratory LOINC codes stay, with the license notice.

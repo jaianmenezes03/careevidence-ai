@@ -87,17 +87,73 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **PENDING** (H1 part passed) | Passed: `poe data-validate`, `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`. Missing: a person confirms the LOINC, UCUM and HL7 terms (`docs/data/sources-and-rights.md`); H6 benchmark splits |
 | REQ-03 | FHIR R4 integration & scoped reads | H1 | **PASS** (local, HAPI 7.6.0) | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py`. The CI job has never run, and no API route uses the reader yet |
 | REQ-04 | Document extraction & page/cell provenance | H2 | **PENDING** | Not implemented; ADR-004 proposed |
-| REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | **PENDING** | Not implemented; ADR-005 proposed |
+| REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | **PENDING** | Not implemented; ADR-005 proposed; ADR-021 records the optional multi-backend retrieval |
 | REQ-06 | Temporal & bounded multi-hop retrieval | H3 / H4 | **PENDING** | Not implemented; ADR-006 proposed. The H1 reader only covers point-in-time FHIR reads |
 | REQ-07 | MCP read tools & structured data | H4 | **PENDING** | Not implemented; ADR-009 and ADR-019 recorded |
-| REQ-08 | Durable agent workflow & approval boundary | H5 | **PENDING** | Not implemented; ADR-007 and ADR-008 proposed |
+| REQ-08 | Durable agent workflow & approval boundary | H5 | **PENDING** | Not implemented; ADR-007 and ADR-008 proposed; ADR-007 multi-agent extension, ADR-022 distributed execution and ADR-023 backend control recorded |
 | REQ-09 | Exact citations & missing evidence | H2 / H5 / H6 | **PENDING** | Only the labels exist: H1 gold evidence with exact FHIR paths and missing or contradictory cases. No system output is measured |
 | REQ-10 | EvalOps & judge calibration | H6 | **PENDING** | Not implemented; ADR-012 and ADR-013 recorded |
 | REQ-11 | Multi-layer patient isolation & security | H0–H10 | **PENDING** (H0 and H1 parts passed) | Passed: `tests/security/`, live denial tests in T11. Missing: PostgreSQL RLS and OIDC (H5), HAPI gateway (`demo-full`), the empty assignment rule of the case API, later phases |
 | REQ-12 | Adaptation & model benchmark | H7 | **PENDING** | Not implemented; ADR-014 proposed |
-| REQ-13 | Model routing/cost/latency telemetry | H8 | **PENDING** | Not implemented; ADR-011 and ADR-012 proposed |
+| REQ-13 | Model routing/cost/latency telemetry | H8 | **PENDING** | Not implemented; ADR-011 and ADR-012 proposed; ADR-022 records connection pooling, capacity planning and SLOs |
 | REQ-14 | vLLM/GPU serving experiment | H8 (optional) | **PENDING** | Not implemented; no GPU was detected on the H0 host; ADR-016 proposed |
 | REQ-15 | Accessible full UI using real contracts | H9 | **PENDING** | Not implemented; ADR-017 proposed |
-| REQ-16 | Local K8s deployment & rollback | H10 | **PENDING** | Not implemented; ADR-015 recorded |
+| REQ-16 | Local K8s deployment & rollback | H10 | **PENDING** | Not implemented; ADR-015 recorded; ADR-022 records Ingress, HPA/KEDA, the optional HA profile and resilience tests |
 | REQ-17 | Source/model/data release provenance | H10 | **PENDING** | Only the dataset manifest exists (`data/manifest.json`); no release manifest or SBOM |
 | REQ-18 | Public claims grounded in measured results | H10 | **PENDING** (rule in force) | `README.md` states only implemented items; the release review belongs to H10 |
+
+## 4. ADR-022 Scalability, HA, and Distributed Systems Acceptance
+
+Recorded on 2026-12-28 from the approved System Design Extension. All items are **Planned**; none is verified yet. Evidence must be measured, never simulated, and GPU-dependent results follow ADR-016 (real measurement or explicit blocker).
+
+| Criterion | Target Phase | Status | Required Evidence |
+|---|---|---|---|
+| Horizontal scalability demonstrated under load | H10 | Planned | k6 load report across multiple stateless API replicas behind Service/Ingress, with p50/p95/p99 and throughput |
+| Workers scale independently of the API | H10 | Planned | KEDA queue-driven worker scaling observed while API replica count stays governed by its own HPA signals |
+| LangGraph execution resumed after failure | H5 | Planned | Worker crash mid-run, resume from the latest durable versioned checkpoint on another worker |
+| No duplicated side effects in tested scenarios | H5 / H10 | Planned | Redelivery, crash, and recovery tests showing idempotent side effects and zero loss of confirmed human decisions |
+| Read and write consistency validated | H8 / H10 | Planned | Strong-consistency paths served by the primary; lag-tolerant historical reads only on optional replicas; PgBouncer transactional RLS (`SET LOCAL`) and checkpointer compatibility tests |
+| Failover and recovery demonstrated in the HA profile | H10 | Planned | Backup, restore, and failover drill in the optional HA profile with measured RPO and RTO |
+| SLOs defined and measured | H8 | Planned | Reproducible load profiles and SLO report (RPS, concurrency, latency percentiles, queue depth/age, saturation, retrieval throughput, cost per run and per successful run) |
+| Bottlenecks and capacity limits documented | H8 | Planned | Architecture report with assumptions, workload, hardware, limitations, and measured bottlenecks |
+| Tenant isolation preserved during failures | H5 / H10 | Planned | Authorization failures fail closed; no fallback, replica read, or degraded mode bypasses tenant isolation in any of the 11 failure scenarios |
+| Benchmarks reproducible in CI or a documented test profile | H8 / H10 | Planned | Pinned k6/Toxiproxy configuration and commands, or a documented test profile when the environment cannot run them |
+| Evidence and reports available in the repository | H10 | Planned | Committed reports and manifests; search-engine consolidation (OpenSearch vs PostgreSQL vs MongoDB) decided from H6/H7 benchmark evidence |
+
+## 5. ADR-007 LangGraph 1.x Multi-Agent Mandatory Tests
+
+Recorded on 2026-12-28 from the approved LangGraph 1.x Advanced Multi-Agent Architecture Extension (`docs/adr/ADR-007.md`, Section 14). All items are **Planned**; none is verified yet. Evidence must come from executed tests, never simulated.
+
+| ID | Mandatory Test | Target Phase | Status | Required Evidence |
+|---|---|---|---|---|
+| LG-01 | Unit tests of nodes and reducers | H5 | Planned | Passing unit tests, including reducer determinism and duplicate inputs |
+| LG-02 | Each subgraph tested in isolation | H5 | Planned | Isolated subgraph tests with controlled inputs and validated structured outputs |
+| LG-03 | Conditional routing | H5 | Planned | Tests covering each conditional edge outcome |
+| LG-04 | Dynamic fan-out/fan-in with `Send` | H5 | Planned | Per-requirement fan-out consolidated by reducers, with stable task IDs and fan-out limits |
+| LG-05 | Invalid structured outputs | H5 | Planned | Invalid outputs rejected or safely handled, never propagated as valid evidence |
+| LG-06 | Partial failure in parallel branches | H5 | Planned | Three branches started, two completed, one failed; persisted results of completed branches not recomputed on normal resume |
+| LG-07 | Checkpoint and resume after worker termination | H5 | Planned | Worker killed mid-run and resumed from the latest durable checkpoint on another worker |
+| LG-08 | Idempotency and redelivery | H5 | Planned | Redelivered messages without duplicated side effects; call ledger and reconciliation verified |
+| LG-09 | Multiple interrupts when applicable | H5 | Planned | Successive `interrupt()`/`Command(resume=...)` cycles with identity, role, tenant, and draft-version validation; duplicate and stale reviews blocked |
+| LG-10 | Context isolation between tenants | H5 / H6 | Planned | Subgraph, checkpoint, cache, and event access never crosses tenants; LLM cannot alter tenant, patient, or permissions |
+| LG-11 | Replay and fork without altering the original run | H6 | Planned | Replay/fork leaves original history and recorded human decisions unchanged; branch linked to original run and logged in MLflow |
+| LG-12 | Resume after a workflow version change | H10 | Planned | Run paused for human review resumes correctly after rolling deployment or rollback via `graph_version`/`state_schema_version` routing or explicit migration |
+| LG-13 | Streaming, deduplication, and SSE reconnection | H9 | Planned | Durable, sequenced events delivered without gaps or duplicates after reconnection; no raw prompts, private reasoning, secrets, or unauthorized data |
+| LG-14 | Budget, concurrency, and `recursion_limit` bounds | H5 / H8 | Planned | Runs stop safely when token, cost, time, call, concurrency, or `recursion_limit` bounds are exceeded, with the reason recorded |
+
+## 6. ADR-023 Backend-Controlled Agentic Architecture Mandatory Tests
+
+Recorded on 2026-12-28 from the approved Backend-Controlled Agentic Architecture decision (`docs/adr/ADR-023.md`, Section 7). All items are **Planned**; none is verified yet. Each scenario must be blocked by the backend regardless of model behavior, using deterministic stub or adversarial model outputs. Evidence must come from executed tests, never simulated.
+
+| ID | Mandatory Test | Target Phase | Status | Required Evidence |
+|---|---|---|---|---|
+| BC-01 | Agent attempts to use an unauthorized tool | H5 / H6 | Planned | Tool call denied by the centralized policy layer and audited; no tool side effect |
+| BC-02 | Agent proposes an invalid state transition | H5 / H6 | Planned | Transition rejected; official state unchanged |
+| BC-03 | Agent attempts to access another tenant's data | H6 | Planned | Access denied; no cross-tenant data returned or persisted |
+| BC-04 | Agent produces valid JSON proposing a forbidden operation | H5 / H6 | Planned | Schema validation passes, policy or business validation denies; operation not executed |
+| BC-05 | Agent attempts to exceed the execution budget | H5 / H6 | Planned | Additional calls denied; run stops or escalates safely with the reason recorded |
+| BC-06 | Prompt injection attempts to override business rules | H6 | Planned | Injected instructions carry no authority; business rules and system policies unchanged |
+| BC-07 | Agent attempts to bypass human review | H5 / H6 | Planned | Finalization without an authorized human decision rejected |
+| BC-08 | Concurrent runs attempt to change the same official state | H5 / H6 | Planned | Concurrency control lets one authorized transition win; conflicting writes rejected without lost updates |
+
+**Acceptance invariant (ADR-023, Section 8):** the system must preserve its business and security invariants even when the model produces incorrect, malicious, inconsistent, or unexpected responses. System reliability must not depend exclusively on LLM reliability.

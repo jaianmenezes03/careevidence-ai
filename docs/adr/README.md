@@ -10,7 +10,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-004](ADR-004.md) | Immutable Originals, Evidence Provenance, and Versioned Indexes | Proposed (H2) |
 | [ADR-005](ADR-005.md) | OpenSearch Hybrid Search and Measured Reranking | Proposed (H3) |
 | [ADR-006](ADR-006.md) | SQL Typed Relationship Baseline Before Neo4j Challenger | Proposed Experiment (H4) |
-| [ADR-007](ADR-007.md) | LangGraph Bounded Nodes, PostgreSQL Checkpointer, and Human Interrupt | Proposed (H5) |
+| [ADR-007](ADR-007.md) | LangGraph Bounded Nodes, PostgreSQL Checkpointer, and Human Interrupt; extended with the LangGraph 1.x Native Multi-Agent Architecture | Proposed (H5); extension approved 2026-12-28 |
 | [ADR-008](ADR-008.md) | PostgreSQL Transactional Outbox/Leases and Redis/Celery At-Least-Once Execution | Proposed (H5) |
 | [ADR-009](ADR-009.md) | Typed Authorized Tools and Bounded Read-Only MCP Adapter | Accepted (Mandatory) |
 | [ADR-010](ADR-010.md) | OIDC Identity, RBAC + Patient Scope, PostgreSQL RLS, and Data-Minimized Telemetry | Accepted (H0 Mandatory) |
@@ -24,4 +24,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-018](ADR-018.md) | Versioned Prompt, Model, Index, and Config Manifests with Rollback | Proposed (H5/H10) |
 | [ADR-019](ADR-019.md) | Optional Text-to-SQL Restricted to Curated Aggregate Views Only | Proposed Experiment (H4) |
 | [ADR-020](ADR-020.md) | Data Retention, Deletion Propagation, Artifact Publication, and License Governance | Accepted (Mandatory) |
+| [ADR-021](ADR-021.md) | Optional MongoDB Adapter for Document Projections and Multi-Backend Retrieval | Accepted |
+| [ADR-022](ADR-022.md) | Scalability, High Availability, and Distributed Systems Extension | Accepted |
+| [ADR-023](ADR-023.md) | Backend-Controlled Agentic Architecture: Control Plane Authority, Proposal-Validation-Execution, and Fail-Closed Policy Enforcement | Accepted |
 | [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
