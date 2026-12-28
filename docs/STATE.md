@@ -44,11 +44,11 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-**Resume here: T17 is done locally and waits for its pull request, in the worktree `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`, branch `feat/h2-temporal-local` (not pushed).** All backend work happens in this worktree; the main folder stays on a clean `main`.
+**Resume here: the T17 pull request (`feat/h2-temporal-local`) is open and waits for the orchestrator, who reviews, labels and merges it.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
 1. **T17 result:** `poe temporal-up` starts the pinned server 1.32.4, its own PostgreSQL and a read-only UI on 127.0.0.1:7233 and 8233; the numbers are in ADR-027 and the proof in `VERIFICATION.md`. It fits this PC when idle. Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
-2. **T17 still to do:** `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` in `.env.example`, by the owner, because the deny rules block that file; merge `main` after 19 and tick T17 in the plan; push and open the pull request.
-3. **Pull requests:** 15 (template), 16 (frontend check always reports), 17 (hooks) and 18 (frontend gate integrity) are merged. **19** (`chore/session-start-hook`) is open, reviewed and labeled by the orchestrator, and waits to be merged. When it lands, merge `origin/main` into this branch. `Frontend Quality` must be present and green on every merge.
-4. Then T18, T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
+2. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` to `.env.example`. The code defaults already match, so nothing waits for it.
+3. **Pull requests:** 15 to 20 are merged. `Frontend Quality` must be present and green on every merge.
+4. After the T17 merge, start a new branch from `main` for T18, then T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
 - **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.

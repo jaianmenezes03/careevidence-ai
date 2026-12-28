@@ -32,7 +32,8 @@
 | `uv run poe temporal-up`, `temporal-down` | Local Temporal server and read-only UI (Docker) | Temporal config or version changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 | `npm ci` (in `frontend/`) | Reproducible frontend install, with the Node version in `frontend/.nvmrc` | Clean checkout & every frontend dependency change |
-| `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), production build | Any change under `frontend/` |
+| `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/` |
+| `npm run api:generate` (in `frontend/`) | Rebuild the OpenAPI snapshot and client types from the backend; `npm run api:drift` only compares | Any change to the API contract |
 
 Future-phase commands (`test-e2e`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.
 
@@ -51,6 +52,7 @@ Enforced via `import-linter` (`uv run poe imports`):
 - Tenant and patient scoping must be enforced at API, application, and persistence layers — never via model prompt instructions alone.
 - Cross-tenant resource lookups return consistent `404` (RFC 9457 `application/problem+json`) without leaking existence.
 - Telemetry and logs pass through deterministic redaction before emission.
+- `Test and Gate Integrity` protects the harness, `tools/`, the workflows and the frontend gate: Vite, Vitest, Playwright, ESLint, TypeScript, axe, Prettier and bundle budget configuration, `frontend/scripts/`, the test setup, and the scripts in `frontend/package.json`. It also finds skipped, focused, renamed or deleted tests and silenced checks. Such a change needs the `gate-change` label.
 - No floating Docker image tags (`:latest`) and no non-localhost port bindings in `compose.yaml`.
 
 ## 6. Stopping & Handoff Protocol

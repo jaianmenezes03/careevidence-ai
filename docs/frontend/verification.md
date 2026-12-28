@@ -27,3 +27,25 @@ Known limit: npm warns that ESLint 9 is no longer supported. See ADR-026.
 Found in the browser and fixed: the focus ring faded in from the text color, and the drawer started fully transparent, so a stalled animation could hide it.
 
 Not covered: axe runs from F0.5 on. Screen readers were not tested.
+
+## CI: Frontend Quality always reports (2026-12-28)
+
+The detection script was taken from the workflow file and run in throwaway repositories:
+
+- Backend file only, and a lookalike path (`src/frontend.md`), with `main` moved ahead in `frontend/`: heavy steps skipped
+- File in `frontend/`, file moved out of `frontend/`, and the workflow itself: full run
+- Push to `main`, and a pull request not checked out as a merge commit: full run
+
+The skipped path was then seen on GitHub in pull request 18 (run 52407848886): the job passed with Node, install, checks and audit skipped.
+
+## F0.4 Typed API layer (2026-12-28, Windows 11, Node 24.24.0)
+
+- `npm run check`: exit 0; 89 tests passed, 82% line coverage, 552 lockfile packages with 0 license problems
+- 401, 403, 404, 409, 422 (both shapes), 429, 500 and 503, network failure, broken contract and aborted request: tested with MSW
+- Start run: an automatic retry sends the same key; the same key with another request gives 409
+- `npm run test:live` against `uvicorn` with the in-memory data: 2 tests passed (list, detail, run, replay, 409, 422, 401, and 404 for the case of another patient)
+- `npm run api:drift`: exit 0; renaming one field in the snapshot made both `api:drift` and `api:types` fail
+- Bundle check: the live build has no MSW, fixture or dev identity text
+- Chromium: the fixture build shows the banner, answers from MSW and refuses an API call without a fixture; the live build registers no worker; the dev proxy reaches the real API. No page-level horizontal scroll at 390 and 360 px
+
+Not covered: no screen uses the client yet, and the live test does not run in CI.
