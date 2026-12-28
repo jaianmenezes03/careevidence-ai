@@ -6,6 +6,13 @@ from datetime import datetime
 from typing import Protocol
 
 from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.domain.fhir import (
+    DocumentFilters,
+    FhirReference,
+    FhirScope,
+    PatientContext,
+    ResourceView,
+)
 
 
 class ClockPort(Protocol):
@@ -46,3 +53,22 @@ class RunRepository(Protocol):
     def save(self, run: CaseRun) -> None: ...
 
     def get_by_id(self, *, tenant_id: str, run_id: str) -> CaseRun | None: ...
+
+
+class FhirReadPort(Protocol):
+    """Read-only, single-patient FHIR access.
+
+    Missing, foreign-tenant and foreign-patient resources all raise ``NotFoundError``.
+    """
+
+    def get_patient_context(
+        self, scope: FhirScope, request_id: str, as_of: datetime
+    ) -> PatientContext: ...
+
+    def read_resource(
+        self, scope: FhirScope, reference: FhirReference, version: str | None = None
+    ) -> ResourceView: ...
+
+    def list_documents(
+        self, scope: FhirScope, patient_id: str, filters: DocumentFilters
+    ) -> tuple[ResourceView, ...]: ...
