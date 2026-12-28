@@ -5,7 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
+from careevidence.domain.documents import DocumentVersion, ParsedDocument
 from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import (
     DocumentFilters,
     FhirReference,
@@ -72,3 +74,36 @@ class FhirReadPort(Protocol):
     def list_documents(
         self, scope: FhirScope, patient_id: str, filters: DocumentFilters
     ) -> tuple[ResourceView, ...]: ...
+
+
+class ObjectStorePort(Protocol):
+    """Immutable originals, addressed only by keys built from a ``DocumentVersion``.
+
+    Writing different bytes to an existing key and reading bytes that no longer match the
+    recorded hash are both errors.
+    """
+
+    def put(self, version: DocumentVersion, content: bytes) -> None: ...
+
+    def read(self, version: DocumentVersion) -> bytes: ...
+
+
+class DocumentRepository(Protocol):
+    """Single-patient document metadata.
+
+    Missing, foreign-tenant and foreign-patient records all raise ``NotFoundError``.
+    """
+
+    def add_version(self, scope: FhirScope, version: DocumentVersion) -> None: ...
+
+    def get_version(
+        self, scope: FhirScope, document_id: str, version_id: str
+    ) -> DocumentVersion: ...
+
+    def get_evidence(self, scope: FhirScope, evidence_id: str) -> EvidenceRef: ...
+
+
+class DocumentParserPort(Protocol):
+    """Turns original bytes into structured blocks. The output is untrusted."""
+
+    def parse(self, content: bytes, media_type: str) -> ParsedDocument: ...

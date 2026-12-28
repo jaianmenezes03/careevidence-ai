@@ -9,16 +9,19 @@ from enum import StrEnum
 
 from careevidence.domain.entities import ActorContext
 from careevidence.domain.errors import NotFoundError, ValidationError
-from careevidence.domain.validation import require, require_aware
+from careevidence.domain.validation import (
+    require,
+    require_aware,
+    require_domain_id,
+    require_sha256,
+)
 
 FHIR_BASE = "https://careevidence.example/fhir"
 DOMAIN_ID_SYSTEM = f"{FHIR_BASE}/identifier/domain-id"
 TENANT_SYSTEM = f"{FHIR_BASE}/CodeSystem/tenant"
 RECORDED_AT_URL = f"{FHIR_BASE}/StructureDefinition/recorded-at"
 
-_DOMAIN_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
 _FHIR_ID = re.compile(r"(?=.*[A-Za-z0-9])[A-Za-z0-9.-]{1,64}")
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class ResourceType(StrEnum):
@@ -40,17 +43,15 @@ class ResourceType(StrEnum):
 
 def to_fhir_id(domain_id: str) -> str:
     """Map a domain ID to a FHIR-safe ID. '.' is reserved for '_', so it is reversible."""
-    require(_DOMAIN_ID.fullmatch(domain_id) is not None, "Invalid domain identifier.")
+    require_domain_id(domain_id)
     return domain_id.replace("_", ".")
 
 
 def from_fhir_id(fhir_id: str) -> str:
     """Recover the domain ID produced by :func:`to_fhir_id`."""
     domain_id = fhir_id.replace(".", "_")
-    require(
-        "_" not in fhir_id and _DOMAIN_ID.fullmatch(domain_id) is not None,
-        "FHIR identifier does not map to a domain identifier.",
-    )
+    require("_" not in fhir_id, "FHIR identifier does not map to a domain identifier.")
+    require_domain_id(domain_id)
     return domain_id
 
 
@@ -120,7 +121,7 @@ class SourcePointer:
 
     def __post_init__(self) -> None:
         require(self.reference.version is not None, "Source pointers must be version-specific.")
-        require(_SHA256.fullmatch(self.content_sha256) is not None, "Invalid content hash.")
+        require_sha256(self.content_sha256)
         require_aware(self.recorded_at, "recorded_at")
         if self.effective_at is not None:
             require_aware(self.effective_at, "effective_at")

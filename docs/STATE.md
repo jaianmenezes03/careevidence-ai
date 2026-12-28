@@ -42,6 +42,7 @@
 - Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.
 - **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
+- **H2 T14 (MongoDB) is blocked:** official pages do not state the terms of `mongodb/mongodb-atlas-local`. To unblock, Jaian allows a pull only to read the license files inside it, or decides without it.
 
 ## Next Action
-- H2 T1 is done: one patient assignment rule for cases and FHIR. T2 needs downloads and Docker, so it waits for the end of quiet hours (07:00 BRT, 2026-12-29). T3 can go first, because it is offline.
+- H2 T1 (access rule) and T3 (document contracts) are done. T2 needs downloads and Docker, so it waits for the end of quiet hours (07:00 BRT, 2026-12-29). T9 (chunking) is offline and can go first.
