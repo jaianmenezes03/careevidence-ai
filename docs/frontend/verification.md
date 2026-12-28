@@ -27,3 +27,13 @@ Known limit: npm warns that ESLint 9 is no longer supported. See ADR-026.
 Found in the browser and fixed: the focus ring faded in from the text color, and the drawer started fully transparent, so a stalled animation could hide it.
 
 Not covered: axe runs from F0.5 on. Screen readers were not tested.
+
+## CI: Frontend Quality always reports (2026-12-28)
+
+The detection script was taken from the workflow file and run in throwaway repositories:
+
+- Backend file only, and a lookalike path (`src/frontend.md`), with `main` moved ahead in `frontend/`: heavy steps skipped
+- File in `frontend/`, file moved out of `frontend/`, and the workflow itself: full run
+- Push to `main`, and a pull request not checked out as a merge commit: full run
+
+Not covered until a pull request without frontend changes runs on GitHub: the skipped path there.
