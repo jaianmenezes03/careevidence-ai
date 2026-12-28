@@ -32,9 +32,14 @@ export function isAllowed(expression, allowed = ALLOWED) {
   return text.split(" AND ").every((id) => allowed.has(id.trim()));
 }
 
+// Shipped to the browser, so the exact package and version are reviewed. The Inter font is
+// OFL-1.1: it may be bundled if its license text goes along (public/licenses/inter-ofl.txt).
+const REVIEWED_SHIPPED = new Map([["@fontsource-variable/inter@6.0.1", "OFL-1.1"]]);
+
 function isReviewed(name, license, entry, reviewed) {
   // lightningcss ships one binary package per platform, under the same license.
   const base = name.startsWith("lightningcss-") ? "lightningcss" : name;
+  if (REVIEWED_SHIPPED.get(`${name}@${entry.version}`) === license) return true;
   return entry.dev === true && reviewed.get(base) === license;
 }
 

@@ -20,6 +20,10 @@ Units in the synthetic records use codes from the Unified Code for Units of Meas
 
 The PDF files in `data/fixtures/h2` embed parts of the Bitstream Vera Sans font. Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc. The full permission notice is in `licenses/bitstream-vera.txt`.
 
+## Inter
+
+The frontend ships the Inter font, through the `@fontsource-variable/inter` package. Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). Licensed under the SIL Open Font License 1.1. The full text is in `frontend/public/licenses/inter-ofl.txt` and is copied into every build.
+
 ## Synthea
 
 `data/synthea/` contains normalized output of the [Synthea](https://github.com/synthetichealth/synthea) patient generator, which is under the Apache License 2.0. The patients are not real.
