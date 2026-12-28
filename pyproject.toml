@@ -9,6 +9,8 @@ authors = [{ name = "Jaian Menezes" }]
 dependencies = [
   "alembic>=1.14.0,<2.0.0",
   "fastapi>=0.115.0,<1.0.0",
+  "httpx>=0.28.0,<1.0.0",
+  "jsonschema>=4.26.0,<5.0.0",
   "pydantic>=2.10.0,<3.0.0",
   "pydantic-settings>=2.7.0,<3.0.0",
   "sqlalchemy>=2.0.36,<3.0.0",
@@ -19,16 +21,17 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "httpx>=0.28.0,<1.0.0",
   "hypothesis>=6.122.0,<7.0.0",
   "import-linter>=2.1.0,<3.0.0",
   "mypy>=1.14.0,<2.0.0",
   "poethepoet>=0.32.0,<1.0.0",
-  "pytest>=8.3.0,<9.0.0",
+  "pytest>=9.0.3,<10.0.0",
   "pytest-cov>=6.0.0,<7.0.0",
+  "pytest-xdist>=3.9.0,<4.0.0",
   "pyyaml>=6.0.2,<7.0.0",
   "ruff>=0.9.0,<1.0.0",
   "types-PyYAML>=6.0.12.20241230",
+  "types-jsonschema>=4.26.0,<5.0.0",
 ]
 
 [project.scripts]
@@ -109,6 +112,7 @@ forbidden_modules = [
   "sqlalchemy",
   "alembic",
   "httpx",
+  "jsonschema",
 ]
 
 [[tool.importlinter.contracts]]
@@ -123,6 +127,8 @@ forbidden_modules = [
   "fastapi",
   "sqlalchemy",
   "alembic",
+  "httpx",
+  "jsonschema",
 ]
 
 [[tool.importlinter.contracts]]
@@ -157,7 +163,7 @@ format = "ruff format src tests migrations"
 format-check = "ruff format --check src tests migrations"
 typecheck = "mypy src/careevidence"
 imports = "lint-imports"
-test-unit = "pytest -m 'not integration and not e2e' --cov=careevidence --cov-report=term-missing"
+test-unit = "pytest -n 4 -m 'not integration and not e2e' --cov=careevidence --cov-report=term-missing"
 test-contract = "pytest tests/contract"
 test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"

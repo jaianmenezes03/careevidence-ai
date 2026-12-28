@@ -83,6 +83,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Files:** `src/careevidence/adapters/fhir/{fixture,projection}.py`, `tests/contract/fhir_contract.py`, `tests/contract/test_fhir_fixture.py`, `tests/security/test_fhir_scope.py`
 - **Work:** implement the port over committed fixtures with minimal projection and history reads.
 - **Proof:** the shared suite covers current and historical reads, `as_of`, missing and invalid references, and wrong patient or tenant. Denied and missing reads return the same not-found error.
+- **Log safety:** today only top-level string fields are redacted; extend redaction to nested values before any FHIR payload field can reach a log.
 
 ### T9. HAPI adapter, offline
 - **Files:** `src/careevidence/adapters/fhir/hapi.py`, `adapters/config.py`, `tests/unit/test_hapi_adapter.py`

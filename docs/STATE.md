@@ -41,7 +41,7 @@
 ## Phase H1 (in progress)
 - Plan approved: `docs/plans/H1-plan.md`; branch `feat/h1-synthetic-fhir` from `ac64d4a`.
 - Owner decisions: fictional codes replace SNOMED/CPT; live RLS tests move to H5; HAPI stays on localhost with the auth gateway documented as pending.
-- Done: T0 (baseline, LF line endings, environment facts).
+- Done: T0 (baseline, LF line endings, environment facts); T1 (ADR-021, `httpx`/`jsonschema` runtime, pytest 9.2.0 for PYSEC-2026-1845, unit gate on 4 workers).
 
 ## Next Action
-- T1: ADR-021, runtime dependencies, and the `pytest>=9.0.3` evaluation (PYSEC-2026-1845).
+- T2: domain contracts for FHIR scope, references, versioned resources, policies and the case oracle.
