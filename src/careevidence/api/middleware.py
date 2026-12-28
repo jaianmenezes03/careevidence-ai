@@ -13,6 +13,7 @@ from careevidence.domain.errors import (
     CareEvidenceError,
     IdempotencyConflictError,
     NotFoundError,
+    UpstreamError,
     ValidationError,
 )
 from careevidence.telemetry.logging import get_correlation_id, set_correlation_id
@@ -86,6 +87,15 @@ def register_exception_handlers(app: FastAPI) -> None:
         return _problem_response(
             status_code=422,
             title="Unprocessable Entity",
+            detail=exc.message,
+            error_type=exc.code,
+        )
+
+    @app.exception_handler(UpstreamError)
+    async def _handle_upstream(_request: Request, exc: UpstreamError) -> JSONResponse:
+        return _problem_response(
+            status_code=502,
+            title="Bad Gateway",
             detail=exc.message,
             error_type=exc.code,
         )

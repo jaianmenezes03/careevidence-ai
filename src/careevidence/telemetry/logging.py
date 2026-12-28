@@ -40,10 +40,17 @@ def _redact_event_dict(
     return redacted
 
 
+def silence_http_client_logs() -> None:
+    """Turn off the HTTP library's own logs, which print URLs outside our redaction."""
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.CRITICAL + 1)
+
+
 def configure_logging(*, level: str = "INFO", json_logs: bool = True) -> None:
     """Configure stdlib + structlog with automatic PII/secret redaction."""
     numeric_level = getattr(logging, level.upper(), logging.INFO)
     logging.basicConfig(level=numeric_level, format="%(message)s")
+    silence_http_client_logs()
 
     renderer: structlog.types.Processor = (
         structlog.processors.JSONRenderer() if json_logs else structlog.dev.ConsoleRenderer()

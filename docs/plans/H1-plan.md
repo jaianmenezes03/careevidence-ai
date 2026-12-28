@@ -86,7 +86,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 - **Log safety:** redact nested values, sensitive field names and whole FHIR resources before anything reaches a log.
 
 ### T9. HAPI adapter, offline
-- **Files:** `src/careevidence/adapters/fhir/hapi.py`, `adapters/config.py`, `tests/unit/test_hapi_adapter.py`
+- **Files:** `src/careevidence/adapters/fhir/hapi.py`, `adapters/config.py`, `domain/errors.py`, `telemetry/logging.py`, `api/middleware.py`, `tests/unit/test_hapi_adapter.py`, `tests/contract/{fake_hapi,test_fhir_hapi_offline}.py`
 - **Work:** GET-only client with an allowlisted query set, fixed base URL, timeouts, bounded retries, response size limit and bounded paging that never leaves the configured origin. Silence the `httpx` request log, which prints URLs with patient IDs outside structlog, and map upstream errors to a sanitized 502 in the API.
 - **Proof:** mock-transport tests for 404, 410, 5xx, timeout, malformed payload, foreign paging link and a response owned by another patient.
 

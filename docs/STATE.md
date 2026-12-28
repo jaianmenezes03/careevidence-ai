@@ -50,6 +50,7 @@
 - Done: T7 (`poe data-validate` with the pinned R4 schema, hashed manifest, rights review; survey instruments now use fictional codes; 26 laboratory LOINC codes kept).
 - Before any push: a person must confirm LOINC/UCUM/HL7 terms, and decide whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`).
 - Done: T8 (`ScopedFhirReader` with fixture source, reusable contract suite in `tests/contract/fhir_contract.py`, nested log redaction).
+- Done: T9 (GET-only `open_hapi_reader` passes the shared suite over a simulated server; HTTP library logs off; upstream errors map to 502). Not yet run against real HAPI (T11).
 
 ## Next Action
-- T9: GET-only HAPI source behind the same reader, tested offline.
+- T10: `fhir` Compose profile and the separate, local-only importer. Docker only outside quiet hours.

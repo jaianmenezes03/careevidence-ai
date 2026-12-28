@@ -36,11 +36,22 @@ class IdempotencyConflictError(CareEvidenceError):
         super().__init__(message, code="idempotency_conflict")
 
 
-class UpstreamDataError(CareEvidenceError):
+class UpstreamError(CareEvidenceError):
+    """Base for failures of an external data source. Messages never carry its details."""
+
+
+class UpstreamDataError(UpstreamError):
     """Raised when a data source returns records that are malformed or out of scope."""
 
     def __init__(self, message: str = "The data source returned an invalid record.") -> None:
         super().__init__(message, code="upstream_data_error")
+
+
+class UpstreamUnavailableError(UpstreamError):
+    """Raised when a data source cannot be reached or refuses to answer."""
+
+    def __init__(self, message: str = "The data source is unavailable.") -> None:
+        super().__init__(message, code="upstream_unavailable")
 
 
 class ValidationError(CareEvidenceError):

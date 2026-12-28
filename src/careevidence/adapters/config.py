@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     database_url: str = Field(default="sqlite+pysqlite:///:memory:")
     redis_url: str = Field(default="redis://127.0.0.1:6379/0")
     opensearch_url: str = Field(default="http://127.0.0.1:9200")
+    fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")
     object_store_endpoint: str = Field(default="http://127.0.0.1:3900")
     object_store_bucket: str = Field(default="careevidence-synthetic")
 
