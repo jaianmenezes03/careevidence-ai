@@ -88,7 +88,117 @@ services:
     # No healthcheck: the image has no shell or wget. `careevidence import-fhir` waits from the
     # host. Data lives in memory and is lost with the container; import it again after a restart.
 
+  temporal-postgres:
+    # Apart from the application database: other server, other credentials, no published port.
+    image: postgres:16.6-alpine@sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
+    profiles: ["temporal"]
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: temporal_admin
+      POSTGRES_PASSWORD: ${TEMPORAL_POSTGRES_ADMIN_PASSWORD:-temporal_admin_local_dev_only}
+      TEMPORAL_DB_PASSWORD: ${TEMPORAL_DB_PASSWORD:-temporal_local_dev_only}
+    networks: [temporal-data]
+    volumes:
+      - ./deploy/temporal/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+      - temporal_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, because the socket already answers while the first start is still initializing.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "temporal_admin", "-d", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  temporal-schema:
+    image: temporalio/admin-tools:1.32.4@sha256:23566c9013ff7d89f9e6cb30c92361e2f34110ebb52d0236a56b75fe8bd4fc08
+    profiles: ["temporal"]
+    mem_limit: 128m
+    depends_on:
+      temporal-postgres: { condition: service_healthy }
+    environment:
+      SQL_PLUGIN: postgres12
+      SQL_HOST: temporal-postgres
+      SQL_PORT: "5432"
+      SQL_USER: temporal
+      SQL_PASSWORD: ${TEMPORAL_DB_PASSWORD:-temporal_local_dev_only}
+    networks: [temporal-data]
+    volumes:
+      - ./deploy/temporal/update-schema.sh:/scripts/update-schema.sh:ro
+    command: ["sh", "/scripts/update-schema.sh"]
+
+  temporal:
+    # No authentication: whoever reaches 7233 controls every workflow. Localhost only (ADR-027).
+    image: temporalio/server:1.32.4@sha256:2626fe0b9d50c6db7337f079442c9ac2ea2b141306d16ba4ed1645e73b8e2139
+    profiles: ["temporal"]
+    mem_limit: 1g
+    depends_on:
+      temporal-schema: { condition: service_completed_successfully }
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: temporal-postgres
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD:-temporal_local_dev_only}
+      DBNAME: temporal
+      VISIBILITY_DBNAME: temporal_visibility
+      BIND_ON_IP: 0.0.0.0
+      # Fixed when the database is created and cannot change later.
+      NUM_HISTORY_SHARDS: "4"
+      LOG_LEVEL: warn
+      TEMPORAL_VERSION_CHECK_DISABLED: "1"
+      DYNAMIC_CONFIG_FILE_PATH: /etc/temporal/dynamic-config.yaml
+    networks: [temporal-data, default]
+    ports:
+      - "127.0.0.1:${TEMPORAL_PORT:-7233}:7233"
+    volumes:
+      - ./deploy/temporal/dynamic-config.yaml:/etc/temporal/dynamic-config.yaml:ro
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "7233"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  temporal-namespace:
+    image: temporalio/admin-tools:1.32.4@sha256:23566c9013ff7d89f9e6cb30c92361e2f34110ebb52d0236a56b75fe8bd4fc08
+    profiles: ["temporal"]
+    mem_limit: 128m
+    depends_on:
+      temporal: { condition: service_healthy }
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      NAMESPACE: ${CAREEVIDENCE_TEMPORAL_NAMESPACE:-careevidence}
+      RETENTION: 72h
+    volumes:
+      - ./deploy/temporal/create-namespace.sh:/scripts/create-namespace.sh:ro
+    command: ["sh", "/scripts/create-namespace.sh"]
+
+  temporal-ui:
+    # Read only: commands go through our API, which checks who may send them (ADR-023).
+    image: temporalio/ui:2.61.0@sha256:182cf87609221e4629beb63e81642c04933b4527681f2ac0a669188e4cd2901a
+    profiles: ["temporal"]
+    mem_limit: 128m
+    depends_on:
+      temporal-namespace: { condition: service_completed_successfully }
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_DEFAULT_NAMESPACE: ${CAREEVIDENCE_TEMPORAL_NAMESPACE:-careevidence}
+      TEMPORAL_CORS_ORIGINS: http://127.0.0.1:${TEMPORAL_UI_PORT:-8233}
+      TEMPORAL_DISABLE_WRITE_ACTIONS: "true"
+      TEMPORAL_DISABLE_NEWS_FETCH: "true"
+    ports:
+      - "127.0.0.1:${TEMPORAL_UI_PORT:-8233}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  # Only the Temporal server and its schema job reach the Temporal database.
+  temporal-data:
+    internal: true
+
 volumes:
   postgres_data:
   opensearch_data:
   object_store_data:
+  temporal_postgres_data:

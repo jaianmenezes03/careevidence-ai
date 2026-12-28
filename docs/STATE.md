@@ -44,13 +44,16 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what comes next, one pull request each, merged only with every check green:
-1. Done: T4 (pull request 7) and the short README license footer. The LOINC notice must stay word for word in the README, because its license asks for it on the download page.
-2. **Temporal is the durable execution engine (decided by the owner).** Done: his specification in `docs/architecture/temporal-durable-execution.pt-BR.md` and ADR-027, with the facts checked at the source. Self-hosted only, never introduce Celery.
-   - The revised H2 plan is approved. Order: T17, T18, T6, T7, T8, T19, T10, T20, T11 to T16. T17 pulls images, so it respects the quiet hours: on 2026-12-28 no heavy Docker work after 21:20, and containers down by 21:50.
-3. Done: OpenAPI declares the problem+json answers and the development identity on the `/v1` routes. The frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026). Case status, update time, pagination and `GET /v1/runs/{id}` wait for their phases (`docs/frontend/api-gaps.md`).
-4. Done: the owner's H6 addendum is in `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md`. It is authoritative for H6. Its ADR, which complements ADR-012, is written when H6 starts. Do not add Ragas, DeepEval or Promptfoo before that.
+**Resume here: T17, in the worktree `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`, branch `feat/h2-temporal-local` (local commits, not pushed).** All backend work happens in this worktree; the main folder stays on a clean `main`.
+1. **T17 so far:** `temporal` Compose profile and `deploy/temporal/`: own PostgreSQL 16.6 on an internal network, role `temporal` without superuser, schema job, server **1.32.4**, namespace `careevidence` (72 h), read-only UI 2.61.0, all pinned by digest, on 127.0.0.1:7233 and 8233, version check off. The first start worked in 27.7 s. Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
+2. **T17 still to do:** second start changes nothing; database isolation both ways; ports only on localhost; size and memory in ADR-027; `temporalio` 1.38.0 in `pyproject.toml` and the import contracts; settings and `.env.example`; compose tests; `poe temporal-up` and `temporal-down`; resolve `temporalio-langgraph` 1.0.0 outside the repository; licenses in `docs/data/sources-and-rights.md`; `VERIFICATION.md`; full gate; pull request.
+3. **Pull requests:** 15 (template) and 17 (hooks) are merged. 18 (frontend gate integrity, branch `ci/frontend-gate-integrity`) is ratified and waits for green checks on its updated head. 16 belongs to the frontend.
+4. Then T18, T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
-5. From the harness audit, one pull request each, before T17: (a) `chore/harness-hooks`, this one; (b) Test and Gate Integrity over the frontend configuration, **tell the owner before merging**; (c) `.github/pull_request_template.md`; (d) move this work to its own worktree at a natural pause, telling the owner first. Windows CI is an optional backlog item.
-
-ADR-026 and `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.
+Rules from the orchestrator:
+- **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.
+- Quiet hours on 2026-12-28: no heavy Docker work after 21:20, containers down by 21:50. No Jira ticket in this repository.
+- The Git hooks are not installed on this PC yet: they would also reach the frontend worktree, so ask first.
+- The H6 addendum (`docs/architecture/evalops-ragas-h6-addendum.pt-BR.md`) is authoritative for H6. No Ragas, DeepEval or Promptfoo before that. Windows CI is an optional backlog item.
+- ADR-026, `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.
+- Temporal is self-hosted, Celery is never introduced (ADR-027). The LOINC notice stays word for word in the README.
