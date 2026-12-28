@@ -7,4 +7,4 @@
 - SNOMED CT codes and descriptions are replaced with fictional local codes. Contact data, identifiers, narrative and facility names are dropped, because Synthea output uses real facility names.
 - Laboratory codes listed in `loinc-allowlist.json` keep LOINC by decision (see `docs/adr/ADR-024.md`). Every other LOINC code, including the PHQ-2, GAD-7, AUDIT-C, DAST-10 and HARK instruments, is replaced with a fictional assessment code. Keep the following notice with any copy of this data.
 
-> This material contains content from LOINC (https://loinc.org). LOINC is copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at https://loinc.org/license.
+> This material contains content from LOINC (http://loinc.org). LOINC is copyright © 1995-2020, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.

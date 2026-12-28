@@ -34,7 +34,7 @@
    "retrieved_on": "2026-12-28",
    "status": "approved",
    "restrictions": "Keep the notice with every copy. Survey instruments are excluded.",
-   "notice": "This material contains content from LOINC (https://loinc.org). LOINC is copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at https://loinc.org/license."
+   "notice": "This material contains content from LOINC (http://loinc.org). LOINC is copyright \u00a9 1995-2020, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC\u00ae is a registered United States trademark of Regenstrief Institute, Inc."
   },
   {
    "source_id": "hl7-fhir-r4",
@@ -212,14 +212,14 @@
   },
   {
    "path": "sources.json",
-   "sha256": "1a821b60999f6f6be7583e21c92443e947a97e62835732efb811a1d1317df012",
-   "bytes": 2609,
+   "sha256": "55fb63e92528466c664cf46b3e376f5e6a4e358ce9ed926e559495a0d3d3294a",
+   "bytes": 2750,
    "source": "careevidence-authored"
   },
   {
    "path": "synthea/README.md",
-   "sha256": "e90051d7af2f910e822ff0488b9bc45315d13445eecfc4e905d7facf69ac82e3",
-   "bytes": 1218,
+   "sha256": "ceadc12ed48e61264321a076d881bd7d7f353b9183761d7f07596717f2655e4e",
+   "bytes": 1359,
    "source": "careevidence-authored"
   },
   {

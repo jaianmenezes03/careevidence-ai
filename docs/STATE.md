@@ -2,7 +2,7 @@
 
 - **Current Phase:** H1 — Synthetic data and healthcare interoperability (**Completed locally**, 2026-12-28 UTC-3)
 - **Active Phase:** H2, following the approved `docs/plans/H2-plan.md` (decisions D1 to D5 settled)
-- **Repository:** independent, no remote; H1 is on local `main` (fast-forward to `330d256`); work branch `feat/h2-document-intelligence`; pushing requires owner authorization
+- **Repository:** public at `jaianmenezes03/careevidence-ai`; the owner approved publishing on 2026-12-28. Each H2 task is a branch and a pull request, merged only with every check green. Use that account per command, never by switching the global `gh` account
 - **Proof:** `docs/VERIFICATION.md` (commands, H1 task evidence, REQ-01..REQ-18 matrix)
 
 ## Shipped in Phase H0
@@ -26,7 +26,7 @@
 - **ADR-022:** scalability, HA and distributed execution (H5, H8, H10).
 - **ADR-007 extension:** LangGraph 1.x multi-agent design (H5 onward; tests LG-01..LG-14).
 - **ADR-023:** the backend holds authority, agents only propose (H5, H6; tests BC-01..BC-08).
-- **ADR-024:** the H1 FHIR record, including LOINC licensing, formerly numbered ADR-021. Commits up to `330d256` use the old number.
+- **ADR-024:** the H1 FHIR record, including LOINC licensing, formerly numbered ADR-021. Commits up to `812d91e` use the old number.
 
 ## Owner Decisions in Force
 - Fictional codes replace SNOMED CT and CPT; 26 laboratory LOINC codes stay, with the license notice.
@@ -34,16 +34,15 @@
 - HAPI stays on localhost; the authentication gateway is pending and belongs to `demo-full`.
 
 ## Open Items
-- **CI:** neither workflow has ever run. It needs a remote and a push.
-- **Before any push:** a person confirms the LOINC, UCUM and HL7 terms, and decides whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`). The PR needs the `gate-change` label.
+- **LOINC:** a person with access to loinc.org compares the notice with the current license and checks the third-party field of the 26 codes (`docs/data/sources-and-rights.md`).
+- **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
 - **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
 - **H2 T14 (MongoDB) is blocked by license:** the image's `mongot` requires a purchased Atlas subscription and forbids publishing benchmarks (`docs/data/sources-and-rights.md`). Jaian decides: Community server only, without search, or drop it.
 
 ## Environment
 - Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.
-- **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-- H2 T1 (access rule), T3 (document contracts) and T9 (chunking) are done and committed on `feat/h2-document-intelligence`.
-- Next is T2 (Docling, OCR and Garage spike, ADR-025, 5 GB limit). It needs downloads and Docker, so not before 07:00 BRT on 2026-12-29. T4 to T8 depend on it or on Docker.
+- H2 T1 (access rule), T3 (document contracts) and T9 (chunking) are done and on `main`.
+- Next are the pull requests of T2 (Docling, OCR and Garage measurements, ADR-025) and T5 (object store), then T4, T6 and T7.

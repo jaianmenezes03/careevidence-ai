@@ -2,7 +2,7 @@
 
 **Status:** Approved on 2026-12-28 by the orchestrator, under autonomy delegated by the owner, with D3 revised to bring RLS into H2. Progress is tracked in `docs/STATE.md`.
 **Spec Reference:** `careevidence-ai-spec.md` Sections 5.3, 6.2, 6.3, 10.2, 16 (H2); ADR-004, ADR-010, ADR-013, ADR-020, ADR-021, ADR-024
-**Base:** local `main` at `330d256` plus the ADR and plan commits on `docs/h2-plan`
+**Base:** local `main` at `812d91e` plus the ADR and plan commits on `docs/h2-plan`
 
 ## Objective
 

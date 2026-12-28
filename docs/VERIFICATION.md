@@ -90,7 +90,7 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 
 | Task | Result | Exact Summary |
 |---|---|---|
-| Baseline | PASS | at `a30a5e6`, every `poe check` step exit 0 (run concurrently), 365 passed, coverage 97%; this also covers the renumbering commit `e1b1e07`, which was never checked alone |
+| Baseline | PASS | at `5eb9780`, every `poe check` step exit 0 (run concurrently), 365 passed, coverage 97%; this also covers the renumbering commit `04dae09`, which was never checked alone |
 | T1 | PASS | the new tests failed first: `reviewer`, `admin` and `public_demo` without assignment could read cases, and `reviewer` and `admin` could create runs; after the fix every `poe check` step exit 0 (run concurrently), 409 passed, coverage 97%; removing the tenant, role or assignment condition makes 3, 4 and 14 tests fail |
 | T3 | PASS | every `poe check` step exit 0 (run concurrently), 499 passed, coverage 97.53%; each of 18 safeguards removed one at a time (box origin and rotation, state transitions, safe IDs, evidence identity, hidden text) makes tests fail |
 | T9 | PASS | every `poe check` step exit 0 (run concurrently), 522 passed, coverage 97.66%; 18 safeguards removed one at a time all make tests fail, after two that first survived (whole form fields, table row ranges) got their own tests. Token counts use a simple regex counter, not a model tokenizer. Not yet run on real parser output (T8) |
@@ -103,7 +103,7 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 | Req ID | Requirement | Target Phase | Status | Evidence or What Is Missing |
 |---|---|---|---|---|
 | REQ-01 | Self-contained repo & reproducible bootstrap | H0 / H10 | **PENDING** (local part passed) | Passed: `uv sync --locked` and `poe check` from a clean clone. Missing: a live CI run and the H10 release bootstrap |
-| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **PENDING** (H1 part passed) | Passed: `poe data-validate`, `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`. Missing: a person confirms the LOINC, UCUM and HL7 terms (`docs/data/sources-and-rights.md`); H6 benchmark splits |
+| REQ-02 | Synthetic-only, licensed data & independent splits | H1 / H6 | **PENDING** (H1 part passed) | Passed: `poe data-validate`, `tests/unit/test_dataset_validation.py`, `tests/security/test_label_leakage.py`. The LOINC, UCUM and HL7 terms were reviewed before publishing. Missing: a person compares the LOINC notice and third-party field at the source (`docs/data/sources-and-rights.md`); H6 benchmark splits |
 | REQ-03 | FHIR R4 integration & scoped reads | H1 | **PASS** (local, HAPI 7.6.0) | `tests/integration/test_fhir_hapi.py`, `tests/contract/fhir_contract.py`, `tests/security/test_fhir_scope.py`. The CI job has never run, and no API route uses the reader yet |
 | REQ-04 | Document extraction & page/cell provenance | H2 | **PENDING** | Not implemented; ADR-004 proposed |
 | REQ-05 | Lexical/dense/hybrid/rerank retrieval | H3 | **PENDING** | Not implemented; ADR-005 proposed; ADR-021 records the optional multi-backend retrieval |
