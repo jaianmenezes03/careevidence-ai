@@ -1,0 +1,10 @@
+#!/bin/sh
+# careevidence pre-push hook, installed by "uv run poe hooks-install".
+# Refuses to create, update or delete main on any remote. Git sends one line per pushed reference.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: main only changes through a pull request. Push a branch instead." >&2
+    exit 1
+  fi
+done
+exit 0

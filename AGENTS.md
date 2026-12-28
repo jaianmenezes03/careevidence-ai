@@ -19,6 +19,7 @@
 | Command | Purpose | Required When |
 |---|---|---|
 | `uv sync --locked` | Reproducible dependency sync against `uv.lock` | Clean checkout & every dependency change |
+| `uv run poe hooks-install` | Local Git hooks: fast gates and Conventional Commits on commit, no direct commit or push to `main` | Once per clone; linked worktrees share it |
 | `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR and task completion |
 | `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
@@ -59,3 +60,6 @@ On every completed task:
 2. Update `docs/STATE.md` (keep <= 60 lines) and `docs/VERIFICATION.md` with exact observed command outputs.
 3. Record generalizable engineering lessons in `docs/LESSONS.md`.
 4. Commit locally with Conventional Commits; stop before pushing unless explicitly authorized.
+5. Merge a pull request only with every check green on its current head, and with `--match-head-commit` set to that commit. If the branch is updated, wait for all checks to run again.
+
+The local hooks are a convenience and can be missing. Branch protection and the pull request checks are the real gate. Never skip the hooks with `--no-verify`.

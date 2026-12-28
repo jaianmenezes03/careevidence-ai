@@ -51,4 +51,6 @@ T1, T2, T3, T4 (document renderer), T5 and T9 are done. Owner's order for what c
 3. Done: OpenAPI declares the problem+json answers and the development identity on the `/v1` routes. The frontend started early on MSW fixtures (`docs/plans/FE-plan.md`, ADR-026). Case status, update time, pagination and `GET /v1/runs/{id}` wait for their phases (`docs/frontend/api-gaps.md`).
 4. Done: the owner's H6 addendum is in `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md`. It is authoritative for H6. Its ADR, which complements ADR-012, is written when H6 starts. Do not add Ragas, DeepEval or Promptfoo before that.
 
+5. From the harness audit, one pull request each, before T17: (a) `chore/harness-hooks`, this one; (b) Test and Gate Integrity over the frontend configuration, **tell the owner before merging**; (c) `.github/pull_request_template.md`; (d) move this work to its own worktree at a natural pause, telling the owner first. Windows CI is an optional backlog item.
+
 ADR-026 and `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.
