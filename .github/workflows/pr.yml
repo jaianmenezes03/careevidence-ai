@@ -60,7 +60,8 @@ jobs:
         run: uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements.txt
 
       - name: Audit dependencies for known vulnerabilities
-        run: uvx pip-audit -r /tmp/requirements.txt
+        # No fixed Pillow release exists and ImageMath is banned here; see ADR-025.
+        run: uvx pip-audit -r /tmp/requirements.txt --ignore-vuln CVE-2026-137940
 
   secrets-scan:
     name: Secrets Scan (Gitleaks)
