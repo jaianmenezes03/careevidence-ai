@@ -18,6 +18,7 @@ dependencies = [
   "pypdf>=7.4.0,<8.0.0",
   "sqlalchemy>=2.0.36,<3.0.0",
   "structlog>=24.4.0,<26.0.0",
+  "temporalio==1.38.0",
   "typer>=0.15.0,<1.0.0",
   "uvicorn[standard]>=0.34.0,<1.0.0",
 ]
@@ -142,6 +143,7 @@ forbidden_modules = [
   "pypdf",
   "pypdfium2",
   "reportlab",
+  "temporalio",
 ]
 
 [[tool.importlinter.contracts]]
@@ -167,6 +169,7 @@ forbidden_modules = [
   "pypdf",
   "pypdfium2",
   "reportlab",
+  "temporalio",
 ]
 
 [[tool.importlinter.contracts]]
@@ -214,6 +217,8 @@ synthea-verify = "python scripts/synthea/regenerate.py"
 fhir-up = "docker compose --profile fhir up -d hapi-fhir"
 fhir-import = "careevidence import-fhir"
 fhir-down = "docker compose --profile fhir down"
+temporal-up = "docker compose --profile temporal up -d --wait temporal-ui"
+temporal-down = "docker compose --profile temporal down"
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"

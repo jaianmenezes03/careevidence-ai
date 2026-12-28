@@ -3,6 +3,7 @@
 #   docker compose --profile demo-lite up -d --wait
 #   docker compose --profile demo-lite down
 #   docker compose --profile fhir up -d          # HAPI only; then: uv run poe fhir-import
+#   uv run poe temporal-up                       # Temporal server and UI only
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
 name: careevidence-ai
