@@ -42,6 +42,14 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | `uv run poe worker-ping` | PASS (exit 0) | status `idle_ready` |
 | `docker info` | PASS | Server 29.1.5 responds; no container started |
 
+### H1 Task Evidence
+
+| Task | Result | Exact Summary |
+|---|---|---|
+| T1 | PASS | `poe check` exit 0, 77 passed, coverage 95.58%; `pip-audit`: no known vulnerabilities (pytest 9.2.0) |
+| T2 | PASS | `poe check` exit 0, 110 passed, coverage 95.93% |
+| T3 | PASS | every `poe check` step exit 0 (run concurrently), 136 passed, coverage 96.33% |
+
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
 | Req ID | Requirement | Target Phase | Status | Evidence / Test Path |

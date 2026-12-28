@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "disclaimer": "Fictional administrative policy written for CareEvidence AI. Not a real coverage rule.",
+  "policy_id": "fictional-policy-imaging",
+  "title": "Fictional outpatient imaging documentation",
+  "revisions": [
+    {
+      "revision": "v1",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "requirements": [
+        {
+          "requirement_id": "imaging-order",
+          "description": "Order form naming the requested imaging service.",
+          "evidence_kind": "order_form"
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record active on the request date.",
+          "evidence_kind": "coverage_record"
+        }
+      ]
+    },
+    {
+      "revision": "v2",
+      "effective_from": "2026-03-15T00:00:00Z",
+      "effective_to": "2027-07-01T00:00:00Z",
+      "requirements": [
+        {
+          "requirement_id": "imaging-order",
+          "description": "Signed order form naming the requested imaging service.",
+          "evidence_kind": "order_form",
+          "signature_required": true
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record active on the request date.",
+          "evidence_kind": "coverage_record"
+        },
+        {
+          "requirement_id": "dated-report",
+          "description": "Prior diagnostic report issued within 180 days before the request.",
+          "evidence_kind": "diagnostic_report",
+          "max_age_days": 180
+        }
+      ]
+    },
+    {
+      "revision": "v3",
+      "effective_from": "2027-07-01T00:00:00Z",
+      "effective_to": null,
+      "requirements": [
+        {
+          "requirement_id": "imaging-order",
+          "description": "Signed order form naming the requested imaging service.",
+          "evidence_kind": "order_form",
+          "signature_required": true
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record active on the request date.",
+          "evidence_kind": "coverage_record"
+        },
+        {
+          "requirement_id": "dated-report",
+          "description": "Prior diagnostic report issued within 120 days before the request.",
+          "evidence_kind": "diagnostic_report",
+          "max_age_days": 120
+        },
+        {
+          "requirement_id": "intake-questionnaire",
+          "description": "Completed administrative intake questionnaire.",
+          "evidence_kind": "questionnaire"
+        }
+      ]
+    }
+  ]
+}

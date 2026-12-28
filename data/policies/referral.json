@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "disclaimer": "Fictional administrative policy written for CareEvidence AI. Not a real coverage rule.",
+  "policy_id": "fictional-policy-referral",
+  "title": "Fictional specialist referral documentation",
+  "revisions": [
+    {
+      "revision": "v1",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_to": "2026-04-01T00:00:00Z",
+      "requirements": [
+        {
+          "requirement_id": "signed-referral",
+          "description": "Referral form for the requested service.",
+          "evidence_kind": "referral"
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record active on the request date.",
+          "evidence_kind": "coverage_record"
+        }
+      ]
+    },
+    {
+      "revision": "v2",
+      "effective_from": "2026-04-01T00:00:00Z",
+      "effective_to": null,
+      "requirements": [
+        {
+          "requirement_id": "signed-referral",
+          "description": "Referral form for the requested service, signed by the referring practitioner.",
+          "evidence_kind": "referral",
+          "signature_required": true
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record active on the request date.",
+          "evidence_kind": "coverage_record"
+        },
+        {
+          "requirement_id": "recent-visit-note",
+          "description": "Visit note recorded within 90 days before the request.",
+          "evidence_kind": "clinical_note",
+          "max_age_days": 90
+        }
+      ]
+    }
+  ]
+}
