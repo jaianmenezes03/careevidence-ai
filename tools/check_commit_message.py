@@ -19,6 +19,9 @@ Inputs may be combined; every supplied input must pass:
 * --message TEXT        a single commit message (repeatable).
 * --commits-file PATH   commit messages separated by NUL bytes, or, when the
                         file has no NUL byte, one subject per line.
+* --message-file PATH   the message file Git gives to a commit-msg hook. Comment lines
+                        are ignored, and so is the message of a merge in progress,
+                        because the pull request check skips merge commits too.
 
 Exit codes: 0 when every input is valid, 1 otherwise (including usage errors).
 """
@@ -27,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -107,6 +111,18 @@ def split_commits_file(content: str) -> list[str]:
     return [chunk for chunk in chunks if chunk.strip()]
 
 
+def read_message_file(path: Path) -> str:
+    """Read a commit-msg file without the comment lines that Git removes later."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.startswith("#"))
+
+
+def merge_in_progress() -> bool:
+    """Return whether the commit being written is a merge."""
+    command = ["git", "rev-parse", "--quiet", "--verify", "MERGE_HEAD"]
+    return subprocess.run(command, check=False, capture_output=True).returncode == 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Validate Conventional Commits for PR titles and commit messages.",
@@ -122,6 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--commits-file",
         help="File with commit messages separated by NUL bytes, or one subject per line.",
     )
+    parser.add_argument("--message-file", help="Message file passed to a commit-msg hook.")
     return parser
 
 
@@ -143,11 +160,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         for index, message in enumerate(split_commits_file(content), start=1):
             inputs.append((f"commit #{index}", message))
 
+    if args.message_file is not None:
+        path = Path(args.message_file)
+        try:
+            message = read_message_file(path)
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"commit-message check: cannot read {path}: {exc}", file=sys.stderr)
+            return 1
+        if merge_in_progress():
+            print("commit-message check: merge commit, not checked")
+        else:
+            inputs.append(("commit message", message))
+
     if not inputs:
+        if args.message_file is not None:
+            return 0
         if args.commits_file is None:
             print(
                 "commit-message check: nothing to validate; "
-                "pass --title, --message or --commits-file",
+                "pass --title, --message, --commits-file or --message-file",
                 file=sys.stderr,
             )
             return 1
