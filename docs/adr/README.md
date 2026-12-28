@@ -29,3 +29,4 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-023](ADR-023.md) | Backend-Controlled Agentic Architecture: Control Plane Authority, Proposal-Validation-Execution, and Fail-Closed Policy Enforcement | Accepted |
 | [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
 | [ADR-025](ADR-025.md) | Document Parser, OCR Engine, Object Store and H2 Dependencies | Accepted (H2) |
+| [ADR-026](ADR-026.md) | Frontend Stack and Early Start | Accepted |
