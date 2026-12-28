@@ -97,7 +97,7 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 | Publication | PASS | `uv run poe check` exit 0 (522 passed, coverage 97.66%) and gitleaks v8.30.1 with no findings over 24 commits, both before the first push; the five GitHub Actions jobs then succeeded on `main` |
 | T2 | PASS (measured) | Docling with RapidOCR and EasyOCR run without network on one digital and one scanned page; Garage v2.6.0 overwrite, versioning and health behavior observed; numbers in ADR-025. `pip-audit`: no known vulnerabilities, 1 ignored (CVE-2026-137940, ADR-025). One page only, so this is not a quality benchmark |
 | T5 | PASS | the same contract suite passes on the filesystem adapter, on an in-memory S3 client and on real Garage v2.6.0 (`poe test-objects`, 16 passed); 16 safeguards removed one at a time all make tests fail. The first filesystem version lost a race between writers on Windows, found by the concurrency test; publishing by hard link passed 18 of 18 repeated runs |
-| T14 | BLOCKED | license files read inside the image, which was then removed: `mongot` requires "having purchased a MongoDB Atlas subscription" and forbids publishing benchmarks (`docs/data/sources-and-rights.md`) |
+| T14 license gate | PASS | the community `mongod` and `mongot` images were pulled by digest and their license files read: SSPL v1, no Atlas subscription and no benchmark rule. Nothing was started. The Atlas image stays excluded: `mongot` requires "having purchased a MongoDB Atlas subscription" and forbids publishing benchmarks (`docs/data/sources-and-rights.md`) |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
