@@ -12,3 +12,4 @@ Only durable, generalizable engineering lessons are recorded here.
 8. **Libraries log outside your redaction**: `httpx` logs full URLs through standard logging, so structlog processors never see them. Silence or route third-party loggers, and test with a control that shows the leak without the protection.
 9. **Hitting a limit is an error, not a shorter answer**: A truncated page list looks like missing evidence. Bounded reads must fail loudly when a page, size or time limit is reached.
 10. **Validate untrusted structure for depth, not only for shape**: JSON nested 1,200 levels parsed correctly and then overflowed our own recursive walk. Treat recursion errors as invalid input.
+11. **Property tests can miss a rule because of their own limits**: Random tables passed while the end of a row range was wrong, because the small token limit left one row per chunk. Removing each safeguard exposed it; a fixed example with a hand-computed answer closed it.

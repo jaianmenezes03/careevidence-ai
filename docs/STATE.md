@@ -37,12 +37,13 @@
 - **CI:** neither workflow has ever run. It needs a remote and a push.
 - **Before any push:** a person confirms the LOINC, UCUM and HL7 terms, and decides whether to squash local commits that still name the survey instruments (`docs/data/sources-and-rights.md`). The PR needs the `gate-change` label.
 - **Not verified here:** PostgreSQL, Redis, OpenSearch and the object store in Compose.
+- **H2 T14 (MongoDB) is blocked:** official pages do not state the terms of `mongodb/mongodb-atlas-local`. To unblock, Jaian allows a pull only to read the license files inside it, or decides without it.
 
 ## Environment
 - Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.
 - **Quiet hours:** no Docker or heavy workloads between 22:00 and 07:00 BRT on the night of 2026-12-28.
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
-- **H2 T14 (MongoDB) is blocked:** official pages do not state the terms of `mongodb/mongodb-atlas-local`. To unblock, Jaian allows a pull only to read the license files inside it, or decides without it.
 
 ## Next Action
-- H2 T1 (access rule) and T3 (document contracts) are done. T2 needs downloads and Docker, so it waits for the end of quiet hours (07:00 BRT, 2026-12-29). T9 (chunking) is offline and can go first.
+- H2 T1 (access rule), T3 (document contracts) and T9 (chunking) are done and committed on `feat/h2-document-intelligence`.
+- Next is T2 (Docling, OCR and Garage spike, ADR-025, 5 GB limit). It needs downloads and Docker, so not before 07:00 BRT on 2026-12-29. T4 to T8 depend on it or on Docker.

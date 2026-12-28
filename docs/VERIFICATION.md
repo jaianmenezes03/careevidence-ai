@@ -93,6 +93,7 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 | Baseline | PASS | at `a30a5e6`, every `poe check` step exit 0 (run concurrently), 365 passed, coverage 97%; this also covers the renumbering commit `e1b1e07`, which was never checked alone |
 | T1 | PASS | the new tests failed first: `reviewer`, `admin` and `public_demo` without assignment could read cases, and `reviewer` and `admin` could create runs; after the fix every `poe check` step exit 0 (run concurrently), 409 passed, coverage 97%; removing the tenant, role or assignment condition makes 3, 4 and 14 tests fail |
 | T3 | PASS | every `poe check` step exit 0 (run concurrently), 499 passed, coverage 97.53%; each of 18 safeguards removed one at a time (box origin and rotation, state transitions, safe IDs, evidence identity, hidden text) makes tests fail |
+| T9 | PASS | every `poe check` step exit 0 (run concurrently), 522 passed, coverage 97.66%; 18 safeguards removed one at a time all make tests fail, after two that first survived (whole form fields, table row ranges) got their own tests. Token counts use a simple regex counter, not a model tokenizer. Not yet run on real parser output (T8) |
 | T14 | BLOCKED | image not pulled. On 2026-12-28 its Docker Hub page says only that "the specific licenses depend on which Atlas Local image is used" and points to files inside the container; no official page read states terms for the image or for `mongot` |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)

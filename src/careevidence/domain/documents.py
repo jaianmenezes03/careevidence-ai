@@ -231,14 +231,44 @@ class ParsedDocument:
 
 
 @dataclass(frozen=True, slots=True)
+class TextSpan:
+    """Characters ``[start, end)`` of one text block."""
+
+    block_id: str
+    start: int
+    end: int
+
+    def __post_init__(self) -> None:
+        require_domain_id(self.block_id)
+        require(0 <= self.start < self.end, "Text span must not be empty.")
+
+
+@dataclass(frozen=True, slots=True)
+class RowSpan:
+    """Rows of one table, both ends included. Repeated headers are not part of it."""
+
+    block_id: str
+    first_row: int
+    last_row: int
+
+    def __post_init__(self) -> None:
+        require_domain_id(self.block_id)
+        require(0 <= self.first_row <= self.last_row, "Row span must not be empty.")
+
+
+@dataclass(frozen=True, slots=True)
 class ChildChunk:
-    """Retrieval unit cut from a parent. Its text is verbatim source text."""
+    """Retrieval unit cut from a parent.
+
+    Text blocks are copied verbatim and tables are written as Markdown. ``sources`` gives the
+    exact origin of every part; citations use it, never the chunk text.
+    """
 
     chunk_id: str
     parent_id: str
     sibling_order: int
     text: str = field(repr=False)
-    block_ids: tuple[str, ...]
+    sources: tuple[TextSpan | RowSpan, ...]
     chunk_hash: str
     splitter_version: str
     token_count: int
@@ -248,7 +278,7 @@ class ChildChunk:
         require_domain_id(self.parent_id)
         require(self.sibling_order >= 0, "Sibling order must not be negative.")
         require(bool(self.text.strip()), "Chunk text is mandatory.")
-        require(bool(self.block_ids), "A chunk must point to its source blocks.")
+        require(bool(self.sources), "A chunk must point to its sources.")
         require_sha256(self.chunk_hash)
         require(bool(self.splitter_version), "Splitter version is mandatory.")
         require(self.token_count > 0, "Token count must be positive.")

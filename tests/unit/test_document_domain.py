@@ -22,7 +22,9 @@ from careevidence.domain.documents import (
     PageFrame,
     ParentChunk,
     ParsedDocument,
+    RowSpan,
     TableCell,
+    TextSpan,
     advance_state,
 )
 from careevidence.domain.errors import ValidationError
@@ -59,7 +61,9 @@ PAGE_REF = EvidenceRef(
 )
 CELL = TableCell(row=1, column=1, text="7.2", box=BOX, confidence=0.99)
 BLOCK = DocumentBlock("block_1", BlockKind.PARAGRAPH, 1, BOX, "Some text")
-CHILD = ChildChunk("chunk_1", "parent_1", 0, "Some text", ("block_1",), SHA, "splitter_v1", 2)
+CHILD = ChildChunk(
+    "chunk_1", "parent_1", 0, "Some text", (TextSpan("block_1", 0, 9),), SHA, "splitter_v1", 2
+)
 
 unit = st.floats(min_value=0, max_value=1, allow_nan=False)
 
@@ -215,10 +219,14 @@ INVALID_PARTS: list[tuple[Any, dict[str, Any]]] = [
     (BLOCK, {"kind": BlockKind.TABLE, "cells": (CELL, CELL)}),
     (CHILD, {"sibling_order": -1}),
     (CHILD, {"text": ""}),
-    (CHILD, {"block_ids": ()}),
+    (CHILD, {"sources": ()}),
     (CHILD, {"chunk_hash": "x"}),
     (CHILD, {"splitter_version": ""}),
     (CHILD, {"token_count": 0}),
+    (TextSpan("block_1", 0, 9), {"end": 0}),
+    (TextSpan("block_1", 0, 9), {"start": -1}),
+    (RowSpan("block_1", 1, 2), {"last_row": 0}),
+    (RowSpan("block_1", 1, 2), {"first_row": -1}),
     (PAGE, {"page": 0}),
     (PAGE, {"quote": ""}),
     (PAGE, {"span_start": -1}),
