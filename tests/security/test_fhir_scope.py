@@ -121,3 +121,22 @@ def test_content_hash_ignores_only_server_managed_metadata() -> None:
     assert content_sha256(served) == content_sha256(record)
     served["status"] = "entered-in-error"
     assert content_sha256(served) != content_sha256(record)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(("older", "newer"), [("1", "2"), ("9", "10")])
+@pytest.mark.parametrize("newest_first", [False, True])
+def test_newest_version_wins_when_recorded_at_the_same_time(
+    older: str, newer: str, newest_first: bool
+) -> None:
+    versions = []
+    for version in (older, newer):
+        record = _resource("patient_syn_04", "doc.syn.008.01")
+        record["meta"]["versionId"] = version
+        versions.append(record)
+    if newest_first:
+        versions.reverse()
+    documents = ScopedFhirReader(MisbehavingSource(*versions)).list_documents(
+        ALPHA_4, ALPHA_4.patient_id, DocumentFilters(as_of=LATER)
+    )
+    assert [d.pointer.reference.version for d in documents] == [newer]

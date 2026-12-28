@@ -30,6 +30,12 @@ _CONTEXT_TYPES = (
 )
 
 
+def _recency(view: ResourceView) -> tuple[datetime, int, str]:
+    """Order versions by recorded time, then by version, whatever order the source used."""
+    version = view.pointer.reference.version or ""
+    return view.pointer.recorded_at, int(version) if version.isdecimal() else -1, version
+
+
 class FhirSource(Protocol):
     """Raw access to FHIR records. Results are untrusted until the reader checks them."""
 
@@ -127,7 +133,7 @@ class ScopedFhirReader:
             if key.resource_type not in types:
                 raise UpstreamDataError
             if view.pointer.recorded_at <= as_of and (
-                key not in latest or latest[key].pointer.recorded_at < view.pointer.recorded_at
+                key not in latest or _recency(latest[key]) < _recency(view)
             ):
                 latest[key] = view
         visible = [

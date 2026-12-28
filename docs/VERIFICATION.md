@@ -55,6 +55,7 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | T7 | PASS | `uv run poe check` exit 0, 224 passed, coverage 97.38%; `poe data-validate` exit 0 (31 files, 318 resource versions, 24 cases, 0 issues); each corrupted sample rejected; `poe synthea-verify` exit 0 with new seed checksum `d0cb4cd769e698af4ac7ef29ab24ae7a9b080562c915f297e8d28e6682b1be79`; corpus checksum `e3abf9d5ca4bf9811838985ac71ef1c4d74e9da2d7b3540d3d27dec691b37fea` after survey codes became fictional |
 | T8 | PASS | `uv run poe check` exit 0, 267 passed, coverage 97.40%; shared contract suite passes on the fixture source; removing the ownership, tenant, point-in-time, nested-redaction or FHIR-payload rule makes tests fail. Not yet run against HAPI (T11) |
 | T9 | PASS | `uv run poe check` exit 0, 346 passed, coverage 97.39%; shared contract suite passes through the HAPI adapter over a simulated server; log silence checked over a real loopback socket with a control request that does expose the ID; removing any of 15 safeguards one at a time makes tests fail. Not yet run against real HAPI (T11) |
+| T8 fix | PASS | when two versions share a recorded time, the reader now keeps the newest version whatever the source order; the new test failed in 2 of 4 cases before the fix; `uv run poe check` exit 0, 350 passed, coverage 97.40% |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 
