@@ -44,7 +44,23 @@ What the `mongot` agreement says:
 - Section 2(v) forbids to "publicly disseminate performance information about or analysis of the Software, including benchmarking or other test results".
 - Section 7 has the user consent to usage data collection.
 
-**Decision: not used.** Local testing is allowed only with a purchased Atlas subscription, which this project does not have. The benchmark rule also conflicts with the public PostgreSQL and MongoDB comparison planned in ADR-021 for H6 and H9. H2 task T14 stays blocked until Jaian decides.
+**Decision: not used.** Local testing is allowed only with a purchased Atlas subscription, which this project does not have. The benchmark rule also conflicts with the public PostgreSQL and MongoDB comparison planned in ADR-021 for H6 and H9. The community images below replace it.
+
+## MongoDB Community Images
+
+Read on 2026-12-28 from both images, pulled by digest. Neither was started.
+
+| Image | License file inside | Terms |
+|---|---|---|
+| `mongodb/mongodb-community-search:1.80.0` (`sha256:760bfa659d5e0b2a38d1926264d1358f50979dbf04d04eac7fb37c42c892ada6`), with `mongot` | `/mongot-on-prem/LICENSE/LICENSE`, SHA-256 `60bb13d882a5c60be5d5026f02ce0f57d546cc4daa496f16a7f5f82736bf9dea` | Full text of the Server Side Public License v1, the same text as in [mongodb/mongot](https://github.com/mongodb/mongot) |
+| `mongodb/mongodb-community-server:8.3.18-ubi9-slim` (`sha256:961b525d7089a43b342df3f41bdbd9016d1d5c909988ff6f8235dfbff0836009`), with `mongod` | `/licenses/LICENSE`, SHA-256 `afbc8ab8f1a2d56d7fa8f0c2d46203e17e9405f7f153ed0f15e65782254acc49` | A short notice that points to the [Server Side Public License](https://www.mongodb.com/licensing/server-side-public-license) |
+
+- Neither file mentions Atlas, a subscription, a purchase or benchmarks. No other agreement was found in the images.
+- SSPL section 13 asks anyone who offers the program to others as a service to publish the source of that whole service. This project runs both images unmodified on one machine and offers no MongoDB service, so a hosted demo must be reviewed again before it includes them.
+- Neither image is redistributed here.
+- Not found: a telemetry setting for `mongot`, or the general availability announcement. The documentation still marks automated embedding as a preview; this project does not use it.
+
+**Decision: approved for local use, tests and published comparisons.**
 
 ## H2 Tools
 
