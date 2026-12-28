@@ -1,8 +1,8 @@
 # CareEvidence AI — State
 
 - **Current Phase:** H1 — Synthetic data and healthcare interoperability (**Completed locally**, 2026-12-28 UTC-3)
-- **Next Phase:** H2 — not started; plan proposed in `docs/plans/H2-plan.md`, waiting for review
-- **Repository:** independent, no remote; H1 is on local `main` (fast-forward to `330d256`); work branch `docs/h2-plan`; pushing requires owner authorization
+- **Active Phase:** H2, following the approved `docs/plans/H2-plan.md` (decisions D1 to D5 settled)
+- **Repository:** independent, no remote; H1 is on local `main` (fast-forward to `330d256`); work branch `feat/h2-document-intelligence`; pushing requires owner authorization
 - **Proof:** `docs/VERIFICATION.md` (commands, H1 task evidence, REQ-01..REQ-18 matrix)
 
 ## Shipped in Phase H0
@@ -30,7 +30,7 @@
 
 ## Owner Decisions in Force
 - Fictional codes replace SNOMED CT and CPT; 26 laboratory LOINC codes stay, with the license notice.
-- Live PostgreSQL RLS tests move to H5.
+- RLS covers the new H2 patient tables, with live tests; the H0 tables, PgBouncer and hardening stay in H5 (ADR-010).
 - HAPI stays on localhost; the authentication gateway is pending and belongs to `demo-full`.
 
 ## Open Items
