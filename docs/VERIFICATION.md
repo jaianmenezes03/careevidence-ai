@@ -100,6 +100,7 @@ From here on, the steps of `poe check` may run at the same time, with the suite 
 | T5 | PASS | the same contract suite passes on the filesystem adapter, on an in-memory S3 client and on real Garage v2.6.0 (`poe test-objects`, 16 passed); 16 safeguards removed one at a time all make tests fail. The first filesystem version lost a race between writers on Windows, found by the concurrency test; publishing by hard link passed 18 of 18 repeated runs |
 | T14 license gate | PASS | the community `mongod` and `mongot` images were pulled by digest and their license files read: SSPL v1, no Atlas subscription and no benchmark rule. Nothing was started. The Atlas image stays excluded: `mongot` requires "having purchased a MongoDB Atlas subscription" and forbids publishing benchmarks (`docs/data/sources-and-rights.md`) |
 | OpenAPI errors | PASS | the contract test failed first, then every `poe check` step exit 0, with the suite split in two (417 and 179 passed), coverage at least 80%; every 401, 404, 409 and domain 422 the `/v1` routes return is compared with its declared schema |
+| Local hooks | PASS | every `poe check` step exit 0, with the suite split in two (425 and 179 passed); all 12 pre-commit hooks pass over the repository. In a throwaway clone a bad message, a lint error, a commit on `main` and a push of `feat/t` plus `main` were refused, and a good commit and a branch push went through |
 
 ## 3. Consolidated Acceptance Matrix (REQ-01..REQ-18)
 

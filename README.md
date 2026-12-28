@@ -37,6 +37,7 @@ Architectural boundaries are mechanically enforced by `import-linter` in `uv run
 
 ```bash
 uv sync --locked
+uv run poe hooks-install
 uv run poe check
 uv run poe data-fixture
 uv run poe data-validate
