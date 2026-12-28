@@ -11,7 +11,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-005](ADR-005.md) | OpenSearch Hybrid Search and Measured Reranking | Proposed (H3) |
 | [ADR-006](ADR-006.md) | SQL Typed Relationship Baseline Before Neo4j Challenger | Proposed Experiment (H4) |
 | [ADR-007](ADR-007.md) | LangGraph Bounded Nodes, PostgreSQL Checkpointer, and Human Interrupt; extended with the LangGraph 1.x Native Multi-Agent Architecture | Proposed (H5); extension approved 2026-12-28 |
-| [ADR-008](ADR-008.md) | PostgreSQL Transactional Outbox/Leases and Redis/Celery At-Least-Once Execution | Proposed (H5) |
+| [ADR-008](ADR-008.md) | PostgreSQL Transactional Outbox/Leases and Redis/Celery At-Least-Once Execution | Superseded by ADR-027, except the outbox |
 | [ADR-009](ADR-009.md) | Typed Authorized Tools and Bounded Read-Only MCP Adapter | Accepted (Mandatory) |
 | [ADR-010](ADR-010.md) | OIDC Identity, RBAC + Patient Scope, PostgreSQL RLS, and Data-Minimized Telemetry | Accepted (H0 Mandatory) |
 | [ADR-011](ADR-011.md) | Provider-Neutral Model Routing via LiteLLM with Approved Allowlists and Budgets | Proposed (H8) |
@@ -30,3 +30,4 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
 | [ADR-025](ADR-025.md) | Document Parser, OCR Engine, Object Store and H2 Dependencies | Accepted (H2) |
 | [ADR-026](ADR-026.md) | Frontend Stack and Early Start | Accepted |
+| [ADR-027](ADR-027.md) | Temporal as the Durable Execution Engine | Accepted; not implemented |

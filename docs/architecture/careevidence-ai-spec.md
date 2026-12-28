@@ -90,6 +90,8 @@ Keep `production-ml-platform` (FraudOps) and `MLIncidentEmbed` independent. Reus
 
 ### 3.1 Logical boundaries
 
+> **Superseded in part by ADR-027 (2026-12-28):** Temporal and its workers replace "Redis broker / Celery workers" and the "Postgres checkpointer" in the diagram below, and every later mention of them in this document.
+
 ```mermaid
 flowchart TD
     U["Reviewer / demo visitor"] --> UI["React review workspace"]
@@ -198,8 +200,8 @@ Use stable, supported versions compatible with each other. Pin versions/digests 
 |---|---|---|
 | Python | 3.12 where dependency compatibility permits; uv, Poe, Ruff, mypy, pytest, Pydantic v2 | Explicitly document any version change |
 | API | FastAPI, OpenAPI, HTTPX, SQLAlchemy 2, Alembic, psycopg | SSE rather than WebSocket unless bidirectional need appears |
-| Agents | LangGraph, `langgraph-checkpoint-postgres`, minimal LangChain integrations | Do not add CrewAI/AutoGen |
-| Async | Celery + Redis broker; Postgres outbox, leases and run state | Temporal not required, compare only in ADR if an actual gap |
+| Agents | LangGraph through `temporalio-langgraph` (ADR-027, replaces `langgraph-checkpoint-postgres`), minimal LangChain integrations | Do not add CrewAI/AutoGen |
+| Async | Self-hosted Temporal; Postgres outbox and run state. **Superseded on 2026-12-28 by ADR-027**; the original choice was Celery + Redis broker with leases | Redis only for cache and rate limiting. Never introduce Celery |
 | Identity | OIDC/JWT, Keycloak local full profile, role/membership checks | Offline test-only identity fixture; never enabled in public profile |
 | Document intelligence | Docling, supported OCR backend (choose after benchmark), PDF rendering, Pydantic | Qwen-VL or comparable open-weight VLM for difficult page extraction |
 | Retrieval | OpenSearch BM25 + dense HNSW + RRF (or measured normalized fusion), cross-encoder | pgvector only as a measured baseline if justified; no extra vector DB by default |
