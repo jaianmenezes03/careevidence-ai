@@ -28,7 +28,7 @@ The demonstration is oriented toward US healthcare interoperability (FHIR R4, Da
 - Initial scenarios: three fictional administrative policy families with distinct required documents, dates, evidence conditions and revisions. Build the core using author-created policies and synthetic patients. Real public coverage documents are a separately labeled reference/evaluation corpus, never authoritative for an invented patient's coverage.
 - Example policy requirements are administrative artifacts (e.g., presence of a signed referral, a dated report, an attachment, an encounter record), not clinical recommendations.
 - Outputs: evidence matrix, source citations, missing items, contradictions, draft packet, audit trail, human review status.
-- Never ingest real PHI or proprietary Afya/Globalfy/client assets. Do not allow arbitrary public uploads in the hosted demo. No autonomous payer submission, medical advice or treatment eligibility score.
+- Never ingest real PHI or proprietary employer or client assets. Do not allow arbitrary public uploads in the hosted demo. No autonomous payer submission, medical advice or treatment eligibility score.
 - Use synthetic data only in patient-bearing paths, even when an external LLM is configured. Treat it as sensitive anyway. Public policy content has separate storage and access rules.
 
 ### 1.3 End-to-end primary demo
@@ -1231,7 +1231,7 @@ Required evidence by release:
 9. Release manifest, changelog, contributing guide and issue templates.
 10. Optional HF publication under user namespace, model/data cards, immutable revisions; no corporate workloads or credentials.
 
-Do not say "HIPAA compliant", "clinically validated", "production proven", "reduces denials by X%" or "zero hallucinations". Say "production-oriented reference implementation", "evaluated on synthetic administrative documentation cases", and provide observed metrics with limitations. Avoid implying endorsement by Afya, a payer, CMS, HL7, a model provider or recruiter.
+Do not say "HIPAA compliant", "clinically validated", "production proven", "reduces denials by X%" or "zero hallucinations". Say "production-oriented reference implementation", "evaluated on synthetic administrative documentation cases", and provide observed metrics with limitations. Avoid implying endorsement by an employer, a payer, CMS, HL7, a model provider or recruiter.
 
 ## 20. Implementation priorities and non-goals
 
