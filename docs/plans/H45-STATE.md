@@ -1,9 +1,9 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T6 (MCP adapter) is in review, in pull request 61. H4 T7 (aggregates) is implemented on `feat/h4-aggregate-metrics`, without a pull request.
-- **Next:** after T6 is merged, open the pull request of T7. Both change ADR-033, so T7 renumbers its decisions. The H5 plan is in review in pull request 59.
-- **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 and the mutation tests for T4, T5 and T6 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
+- **Now:** the tests that were missing in T3 to T6, found by mutation tests, are in review on `test/h4-mutation-gaps`. H4 T7 (aggregates) is implemented on `feat/h4-aggregate-metrics`, without a pull request.
+- **Next:** bring `main` into T7, renumber its decision in ADR-033 and open its pull request. The H5 plan is in review in pull request 59.
+- **Mutation tests:** done for T3 to T6 on 2026-12-29, after H3 T2 finished measuring on this PC. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
@@ -16,7 +16,7 @@
 | H4 T3 | Merged (pull requests 41 and 51) |
 | H4 T4 | Merged (pull request 44) |
 | H4 T5 | Merged (pull request 53) |
-| H4 T6 | In review (pull request 61) |
+| H4 T6 | Merged (pull request 61) |
 | H4 T7 | Implemented on `feat/h4-aggregate-metrics`, no pull request yet |
 | H4 T8 and T9 | Not started |
 | H5 plan | In review (pull request 59) |
@@ -69,7 +69,7 @@ None blocks T6 or T7.
 - Dependency resolution: `uv pip compile --python-version 3.12 --universal`, outside the repository, exit 0.
 - H4 T1, 2026-12-28: `uv run poe check` exit 0 with 2 test workers, 684 tests passed, 98.02% coverage, both graph modules at 100%. Eleven safeguards were removed one at a time. Nine made a test fail at once, and the other two do so with the tests added for them.
 - H4 T2, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Nineteen changes that remove or break a safeguard were tried one at a time. Eighteen made a test fail at once, and the last one, the `incoming` direction, does so with the cases added for it. The full `poe check` runs only in the pull request.
-- H4 T3, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. In the first round, 22 changes that remove or break a safeguard were tried one at a time: 15 made a test fail and 7 did not. Those 7 never changed an answer, because the shared walk filters again, but some loaded more edges than needed. One condition was redundant and was removed. Tests of the loaded edges were added for the others. **Pending:** the second round, which shows that the new tests catch them.
-- H4 T4, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents/test_decomposition.py` pass locally, 29 tests. In the 16 cases of `train` and `selection`, the questions that work today find exactly the labeled evidence. Contradictions and the service named in a form are not covered: they need the document text. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
-- H4 T5, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The tools run on the real records of one `train` case. The actor directory and the audit sink are test doubles, because no adapter exists for them. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
-- H4 T6, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The authentication tests use a real server on a loopback port, with a key created for the test. `python -m careevidence.mcp` was also run as a real process: a valid token got the answer of the three tools, a call without a token got 401 and a foreign `Host` got 421. Nothing sent by the caller appeared in its log or audit file. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
+- H4 T3, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. In the first round, 22 changes that remove or break a safeguard were tried one at a time: 15 made a test fail and 7 did not. Those 7 never changed an answer, because the shared walk filters again, but some loaded more edges than needed. One condition was redundant and was removed. Tests of the loaded edges were added for the others. Second round, 2026-12-29: 36 changes, 32 caught at once and 3 more with new tests. The last one changes no answer: the version of a target that the case does not hold never matches a record.
+- H4 T4, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents/test_decomposition.py` pass locally, 29 tests. In the 16 cases of `train` and `selection`, the questions that work today find exactly the labeled evidence. Contradictions and the service named in a form are not covered: they need the document text. Mutation tests, 2026-12-29: 39 changes, 35 caught at once and 3 more with new tests. The last one changes no answer, because a policy cannot have an age limit of zero.
+- H4 T5, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The tools run on the real records of one `train` case. The actor directory and the audit sink are test doubles, because no adapter exists for them. Mutation tests, 2026-12-29: 81 changes, 58 caught at once and the other 23 with new tests. The code was right. The gaps were exact limits, bytes against letters, the lock of the budget, fields of the answers and the second hop of a path.
+- H4 T6, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The authentication tests use a real server on a loopback port, with a key created for the test. `python -m careevidence.mcp` was also run as a real process: a valid token got the answer of the three tools, a call without a token got 401 and a foreign `Host` got 421. Nothing sent by the caller appeared in its log or audit file. Mutation tests, 2026-12-29: 55 changes, 35 caught at once and 17 more with new tests, one of which runs the server that `python -m careevidence.mcp` builds. The last 3 change no answer: a second check of the token audience, empty arguments, and an environment that does not exist.

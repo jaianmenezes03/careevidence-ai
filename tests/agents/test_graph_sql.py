@@ -375,6 +375,16 @@ def test_only_the_edges_within_reach_are_loaded(
 
 
 @pytest.mark.security
+def test_same_id_in_another_type_is_another_record(engine: Engine) -> None:
+    documents = (document("start", "twin"), document("twin"))
+    report = view("DiagnosticReport/twin", "Observation/value.1")
+    save(engine, graph_of(report, documents=documents, request=view("ServiceRequest/request.1")))
+    for root in ("start", "twin"):
+        query = ask(f"DocumentReference/{root}", direction=Direction.OUTGOING)
+        assert loaded(engine, query) == {"start>twin"}
+
+
+@pytest.mark.security
 def test_a_shared_source_is_never_followed(engine: Engine) -> None:
     # No rule derives an edge from a practitioner today, so this one is built by hand.
     doctor = view("Practitioner/doctor.1")
@@ -413,6 +423,7 @@ def test_database_failure_carries_no_details(engine: Engine) -> None:
     printed = "".join(traceback.format_exception(caught.value))
     assert "patient_1" not in printed
     assert "graph_edge" not in str(caught.value)
+    assert "sqlalchemy.exc" not in printed
 
 
 def test_case_without_edges_is_stored(engine: Engine) -> None:

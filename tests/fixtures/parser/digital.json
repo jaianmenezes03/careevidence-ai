@@ -1,0 +1,326 @@
+{
+ "document_sha256": "055dff33b9137406fa226d543a43f9de4448bd23750d6ed41c08988f4bca9214",
+ "output": {
+  "contract": 1,
+  "parser_version": "docling-2.159.2+rapidocr-3.10.1",
+  "pages": [
+   {
+    "number": 1,
+    "width": 612.0,
+    "height": 792.0
+   }
+  ],
+  "items": [
+   {
+    "label": "section_header",
+    "text": "LABORATORY REPORT",
+    "page": 1,
+    "box": [
+     72.0,
+     708.688,
+     256.0,
+     723.488
+    ],
+    "origin": "BOTTOMLEFT"
+   },
+   {
+    "label": "text",
+    "text": "Patient: Danette Junko Kris (born 1957-06-09) Requested service: Fictional specialist consultation Alder The sample was collected on 2026-05-01. The result was reviewed the next day.",
+    "page": 1,
+    "box": [
+     72.0,
+     643.723,
+     463.89699999999993,
+     689.898
+    ],
+    "origin": "BOTTOMLEFT"
+   },
+   {
+    "label": "table",
+    "text": "",
+    "page": 1,
+    "box": [
+     71.0251235961914,
+     501.2915344238281,
+     462.68438720703125,
+     593.2588043212891
+    ],
+    "origin": "BOTTOMLEFT",
+    "cells": [
+     {
+      "row": 0,
+      "column": 0,
+      "text": "Test",
+      "header": false,
+      "box": [
+       78.0,
+       205.81999999999994,
+       98.56,
+       215.06999999999994
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 1,
+      "text": "Result",
+      "header": false,
+      "box": [
+       208.0,
+       205.81999999999994,
+       238.56,
+       215.06999999999994
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 2,
+      "text": "Unit",
+      "header": false,
+      "box": [
+       288.0,
+       205.81999999999994,
+       307.44,
+       215.06999999999994
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 3,
+      "text": "Date",
+      "header": false,
+      "box": [
+       368.0,
+       205.81999999999994,
+       389.67,
+       215.06999999999994
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 0,
+      "text": "Hemoglobin",
+      "header": false,
+      "box": [
+       78.0,
+       223.81999999999994,
+       131.35000000000002,
+       233.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 1,
+      "text": "7.2",
+      "header": false,
+      "box": [
+       208.0,
+       223.81999999999994,
+       221.9,
+       233.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 2,
+      "text": "g/dL",
+      "header": false,
+      "box": [
+       288.0,
+       223.81999999999994,
+       307.46000000000004,
+       233.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 3,
+      "text": "2026-05-01",
+      "header": false,
+      "box": [
+       368.0,
+       223.81999999999994,
+       419.14,
+       233.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 0,
+      "text": "Creatinine",
+      "header": false,
+      "box": [
+       78.0,
+       241.82000000000005,
+       123.57000000000001,
+       251.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 1,
+      "text": "1.14",
+      "header": false,
+      "box": [
+       208.0,
+       241.82000000000005,
+       227.46,
+       251.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       288.0,
+       241.82000000000005,
+       315.79,
+       251.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 3,
+      "text": "2026-05-01",
+      "header": false,
+      "box": [
+       368.0,
+       241.82000000000005,
+       419.14,
+       251.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 0,
+      "text": "Glucose",
+      "header": false,
+      "box": [
+       78.0,
+       259.82000000000005,
+       114.68,
+       269.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 1,
+      "text": "103.5",
+      "header": false,
+      "box": [
+       208.0,
+       259.82000000000005,
+       233.02,
+       269.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       288.0,
+       259.82000000000005,
+       315.79,
+       269.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 3,
+      "text": "2026-05-02",
+      "header": false,
+      "box": [
+       368.0,
+       259.82000000000005,
+       419.14,
+       269.07000000000005
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 0,
+      "text": "Potassium",
+      "header": false,
+      "box": [
+       78.0,
+       277.82000000000005,
+       124.68,
+       287.07
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 1,
+      "text": "4.1",
+      "header": false,
+      "box": [
+       208.0,
+       277.82000000000005,
+       221.9,
+       287.07
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 2,
+      "text": "mmol/L",
+      "header": false,
+      "box": [
+       288.0,
+       277.82000000000005,
+       320.78000000000003,
+       287.07
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 3,
+      "text": "2026-05-02",
+      "header": false,
+      "box": [
+       368.0,
+       277.82000000000005,
+       419.14,
+       287.07
+      ],
+      "origin": "TOPLEFT"
+     }
+    ]
+   },
+   {
+    "label": "text",
+    "text": "Signature: signed by Dr. Alder",
+    "page": 1,
+    "box": [
+     72.0,
+     459.723,
+     218.72900000000013,
+     469.898
+    ],
+    "origin": "BOTTOMLEFT"
+   }
+  ]
+ }
+}
