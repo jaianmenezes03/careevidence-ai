@@ -191,7 +191,8 @@ def _require_planned(plan: EvaluationPlan, scores: ResultSet) -> None:
         or result.seed not in seeds
         or result.repetition > plan.repetitions
         or (
-            result.subject.case_id not in cases
+            # A plan lists whole cases, so a query must not pass for its case.
+            result.subject.query_id is not None or result.subject.case_id not in cases
             if isinstance(result.subject, CaseSubject)
             else result.subject != planned_set
         )
