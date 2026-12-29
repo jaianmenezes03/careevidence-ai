@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from typing import Any
 
 import grimp
@@ -12,9 +14,10 @@ import pytest
 from mcp.client.client import Client
 
 from careevidence.agents.policy.ports import ToolDeniedError
+from careevidence.mcp.server import _build_server
 from tests.agents.mcp_support import call, code_of, running, token, with_client
 from tests.agents.test_tool_gateway import EchoOutput, FakeTool
-from tests.agents.tool_support import ARGUMENTS, REQUEST_ID, Setup
+from tests.agents.tool_support import ARGUMENTS, BINDING, REQUEST_ID, Setup
 
 
 @pytest.fixture(scope="module")
@@ -35,6 +38,9 @@ def test_published_tools_are_the_registered_ones(server: tuple[int, Setup], mode
     assert {t.name: (t.description, t.input_schema, t.output_schema) for t in listed.tools} == {
         d.name: (d.description, d.input_schema, d.output_schema) for d in setup.gateway.definitions
     }
+    for tool in listed.tools:
+        assert tool.annotations is not None
+        assert (tool.annotations.read_only_hint, tool.annotations.open_world_hint) == (True, False)
     assert capabilities.tools is not None
     assert (capabilities.resources, capabilities.prompts, capabilities.completions) == (None,) * 3
 
@@ -96,6 +102,32 @@ def test_internal_errors_show_no_detail(capfd: pytest.CaptureFixture[str]) -> No
         assert code_of(call(port, token(port), "fake", {})) == "unavailable"
     printed = capfd.readouterr()
     assert "hunter2" not in printed.out + printed.err
+
+
+def test_slow_tool_does_not_stop_the_server() -> None:
+    started, finish = Event(), Event()
+
+    def slow() -> EchoOutput:
+        started.set()
+        assert finish.wait(20)
+        return EchoOutput(items=())
+
+    setup = Setup(tools=[FakeTool(slow)])
+    with running(setup) as port, ThreadPoolExecutor(1) as pool:
+        waiting = pool.submit(call, port, token(port), "fake", {"request_id": REQUEST_ID})
+        try:
+            assert started.wait(20)
+            assert code_of(call(port, token(port), "unknown", {})) == "tool_not_allowed"
+            assert not waiting.done()
+        finally:
+            finish.set()
+        assert not waiting.result(20).is_error
+
+
+@pytest.mark.security
+def test_sdk_tracing_is_off() -> None:
+    """It would write the tool name sent by the model into spans."""
+    assert _build_server(Setup().gateway, BINDING.tenant_id).middleware == []
 
 
 def test_only_the_adapter_imports_the_sdk() -> None:

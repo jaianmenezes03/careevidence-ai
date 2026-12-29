@@ -7,20 +7,26 @@ import json
 import logging
 import time
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
+from threading import Thread
+from types import SimpleNamespace
 from typing import Any
 
+import anyio
 import pytest
 import structlog
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from starlette.applications import Starlette
 
 from careevidence.adapters.config import Environment, Settings
 from careevidence.agents.policy.ports import Subject, ToolDeniedError
 from careevidence.domain.errors import NotFoundError, ValidationError
 from careevidence.mcp import __main__ as program
+from careevidence.mcp import local
 from careevidence.mcp.auth import SignedTokenVerifier, TokenRules
 from careevidence.mcp.local import FileActorDirectory, FileAuditSink, route_library_logs
-from careevidence.mcp.server import HOST, MAX_BODY_BYTES
+from careevidence.mcp.server import HOST, MAX_BODY_BYTES, _actor_id, server_url
 from tests.agents.mcp_support import (
     ISSUER,
     call,
@@ -28,6 +34,7 @@ from tests.agents.mcp_support import (
     post,
     public_pem,
     running,
+    serving,
     signing_key,
     token,
 )
@@ -81,6 +88,7 @@ BAD_TOKENS: dict[str, Any] = {
     ),
     "expired": lambda port: token(port, exp=NOW - 10),
     "not valid yet": lambda port: token(port, nbf=NOW + 3600),
+    "no issue date": lambda port: token(port, iat=None),
     "no expiry": lambda port: token(port, exp=None),
     "another issuer": lambda port: token(port, iss="https://other.example"),
     "no issuer": lambda port: token(port, iss=None),
@@ -102,6 +110,26 @@ def test_bad_token_runs_no_tool(server: tuple[int, Setup], kind: str) -> None:
         "error_description": "Authentication required",
     }
     assert setup.audit.records == []
+
+
+def test_verifier_refuses_an_expired_token_by_itself() -> None:
+    """The SDK checks the expiry too, so the HTTP test cannot tell who refused."""
+    port = 1
+    verifier = SignedTokenVerifier(TokenRules(ISSUER, server_url(port), public_pem()))
+    assert anyio.run(verifier.verify_token, token(port, exp=NOW - 10)) is None
+    later = NOW + 300
+    accepted = anyio.run(verifier.verify_token, token(port, exp=later))
+    assert accepted is not None
+    assert (accepted.expires_at, accepted.resource) == (later, server_url(port))
+
+
+def test_request_without_an_authenticated_caller_is_denied() -> None:
+    nobody: Any = SimpleNamespace(request=None)
+    anonymous: Any = SimpleNamespace(request=SimpleNamespace(scope={}))
+    for context in (nobody, anonymous):
+        with pytest.raises(ToolDeniedError) as caught:
+            _actor_id(context)
+        assert caught.value.code == "tool_not_allowed"
 
 
 def test_missing_token_runs_no_tool(server: tuple[int, Setup]) -> None:
@@ -229,7 +257,11 @@ def library_loggers() -> Iterator[None]:
 
 
 @pytest.mark.usefixtures("library_loggers")
-def test_library_logs_keep_no_values_and_no_traceback() -> None:
+def test_library_logs_keep_no_values_and_no_traceback(monkeypatch: pytest.MonkeyPatch) -> None:
+    printed: list[logging.LogRecord] = []
+    root = logging.Handler()
+    monkeypatch.setattr(root, "emit", printed.append)
+    monkeypatch.setattr(logging.getLogger(), "handlers", [root])
     route_library_logs()
     with structlog.testing.capture_logs() as logs:
         try:
@@ -243,6 +275,7 @@ def test_library_logs_keep_no_values_and_no_traceback() -> None:
         ("RuntimeError", None),
     ]
     assert "Maria" not in str(logs)
+    assert printed == []
 
 
 @pytest.mark.usefixtures("library_loggers")
@@ -256,9 +289,30 @@ def test_program_listens_only_on_loopback(
     (options,) = started
     assert (options["host"], options["port"]) == ("127.0.0.1", 8799)
     assert options["log_config"] is None  # its default writes tracebacks without our rules
+    assert options["access_log"] is False
+    assert not any(logging.getLogger(name).propagate for name in ("mcp", "uvicorn"))
     assert HOST == "127.0.0.1"
     with pytest.raises(SystemExit):
         program.main([*arguments, "--host", "0.0.0.0"])  # noqa: S104 - it must be refused
+
+
+def test_program_serves_the_bound_case_until_its_budget_ends(
+    arguments: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(program, "RUN_BUDGET", replace(program.RUN_BUDGET, calls=1))
+
+    def build(port: int) -> Starlette:
+        options = program._parser().parse_args([*arguments, "--port", str(port)])
+        return program.build_local_app(options, Settings(env=Environment.TEST))
+
+    with serving(build) as port:
+        assert not call(port, token(port), NAME, ARGUMENTS[NAME]).is_error
+        assert code_of(call(port, token(port), NAME, ARGUMENTS[NAME])) == "budget_exhausted"
+    rows = [json.loads(line) for line in (tmp_path / "audit.jsonl").read_text("utf-8").splitlines()]
+    assert [(row["tenant_id"], row["actor_id"], row["denied"]) for row in rows] == [
+        (BINDING.tenant_id, "reviewer", None),
+        (BINDING.tenant_id, "reviewer", "budget"),
+    ]
 
 
 @pytest.mark.parametrize("env", [Environment.STAGING, Environment.PUBLIC])
@@ -295,6 +349,27 @@ def test_audit_file_keeps_every_decision_and_a_failure_stops_the_data(tmp_path: 
     assert caught.value.code == "unavailable"
 
 
+def test_audit_line_is_on_disk_before_the_data_and_never_mixed_with_another(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    synced: list[int] = []
+    monkeypatch.setattr(local.os, "fsync", synced.append)
+    setup = Setup()
+    setup.call(NAME)
+    (record,) = setup.audit.records
+    sink = FileAuditSink(tmp_path / "audit.jsonl")
+    sink.write(record)
+    assert len(synced) == 1
+    other = Thread(target=sink.write, args=(record,), daemon=True)
+    with sink._lock:
+        other.start()
+        other.join(0.1)
+        assert other.is_alive()
+    other.join(10)
+    assert not other.is_alive()
+    assert len(synced) == 2
+
+
 def test_directory_file_is_read_again_and_must_be_valid(tmp_path: Path) -> None:
     path = tmp_path / "actors.json"
     person = {
@@ -316,3 +391,5 @@ def test_directory_file_is_read_again_and_must_be_valid(tmp_path: Path) -> None:
         path.write_text(text, encoding="utf-8")
         with pytest.raises(ValidationError):
             directory.find(subject)
+        with pytest.raises(ValidationError):  # and a server does not start with it
+            FileActorDirectory(path)
