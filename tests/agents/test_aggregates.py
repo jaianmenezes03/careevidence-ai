@@ -118,9 +118,10 @@ def test_interval_includes_its_start_and_not_its_end(
     reader = SqlAggregateReader(engine)
     assert reader.count(SCOPE, CASES, start, end) == cases
     assert reader.count(SCOPE, RUNS, start, end) == runs
-    local = timezone(timedelta(hours=-3))
-    same = [None if d is None else d.astimezone(local) for d in (start, end)]
-    assert reader.count(SCOPE, CASES, *same) == cases
+    for hours in (-3, 3):  # west and east of UTC, because each one hides a different mistake
+        local = timezone(timedelta(hours=hours))
+        same = [None if d is None else d.astimezone(local) for d in (start, end)]
+        assert reader.count(SCOPE, CASES, *same) == cases
 
 
 @pytest.mark.security
@@ -165,6 +166,8 @@ def test_every_metric_has_a_query_and_only_reads(engine: Engine) -> None:
     for metric in AggregateMetric:
         SqlAggregateReader(engine).count(SCOPE, metric, None, None)
     assert [statement.split()[0] for statement in statements] == ["SELECT"] * len(AggregateMetric)
+    # SQLite happens to sort the groups by itself and PostgreSQL does not, so look at the query.
+    assert all("ORDER BY" in statement for statement in statements)
 
 
 def test_database_failure_carries_no_details(engine: Engine) -> None:
@@ -219,6 +222,34 @@ def test_tool_counts_only_the_patients_the_directory_assigns_now(engine: Engine)
     assert result == ("not_found", DenialReason.PATIENT_SCOPE)
 
 
+@pytest.mark.parametrize(
+    ("metric", "start", "end", "groups"),
+    [
+        ("runs_by_status", None, None, {"FAILED": 1, "QUEUED": 2}),
+        ("runs_by_status", "2026-04-01T00:00:00Z", None, {"QUEUED": 2}),
+        ("runs_by_status", None, "2026-04-01T00:00:00Z", {"FAILED": 1}),
+        ("cases_by_policy", "2026-04-01T00:00:00Z", "2026-05-01T00:00:00Z", {"device": 1}),
+    ],
+)
+def test_tool_uses_the_metric_and_the_interval_of_the_call(
+    engine: Engine, metric: str, start: str | None, end: str | None, groups: dict[str, int]
+) -> None:
+    tenant, bound = BINDING.tenant_id, BINDING.patient_id
+    fill(
+        engine,
+        [("t1", tenant, bound, "imaging", MARCH), ("t2", tenant, bound, "device", APRIL)],
+        [
+            ("u1", "t1", tenant, "FAILED", MARCH),
+            ("u2", "t1", tenant, "QUEUED", APRIL),
+            ("u3", "t2", tenant, "QUEUED", MAY),
+        ],
+    )
+    setup = Setup(tools=[GetAggregateMetrics(SqlAggregateReader(engine))])
+    answer = json.loads(ask(setup, metric=metric, created_from=start, created_before=end).content)
+    assert answer["metric"] == metric
+    assert {group["name"]: group["count"] for group in answer["groups"]} == groups
+
+
 @pytest.mark.security
 @pytest.mark.parametrize(
     "arguments",
@@ -227,6 +258,7 @@ def test_tool_counts_only_the_patients_the_directory_assigns_now(engine: Engine)
         {"metric": "SELECT * FROM case_run"},
         {},
         {"metric": "runs_by_status", "created_from": "2026-04-01T00:00:00"},
+        {"metric": "runs_by_status", "created_before": "2026-04-01T00:00:00"},
         {"metric": "runs_by_status", "patient_ids": ["patient_3"]},
         {"metric": "runs_by_status", "tenant_id": "tenant_two"},
         {"metric": "runs_by_status", "group_by": "actor_id"},

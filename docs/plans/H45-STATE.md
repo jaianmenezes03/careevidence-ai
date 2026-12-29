@@ -1,9 +1,9 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T6 (MCP adapter) is in review, in pull request 61. H4 T7 (aggregates) is ready on `feat/h4-aggregate-metrics`, on top of `main` at `8b392a6`, without a pull request.
+- **Now:** H4 T6 (MCP adapter) is in review, in pull request 61. H4 T7 (aggregates) is ready on `feat/h4-aggregate-metrics`, on top of `main` at `1305cdf`, without a pull request.
 - **Next:** after pull request 61 is merged, bring `main` into T7 and open its pull request. The code does not conflict. ADR-033 and this file do: T7 moves its decision 13 to the end of the list. The H5 plan is in review in pull request 59.
-- **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 and the mutation tests for T4, T5, T6 and T7 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
+- **Mutation tests:** H3 T2 finished measuring on this PC, so they can run again. T7 is done. Still to run: the second round for T3 and the rounds for T4, T5 and T6 (see Evidence). Use at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
@@ -72,4 +72,4 @@ None blocks T6 or T7.
 - H4 T3, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. In the first round, 22 changes that remove or break a safeguard were tried one at a time: 15 made a test fail and 7 did not. Those 7 never changed an answer, because the shared walk filters again, but some loaded more edges than needed. One condition was redundant and was removed. Tests of the loaded edges were added for the others. **Pending:** the second round, which shows that the new tests catch them.
 - H4 T4, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents/test_decomposition.py` pass locally, 29 tests. In the 16 cases of `train` and `selection`, the questions that work today find exactly the labeled evidence. Contradictions and the service named in a form are not covered: they need the document text. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
 - H4 T5, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The tools run on the real records of one `train` case. The actor directory and the audit sink are test doubles, because no adapter exists for them. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
-- H4 T7, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally, on SQLite. PostgreSQL is not verified. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
+- H4 T7, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally, on SQLite. PostgreSQL is not verified. Eighteen changes that remove or break a safeguard were tried one at a time: 11 made a test fail and 7 did not. The code was right, but no test covered the interval and the metric through the tool, dates east of UTC, an end date without offset and the order of the groups. With the tests added for them, all 18 make a test fail.
