@@ -40,6 +40,11 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 
+## T5 Result (2026-12-29)
+- **Encoder:** `adapters/search/encoder.py`, checked against PyTorch with the real model. To repeat it: `uv run --isolated --group search python -m tests.retrieval.encoder_check MODEL_DIR`. It is outside the gate, because CI has no model files.
+- **Embeddings and cache:** `retrieval/embeddings.py`. Each of 40 safeguards in both files was removed once, and a test failed every time. A 41st was redundant and was deleted.
+- **For T4 and T6:** every index writer calls `require_space` before writing, and the index stores the model ID and the dimension.
+
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
 - **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
