@@ -26,7 +26,7 @@ from careevidence.adapters.graph import SqlCaseGraphWriter
 from careevidence.agents.graph.ports import CaseScope
 from careevidence.domain.fhir import FhirScope
 from tests.agents.graph_store_contract import graph_of
-from tests.agents.test_graph_derivation import AS_OF, VISIT
+from tests.agents.test_graph_derivation import AS_OF, view
 from tests.contract.document_repository_contract import FixedClock, new_scope, store_everything
 from tests.integration.conftest import PostgresDatabase
 
@@ -50,9 +50,11 @@ def patients(postgres: PostgresDatabase) -> Patients:
     """Every patient has a row in every table."""
     found = Patients(new_scope(), new_scope(), new_scope("tenant_beta"))
     repository = SqlDocumentRepository(postgres.app, FixedClock())
+    # It names no patient, because each scope here is a new one.
+    request = view("ServiceRequest/request.1", "Encounter/visit.1")
     for scope in (found.mine, found.neighbor, found.stranger):
         store_everything(repository, scope)
-        graph = graph_of(VISIT, scope=CaseScope(scope, "request_1", AS_OF))
+        graph = graph_of(request=request, scope=CaseScope(scope, "request_1", AS_OF))
         SqlCaseGraphWriter(postgres.app).replace(scope, graph)
     return found
 
