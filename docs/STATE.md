@@ -44,17 +44,17 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-**Resume here: the T17 pull request (`feat/h2-temporal-local`) is open and waits for the orchestrator, who reviews, labels and merges it.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
-1. **T17 result:** `poe temporal-up` starts the pinned server 1.32.4, its own PostgreSQL and a read-only UI on 127.0.0.1:7233 and 8233; the numbers are in ADR-027 and the proof in `VERIFICATION.md`. It fits this PC when idle. Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
-2. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` to `.env.example`. The code defaults already match, so nothing waits for it.
-3. **Pull requests:** 15 to 20 are merged. `Frontend Quality` must be present and green on every merge.
-4. After the T17 merge, start a new branch from `main` for T18, then T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
+**Resume here: H2 T18 (minimal workflow and recovery), in a new branch from `main`, after the harness pull request (`chore/lane-session-context`) is merged by the orchestrator.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
+1. **Merged since the last update:** 20 (typed API layer of the frontend), 21 (H4 plan), 22 (H3 plan), 23 (H6 plan) and 25 (T17 local Temporal, `04f081f`). Pull request 24 (H4 T1) is open: its `Quality Gates` failed on the unstable coverage that the harness pull request fixes, so it needs `main` merged in afterwards.
+2. **T17 result:** `poe temporal-up` starts the pinned server 1.32.4, its own PostgreSQL and a read-only UI on 127.0.0.1:7233 and 8233 (ADR-027, `VERIFICATION.md`). Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
+3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults already match.
+4. After T18: T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
 - **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.
 - **`/clear` only at a natural pause, with the task finished and this file updated, never in the middle of a task.** After it, "go on to the next task" is enough: the session start hook shows the state and the next open task of the plan. Tick the task under `## Order` in its own pull request.
-- Quiet hours on 2026-12-28: no heavy Docker work after 21:20, containers down by 21:50. No Jira ticket in this repository.
-- The Git hooks are not installed on this PC yet: they would also reach the frontend worktree, so ask first.
+- No Jira ticket in this repository.
+- The Git hooks (`pre-commit`, `commit-msg`, `pre-push`) are installed since 2026-12-28 in the shared `.git`, for every worktree. Heavy tests run only in GitHub Actions (`AGENTS.md`, section 3). Each lane has its own state file, and the session start hook picks it.
 - The H6 addendum (`docs/architecture/evalops-ragas-h6-addendum.pt-BR.md`) is authoritative for H6. No Ragas, DeepEval or Promptfoo before that. Windows CI is an optional backlog item.
 - ADR-026, `frontend/`, `docs/frontend/`, `docs/plans/FE-*.md` and `.github/workflows/frontend.yml` belong to the frontend work: do not edit them from here.
 - Temporal is self-hosted, Celery is never introduced (ADR-027). The LOINC notice stays word for word in the README.
