@@ -3,20 +3,29 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
 
-from careevidence.adapters.parsing import DoclingParser, RecordedParser
+from careevidence.adapters.parsing import DoclingParser, ParserContainer, RecordedParser
 from careevidence.adapters.parsing.output import parse_output
 from careevidence.adapters.parsing.tables import KNOWN_UNITS
 from careevidence.domain.documents import BlockKind, ParsedDocument, TableCell
-from careevidence.domain.errors import NotFoundError, QuarantineError, QuarantineReason
+from careevidence.domain.errors import (
+    NotFoundError,
+    QuarantineError,
+    QuarantineReason,
+    ValidationError,
+)
 from careevidence.domain.ports import DocumentParserPort
 from careevidence.ingestion.pdf_inspection import inspect_pdf
+from careevidence.ingestion.sandbox import SandboxLimits
+from careevidence.telemetry.logging import configure_logging
 from tests.contract.parser_contract import CONTENT, RECORDINGS, ParserContract
 
 pytestmark = pytest.mark.contract
@@ -48,18 +57,162 @@ class TestRecordedParser(ParserContract):
         return RecordedParser.from_directory(RECORDINGS)
 
 
+# Stands for the Docker client: it records its arguments and answers with a prepared file.
+FAKE_DOCKER = """
+import json, pathlib, sys, time
+folder = pathlib.Path(__file__).parent
+with (folder / "calls.jsonl").open("a") as calls:
+    calls.write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[1] == "rm":
+    sys.exit((folder / "rm_fails").exists())
+assert sys.stdin.buffer.read().startswith(b"%PDF-")
+if (folder / "hangs").exists():
+    time.sleep(60)
+sys.stdout.write((folder / "answer.json").read_text("utf-8"))
+sys.exit((folder / "crashes").exists())
+"""
+IMAGE = f"sha256:{'a' * 64}"
+
+
+@pytest.fixture
+def docker(tmp_path: Path) -> Path:
+    (tmp_path / "docker.py").write_text(FAKE_DOCKER, encoding="utf-8")
+    (tmp_path / "answer.json").write_text(json.dumps(recorded("digital")), encoding="utf-8")
+    return tmp_path
+
+
+def container(folder: Path, seconds: float = 20) -> ParserContainer:
+    client = (sys.executable, "-I", str(folder / "docker.py"))
+    return ParserContainer(IMAGE, folder, SandboxLimits(seconds, 1_000_000), client)
+
+
+def calls(folder: Path) -> list[list[str]]:
+    lines = (folder / "calls.jsonl").read_text("utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
 class TestDoclingParserWithRecordedAnswer(ParserContract):
-    """The real adapter and sandbox, with a small program that answers with the recording."""
+    """The real adapter, sandbox and container command, with a fake Docker client."""
 
     @pytest.fixture
-    def parser(self, tmp_path: Path) -> DocumentParserPort:
-        answer = tmp_path / "answer.json"
-        answer.write_text(json.dumps(recorded("digital")), encoding="utf-8")
-        code = (
-            "import sys; assert sys.stdin.buffer.read().startswith(b'%PDF-'); "
-            f"sys.stdout.write(open({str(answer)!r}).read())"
+    def parser(self, docker: Path) -> DocumentParserPort:
+        return DoclingParser(container(docker).run)
+
+
+def test_the_container_has_no_network_and_no_privileges(docker: Path) -> None:
+    container(docker).run(CONTENT)
+    (arguments,) = calls(docker)
+    options = arguments[: arguments.index(IMAGE)]
+    assert {
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--user=65534:65534",
+        "--memory=4g",
+        "--memory-swap=4g",
+        "--log-driver=none",
+    } <= set(options)
+    assert next(option for option in options if "source=" in option).endswith(",readonly")
+    assert arguments[arguments.index(IMAGE) + 1 :][:2] == ["--signal=KILL", "20"]
+
+
+@pytest.mark.parametrize(
+    ("problem", "seconds", "reason"),
+    [("crashes", 20, "parser_crashed"), ("hangs", 2, "parser_timeout")],
+)
+def test_a_failed_container_is_removed_by_name(
+    docker: Path, problem: str, seconds: float, reason: str
+) -> None:
+    (docker / problem).touch()
+    with pytest.raises(QuarantineError) as caught:
+        container(docker, seconds).run(CONTENT)
+    assert caught.value.reason == reason
+    started, removed = calls(docker)
+    (name,) = [option.split("=")[1] for option in started if option.startswith("--name=")]
+    assert removed == ["rm", "--force", name]
+
+
+def test_a_failed_removal_is_logged_and_keeps_the_first_error(
+    docker: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    configure_logging()
+    (docker / "crashes").touch()
+    (docker / "rm_fails").touch()
+    with pytest.raises(QuarantineError) as caught:
+        container(docker).run(CONTENT)
+    assert caught.value.reason is QuarantineReason.PARSER_CRASHED
+    assert json.loads(capsys.readouterr().out)["event"] == "parser_container_not_removed"
+
+
+@pytest.mark.parametrize("image", ["parser:latest", "parser", "sha256:abc", f"--rm@{IMAGE}"])
+def test_an_image_without_a_hash_is_refused(image: str, tmp_path: Path) -> None:
+    with pytest.raises(ValidationError):
+        ParserContainer(image, tmp_path)
+
+
+def _load_converter() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("convert", "scripts/parser/convert.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _docling_objects(output: dict[str, Any]) -> tuple[list[Any], list[Any]]:
+    """Objects with the attributes that the T2 script read from Docling."""
+
+    def box(values: list[float] | None, origin: str) -> Any:
+        if values is None:
+            return None
+        return SimpleNamespace(
+            as_tuple=lambda: tuple(values), coord_origin=SimpleNamespace(value=origin)
         )
-        return DoclingParser([sys.executable, "-I", "-c", code])
+
+    def cell(c: dict[str, Any]) -> Any:
+        return SimpleNamespace(
+            start_row_offset_idx=c["row"],
+            start_col_offset_idx=c["column"],
+            text=c["text"],
+            column_header=c["header"],
+            bbox=box(c["box"], c["origin"]),
+        )
+
+    pages = [
+        SimpleNamespace(
+            page_no=p["number"], size=SimpleNamespace(width=p["width"], height=p["height"])
+        )
+        for p in output["pages"]
+    ]
+    items = []
+    for i in output["items"]:
+        place = SimpleNamespace(page_no=i["page"], bbox=box(i["box"], i["origin"]))
+        item = SimpleNamespace(label=SimpleNamespace(value=i["label"]), prov=[place])
+        if i["label"] == "table":
+            item.data = SimpleNamespace(table_cells=[cell(c) for c in i["cells"]])
+        else:
+            item.text = i["text"]
+        items.append(item)
+    return pages, items
+
+
+@pytest.mark.parametrize("name", ["digital", "scan"])
+def test_the_converter_writes_the_contract(name: str) -> None:
+    expected = recorded(name)
+    pages, items = _docling_objects(expected)
+    picture = SimpleNamespace(label=SimpleNamespace(value="picture"), prov=[])
+    output = _load_converter().to_output(pages, [picture, *items], expected["parser_version"])
+    assert json.loads(json.dumps(output)) == expected
+    assert convert(output) == convert(expected)
+
+
+def test_an_item_in_two_places_is_not_given_one_of_them() -> None:
+    pages, items = _docling_objects(recorded("digital"))
+    items[0].prov *= 2
+    with pytest.raises(ValueError, match="too many values"):
+        _load_converter().to_output(pages, items, "docling")
 
 
 def test_the_recorded_document_passes_the_intake_inspection() -> None:
