@@ -85,7 +85,7 @@ class ToolGateway:
 
     def call(self, subject: Subject, name: str, arguments: Mapping[str, Any]) -> ToolResult:
         """Run one tool, or raise ``ToolDeniedError`` with nothing but a code."""
-        tool = self._tools.get(name)
+        tool = self._tools.get(name) if isinstance(name, str) else None
         try:
             record = AuditRecord(
                 recorded_at=self._clock.now_utc(),

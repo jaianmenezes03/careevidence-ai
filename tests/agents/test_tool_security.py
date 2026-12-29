@@ -90,10 +90,13 @@ def test_removed_permission_works_on_the_next_call() -> None:
     assert denied(setup, lambda s: s.call("get_patient_context"))[0] == "not_found"
 
 
-@pytest.mark.parametrize("name", ["search_evidence", "get_evidence_source", "run_sql", ""])
-def test_unknown_tool_is_denied_and_its_name_is_not_recorded(name: str) -> None:
+@pytest.mark.parametrize(
+    "name", ["search_evidence", "get_evidence_source", "run_sql", "", None, ["get_case_graph"]]
+)
+def test_unknown_tool_is_denied_and_its_name_is_not_recorded(name: Any) -> None:
     setup = Setup()
-    assert denied(setup, lambda s: s.call(name)) == ("tool_not_allowed", DenialReason.UNKNOWN_TOOL)
+    result = denied(setup, lambda s: s.gateway.call(SUBJECT, name, {}))
+    assert result == ("tool_not_allowed", DenialReason.UNKNOWN_TOOL)
     assert setup.audit.records[-1].tool is None
 
 
