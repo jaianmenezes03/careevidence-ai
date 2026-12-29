@@ -2,7 +2,7 @@ import type { GraphNode } from "../../api/proposed/evidenceGraph";
 import type { Relation } from "./relations";
 
 export const NODE_WIDTH = 200;
-export const NODE_HEIGHT = 76;
+export const NODE_HEIGHT = 86;
 const COLUMN_STEP = NODE_WIDTH + 70;
 const ROW_STEP = NODE_HEIGHT + 14;
 

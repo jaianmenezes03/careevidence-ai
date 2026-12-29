@@ -70,11 +70,18 @@ test("the graph shows the same records, with zoom and keyboard", async ({ page }
   // In the middle of the graph, so also in sight on a phone.
   const middle = canvas.getByRole("button", { name: /^Requirement dated-report/ });
   await middle.click();
-  await expect(canvas.locator("[aria-pressed=true]")).toHaveText(/dated-report/);
-  if ((page.viewportSize()?.width ?? 0) < 1280) await page.keyboard.press("Escape");
+  await expect(page.getByText("No citation in this draft.")).toBeVisible();
+  // Before the zoom: axe does not know that the frame cuts a box, and takes the hidden part as
+  // something over the buttons above it.
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("graph-record.png") });
+  if ((page.viewportSize()?.width ?? 0) < 1280) {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
 
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
-  for (let step = 0; step < 6; step += 1) await zoomIn.press("Enter");
+  for (let step = 0; step < 3; step += 1) await zoomIn.press("Enter");
   const last = boxes.last();
   await expect.poll(() => isInside(last, canvas)).toBe(false);
   // The keyboard brings a record that is out of sight into view.
@@ -83,9 +90,8 @@ test("the graph shows the same records, with zoom and keyboard", async ({ page }
   await expect(last).toBeFocused();
   await expect.poll(() => isInside(last, canvas)).toBe(true);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Its relations" })).toBeVisible();
-  await expectAccessible(page);
-  await page.screenshot({ path: testInfo.outputPath("graph-record.png") });
+  await expect(page.getByText(/it is not in this case/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("graph-zoom.png") });
 });
 
 /** Both are measured now, because the focus can also scroll the page. */

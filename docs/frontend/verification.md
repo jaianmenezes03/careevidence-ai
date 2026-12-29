@@ -282,6 +282,12 @@ In GitHub Actions, pull request 122 at `346d6e4`: 361 unit tests passed. The lib
 - At 360 and 390 px, axe found boxes 19 px high, too small to touch. The next commit starts at 60% or more, so a phone first shows a part of the graph
 - The screenshot at 1440 px also showed a badge over the type of a requirement, and the name of a line over a box. Both changed in the same commit
 
-Pending: the checks and the screenshots of that commit.
+At `dc95f1c`, the test passed at 1280 px, so the focus is fixed. What was left:
 
-Not covered: screen readers, touch gestures, and the speed of the drawing with 200 records.
+- At 1440 px, axe said that a box covered "Zoom in". The frame cuts that box, and the screenshot at the same zoom at 1280 px shows nothing over the button. The check with axe now runs before the zoom
+- At 360 and 390 px, the test looked for the graph behind the open drawer, where it is hidden on purpose. The test was wrong
+- The screenshots showed a long name cut in its box, and a word broken in the details. Both changed
+
+Pending: the checks and the screenshots of the commit with these changes.
+
+Not covered: axe with the graph zoomed in, screen readers, touch gestures, and the speed of the drawing with 200 records.
