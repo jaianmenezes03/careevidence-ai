@@ -160,6 +160,13 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** the real scorers on hand-made executions. A search that returns an item of another tenant fails G-SCOPE with clean drafts, and one that delivers late context fails G-TEMPORAL. A missing query or a missing draft score leaves the gate `inconclusive`. A plan without queries gives the same decision as today.
 - **Label:** none expected, because `evals/gates/` does not change.
 
+### T19. Security scenarios over the MCP server (approved on 2026-12-29)
+- **Files:** `tests/evaluation/{mcp_scenarios,test_mcp_security}.py`, `docs/evaluation/security-gates.md`
+- **Work:** SG-07, SG-08 and the part of SG-03 that needs no run, over the real local MCP server: the list of allowed tools, hostile text in a synthetic document record, and no data from outside the case. Files of the agents lane are imported and never edited. `release.yaml` keeps its `not_covered` items.
+- **Proof:** each scenario reads the tools that ran, the audit and the answers, shows that the attack arrived, and has a control that works. Weakening the gateway, one point at a time in a temporary copy, makes a test fail.
+- **Pending:** every scenario that needs a real run of H5, listed in the design.
+- **Label:** none expected.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.

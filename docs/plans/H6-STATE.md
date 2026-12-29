@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T18, waiting for review. T1 to T16 are merged, and T17 is in pull request 92. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T19 in `test/h6-mcp-security-gates`, started from the branch of T18. T1 to T16 are merged, T17 is in pull request 92 and T18 in pull request 95. **Next:** no other open task. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -21,6 +21,7 @@
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T18 scope and date gates that read the score of a single query
+- [ ] T19 security scenarios that need only the MCP server of H4
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
@@ -40,6 +41,7 @@
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 - **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.
+- **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
 
 ## Notes for Other Lanes
 
