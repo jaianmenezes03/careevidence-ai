@@ -65,6 +65,15 @@ None blocks T6 or T7.
 - **Fix, partly verified:** with the path of `pyproject.toml` passed, a process in a temporary folder does write branch data. The full suite with this option has not run.
 - The tests of T1 start no process. They may change the order in which others start.
 
+## Independent Work While H5 Waits
+
+H5 has not started. D2 and D4 belong to Jaian, in pull request 59, and nothing here depends on them.
+
+| Task | Branch | Status |
+|---|---|---|
+| Prove that the H4 graph, tools and MCP server run without external tracing and without network | `test/h4-no-egress` | In progress |
+| Mutation tests of the rules of T8 and T9, if there is time | `test/h4-no-egress` | Not started |
+
 ## Notes for the H5 Plan
 
 - The bounded corrective search comes from H4 (D4). It needs H3 retrieval and uses the H4 budget.
