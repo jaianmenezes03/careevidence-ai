@@ -5,10 +5,13 @@ from __future__ import annotations
 import itertools
 import traceback
 from dataclasses import asdict, replace
+from datetime import datetime
 from typing import Any
 
 import pytest
 
+from careevidence.agents.graph.derive import derive_case_graph
+from careevidence.agents.graph.memory import InMemoryCaseGraphStore
 from careevidence.agents.policy.ports import (
     _CODES,
     AuditRecord,
@@ -20,6 +23,7 @@ from careevidence.agents.policy.ports import (
     code_of,
 )
 from careevidence.agents.tools.case_tools import build_case_tools
+from careevidence.agents.tools.definition import ToolDefinition, ToolInput
 from careevidence.domain.entities import PATIENT_READING_ROLES, ActorContext, Role
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import FhirScope
@@ -28,6 +32,7 @@ from tests.agents.test_tool_gateway import EchoOutput, FakeTool, call_fake, deni
 from tests.agents.tool_support import (
     ARGUMENTS,
     BINDING,
+    CASE,
     CONTEXTS,
     PLENTY,
     REQUEST_ID,
@@ -141,6 +146,28 @@ def test_invalid_arguments_are_denied(name: str, change: dict[str, Any]) -> None
     assert result == ("invalid_input", DenialReason.INPUT_SCHEMA)
 
 
+class WideInput(ToolInput):
+    note: str = ""
+    weight: float = 0.0
+
+
+class WideTool(FakeTool):
+    """Its schema accepts what the gateway must refuse by itself."""
+
+    @property
+    def definition(self) -> ToolDefinition:
+        return replace(super().definition, input_type=WideInput)
+
+
+@pytest.mark.parametrize("change", [{"note": "x" * 9000}, {"weight": float("nan")}])
+def test_gateway_refuses_what_a_loose_schema_would_accept(change: dict[str, Any]) -> None:
+    setup = Setup(tools=[WideTool()])
+    arguments = {"request_id": REQUEST_ID, "note": "x", "weight": 1.5}
+    assert setup.call("fake", **arguments).content
+    result = denied(setup, lambda s: s.call("fake", **{**arguments, **change}))
+    assert result == ("invalid_input", DenialReason.INPUT_SCHEMA)
+
+
 def test_missing_foreign_and_forbidden_cases_give_the_same_answer() -> None:
     foreign = next(c for c in CONTEXTS if c.scope.tenant_id != BINDING.tenant_id)
     foreign_id = foreign.request.pointer.reference.resource_id.replace(".", "_")
@@ -181,9 +208,23 @@ def test_no_data_leaves_when_the_audit_fails(name: str, monkeypatch: pytest.Monk
     with pytest.raises(ToolDeniedError) as caught:
         setup.call(name)
     assert caught.value.code == "unavailable"
+    assert "disk is full" not in "".join(traceback.format_exception(caught.value))
     with pytest.raises(ToolDeniedError) as refused:
         setup.call(name, comment="x")
     assert refused.value.code == "unavailable"
+
+
+def test_no_data_leaves_when_the_clock_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Broken:
+        def now_utc(self) -> datetime:
+            raise OSError("no clock at /dev/rtc")
+
+    setup = Setup()
+    monkeypatch.setattr(setup.gateway, "_clock", Broken())
+    with pytest.raises(ToolDeniedError) as caught:
+        setup.call("get_case_graph")
+    assert caught.value.code == "unavailable"
+    assert "/dev/rtc" not in "".join(traceback.format_exception(caught.value))
 
 
 def fail() -> EchoOutput:
@@ -206,10 +247,19 @@ class OtherOutput(EchoOutput):
     note: str = "more than the schema"
 
 
+class UncountedOutput(EchoOutput):
+    """The same fields, but it hides how much it returns."""
+
+    @property
+    def record_count(self) -> int:
+        return 0
+
+
 @pytest.mark.parametrize(
     "answer",
     [
         lambda: OtherOutput(items=()),
+        lambda: UncountedOutput(items=("a", "b")),
         lambda: EchoOutput.model_construct(items=(1,)),
         lambda: EchoOutput.model_construct(items=None),
         lambda: {"items": []},
@@ -259,6 +309,41 @@ def test_source_that_answers_for_another_case_is_an_error() -> None:
         setup = Setup(tools=tools)
         assert denied(setup, lambda s, n=name: s.call(n)) == ("unavailable", DenialReason.INTERNAL)
         assert setup.audit.records[-1].error_type == "UpstreamDataError"
+
+
+def test_context_of_another_patient_at_the_same_date_is_an_error() -> None:
+    foreign = next(c for c in CONTEXTS if c.scope.tenant_id != BINDING.tenant_id)
+    same_date = replace(foreign, as_of=BINDING.as_of)
+
+    class Reader:
+        def get_patient_context(self, *_: object) -> object:
+            return same_date
+
+    reader: Any = Reader()
+    unused: Any = None
+    setup = Setup(tools=build_case_tools(reader, unused, unused))
+    result = denied(setup, lambda s: s.call("get_patient_context"))
+    assert result == ("unavailable", DenialReason.INTERNAL)
+    assert setup.audit.records[-1].error_type == "UpstreamDataError"
+
+
+def test_every_hop_of_a_path_must_belong_to_the_patient() -> None:
+    graphs = InMemoryCaseGraphStore([derive_case_graph(CASE)])
+
+    class Graphs:
+        def traverse(self, scope: Any, query: Any) -> Any:
+            answer = graphs.traverse(scope, query)
+            path = next(p for p in answer.paths if len(p.hops) > 1)
+            *first, last = path.hops
+            foreign = replace(last, edge=replace(last.edge, patient_id="patient_syn_99"))
+            return replace(answer, paths=(replace(path, hops=(*first, foreign)),))
+
+    store: Any = Graphs()
+    unused: Any = None
+    setup = Setup(tools=build_case_tools(unused, unused, store))
+    result = denied(setup, lambda s: s.call("get_case_graph", kinds=["encounter"]))
+    assert result == ("unavailable", DenialReason.INTERNAL)
+    assert setup.audit.records[-1].error_type == "UpstreamDataError"
 
 
 def test_context_of_another_date_is_an_error() -> None:

@@ -177,6 +177,8 @@ def test_dates_need_a_time_zone_and_the_request_comes_first() -> None:
     for requested_at, as_of in ((naive, AS_OF), (REQUESTED, naive), (AS_OF + SECOND, AS_OF)):
         with pytest.raises(ValidationError):
             decompose(policy, requested_at=requested_at, as_of=as_of)
+    same_moment = decompose(policy, requested_at=AS_OF, as_of=AS_OF)
+    assert isinstance(same_moment, RequirementPlan)
 
 
 def test_values_refuse_what_does_not_make_sense() -> None:
@@ -189,6 +191,10 @@ def test_values_refuse_what_does_not_make_sense() -> None:
         RequirementPlan("policy", "v1", ())
     with pytest.raises(ValidationError):
         DateLimit(REQUESTED, REQUESTED - SECOND)
+    naive = REQUESTED.replace(tzinfo=None)
+    for not_before, not_after in ((None, naive), (naive, REQUESTED)):
+        with pytest.raises(ValidationError):
+            DateLimit(not_before, not_after)
 
 
 def test_codes_are_those_of_the_synthetic_records() -> None:
