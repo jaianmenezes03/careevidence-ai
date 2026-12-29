@@ -7,14 +7,16 @@ import io
 import json
 import sys
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from careevidence.domain.documents import DocumentVersion
+from careevidence.domain.documents import DocumentVersion, ParsedDocument
 from careevidence.domain.errors import QuarantineError, QuarantineReason
 from careevidence.domain.validation import require
+from careevidence.ingestion.coverage import text_coverage
 from careevidence.ingestion.sandbox import SandboxLimits, run_sandboxed
 
 PDF_MEDIA_TYPE = "application/pdf"
+MAX_TEXT_BYTES = 20 * 1024 * 1024
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 INSPECTION_LIMITS = SandboxLimits(
     timeout_seconds=30, max_output_bytes=1024, max_memory_bytes=1024 * 1024 * 1024
@@ -30,6 +32,7 @@ _ARCHIVE_SIGNATURES = (
     b"BZh",
     b"\xfd7zXZ",
 )
+_TEXT_COMMAND = (sys.executable, "-I", "-m", "careevidence.ingestion.text_layer")
 _INSPECTION_COMMAND = (sys.executable, "-I", "-m", "careevidence.ingestion.pdf_inspection")
 
 
@@ -52,6 +55,15 @@ def check_intake(
 
     The cheap checks come first. The file is opened only in a child process.
     """
+    check_received(content, version, source, policy)
+    _check_type(content, version.media_type)
+    return _page_count(run_sandboxed(_INSPECTION_COMMAND, content, policy.inspection_limits))
+
+
+def check_received(
+    content: bytes, version: DocumentVersion, source: str, policy: IntakePolicy
+) -> None:
+    """Refuse what must not even be stored. The content is only counted and hashed."""
     if source not in policy.approved_sources:
         raise QuarantineError(QuarantineReason.UNAPPROVED_SOURCE)
     if len(content) > policy.max_bytes:
@@ -61,8 +73,25 @@ def check_intake(
         or hashlib.sha256(content).hexdigest() != version.content_sha256
     ):
         raise QuarantineError(QuarantineReason.CONTENT_MISMATCH)
-    _check_type(content, version.media_type)
-    return _page_count(run_sandboxed(_INSPECTION_COMMAND, content, policy.inspection_limits))
+
+
+@dataclass(frozen=True, slots=True)
+class PdfIntake:
+    """Implements ``DocumentIntakePort`` for the files of one source."""
+
+    source: str
+    policy: IntakePolicy
+
+    def check_received(self, content: bytes, version: DocumentVersion) -> None:
+        check_received(content, version, self.source, self.policy)
+
+    def inspect(self, content: bytes, version: DocumentVersion) -> int:
+        return check_intake(content, version, self.source, self.policy)
+
+    def text_coverage(self, content: bytes, parsed: ParsedDocument) -> float:
+        limits = replace(self.policy.inspection_limits, max_output_bytes=MAX_TEXT_BYTES)
+        declared = json.loads(run_sandboxed(_TEXT_COMMAND, content, limits))
+        return text_coverage(declared, parsed)
 
 
 def _check_type(content: bytes, media_type: str) -> None:

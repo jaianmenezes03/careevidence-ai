@@ -122,6 +122,24 @@ class SqlDocumentRepository:
         with self._transaction(scope) as connection:
             return version_from_row(_get_version(connection, scope, document_id, version_id))
 
+    def list_versions(self, scope: FhirScope, document_id: str) -> tuple[DocumentVersion, ...]:
+        table = document_version_table
+        query = select(table).where(_owned(table, scope, document_id=document_id))
+        with self._transaction(scope) as connection:
+            rows = connection.execute(query.order_by(table.c.recorded_at, table.c.version_id))
+            versions = tuple(version_from_row(row) for row in rows.mappings())
+        if not versions:
+            raise NotFoundError
+        return versions
+
+    def find_same_content(self, scope: FhirScope, version: DocumentVersion) -> tuple[str, ...]:
+        _require_owned(scope, version.tenant_id, version.patient_id)
+        table = document_version_table
+        same = _owned(table, scope, content_sha256=version.content_sha256)
+        query = select(table.c.document_id).where(same, table.c.document_id != version.document_id)
+        with self._transaction(scope) as connection:
+            return tuple(connection.execute(query.order_by(table.c.document_id)).scalars())
+
     def get_state(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentState:
         with self._transaction(scope) as connection:
             return DocumentState(_get_version(connection, scope, document_id, version_id)["state"])

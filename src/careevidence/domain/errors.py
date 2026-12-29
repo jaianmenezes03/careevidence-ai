@@ -83,6 +83,7 @@ class QuarantineReason(StrEnum):
     PARSER_TIMEOUT = "parser_timeout"
     PARSER_CRASHED = "parser_crashed"
     PARSER_OUTPUT_LIMIT = "parser_output_limit"
+    PARSER_OUTPUT_INVALID = "parser_output_invalid"
 
 
 class QuarantineError(CareEvidenceError):
