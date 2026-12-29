@@ -3,6 +3,7 @@
 #   docker compose --profile demo-lite up -d --wait
 #   docker compose --profile demo-lite down
 #   docker compose --profile fhir up -d          # HAPI only; then: uv run poe fhir-import
+#   uv run poe search-up                         # OpenSearch only
 #   uv run poe temporal-up                       # Temporal server and UI only
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
@@ -41,8 +42,11 @@ services:
       retries: 10
 
   opensearch:
-    image: opensearchproject/opensearch:2.18.0
-    profiles: ["demo-lite", "demo-full"]
+    # 2.19.9 replaces it once the T2 probe passes there (ADR-028).
+    # No authentication: whoever reaches 9200 reads and changes every index. Localhost only.
+    image: opensearchproject/opensearch:2.18.0@sha256:7f6fa1efee8f39e94ca30a0a31f95d866c8a99f25a86e6cf6691142d1eab4f9e
+    profiles: ["demo-lite", "demo-full", "search"]
+    mem_limit: 1536m
     environment:
       - discovery.type=single-node
       - DISABLE_SECURITY_PLUGIN=true
