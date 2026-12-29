@@ -175,3 +175,12 @@ Status: **fixture**. The API does not say which runs a case has (GAP-16). Local 
 - Vitest, 1 worker, on `src/fixtures`, `src/features`, `src/app` and `src/api/proposed`: 113 tests passed. They cover the link with the exact run, a case without a draft, a reviewed case that changes queue, and the agreement between the inbox and the drafts
 
 Pending: the browser. The new test, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at this link on a screen yet.
+
+## F3.1 Events and state of a run (2026-12-29)
+
+Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40, GAP-42), and no screen uses this code. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the new files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/runs` and `src/api/proposed/runEvents.test.ts`: 32 tests passed. They cover 50 orders of arrival with every event repeated, a gap, a retry, a dead worker, an unknown event, another version, an event of another run, and a snapshot in the middle of the run
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions after a push.

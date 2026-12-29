@@ -23,7 +23,7 @@ from careevidence.agents.policy.ports import (
     code_of,
 )
 from careevidence.agents.tools.case_tools import build_case_tools
-from careevidence.agents.tools.definition import ToolDefinition, ToolInput
+from careevidence.agents.tools.definition import CaseInput, ToolDefinition
 from careevidence.domain.entities import PATIENT_READING_ROLES, ActorContext, Role
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import FhirScope
@@ -146,7 +146,7 @@ def test_invalid_arguments_are_denied(name: str, change: dict[str, Any]) -> None
     assert result == ("invalid_input", DenialReason.INPUT_SCHEMA)
 
 
-class WideInput(ToolInput):
+class WideInput(CaseInput):
     note: str = ""
     weight: float = 0.0
 
