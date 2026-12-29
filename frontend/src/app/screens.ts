@@ -17,6 +17,7 @@ export interface NavigationGroup {
 
 export const CASES_PATH = "/cases";
 export const EVIDENCE_PATH = "/cases/:caseId/evidence";
+export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
 
@@ -58,7 +59,7 @@ export const navigation: NavigationGroup[] = [
     screens: [
       {
         title: "Live execution",
-        path: "/ai-lab/runs/:runId",
+        path: RUN_PATH,
         unavailable: "The API does not provide run status or events yet.",
       },
       {

@@ -5,7 +5,7 @@ import { ApiError, type ApiErrorKind } from "../api/errors";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
 
-const messages: Record<ApiErrorKind, string> = {
+export const errorMessages: Record<ApiErrorKind, string> = {
   unauthorized: "You are not signed in to this workspace.",
   "not-found": "It does not exist, or you do not have access to it.",
   conflict: "It changed while this page was open.",
@@ -18,7 +18,7 @@ const messages: Record<ApiErrorKind, string> = {
 };
 
 /** Access may have been removed, so data loaded before must not stay on screen. */
-const isDenied = (kind: ApiErrorKind) => kind === "unauthorized" || kind === "not-found";
+export const isDenied = (kind: ApiErrorKind) => kind === "unauthorized" || kind === "not-found";
 
 interface QueryViewProps<T> {
   query: UseQueryResult<T>;
@@ -42,7 +42,7 @@ export function QueryView<T>({ query, subject, children }: QueryViewProps<T>) {
             {outdated ? "May be outdated" : denied ? "No access" : "Error"}
           </Badge>
           <p>
-            Could not {outdated ? "update" : "load"} the {subject}. {messages[kind]}
+            Could not {outdated ? "update" : "load"} the {subject}. {errorMessages[kind]}
           </p>
           {known?.problem && (
             <p className="break-all text-secondary">Reference: {known.problem.trace_id}</p>
