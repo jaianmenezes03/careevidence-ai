@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 
-import { CASE_PARAM, caseLinkId } from "./selection";
+import { CASE_PARAM } from "../../app/screens";
+import { caseLinkId } from "./selection";
 
 /** Opens the details of a case and keeps the filters in the address. */
 export function CaseLink({ caseId, selected }: { caseId: string; selected: boolean }) {
