@@ -19,11 +19,16 @@ _REMOVE_LIMITS = SandboxLimits(timeout_seconds=30, max_output_bytes=64 * 1024)
 _IMAGE = re.compile(r"(?:[a-z0-9][a-z0-9._/:-]*@)?sha256:[0-9a-f]{64}")
 _MODELS = "/models"
 _MEMORY = "4g"
+_READY = b"ready\n"  # written by scripts/parser/convert.py
 
 
 @dataclass(frozen=True, slots=True)
 class ParserContainer:
-    """One container for each document. The image is named by its hash, never by a tag."""
+    """One container for each document. The image is named by its hash, never by a tag.
+
+    Docker down, no image or a wrong model is ``UpstreamUnavailableError``. Only a problem after
+    the parser is loaded counts against the document.
+    """
 
     image: str
     models: Path
@@ -38,7 +43,7 @@ class ParserContainer:
         name = f"careevidence-parser-{uuid.uuid4().hex}"
         finished = False
         try:
-            output = run_sandboxed(self._command(name), content, self.limits)
+            output = run_sandboxed(self._command(name), content, self.limits, _READY)
             finished = True
         finally:
             # Stopping the Docker client leaves its container running.

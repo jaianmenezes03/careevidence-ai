@@ -264,6 +264,9 @@ objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"
 test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/integration/test_fhir_hapi.py -m integration" }], help = "Real HAPI suite; run fhir-up first. Fails when the server is unreachable" }
+parser-models = "python scripts/parser/fetch_models.py"
+parser-build = "docker build -f deploy/parser/Dockerfile -t careevidence-parser:local ."
+test-documents = { cmd = "pytest tests/integration/test_docling.py -m integration", help = "Real parser in its container without network; run parser-models and parser-build first" }
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 

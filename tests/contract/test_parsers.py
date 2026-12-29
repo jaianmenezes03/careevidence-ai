@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from careevidence.adapters.parsing import DoclingParser, ParserContainer, RecordedParser
+from careevidence.adapters.parsing import container as container_module
 from careevidence.adapters.parsing.output import parse_output
 from careevidence.adapters.parsing.tables import KNOWN_UNITS
 from careevidence.domain.documents import BlockKind, ParsedDocument, TableCell
@@ -20,6 +21,7 @@ from careevidence.domain.errors import (
     NotFoundError,
     QuarantineError,
     QuarantineReason,
+    UpstreamUnavailableError,
     ValidationError,
 )
 from careevidence.domain.ports import DocumentParserPort
@@ -65,6 +67,12 @@ with (folder / "calls.jsonl").open("a") as calls:
     calls.write(json.dumps(sys.argv[1:]) + "\\n")
 if sys.argv[1] == "rm":
     sys.exit((folder / "rm_fails").exists())
+if (folder / "never_ready").exists():
+    sys.exit(125)
+if (folder / "hangs_early").exists():
+    time.sleep(60)
+sys.stdout.buffer.write(b"ready\\n")
+sys.stdout.flush()
 assert sys.stdin.buffer.read().startswith(b"%PDF-")
 if (folder / "hangs").exists():
     time.sleep(60)
@@ -133,6 +141,20 @@ def test_a_failed_container_is_removed_by_name(
     started, removed = calls(docker)
     (name,) = [option.split("=")[1] for option in started if option.startswith("--name=")]
     assert removed == ["rm", "--force", name]
+
+
+@pytest.mark.parametrize(("problem", "seconds"), [("never_ready", 20), ("hangs_early", 2)])
+def test_a_parser_that_never_gets_ready_is_an_outage_and_not_a_bad_document(
+    docker: Path, problem: str, seconds: float
+) -> None:
+    (docker / problem).touch()
+    with pytest.raises(UpstreamUnavailableError):
+        container(docker, seconds).run(CONTENT)
+    assert calls(docker)[-1][0] == "rm"
+
+
+def test_the_converter_and_the_host_agree_on_the_ready_mark() -> None:
+    assert _load_converter().READY == container_module._READY
 
 
 def test_a_failed_removal_is_logged_and_keeps_the_first_error(

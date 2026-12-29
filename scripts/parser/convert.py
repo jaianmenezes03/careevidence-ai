@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 CONTRACT_VERSION = 1
+READY = b"ready\n"  # everything after it is about the document
 MODELS = "/models"
 # A picture has no text of its own.
 _WITHOUT_TEXT = frozenset({"picture", "chart"})
@@ -66,11 +67,11 @@ def to_output(pages: Iterable[Any], items: Iterable[Any], parser_version: str) -
     }
 
 
-def _convert(content: bytes) -> dict[str, Any]:
-    from docling.datamodel.base_models import DocumentStream, InputFormat
+def _load() -> Any:
+    """Build the converter and load its models, so that a broken one fails before the document."""
+    from docling.datamodel.base_models import InputFormat
     from docling.datamodel.pipeline_options import PdfPipelineOptions, RapidOcrOptions
     from docling.document_converter import DocumentConverter, PdfFormatOption
-    from docling_core.types.doc import ContentLayer
 
     options = PdfPipelineOptions(
         artifacts_path=MODELS,
@@ -82,6 +83,14 @@ def _convert(content: bytes) -> dict[str, Any]:
         allowed_formats=[InputFormat.PDF],
         format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)},
     )
+    converter.initialize_pipeline(InputFormat.PDF)
+    return converter
+
+
+def _convert(converter: Any, content: bytes) -> dict[str, Any]:
+    from docling.datamodel.base_models import DocumentStream
+    from docling_core.types.doc import ContentLayer
+
     result = converter.convert(DocumentStream(name="input.pdf", stream=io.BytesIO(content)))
     if result.status.value != "success":
         raise RuntimeError("The conversion is not complete.")
@@ -100,9 +109,11 @@ def main() -> None:
     answer = os.dup(1)
     os.dup2(2, 1)
     check_models(Path(MODELS), load_pins())
-    output = json.dumps(_convert(sys.stdin.buffer.read()))
-    with os.fdopen(answer, "w", encoding="utf-8") as stream:
-        stream.write(output)
+    converter = _load()
+    with os.fdopen(answer, "wb") as stream:
+        stream.write(READY)
+        stream.flush()
+        stream.write(json.dumps(_convert(converter, sys.stdin.buffer.read())).encode())
 
 
 if __name__ == "__main__":

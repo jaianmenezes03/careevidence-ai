@@ -94,12 +94,12 @@ def test_the_parser_stops_on_a_missing_or_changed_model(
 
 
 @pytest.mark.unit
-def test_the_converter_checks_the_models_before_it_reads_the_document(
+def test_the_converter_checks_the_models_before_it_uses_them(
     model_files: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     converter = importlib.import_module("convert")
     monkeypatch.setattr(converter, "MODELS", str(tmp_path))
-    monkeypatch.setattr(converter, "_convert", lambda _: pytest.fail("The document was read."))
+    monkeypatch.setattr(converter, "_load", lambda: pytest.fail("The models were used."))
     monkeypatch.setattr(converter.os, "dup2", lambda *_: None)
     with pytest.raises(model_files.ModelFileError):
         converter.main()
