@@ -45,6 +45,16 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
 
+## Proposal for the inbox (GAP-10 to GAP-13)
+
+`frontend/src/api/proposed/worklist.ts` has the shape the fixture build uses. It is a proposal for the backend to accept or change:
+
+- `GET /v1/cases` and `GET /v1/cases/{case_id}` add `run_status`, `requirements`, `document_count` and `updated_at` to a case. `requirements` is null until a run has checked them
+- `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
+- The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
+
+Sorting by the user and keyset pagination are not part of the proposal yet.
+
 ## Run events may change (GAP-40, GAP-42, GAP-43)
 
 The orchestrator is under review: Temporal is being evaluated in ADR-027. The contents of `docs/frontend/handoff/contracts/events.yaml` are therefore a proposal that may change.

@@ -9,7 +9,7 @@ export type CaseList = components["schemas"]["CaseListResponse"];
 export type RunRequest = components["schemas"]["CreateRunRequest"];
 export type RunAccepted = components["schemas"]["RunAcceptedResponse"];
 
-const caseSchema = z.object({
+export const caseSchema = z.object({
   case_id: z.string(),
   tenant_id: z.string(),
   patient_id: z.string(),
@@ -42,7 +42,7 @@ interface Result {
 }
 
 /** Turns every outcome into validated data or an ApiError. Aborts pass through untouched. */
-async function unwrap<T>(
+export async function unwrap<T>(
   request: Promise<Result>,
   schema: z.ZodType<T>,
   signal?: AbortSignal,
