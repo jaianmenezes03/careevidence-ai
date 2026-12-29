@@ -9,7 +9,7 @@ import { fixtureDraft } from "../../fixtures/drafts";
 import { createEvidenceGraph } from "../../fixtures/evidenceGraph";
 
 const base = "/knowledge/evidence/case_syn_fixture_01";
-const address = `${base}?run=run_syn_fixture_review`;
+const address = `${base}?run=run_syn_fixture_review&view=table`;
 const graph = createEvidenceGraph(fixtureDraft);
 
 beforeEach(() => {
@@ -51,7 +51,9 @@ it("filters in the address, and ignores a value that does not exist", async () =
   expect(await rows()).toHaveLength(1);
   await userEvent.selectOptions(screen.getByLabelText("Requirement status"), "Every status");
   await userEvent.selectOptions(screen.getByLabelText("Relation"), "replaces");
-  expect(router.state.location.search).toBe("?run=run_syn_fixture_review&relation=replaces");
+  expect(router.state.location.search).toBe(
+    "?run=run_syn_fixture_review&view=table&relation=replaces",
+  );
   expect(await rows()).toHaveLength(1);
   expect((await rows())[0]).toHaveTextContent(
     "Document Referral form, version v2replacesDocument Referral form, version v1",

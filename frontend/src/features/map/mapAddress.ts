@@ -6,6 +6,15 @@ import { relationLabels, type RelationFilter } from "./relations";
 export const RELATION_PARAM = "relation";
 export const STATUS_PARAM = "status";
 export const RECORD_PARAM = "record";
+export const VIEW_PARAM = "view";
+
+export type MapView = "graph" | "table";
+
+/** Undefined when the address does not choose, so the width of the screen does. */
+export function readView(params: URLSearchParams): MapView | undefined {
+  const view = params.get(VIEW_PARAM);
+  return view === "graph" || view === "table" ? view : undefined;
+}
 
 /** A value in the address that does not exist filters nothing. */
 export function readFilter(params: URLSearchParams): RelationFilter {

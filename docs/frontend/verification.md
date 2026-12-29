@@ -260,6 +260,22 @@ In GitHub Actions, pull request 116:
 - At `deac90e`, axe failed at the four widths: the section and its table had the same name. Fixed in `5ad3068`, with a unit test
 - At `5ad3068`: 352 unit tests and 124 browser tests passed, with both builds, and axe at the four widths. The screenshots at 360 and 1440 px showed that, on a phone, the second record of each relation was out of sight. The next commit puts it under the relation, with a browser test for it
 
-Pending: the checks and the screenshot at 360 px of that last commit.
+At `64ad717`: 352 unit tests and 124 browser tests passed, and the screenshot at 360 px shows both records of each relation.
 
 Not covered: screen readers, and a graph with hundreds of links.
+
+## F4.2 Evidence map as a graph (2026-12-29)
+
+Status: **fixture**. New dependency `@xyflow/react` 13.1.0, exact version, installed with Node 24.24.0 and npm 11.21.3:
+
+- MIT confirmed in its `LICENSE` and `package.json`. It adds 20 packages, all MIT, ISC or BSD-3-Clause; license check: 593 packages, 0 problems. `npm audit`: 0 vulnerabilities
+- `zustand` comes with it. Our code does not import it
+
+Local (Windows 11, Node 24.13.0), only light checks:
+
+- ESLint and Prettier on `src/features/map` and `e2e/map.spec.ts`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`: 24 tests passed. They cover the same records and relations as the table, the same places for the same graph, 200 records without one over another, a name for each line, the filters, the first view of each width, and the chosen record kept between views
+
+Pending: the full gate, both builds, the size of the separate file, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The graph has not run in a browser yet.
+
+Not covered: screen readers, touch gestures, and the speed of the drawing with 200 records.

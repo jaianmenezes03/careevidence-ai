@@ -11,12 +11,14 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **F4 plan:** `docs/plans/FE-F4-plan.md`, approved by the orchestrator on 2026-12-29, branch `docs/fe-f4-plan`. Decisions: React Flow for the graph (check its license and `npm audit` when adding it), one endpoint with the graph ready (a proposal, fixtures only until the backend accepts it), and a closed list of queries in the lab, with no free text
 - **Rule:** when pull request 94 is merged, taking the evidence reads live in the review screen becomes the next task
 - **Authorization for F4:** push and pull requests with the `jaianmenezes03` account per command. One branch and one pull request per task, stacked on F3.6 until 110 is merged
-- **In review:** the plan of F4 (113). F4.1 map as a table, branch `feat/fe-evidence-map-table`, on top of 113. Status "fixture". Review its CI screenshots before the merge
+- **In review:** the plan of F4 (113). F4.1 map as a table, branch `feat/fe-evidence-map-table`, on top of 113. Status "fixture". Its CI screenshots showed the second record out of sight on a phone, fixed in `64ad717`. F4.2 map as a graph, branch `feat/fe-evidence-map-graph`, on top of F4.1. Status "fixture". Review its CI screenshots before the merge
 - **Request to the backend (lane A), for the orchestrator to pass on:** accept or change `GET /v1/runs/{run_id}/evidence-graph`, one answer with the nodes and links of a run (GAP-30, "Proposal for the evidence map" in `docs/frontend/api-gaps.md`). It joins the draft of H5 with the case graph of H4
-- **Next:** F4.2, the map as a graph, unless 94 is merged first
+- **Next:** F4.3, the comparison of two variants, unless 94 is merged first
 
 Notes for F4:
-- The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. F4.2 draws the same `Relation[]`
+- The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. The table and the graph draw the same `Relation[]`
+- `graphLayout.ts` places the records, `graphElements.ts` turns them into what React Flow draws, and only `MapGraph.tsx` and its box load the library, as a separate file. React Flow turns the mouse off in boxes that cannot be selected, so the style of the node turns it on again
+- A dependency needs Node 24.15 or newer to install. The computer has 24.13, so F4.2 used the official 24.24.0 from a temporary folder, with its own npm 11.21.3
 - `DraftLink.tsx` is in `src/shared/`, because the runs and the map use it
 
 Notes for F3:
