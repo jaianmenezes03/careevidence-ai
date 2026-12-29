@@ -149,6 +149,11 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** build the sources that the citation, scope and temporal scorers need from the corpus and the policy registry. The owner comes from the corpus. The hash comes from the function of the running system, given by the caller, because this package cannot import adapters.
 - **Proof:** every version of both tenants is there. References made by the retrieval code of H3 pass the citation scorer, and a wrong hash, a wrong version and a document of another tenant do not. A pointer that disagrees with the corpus is refused.
 
+### T16. Decision memo for D4, D5 and D6
+- **Files:** `docs/evaluation/decision-memo-d4-d6.md`
+- **Work:** options, trade-offs, cost and one recommendation for each open decision, short enough to answer at once. No model, no cost and no change to a threshold.
+- **Proof:** the sample sizes come from `careevidence.evaluation.statistics`, and every price names its source and date. Assumptions are marked.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
