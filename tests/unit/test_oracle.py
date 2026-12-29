@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -150,6 +154,97 @@ def test_one_split_is_parsed_from_its_bytes(cases: tuple[OracleCase, ...]) -> No
 def test_malformed_bytes_of_a_split_are_refused(content: bytes) -> None:
     with pytest.raises(ValidationError, match="Malformed"):
         parse_oracle(content)
+
+
+def _lines(case: OracleCase, **changes: Any) -> bytes:
+    """Write one case as version 2, with one alternative for each evidence of a PRESENT."""
+    payload = json.loads(render_oracle((case,))[f"{case.split.value}.jsonl"])
+    for requirement in payload["expected_requirements"]:
+        ids = requirement["gold_evidence_ids"]
+        single = requirement["status"] == "PRESENT"
+        requirement["alternatives"] = [[i] for i in ids] if single else [ids] if ids else []
+    payload |= {"schema_version": 2, "must_abstain": case.policy_revision is None, **changes}
+    return json.dumps(payload).encode()
+
+
+def _case(cases: tuple[OracleCase, ...], number: int) -> OracleCase:
+    return next(case for case in cases if case.request_id == f"req_syn_{number:03d}")
+
+
+@pytest.mark.unit
+def test_the_second_version_says_who_must_abstain(cases: tuple[OracleCase, ...]) -> None:
+    assert {case.must_abstain for case in cases} == {None}
+    for case in cases:
+        expected = replace(case, must_abstain=case.policy_revision is None)
+        assert parse_oracle(_lines(case)) == (expected,)
+    # Out of scope: the policy applies and the case still has no answer.
+    case = _case(cases, 1)
+    (parsed,) = parse_oracle(_lines(case, must_abstain=True, expected_requirements=[]))
+    assert parsed == replace(case, must_abstain=True, expected=())
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"must_abstain": None},
+        {"must_abstain": 0},
+        {"must_abstain": "false"},
+        {"schema_version": 1},  # with a field of version 2
+        {"schema_version": 3},
+        {"schema_version": True},
+        {"schema_version": "2"},
+    ],
+)
+def test_an_unclear_version_or_label_is_refused(
+    cases: tuple[OracleCase, ...], changes: dict[str, Any]
+) -> None:
+    with pytest.raises(ValidationError, match="Malformed"):
+        parse_oracle(_lines(_case(cases, 1), **changes))
+
+
+@pytest.mark.unit
+def test_true_is_not_the_first_version(cases: tuple[OracleCase, ...]) -> None:
+    (content,) = [c for c in render_oracle(cases[:1]).values() if c]
+    changed = content.replace(b'"schema_version": 1', b'"schema_version": true')
+    assert changed != content
+    with pytest.raises(ValidationError, match="Malformed"):
+        parse_oracle(changed)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("field", ["must_abstain", "schema_version"])
+def test_a_missing_label_or_version_is_refused(cases: tuple[OracleCase, ...], field: str) -> None:
+    payload = json.loads(_lines(_case(cases, 1)))
+    del payload[field]
+    with pytest.raises(ValidationError, match="Malformed"):
+        parse_oracle(json.dumps(payload).encode())
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("number", "requirement_id", "change"),
+    [
+        (9, REFERRAL, lambda ids: [ids]),  # both sources together, not either of them
+        (9, REFERRAL, lambda ids: [ids[:1]]),
+        (9, REFERRAL, lambda ids: []),
+        (11, DEVICE, lambda ids: [[i] for i in ids]),
+        (6, INTAKE, lambda ids: [["ev_other"]]),
+    ],
+)
+def test_alternatives_with_another_meaning_are_refused(
+    cases: tuple[OracleCase, ...],
+    number: int,
+    requirement_id: str,
+    change: Callable[[list[str]], list[list[str]]],
+) -> None:
+    payload = json.loads(_lines(_case(cases, number)))
+    (target,) = [
+        r for r in payload["expected_requirements"] if r["requirement_id"] == requirement_id
+    ]
+    target["alternatives"] = change(target["gold_evidence_ids"])
+    with pytest.raises(ValidationError, match="alternatives"):
+        parse_oracle(json.dumps(payload).encode())
 
 
 def test_json_path_resolution_and_malformed_oracle(tmp_path: Path) -> None:
