@@ -2,9 +2,8 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37) and context packing for T8 (70).
-- **Now:** the retrieval service of T8, in `feat/h3-retrieval-service`.
-- **Next:** T5, then T4, once the search dependencies and the Compose profile (pull request 69) are in `main`.
+- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
+- **Now:** T4, in `feat/h3-opensearch`. **Next:** T6.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -13,9 +12,8 @@
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
-- **D3, OpenSearch version:** settled in T2 (ADR-028). 2.18.0 passed every probe but gets no more fixes, so the target is 2.19.9, after the same probe passes on it in T4. The download of about 1 GB waits until no other lane runs heavy work.
-- **Version difference, for T4 to settle:** pull request 69 starts 2.18.0 in Compose and in CI, and its test requires exactly that version, while the target is 2.19.9. T4 runs the probe on 2.19.9 first. If it passes, the image digest and that test change together; if not, 2.18.0 stays and ADR-028 records why.
-- **T4 (owner, 2026-12-29):** starts after the dependencies and Compose are in `main`.
+- **D3, OpenSearch version:** settled. 2.19.9 passed the T2 probe on 2026-12-29 and replaced 2.18.0 in Compose, in CI and in the version test (ADR-028).
+- **T4 (owner, 2026-12-29):** the download of OpenSearch 2.19.9 was approved: free, pinned by digest, outside the repository, on 127.0.0.1 only and with a memory limit. The container runs only when nothing else heavy does, and is removed at the end.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
 
@@ -26,9 +24,9 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 1. **`domain/documents.py` (H2):** a path to `READY`, needed by T6 (G3).
 2. **H2 answers:** where encounter and document type will live for a chunk (G4).
    - **Open question to H2 (G6):** is it intended that policy evidence carries a patient, although policies are public? **Assumption in use**, accepted by the owner on 2026-12-29: the reference carries the tenant and patient of the request. If H2 answers otherwise, only `evidence_for` in `retrieval/context.py` and its tests change.
-3. **`pyproject.toml`, `uv.lock` (gate-change):** optional group for the CPU runtime with `onnxruntime` 1.32.0 and `tokenizers` 0.23.3; a second optional group for the GPU with `torch` 2.14.1 (`cu130` index), `transformers` 5.27.1 and `safetensors` 0.8.0; import rules that keep it out of `domain` and `application`; poe tasks for the search container, live tests, `index-build` and `eval-retrieval`. Needed by T4 and T5.
-4. **`compose.yaml`:** a `search` profile for OpenSearch, with `mem_limit: 1536m` and a heap of 512 MB. Image 2.19.9 by the digest in ADR-028 once the probe passes; until then 2.18.0 by digest. Needed by T4.
-5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Needed by T4.
+3. **`pyproject.toml`, `uv.lock` (gate-change):** optional group for the CPU runtime with `onnxruntime` 1.32.0 and `tokenizers` 0.23.3; a second optional group for the GPU with `torch` 2.14.1 (`cu130` index), `transformers` 5.27.1 and `safetensors` 0.8.0; import rules that keep it out of `domain` and `application`; poe tasks for the search container, live tests, `index-build` and `eval-retrieval`. Done in pull request 69, except the last two tasks (T6, T9).
+4. **`compose.yaml`:** a `search` profile for OpenSearch, with `mem_limit: 1536m` and a heap of 512 MB. Done in pull request 69; T4 moved the image to 2.19.9.
+5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Done in pull request 69.
 6. **Path `reports/h3/`:** add it to this lane. Needed by T9.
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
 8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8).
@@ -43,6 +41,12 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 
+## T4 Result (2026-12-29)
+- **Adapter:** `adapters/search/opensearch.py` and `opensearch_documents.py`, with one index for patients and another for policies. It also gives the neighbours of a chunk (`SiblingPort`).
+- **Proof:** the same contract suite passes in memory and on OpenSearch 2.19.9. Each of 43 safeguards was removed once, 17 of them against the live engine, and a test failed every time.
+- **Pending:** memory and time with 40,000 chunks. The run was stopped on 2026-12-29 before any result, because another lane needed the PC.
+- **For T6:** `OpenSearchIndex` creates and fills an index, and does not publish it. `OpenSearchRetriever.open` resolves an alias once and then stays on that index.
+
 ## T5 Result (2026-12-29)
 - **Encoder:** `adapters/search/encoder.py`, checked against PyTorch with the real model. To repeat it: `uv run --isolated --group search python -m tests.retrieval.encoder_check MODEL_DIR`. It is outside the gate, because CI has no model files.
 - **Embeddings and cache:** `retrieval/embeddings.py`. Each of 40 safeguards in both files was removed once, and a test failed every time. A 41st was redundant and was deleted.
@@ -51,7 +55,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
 - **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
-- **Not measured:** search quality, OpenSearch 2.19.9, `bge-m3`, and BGE in ONNX on the CPU.
+- **Not measured:** search quality, `bge-m3`, and BGE in ONNX on the CPU.
 - The three models and OpenSearch 2.18.0 have now run in this lane, outside the repository. PostgreSQL has not.
 - The PC was not idle. Overlapped samples were repeated or marked in the ADRs.
 
@@ -66,4 +70,4 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
 - T1, on 2026-12-28: 40 retrieval tests pass. Each of 20 safeguards was removed once, and a test failed every time. The first round missed one (a wrong policy revision with valid dates), so a test was added.
 - T7 pure part, on 2026-12-28: 31 rerank tests pass with a fake model. Each of 23 safeguards was removed once, and a test failed every time. The first round missed one (best rank before fused score), so a test was added.
-- The tests of this lane use no model and no engine. The T2 measurements ran outside the repository, and PostgreSQL has not been run.
+- The gate uses no model and no engine. The live OpenSearch suite runs in `integration.yml`. The T2 measurements ran outside the repository, and PostgreSQL has not been run.
