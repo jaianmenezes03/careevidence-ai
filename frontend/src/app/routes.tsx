@@ -1,5 +1,7 @@
+import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
+import { CasesScreen } from "../features/cases/CasesScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
 import { ScreenMessage } from "./ScreenMessage";
@@ -13,6 +15,11 @@ function UnavailableScreen({ title, unavailable }: Screen) {
   );
 }
 
+/** Screens with real content. Every other one says why it is unavailable. */
+const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
+  [CASES_PATH]: CasesScreen,
+};
+
 const goToCases = (
   <Link to={CASES_PATH} className="inline-flex min-h-11 items-center text-forest underline">
     Go to Cases
@@ -21,7 +28,10 @@ const goToCases = (
 
 const screenRoutes: RouteObject[] = navigation
   .flatMap((group) => group.screens)
-  .map((screen) => ({ path: screen.path, element: <UnavailableScreen {...screen} /> }));
+  .map((screen) => {
+    const BuiltScreen = builtScreens[screen.path] ?? UnavailableScreen;
+    return { path: screen.path, element: <BuiltScreen {...screen} /> };
+  });
 
 const messageRoutes: RouteObject[] = [
   { index: true, element: <Navigate to={CASES_PATH} replace /> },
