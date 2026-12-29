@@ -6,6 +6,7 @@ import json
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from hypothesis import given
@@ -38,13 +39,14 @@ class FakeReranker:
 
     model_id = "fake@1"
 
-    def __init__(self, answer: Callable[[Sequence[str]], object]) -> None:
+    def __init__(self, answer: Callable[[Sequence[str]], Any]) -> None:
         self._answer = answer
         self.calls: list[tuple[str, tuple[str, ...]]] = []
 
     def score(self, query: str, passages: Sequence[str]) -> tuple[float, ...]:
         self.calls.append((query, tuple(passages)))
-        return self._answer(passages)  # type: ignore[return-value]
+        scores: tuple[float, ...] = self._answer(passages)
+        return scores
 
 
 def ranked(leg: Leg, *names: str, about: str = "referral") -> LegResult:
@@ -64,7 +66,7 @@ def names(result: RerankResult) -> list[str]:
     return [c.pooled.item.chunk.chunk_id for c in result.candidates]
 
 
-def fail_with(error: Exception) -> Callable[[Sequence[str]], object]:
+def fail_with(error: Exception) -> Callable[[Sequence[str]], Any]:
     def answer(_: Sequence[str]) -> object:
         raise error
 
@@ -145,8 +147,8 @@ def test_union_ignores_the_order_of_sub_queries() -> None:
         {"backend": "other"},
     ],
 )
-def test_sub_queries_of_another_scope_or_index_are_refused(change: dict[str, object]) -> None:
-    other = replace(ranked(Leg.LEXICAL, "b"), **change)  # type: ignore[arg-type]
+def test_sub_queries_of_another_scope_or_index_are_refused(change: dict[str, Any]) -> None:
+    other = replace(ranked(Leg.LEXICAL, "b"), **change)
     with pytest.raises(ValidationError):
         pool_sub_queries({"p": [ranked(Leg.LEXICAL, "a")], "q": [other]}, limit=5)
 
@@ -212,7 +214,7 @@ def test_an_empty_pool_calls_no_model() -> None:
     ],
 )
 def test_every_failure_returns_the_pool_order_with_one_record(
-    answer: Callable[[Sequence[str]], object], reason: DegradationReason
+    answer: Callable[[Sequence[str]], Any], reason: DegradationReason
 ) -> None:
     model = FakeReranker(answer)
     pool = pool_of("a", "b", "c")
