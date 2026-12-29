@@ -6,6 +6,8 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
+import { ApiContext } from "./api/ApiContext";
+import { createCasesApi } from "./api/cases";
 import { createQueryClient } from "./api/queries";
 import { createRoutes } from "./app/routes";
 
@@ -22,10 +24,16 @@ if (import.meta.env.MODE === "fixture") {
 
 const router = createBrowserRouter(createRoutes(import.meta.env.MODE === "fixture"));
 
+// Created after the fixtures start: the client keeps the fetch it finds here. The API has no
+// session endpoint yet (GAP-04), so one page load is one workspace.
+const api = { cases: createCasesApi(window.location.origin), workspaceId: "current" };
+
 createRoot(container).render(
   <StrictMode>
     <QueryClientProvider client={createQueryClient()}>
-      <RouterProvider router={router} />
+      <ApiContext value={api}>
+        <RouterProvider router={router} />
+      </ApiContext>
     </QueryClientProvider>
   </StrictMode>,
 );
