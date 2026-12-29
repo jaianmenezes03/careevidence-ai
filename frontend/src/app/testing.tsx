@@ -7,6 +7,7 @@ import { vi } from "vitest";
 import { ApiContext } from "../api/ApiContext";
 import type { CasesApi } from "../api/cases";
 import type { DraftsApi } from "../api/proposed/drafts";
+import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
 import type { RunsApi } from "../api/proposed/runs";
 import type { WorklistApi } from "../api/proposed/worklist";
 import type { Recording } from "../api/proposed/runEvents";
@@ -34,6 +35,7 @@ interface OpenOptions {
   cases?: CasesApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
   drafts?: DraftsApi;
+  evidenceGraph?: EvidenceGraphApi;
   runs?: RunsApi;
   worklist?: WorklistApi;
   recording?: Recording;
@@ -47,6 +49,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     screens,
     cases = silentApi,
     drafts,
+    evidenceGraph,
     runs,
     worklist,
     recording,
@@ -65,6 +68,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           cases,
           workspaceId: "test",
           ...(drafts && { drafts }),
+          ...(evidenceGraph && { evidenceGraph }),
           ...(runs && { runs }),
           ...(worklist && { worklist }),
           ...(recording && { recording }),

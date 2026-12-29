@@ -228,19 +228,15 @@ const fixtureEvidence: Evidence[] = [
   ),
 ];
 
-const allEvidence = [...fixtureEvidence, ...caseEvidence];
+export const allDrafts = [fixtureDraft, readyDraft, ...caseDrafts];
+export const allEvidence = [...fixtureEvidence, ...caseEvidence];
 
 export function createDraftHandlers(
   onChange: (draft: Draft) => void = () => undefined,
   isCancelled: (runId: string) => boolean = () => false,
 ) {
   return [
-    ...createReviewHandlers(
-      [fixtureDraft, readyDraft, ...caseDrafts],
-      allEvidence,
-      onChange,
-      isCancelled,
-    ),
+    ...createReviewHandlers(allDrafts, allEvidence, onChange, isCancelled),
     http.get("*/v1/evidence/:evidenceId", ({ params }) => {
       const found = allEvidence.find((item) => item.evidence_id === params.evidenceId);
       return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evidence not found.");

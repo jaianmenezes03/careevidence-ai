@@ -246,3 +246,15 @@ Status: **fixture**. The recording is hand-written, and the live build has none.
 In GitHub Actions, pull request 110 at `b2c20e4`: 326 unit tests and 120 browser tests passed, with both builds, and axe at the four widths. The browser test runs the replay with reduced motion. Screenshots reviewed: the start at 360 px, the pause at 360 and 1440 px, and the end at 1440 px.
 
 Not covered: screen readers, and a recording with long waits, which would play at its real pace.
+
+## F4.1 Evidence map as a table (2026-12-29)
+
+Status: **fixture**. The API has no graph of a run (GAP-30). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`, `src/fixtures`, `src/app` and the screens of the review, the run and the replay: 103 tests passed
+- They cover a graph equal to its draft, an unknown record, a link between the wrong kinds of record, repeated IDs, another case or run, a requirement without a citation, a record without a link, a record outside the case, the filters and the record in the address, the exact citation in the review, the keyboard, the drawer and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. `e2e/map.spec.ts` has never run.
+
+Not covered: screen readers, and a graph with hundreds of links.

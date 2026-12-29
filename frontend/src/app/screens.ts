@@ -26,6 +26,7 @@ export const RUN_PARAM = "run";
 /** The requirement it opens and the citation it shows, so a link shows the same evidence. */
 export const REQUIREMENT_PARAM = "requirement";
 export const CITATION_PARAM = "citation";
+export const MAP_PATH = "/knowledge/evidence/:caseId";
 export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
@@ -52,7 +53,7 @@ export const navigation: NavigationGroup[] = [
     screens: [
       {
         title: "Evidence map",
-        path: "/knowledge/evidence/:caseId",
+        path: MAP_PATH,
         unavailable: "The API does not provide the links between claims and sources yet.",
       },
     ],
