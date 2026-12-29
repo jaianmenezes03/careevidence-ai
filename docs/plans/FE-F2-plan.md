@@ -22,5 +22,10 @@
 2. The proposed draft has `supported` per requirement: true, false, or null when not checked. It is recorded in `docs/frontend/api-gaps.md`
 3. Test PDFs are small, synthetic and made only for the frontend. They are not copied from the corpus
 
+## Limits of the viewer (F2.2)
+- The whole file is loaded at once. Range requests wait for the backend (GAP-21)
+- The WebAssembly decoders of PDF.js are not shipped, so a scan in JPEG 2000 or JBIG2 may not appear. Check this with the real scans of H2 before going live
+- Text search and selection on the page are off
+
 ## Left out
 Resizable panes, search inside the document and the case timeline of the print. The first two can come later; the timeline has no source.
