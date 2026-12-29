@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { useApi } from "../../api/ApiContext";
 import type { Case, RunAccepted } from "../../api/cases";
 import { ApiError, type ApiErrorKind } from "../../api/errors";
+import { worklistKeys } from "../../api/proposed/worklistQueries";
 import {
   caseKeys,
   type CreateRunCommand,
@@ -66,6 +67,10 @@ export function StartRun({ item }: { item: Case }) {
   const client = useQueryClient();
   const { mutate } = useMutation({
     ...createRunMutation(cases, workspaceId, item.case_id),
+    onSuccess: () => {
+      // The case moves to another queue.
+      void client.invalidateQueries({ queryKey: worklistKeys.all(workspaceId) });
+    },
     onError: (error) => {
       // Access may have ended, so what is on screen is checked again.
       if (isDenied(errorKind(error))) {
