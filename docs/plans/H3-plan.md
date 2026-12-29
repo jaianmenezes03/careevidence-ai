@@ -150,10 +150,10 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 - [x] T1 retrieval contracts and pure ranking
 - [x] T2 model and engine spike
 - [x] T5 encoder and embedding cache
-- [ ] T4 OpenSearch adapter
+- [x] T4 OpenSearch adapter
 - [ ] T7 reranker and degradation
 - [ ] T8 context packing and retrieval service
-- [ ] T6 index build, publish and rollback
+- [x] T6 index build, publish and rollback
 - [ ] T3 evaluation inputs
 - [ ] T9 R0 to R4 report
 - [ ] T10 PostgreSQL adapter

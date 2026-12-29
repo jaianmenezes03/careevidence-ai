@@ -2,13 +2,11 @@ import { CaretDownIcon } from "@phosphor-icons/react";
 import { useSearchParams } from "react-router";
 
 import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
+import { REQUIREMENT_PARAM } from "../../app/screens";
+import { requirementStatuses } from "../../shared/requirementStatuses";
 import { Badge } from "../../shared/ui/Badge";
 import { cn } from "../../shared/ui/cn";
 import { RequirementDetails } from "./RequirementDetails";
-import { requirementStatuses } from "./requirementStatus";
-
-/** The open requirement lives in the address, so a link shows the same evidence. */
-const REQUIREMENT_PARAM = "requirement";
 
 interface RequirementChecklistProps {
   api: DraftsApi;

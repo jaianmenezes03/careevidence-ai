@@ -21,6 +21,9 @@
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T13 what CareEvidenceBench needs from this package
 
+- [ ] T14 release gates that read results by query. Blocked until pull request 73 (T13) is merged
+- [x] T15 source catalog from the corpus, waiting for review
+
 ## Decisions in Force (orchestrator, 2026-12-28)
 
 - **D1:** the 24 H1 cases are contract fixtures only, with no held-out claim. The release gets a new held-out set, with labels out of the public repository until use. The protocol belongs to H6-F.
@@ -40,7 +43,9 @@
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
-- **H3 and H5:** the citation, scope and temporal scorers need a `SourceCatalog` with every source of the dataset, other tenants included, and every version with its `recorded_at`. A version without that date fails `temporal.validity`. No loader from the corpus exists yet; the first lane with real output needs one.
+- **H3 and H5:** the citation, scope and temporal scorers need a `SourceCatalog` with every source of the dataset, other tenants included, and every version with its `recorded_at`. A version without that date fails `temporal.validity`. `corpus_sources` and `policy_sources` in `careevidence.evaluation.corpus_sources` build them (T15). Pass `lambda r: project(r).pointer` as `pointer_of`, so the hash is the one of the running system.
+- **H3, to confirm before policies are indexed:** `policy_sources` takes the requirement ID as the section, and the hash of a section comes from the caller. No code outside the tests indexes a policy yet. If H3 cuts policies another way, tell this lane, because the citations would not match.
+- **Parsed pages are not in the catalog yet.** A page citation needs the `ParsedDocument` of the real parser as an extra `Source`. Until H2 T10 stores them, such a citation fails with `wrong_location`, or with `wrong_source` when the document ID is not in the corpus.
 
 - **H3 and H5, from T12:** `temporal.context_validity` checks every item of `context`, so superseded or future versions must not reach the generator, not even as background. An answer must name its policy and its revision, or `temporal.policy_applicability` fails.
 - **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
@@ -50,6 +55,10 @@
 - A promotion needs the corrected p-value, the interval and clean hard gates together (`careevidence.evaluation.promotion`).
 - G-TEMPORAL needed two facts that no metric gave: whether the claimed policy is the right one for the case, and whether late evidence was delivered but not cited. T12 added both metrics, in version 2 of `release.yaml`, so this gate can now pass.
 - `minimum_scored` is 1 in every check of `release.yaml`. Jaian sets the real numbers with D5.
+
+## Gap in the Release Gates (T14, recorded on 2026-12-29 at the request of the orchestrator)
+
+The plan of a gate lists whole cases, so T13 made the gates refuse results of single queries. G-RETRIEVAL therefore cannot judge CareEvidenceBench, which has several queries per case. T14 makes the plan list the queries of each case.
 
 ## Before CareEvidenceBench Is Used
 

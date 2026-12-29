@@ -10,12 +10,20 @@ on:
       - deploy/parser/**
       - scripts/parser/**
       - src/careevidence/adapters/parsing/**
+      - src/careevidence/application/ingestion.py
+      - src/careevidence/application/source_ingestion.py
+      - src/careevidence/cli/documents.py
       - src/careevidence/domain/documents.py
+      - src/careevidence/ingestion/chunking.py
+      - src/careevidence/ingestion/coverage.py
+      - src/careevidence/ingestion/fixture_documents.py
+      - src/careevidence/ingestion/intake.py
       - src/careevidence/ingestion/process_tree.py
       - src/careevidence/ingestion/sandbox.py
       - tests/contract/parser_contract.py
       - tests/fixtures/parser/**
       - tests/integration/test_docling.py
+      - tests/integration/test_ingestion.py
   workflow_dispatch:
 
 permissions:
@@ -50,6 +58,11 @@ jobs:
       - name: Build the parser image
         run: uv run poe parser-build
 
+      - name: Start PostgreSQL and Garage on localhost and wait until they are healthy
+        run: |
+          uv run poe postgres-up
+          uv run poe objects-up
+
       - name: Run the live suite
         run: uv run poe test-documents
 
@@ -59,6 +72,16 @@ jobs:
           docker run --rm --interactive --network=none --read-only --tmpfs=/tmp
           --volume "$PWD/.local/parser-models:/models:ro" careevidence-parser:local
           < tests/fixtures/parser/digital.pdf
+
+      - name: Show the logs of the services on failure
+        if: failure()
+        run: docker compose --profile test --profile objects logs --tail 100 postgres object-store
+
+      - name: Stop PostgreSQL and Garage
+        if: always()
+        run: |
+          uv run poe postgres-down
+          uv run poe objects-down
 
       - name: Keep the answers of the parser
         if: always()
