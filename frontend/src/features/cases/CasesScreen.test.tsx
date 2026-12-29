@@ -45,9 +45,13 @@ describe("case list", () => {
         .getAllByRole("link")
         .map((link) => link.textContent),
     ).toEqual(fixtureCases.map((item) => item.case_id));
-    expect(within(table).getAllByText("Jan 15, 2026, 12:00 PM UTC")).toHaveLength(3);
-    expect(screen.getByText("3 cases assigned to you")).toBeInTheDocument();
+    expect(within(table).getAllByText("Jan 15, 2026, 12:00 PM UTC")).toHaveLength(
+      fixtureCases.length,
+    );
+    expect(screen.getByText("8 cases assigned to you")).toBeInTheDocument();
     expect(screen.queryByText("Loading the case list…")).not.toBeInTheDocument();
+    // The live build has no queues, because the API does not provide them.
+    expect(screen.queryByRole("navigation", { name: "Queues" })).not.toBeInTheDocument();
     expect(document.title).toBe("Evidence inbox | CareEvidence AI");
   });
 
