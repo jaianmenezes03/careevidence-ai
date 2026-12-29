@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import shutil
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -17,6 +17,7 @@ from careevidence.domain.documents import RowSpan
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import FhirReference
 from careevidence.evaluation.scorers.retrieval import QuoteTarget
+from careevidence.ingestion.bench.plan import PageLayout
 from careevidence.ingestion.chunking import SplitterConfig
 from careevidence.retrieval.scope import PatientSearchScope, PatientSource, Visibility
 from tests.contract.fhir_contract import FIXTURE_DIR, scope_for
@@ -36,25 +37,10 @@ def bench() -> BenchArtifact:
     return open_artifact(DATA, READ)
 
 
-@dataclass(frozen=True, slots=True)
-class Placed:
-    places: Mapping[FhirReference, Mapping[str, BlockPlace]]
-    refused: frozenset[FhirReference]
-
-
 @pytest.fixture(scope="module")
-def placed(bench: BenchArtifact) -> Placed:
-    """Place every page alone, so one refused page does not hide the others."""
-    tables = {table.reference: (table,) for table in bench.tables}
-    places: dict[FhirReference, Mapping[str, BlockPlace]] = {}
-    refused: set[FhirReference] = set()
-    for reference, page in bench.corpus.pages.items():
-        texts = {reference: bench.corpus.texts[reference]}
-        try:
-            places |= page_places(texts, {reference: page}, tables.get(reference, ()))
-        except ValidationError:
-            refused.add(reference)
-    return Placed(places, frozenset(refused))
+def places(bench: BenchArtifact) -> Mapping[FhirReference, Mapping[str, BlockPlace]]:
+    """The place of every block. One page that differs from the bench refuses them all."""
+    return page_places(bench.corpus.texts, bench.corpus.pages, bench.tables)
 
 
 def quotes(question: BenchQuestion) -> set[QuoteTarget]:
@@ -74,28 +60,36 @@ def test_only_the_named_splits_are_opened(bench: BenchArtifact) -> None:
     assert (len(questions), sum(item.is_primary for item in questions)) == (460, 132)
 
 
-def test_only_a_line_that_touches_a_table_can_be_lost(bench: BenchArtifact, placed: Placed) -> None:
-    """``parsed_page`` loses the line just before a table (request 13 in ``H3-STATE.md``).
-
-    When it is corrected nothing is refused, and this test still passes.
-    """
-    touching = set()
-    for table in bench.tables:
-        before = bench.corpus.texts[table.reference][: table.cells[0].start]
-        if before.strip() and not before.endswith("\n\n"):
-            touching.add(table.reference)
-    assert placed.refused <= touching
-    assert placed.places.keys() | placed.refused == bench.corpus.texts.keys()
+def test_every_page_has_its_place_in_the_source_text(
+    bench: BenchArtifact, places: Mapping[FhirReference, Mapping[str, BlockPlace]]
+) -> None:
+    """A reader that loses a line after the first block is refused by ``page_places``."""
+    assert places.keys() == bench.corpus.texts.keys()
 
 
-def test_every_chunk_has_its_place_in_the_source_text(bench: BenchArtifact, placed: Placed) -> None:
+def test_only_a_partial_scan_loses_its_first_lines(bench: BenchArtifact) -> None:
+    """``page_places`` cannot see this loss, because it does not know the layout of a page."""
+    partial = {
+        reference
+        for reference, page in bench.corpus.layouts.items()
+        if page.layout is PageLayout.PARTIAL_SCAN
+    }
+    cut = {
+        reference
+        for reference, page in bench.corpus.pages.items()
+        if not bench.corpus.texts[reference].lstrip().startswith(page.blocks[0].text)
+    }
+    assert cut == partial != set()
+
+
+def test_every_chunk_has_its_place_in_the_source_text(
+    bench: BenchArtifact, places: Mapping[FhirReference, Mapping[str, BlockPlace]]
+) -> None:
     with_rows = 0
     for item in bench.corpus.chunks:
         assert isinstance(item.source, PatientSource)
         reference = item.source.pointer.reference
-        if reference in placed.refused:
-            continue
-        ranges = source_ranges(item, placed.places)
+        ranges = source_ranges(item, places)
         assert ranges
         shown = item.chunk.text.replace(r"\|", "|")  # A table in a chunk escapes its bars.
         assert all(bench.corpus.texts[reference][a:b] in shown for a, b in ranges)
@@ -103,16 +97,14 @@ def test_every_chunk_has_its_place_in_the_source_text(bench: BenchArtifact, plac
     assert with_rows > 0
 
 
-def test_a_search_can_find_every_quote(bench: BenchArtifact, placed: Placed) -> None:
-    """A quote on a refused page is out of reach, and no other one is."""
-    refused = {str(reference) for reference in placed.refused}
+def test_a_search_can_find_every_quote(
+    bench: BenchArtifact, places: Mapping[FhirReference, Mapping[str, BlockPlace]]
+) -> None:
     checked = 0
     for question in bench_questions(bench.cases):
         patient = scope_for(question.case.patient_id, question.case.tenant_id)
-        missed = unreachable_quotes(question, bench.corpus.chunks, placed.places, patient=patient)
-        found = quotes(question)
-        assert set(missed) == {quote for quote in found if quote.source.source in refused}
-        checked += len(found)
+        assert not unreachable_quotes(question, bench.corpus.chunks, places, patient=patient)
+        checked += len(quotes(question))
     assert checked == 418
 
 
