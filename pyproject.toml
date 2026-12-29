@@ -9,6 +9,7 @@ authors = [{ name = "Jaian Menezes" }]
 dependencies = [
   "alembic>=1.14.0,<2.0.0",
   "boto3>=1.45.0,<2.0.0",
+  "cryptography>=51.0.1,<52.0.0",
   "fastapi>=0.115.0,<1.0.0",
   "httpx>=0.28.0,<1.0.0",
   "jsonschema>=4.26.0,<5.0.0",
@@ -16,7 +17,9 @@ dependencies = [
   "psycopg[binary]>=3.3.0,<4.0.0",
   "pydantic>=2.10.0,<3.0.0",
   "pydantic-settings>=2.7.0,<3.0.0",
+  "pyjwt[crypto]>=2.15.1,<3.0.0",
   "pypdf>=7.4.0,<8.0.0",
+  "pyyaml>=6.0.2,<7.0.0",
   "sqlalchemy>=2.0.36,<3.0.0",
   "structlog>=24.4.0,<26.0.0",
   "temporalio==1.38.0",
@@ -33,6 +36,7 @@ docgen = [
 ]
 dev = [
   { include-group = "docgen" },
+  "httpx2==2.18.4",
   "hypothesis>=6.122.0,<7.0.0",
   "import-linter>=2.1.0,<3.0.0",
   "mypy>=1.14.0,<2.0.0",
@@ -41,7 +45,6 @@ dev = [
   "pytest>=9.0.3,<10.0.0",
   "pytest-cov>=6.0.0,<7.0.0",
   "pytest-xdist>=3.9.0,<4.0.0",
-  "pyyaml>=6.0.2,<7.0.0",
   "ruff>=0.9.0,<1.0.0",
   "types-PyYAML>=6.0.12.20241230",
   "types-jsonschema>=4.26.0,<5.0.0",
@@ -271,7 +274,7 @@ check = { sequence = ["lint", "format-check", "typecheck", "imports", "state-che
 test-e2e = { expr = "sys.exit('Planned in Phase H5 (durable workflow E2E)')" }
 index-build = { expr = "sys.exit('Planned in Phase H3 (OpenSearch hybrid index)')" }
 demo-smoke = { expr = "sys.exit('Planned in Phase H5 (full demo smoke)')" }
-eval-smoke = { expr = "sys.exit('Planned in Phase H6 (deterministic eval smoke)')" }
+eval-smoke = "python -m careevidence.evaluation.smoke"
 eval-retrieval = { expr = "sys.exit('Planned in Phase H3/H6 (retrieval evaluation)')" }
 eval-release = { expr = "sys.exit('Planned in Phase H6 (frozen release eval)')" }
 benchmark = { expr = "sys.exit('Planned in Phase H8 (local load benchmark)')" }

@@ -198,6 +198,7 @@ PROTECTED_EDITS = [
     (".github/workflows/pr.yml", "name: changed\n"),
     (".github/workflows/new.yml", "name: new\n"),
     ("tools/check_commit_message.py", "print(2)\n"),
+    ("evals/gates/release.yaml", "gates: []\n"),
     ("tools/check_commit_message.py", None),
 ]
 
