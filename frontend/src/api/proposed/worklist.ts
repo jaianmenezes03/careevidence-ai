@@ -31,6 +31,8 @@ export const caseWorkShape = {
   /** Null until a run has checked the requirements. Never shown as zero. */
   requirements: requirementCountsSchema.nullable(),
   document_count: z.number(),
+  /** The run with the latest draft of the case, or null when no run has made one (GAP-16). */
+  draft_run_id: z.string().nullable(),
   updated_at: z.string(),
 };
 

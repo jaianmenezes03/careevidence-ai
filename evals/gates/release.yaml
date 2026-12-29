@@ -8,7 +8,7 @@
 # refuse a candidate and can never pass. Remove an item only together with the check that covers it.
 schema_version: 1
 policy_id: release
-version: 1
+version: 2
 status: provisional
 release_split: test
 
@@ -42,9 +42,10 @@ gates:
     required: true
     checks:
       - {metric_id: temporal.validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
-    not_covered:
-      - The claimed policy is the one that governs the case
-      - Late evidence that was delivered to the candidate and not cited
+      # The claimed policy is the one that governs the case.
+      - {metric_id: temporal.policy_applicability, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+      # Nothing late or outdated was delivered, cited or not.
+      - {metric_id: temporal.context_validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
 
   - gate_id: G-SCHEMA
     severity: hard

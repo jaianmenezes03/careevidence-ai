@@ -1,12 +1,13 @@
-"""Temporal validity: the revision and the evidence of a draft apply at the date asked for.
+"""Temporal validity: revisions and evidence apply at the date asked for.
 
-Only what the draft used is checked. The order of the checks, which decides the reason of an
+One metric checks what the draft used, the other everything that was delivered to it, cited or
+not. Both follow the same date rules. The order of the checks, which decides the reason of an
 item with several errors, is in ADR-036.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -36,7 +37,9 @@ from careevidence.evaluation.sources import SourceCatalog
 type _Check = tuple[str, str | None]
 
 _VALIDITY = Scorer("temporal.validity", {})
+_CONTEXT = Scorer("temporal.context_validity", {})
 _NOTHING_USED = NoScore(ResultStatus.NOT_APPLICABLE, "nothing_used")
+_NOTHING_DELIVERED = NoScore(ResultStatus.NOT_APPLICABLE, "nothing_delivered")
 _MAX_ITEM_ID = 200
 
 
@@ -63,12 +66,34 @@ def score_temporal(
     catalog: SourceCatalog,
 ) -> MetricResult:
     """Score the claimed revision and every citation together."""
+    _require_same_case(execution, instant)
+    families = {family.policy_id: family for family in policies}
+    return _VALIDITY.score_case(execution, _outcome(execution, instant.as_of, families, catalog))
+
+
+def score_context_dates(
+    execution: CandidateExecution,
+    instant: CaseInstant,
+    policies: Iterable[PolicyFamily],
+    catalog: SourceCatalog,
+) -> MetricResult:
+    """Score every delivered context item, also when nothing cites it or the output is broken."""
+    _require_same_case(execution, instant)
+    families = {family.policy_id: family for family in policies}
+    if execution.status is ExecutionStatus.FAILED:
+        return _CONTEXT.score_case(execution, CANDIDATE_FAILED)
+    checks = [
+        (f"context/{item.item_id}", _first_error(item.evidence, instant.as_of, families, catalog))
+        for item in execution.context
+    ]
+    return _CONTEXT.score_case(execution, _score(checks) if checks else _NOTHING_DELIVERED)
+
+
+def _require_same_case(execution: CandidateExecution, instant: CaseInstant) -> None:
     require(
         (execution.case_id, execution.split) == (instant.case_id, instant.split),
         "The date belongs to another case or split.",
     )
-    families = {family.policy_id: family for family in policies}
-    return _VALIDITY.score_case(execution, _outcome(execution, instant.as_of, families, catalog))
 
 
 def _outcome(
@@ -82,8 +107,10 @@ def _outcome(
     if execution.task is Task.DRAFT and execution.draft is None:
         return OUTPUT_NOT_PARSED
     checks = list(_checks(execution.draft, as_of, families, catalog)) if execution.draft else []
-    if not checks:
-        return _NOTHING_USED
+    return _score(checks) if checks else _NOTHING_USED
+
+
+def _score(checks: Sequence[_Check]) -> Score:
     findings = [
         Finding(reason_code=reason, item_id=item_id[:_MAX_ITEM_ID])
         for item_id, reason in checks
@@ -101,12 +128,25 @@ def _checks(
         item_id = f"claim/{draft.policy_id or 'none'}/{draft.policy_revision}"
         yield item_id, _revision_error(family, draft.policy_revision, as_of)
     for citation in draft.citations:
-        location = citation.location
+        error = _first_error((citation,), as_of, families, catalog)
+        yield f"citation/{citation.evidence_id}", error
+
+
+def _first_error(
+    parts: Iterable[Evidence],
+    as_of: datetime,
+    families: dict[str, PolicyFamily],
+    catalog: SourceCatalog,
+) -> str | None:
+    for part in parts:
+        location = part.location
         if isinstance(location, PolicyLocation):
             error = _revision_error(families.get(location.policy_id), location.revision, as_of)
         else:
-            error = _evidence_error(citation, as_of, catalog)
-        yield f"citation/{citation.evidence_id}", error
+            error = _evidence_error(part, as_of, catalog)
+        if error is not None:
+            return error
+    return None
 
 
 def _revision_error(family: PolicyFamily | None, name: str, as_of: datetime) -> str | None:

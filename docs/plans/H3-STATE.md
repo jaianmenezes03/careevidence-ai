@@ -2,12 +2,14 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Now:** T1 (retrieval contracts and pure ranking), pull request open, waiting for orchestrator review.
-- **Next:** T2 (model and engine spike), on 2026-12-29, in a time window given by the orchestrator.
+- **Done:** T1, merged on 2026-12-28 (pull request 26).
+- **Now:** T7, pure part only (sub-query pool, rerank policy and fallback), in `feat/h3-rerank-policy`. The reranker adapter waits for T2, so T7 stays open.
+- **Next:** T2 (model and engine spike), on 2026-12-29, in a time window given by the orchestrator. If it is delayed, the pure part of T8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
+- **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
@@ -33,6 +35,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - One query per requirement. The H1 cases share a single generic query.
     - Relevance labels down to the passage, with every valid alternative. Structured evidence, such as coverage, is marked apart from text.
     - Hard distractors: wrong encounter, old version, unsigned form, wrong date, same-name patient, and identical text in another tenant.
+    - For T9, some cases in Portuguese, and slices for negation, contradictions and tables.
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
@@ -44,7 +47,13 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - The three models and OpenSearch 2.18.0 have now run in this lane, outside the repository. PostgreSQL has not.
 - The PC was not idle. Overlapped samples were repeated or marked in the ADRs.
 
+## T8 Progress (2026-12-29)
+- **Done:** context packing in `retrieval/context.py`, in `feat/h3-context-packing`. 28 tests pass. Each of 28 safeguards was removed once, and a test failed every time. A 29th was redundant and was deleted.
+- **Open:** the retrieval service, which needs T7 merged. T8 stays unticked.
+- **For T4:** the search adapter also implements `SiblingPort`.
+
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
 - T1, on 2026-12-28: 40 retrieval tests pass. Each of 20 safeguards was removed once, and a test failed every time. The first round missed one (a wrong policy revision with valid dates), so a test was added.
+- T7 pure part, on 2026-12-28: 31 rerank tests pass with a fake model. Each of 23 safeguards was removed once, and a test failed every time. The first round missed one (best rank before fused score), so a test was added.
 - No model, OpenSearch or PostgreSQL has been run by this lane.

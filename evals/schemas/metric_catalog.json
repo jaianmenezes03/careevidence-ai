@@ -37,6 +37,30 @@
       "version": 1
     },
     {
+      "definition": "Context items valid at the date asked for / context items delivered",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "temporal.context_validity",
+      "minimum": 0.0,
+      "not_applicable_when": "No context was delivered",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "Uses of the policy that governs the case / uses of a policy",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "temporal.policy_applicability",
+      "minimum": 0.0,
+      "not_applicable_when": "The output abstained and used no policy",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
       "definition": "1 if the raw output follows its schema, else 0",
       "direction": "higher",
       "maximum": 1.0,

@@ -26,6 +26,7 @@ class DocumentEventType(StrEnum):
     PARSED = "document.parsed"
     CHUNKED = "document.chunked"
     STATE_CHANGED = "document.state_changed"
+    TOMBSTONED = "document.tombstoned"
 
 
 @dataclass(frozen=True, slots=True)

@@ -228,7 +228,7 @@ def test_a_hostile_file_fails_before_the_parser_and_stays_failed(
     assert json.loads(logged)["event"] == "document_quarantined"
     assert SCOPE.patient_id not in logged
     before = env.stored()
-    assert env.ingest(content).state is DocumentState.FAILED
+    assert env.ingest(content) == result
     assert env.stored() == before
 
 
@@ -277,11 +277,11 @@ def test_a_correction_replaces_the_document_only_from_its_own_date(env: Environm
     env.ingest(OTHER, version_id="v2", supersedes="v1", recorded_at=later)
     versions = env.repository.list_versions(SCOPE, "doc_1")
     in_force = {
-        moment: version_as_of(versions, moment)
+        moment: version_as_of(versions, moment, tombstoned_at=None)
         for moment in (DAY - timedelta(seconds=1), DAY, later - timedelta(seconds=1), later)
     }
     assert [v and v.version_id for v in in_force.values()] == [None, "v1", "v1", "v2"]
-    old = version_as_of(versions, DAY)
+    old = version_as_of(versions, DAY, tombstoned_at=None)
     assert old is not None
     assert env.objects.read(old) == DIGITAL
     assert "2026-02-10" in env.repository.get_chunks(SCOPE, "doc_1", "v1")[0].text
@@ -290,7 +290,7 @@ def test_a_correction_replaces_the_document_only_from_its_own_date(env: Environm
 def test_a_late_record_of_an_old_version_does_not_win(env: Environment) -> None:
     second = version_of(OTHER, version_id="v2", supersedes="v1")
     first = version_of(DIGITAL, recorded_at=DAY + timedelta(days=1))
-    assert version_as_of([first, second], DAY + timedelta(days=2)) == second
+    assert version_as_of([first, second], DAY + timedelta(days=2), tombstoned_at=None) == second
 
 
 def test_duplicates_are_reported_inside_one_patient_only(env: Environment) -> None:
