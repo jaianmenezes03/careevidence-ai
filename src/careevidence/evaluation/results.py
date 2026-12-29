@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import NoReturn
 
@@ -12,7 +13,8 @@ from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
 
 from careevidence.domain.errors import ValidationError
-from careevidence.evaluation.contracts import MetricResult, ResultStatus
+from careevidence.domain.validation import require
+from careevidence.evaluation.contracts import CaseSubject, MetricResult, ResultStatus
 from careevidence.evaluation.identity import result_key
 
 _RETRIABLE = frozenset({ResultStatus.ERROR, ResultStatus.SKIPPED})
@@ -24,6 +26,19 @@ _OUTCOME_FIELDS = (
     "numerator",
     "denominator",
     "findings",
+)
+_AVERAGED_TOGETHER = (
+    "dataset_version",
+    "split",
+    "candidate_id",
+    "candidate_sha256",
+    "metric_id",
+    "metric_version",
+    "scorer_engine",
+    "scorer_version",
+    "scorer_config_sha256",
+    "judge_model_revision",
+    "judge_prompt_sha256",
 )
 
 
@@ -63,6 +78,38 @@ class ResultSet:
         """Count every status, including the ones that did not happen."""
         found = Counter(result.status for result in self)
         return {status: found[status] for status in ResultStatus}
+
+
+@dataclass(frozen=True, slots=True)
+class CaseMean:
+    """Mean of the scores of one metric, and how many results of each status it saw."""
+
+    value: float | None
+    status_counts: Mapping[ResultStatus, int]
+
+
+def case_mean(results: Iterable[MetricResult]) -> CaseMean:
+    """Average one metric of one candidate over its cases.
+
+    Only scores enter the mean. Cases without an answer, errors and skips are counted beside
+    it, so read both together. MRR is this mean over ``retrieval.reciprocal_rank``.
+    """
+    unique = ResultSet(results)
+    cases = [
+        (r.subject, r.seed, r.repetition) for r in unique if isinstance(r.subject, CaseSubject)
+    ]
+    require(bool(cases) and len(cases) == len(unique), "A mean needs results of single cases.")
+    require(
+        len({tuple(getattr(r, name) for name in _AVERAGED_TOGETHER) for r in unique}) == 1,
+        "Results of different metrics, scorers, candidates or splits cannot be averaged.",
+    )
+    require(
+        len({(subject.case_id, seed, repetition) for subject, seed, repetition in cases})
+        == len(cases),
+        "A case has two results for the same seed and repetition.",
+    )
+    values = [r.value for r in unique if r.value is not None]
+    return CaseMean(sum(values) / len(values) if values else None, unique.status_counts())
 
 
 def _outcome(result: MetricResult) -> tuple[object, ...]:
