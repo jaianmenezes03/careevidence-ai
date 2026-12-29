@@ -43,7 +43,7 @@ test("a running run shows its updates as they happen", async ({ page }, testInfo
 test("a running run says how often the page checks for updates", async ({ page }, testInfo) => {
   // As a server without live events, so only the checks are left.
   await page.addInitScript(() => {
-    const original = window.fetch;
+    const original = window.fetch.bind(window);
     window.fetch = (input, init) =>
       new Headers(init?.headers).get("Accept") === "text/event-stream"
         ? Promise.resolve(new Response(null, { status: 404 }))
