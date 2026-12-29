@@ -1,8 +1,8 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T5, waiting for review. **Next:** T6, statistics and ADR-037
-- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
+- **Now:** T6, waiting for review. **Next:** T11, CareEvidenceBench case specification
+- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
@@ -13,7 +13,7 @@
 - [x] T10 retrieval and requirement metrics
 - [x] T4 citation and scope scorers
 - [x] T5 temporal, schema and abstention scorers
-- [ ] T6 statistics and ADR-037
+- [x] T6 statistics and ADR-037
 - [ ] T11 CareEvidenceBench case specification
 - [ ] T7 gate engine, failing candidate and ADR-038
 - [ ] T8 Promptfoo and Pytest gate design
@@ -40,11 +40,15 @@
 
 ## Before T7
 
+- A promotion should need the corrected p-value and the interval together. Pass every comparison of the family to `holm_adjust`, with `None` for the inconclusive ones, and check that its size is the one in the `ComparisonPlan`.
 - No metric says whether the claimed policy is the right one for the case, or whether late evidence was delivered but not cited. Decide if a gate needs either.
 
 ## Before T11
 
 - **Read request 10 of `docs/plans/H3-STATE.md` first.** The case specification must require some patients with more than 50 visible chunks at `as_of` in the CareEvidenceBench generator. With fewer, the candidate pool holds everything and the retrieval variants cannot be told apart. The other needs of that request (one query per requirement, passage labels, distractors, no-answer queries, dates and splits) go into the specification too.
+
+- **Writing styles limit the statistics.** Cases that share a style are one cluster (ADR-037), so a split never has more clusters than styles. The H1 splits have 3, 1 and 1. The specification must ask for enough styles and patients per split, or give a reason to link cases in another way.
+- Six clusters is only where the test can answer. ADR-037 shows that the interval and the test are unreliable there, and that skewed differences are still a problem at 32.
 
 ## Requests to the Orchestrator
 
