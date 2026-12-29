@@ -168,7 +168,7 @@ def parsed_page(resource: Resource, page: DocumentPage) -> ParsedDocument:
     start = _first_kept(resource) if page.layout is PageLayout.PARTIAL_SCAN else 0
     for line in text[start:].splitlines(keepends=True):
         name = f"b{len(blocks)}"
-        if page.cells and first <= start + len(line) and start < last:
+        if page.cells and first < start + len(line) and start < last:
             if not blocks or blocks[-1].kind is not BlockKind.TABLE:
                 cells = tuple(TableCell(c.row, c.column, c.text, _WHOLE) for c in page.cells)
                 body = text[first:last]
