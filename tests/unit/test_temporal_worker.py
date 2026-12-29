@@ -36,7 +36,7 @@ def test_unreachable_server_ends_the_worker_with_an_error(
         raise RuntimeError("Failed client connect")
 
     monkeypatch.setattr(Client, "connect", refuse)
-    monkeypatch.setattr(temporal, "_stop_on_signals", lambda _stop: None)
+    monkeypatch.setattr(temporal, "stop_on_signals", lambda _stop: None)
     configure_logging()
 
     assert asyncio.run(temporal.run_worker(Settings())) == 1
@@ -62,7 +62,7 @@ def test_worker_identity_does_not_reveal_the_host(monkeypatch: pytest.MonkeyPatc
 def test_termination_signal_asks_the_worker_to_stop() -> None:
     async def scenario() -> None:
         stop = asyncio.Event()
-        temporal._stop_on_signals(stop)
+        temporal.stop_on_signals(stop)
         signal.raise_signal(signal.SIGTERM)
         await asyncio.wait_for(stop.wait(), timeout=5)
 
