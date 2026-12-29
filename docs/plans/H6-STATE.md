@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T13, waiting for review. T1 to T12 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T14, waiting for review. T1 to T13 and T15 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -21,8 +21,8 @@
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T13 what CareEvidenceBench needs from this package
 
-- [ ] T14 release gates that read results by query. Blocked until pull request 73 (T13) is merged
-- [x] T15 source catalog from the corpus, waiting for review
+- [x] T14 release gates that read results by query
+- [x] T15 source catalog from the corpus
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -56,15 +56,16 @@
 - G-TEMPORAL needed two facts that no metric gave: whether the claimed policy is the right one for the case, and whether late evidence was delivered but not cited. T12 added both metrics, in version 2 of `release.yaml`, so this gate can now pass.
 - `minimum_scored` is 1 in every check of `release.yaml`. Jaian sets the real numbers with D5.
 
-## Gap in the Release Gates (T14, recorded on 2026-12-29 at the request of the orchestrator)
+## Settled in T14 (ADR-038)
 
-The plan of a gate lists whole cases, so T13 made the gates refuse results of single queries. G-RETRIEVAL therefore cannot judge CareEvidenceBench, which has several queries per case. T14 makes the plan list the queries of each case.
+- The plan of a gate lists the queries of each case, from `SplitMembers.planned_queries`. Retrieval metrics are planned by query, and every other metric by whole case.
 
 ## Before CareEvidenceBench Is Used
 
-The four changes of section 9 of the case specification are done (T13). Still open, and no task covers it:
+The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
-- The gate plan lists whole cases, so the release gates refuse results of single queries. G-RETRIEVAL needs a plan that lists queries before it can judge CareEvidenceBench.
+- The split manifest does not say the wording or the channel of a query. Until it does, G-RETRIEVAL averages `description`, `identifier` and `paraphrase` queries, and text and structured fields, together. Decide this before the thresholds are frozen (D5).
+- The gates refuse a scope or date score of a single query, so a search that leaks outside a draft run is not judged by them.
 
 ## Requests to the Orchestrator
 

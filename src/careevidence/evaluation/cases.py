@@ -42,6 +42,15 @@ class SplitMembers(Record):
             raise ValueError("a query belongs to a case of another split")
         return self
 
+    def planned_queries(self) -> dict[str, tuple[str, ...]]:
+        """Give the queries of every case, as an ``EvaluationPlan`` of the whole split needs them.
+
+        A case without queries is there with none. A split without queries gives nothing.
+        """
+        if not self.queries:
+            return {}
+        return {case_id: self.queries.get(case_id, ()) for case_id in self.cases}
+
 
 class SealedMembers(Record):
     """What is public about a private test split: opaque IDs, and a commitment to each file.
