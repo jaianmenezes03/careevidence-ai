@@ -57,6 +57,7 @@ Enforced via `import-linter` (`uv run poe imports`):
 2. `careevidence.application` depends only on `domain` and ports: forbidden from importing `api`, `adapters`, `workers`, `cli`, `fastapi`, `sqlalchemy`, `alembic`.
 3. Core capability packages (`ingestion`, `retrieval`, `evidence`, `workflows`, `mcp`, `security`, `telemetry`) never import `api` or `cli`.
 4. Strict layering: `api | cli | workers` -> `application` -> `domain`.
+5. `careevidence.evaluation` never imports `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package imports it. Tests may.
 
 ## 5. Security & Governance Invariants
 
