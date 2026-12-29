@@ -36,6 +36,7 @@ docgen = [
 ]
 dev = [
   { include-group = "docgen" },
+  "httpx2==2.18.4",
   "hypothesis>=6.122.0,<7.0.0",
   "import-linter>=2.1.0,<3.0.0",
   "mypy>=1.14.0,<2.0.0",

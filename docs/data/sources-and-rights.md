@@ -82,6 +82,7 @@ None of these is redistributed here; they are installed from their own sources. 
 | `pyyaml` 6 (H6 gate policies) | MIT |
 | `pyjwt` 2.15.1 (H4 tokens) | MIT |
 | `cryptography` 51.0.1 (H4 tokens) | Apache-2.0 or BSD-3-Clause |
+| `httpx2` 2.18.4 (H4 tests) | BSD-3-Clause and MIT |
 | `mcp` 2.4.1 and `mcp-types` (H4) | MIT; the packages they add are MIT, BSD, Apache-2.0 or PSF |
 | Temporal server, `admin-tools` and UI images | MIT for the Temporal code; the other packages inside the images were not reviewed |
 
