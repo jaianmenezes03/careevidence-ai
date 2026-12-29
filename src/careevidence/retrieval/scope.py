@@ -23,6 +23,9 @@ from careevidence.domain.validation import (
     require_sha256,
 )
 
+# Change it with the rules of ``visibility`` or of the filters that repeat them in an engine.
+FILTER_VERSION = 1
+
 
 class Visibility(StrEnum):
     """Answer of a scope about one source."""
