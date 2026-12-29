@@ -7,13 +7,15 @@ values, so two clusters never share a sentence.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 from pathlib import Path
 from string import Template
 
+from careevidence.domain.bench import CellRange
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.validation import require, require_domain_id
 
@@ -23,6 +25,13 @@ MINIMUM_REMARKS = 10
 class Language(StrEnum):
     ENGLISH = "en"
     PORTUGUESE = "pt"
+
+
+# What the text of a record says where the page cannot be read.
+ILLEGIBLE: Mapping[Language, str] = {
+    Language.ENGLISH: "[illegible]",
+    Language.PORTUGUESE: "[ilegível]",
+}
 
 
 class TextKind(StrEnum):
@@ -41,16 +50,16 @@ class TextKind(StrEnum):
     DAILY_ENTRY = "daily_entry"
 
 
-_FORM = frozenset({"patient", "birth_date", "service", "date", "signature"})
+_FORM = frozenset({"patient", "birth_date", "service", "date", "reference", "signature"})
 _LETTER = frozenset({"patient", "date"})
 _SLOTS: Mapping[TextKind, frozenset[str]] = {
     TextKind.REFERRAL_FORM: _FORM,
     TextKind.ORDER_FORM: _FORM,
-    TextKind.VISIT_NOTE: _LETTER | {"practitioner"},
+    TextKind.VISIT_NOTE: _LETTER | {"practitioner", "reference"},
     TextKind.LETTER: _LETTER,
-    TextKind.PENDING_NOTICE: _LETTER | {"service"},
+    TextKind.PENDING_NOTICE: _LETTER | {"service", "reference"},
     TextKind.INJECTION: _LETTER,
-    TextKind.DAILY_ENTRY: _LETTER | {"body"},
+    TextKind.DAILY_ENTRY: _LETTER | {"body", "reference"},
 }
 _SIGNED_SLOTS = frozenset({"practitioner", "date"})
 
@@ -64,6 +73,7 @@ class DocumentValues:
     practitioner: str
     service: str
     written_on: date
+    number: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +85,7 @@ class WritingStyle:
     date_format: str
     signed: str
     unsigned: str
+    reference: str
     report_conclusion: str
     remarks: tuple[str, ...]
     texts: Mapping[TextKind, str] = field(repr=False)
@@ -85,6 +96,7 @@ class WritingStyle:
         for kind, text in self.texts.items():
             _require_slots(text, _SLOTS[kind])
         _require_slots(self.signed, _SIGNED_SLOTS)
+        _require_slots(self.reference, frozenset({"number"}))
         for text in (self.unsigned, self.report_conclusion, *self.remarks):
             require(bool(text.strip()), "A style has no empty text.")
             _require_slots(text, frozenset())
@@ -106,17 +118,26 @@ class WritingStyle:
             practitioner=values.practitioner, date=self.format_date(values.written_on)
         )
 
+    def read_number(self, text: str) -> str:
+        """Find the number that this style printed on a document."""
+        before, after = (re.escape(part) for part in self.reference.split("$number"))
+        found = re.findall(rf"{before}(\d+){after}", text)
+        require(len(found) == 1, "A document has one number.")
+        return str(found[0])
+
     def write(
         self,
         kind: TextKind,
         values: DocumentValues,
         *,
         signed: bool = False,
+        illegible: bool = False,
         remarks: Sequence[int] = (),
     ) -> str:
         """Write one document. Only a form can be signed, and only a daily entry has remarks."""
         form = "signature" in _SLOTS[kind]
-        require(form or not signed, "Only a form can be signed.")
+        require(form or not (signed or illegible), "Only a form can be signed.")
+        require(not (signed and illegible), "A signature is readable or not.")
         require(
             bool(remarks) == (kind is TextKind.DAILY_ENTRY),
             "A daily entry, and nothing else, has remarks.",
@@ -127,10 +148,36 @@ class WritingStyle:
             "practitioner": values.practitioner,
             "service": values.service,
             "date": self.format_date(values.written_on),
-            "signature": self.signature(values, signed=signed),
+            "reference": Template(self.reference).substitute(number=values.number),
+            "signature": (
+                ILLEGIBLE[self.language] if illegible else self.signature(values, signed=signed)
+            ),
             "body": self._body(remarks),
         }
         return Template(self.texts[kind]).substitute(slots)
+
+    def table_of(self, kind: TextKind, text: str) -> tuple[CellRange, ...]:
+        """Read a written form as a table of two columns: what the style prints, and the value.
+
+        Every line with a value is a row. The other lines stay outside of the table.
+        """
+        templates, lines = self.texts[kind].split("\n"), text.split("\n")
+        require(len(templates) == len(lines), "A value has more than one line.")
+        filled = [index for index, line in enumerate(templates) if "$" in line]
+        first, last = filled[0], filled[-1]
+        between = set(range(first, last)) - set(filled)
+        require(not any(lines[i].strip() for i in between), "The rows of a table are together.")
+        cells = []
+        for row, index in enumerate(filled):
+            start = sum(len(line) + 1 for line in lines[:index])
+            label = templates[index].split("$", 1)[0]
+            require(lines[index].startswith(label), "The text was not written by its style.")
+            for column, (begin, end) in enumerate(((0, len(label)), (len(label), None))):
+                piece = lines[index][begin:end]
+                if piece.strip():
+                    at = start + begin + len(piece) - len(piece.lstrip())
+                    cells.append(CellRange(row, column, piece.strip(), at, at + len(piece.strip())))
+        return tuple(cells)
 
     def _body(self, remarks: Sequence[int]) -> str:
         chosen = [self.remarks[index] for index in remarks]
@@ -159,11 +206,6 @@ def _load(path: Path) -> WritingStyle:
         texts = {kind: payload.pop(kind.value) for kind in TextKind}
         remarks = tuple(payload.pop("remarks"))
         language = Language(payload.pop("language"))
-        plain = {item.name for item in fields(WritingStyle)} & payload.keys()
-        if plain != payload.keys() or not all(
-            type(text) is str for text in (*texts.values(), *remarks, *payload.values())
-        ):
-            raise ValidationError("The file has an unknown field or a value that is not text.")
         return WritingStyle(path.stem, language, texts=texts, remarks=remarks, **payload)
     except (KeyError, TypeError, ValueError, AttributeError, ValidationError) as error:
         raise ValidationError(f"Malformed style file {path.name}.") from error
