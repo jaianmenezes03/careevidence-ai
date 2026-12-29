@@ -44,11 +44,11 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
 
 ## Next Action
-**Resume here: H2 T18 (minimal workflow and recovery), in a new branch from `main`, after the harness pull request (`chore/lane-session-context`) is merged by the orchestrator.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
+**Resume here: H2 T6, in a new branch from `main`, after the T18 pull request (`feat/h2-temporal-recovery`) is merged by the orchestrator.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
 1. **Merged since the last update:** 20 (typed API layer of the frontend), 21 (H4 plan), 22 (H3 plan), 23 (H6 plan) and 25 (T17 local Temporal, `04f081f`). Pull request 24 (H4 T1) is open: its `Quality Gates` failed on the unstable coverage that the harness pull request fixes, so it needs `main` merged in afterwards.
-2. **T17 result:** `poe temporal-up` starts the pinned server 1.32.4, its own PostgreSQL and a read-only UI on 127.0.0.1:7233 and 8233 (ADR-027, `VERIFICATION.md`). Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
-3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults already match.
-4. After T18: T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
+2. **T18 result:** `poe test-temporal` proves retry, killed worker, server restart, repeated signal and the 72-hour wait on the real server (ADR-027, `VERIFICATION.md`). Start a worker with `poe temporal-worker`. Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
+3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS`, `CAREEVIDENCE_TEMPORAL_NAMESPACE` and `CAREEVIDENCE_TEMPORAL_TASK_QUEUE` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults already match.
+4. Order: T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
 - **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.

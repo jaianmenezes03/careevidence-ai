@@ -4,3 +4,7 @@ limit.blobSize.warn:
   - value: 16384
 limit.blobSize.error:
   - value: 262144
+# Lets a test run the 72-hour wait in seconds. Only workflows that ask for it skip time.
+# Local profile only: never copy this value to a shared server.
+frontend.WorkflowTimeSkippingEnabled:
+  - value: true
