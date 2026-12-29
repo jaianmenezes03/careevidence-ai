@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -10,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from careevidence.adapters.config import Settings
 from careevidence.api.app import create_app
+from tests.contract.evidence_support import open_api
 
 pytestmark = pytest.mark.contract
 
@@ -21,6 +23,11 @@ IDENTITY = {
     "X-Dev-Patients": "patient_syn_a1,patient_syn_a2",
 }
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
+# The reads of the evidence viewer, which need a store. They have a test of their own.
+READS = {
+    ("get", "/v1/evidence/{evidence_id}"): {"401", "404", "502"},
+    ("get", "/v1/documents/{document_id}/versions/{version_id}/content"): {"401", "404", "502"},
+}
 EXPECTED = {
     ("get", "/v1/cases"): {"401"},
     ("get", "/v1/cases/{case_id}"): {"401", "404"},
@@ -54,7 +61,7 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
         for key, op in _operations(spec).items()
         if key[1].startswith("/v1/")
     }
-    assert declared == EXPECTED
+    assert declared == EXPECTED | READS
 
 
 def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:
@@ -81,6 +88,24 @@ def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[st
     assert {(c[0], c[1], c[5]) for c in calls} == {
         (method, path, status) for (method, path), codes in EXPECTED.items() for status in codes
     }
+
+
+def test_real_errors_of_the_reads_match_the_declared_schema(
+    client: TestClient, spec: dict[str, Any], tmp_path: Path
+) -> None:
+    """Without a configured store the default application answers 502."""
+    stored = open_api(tmp_path)
+    answers = {"401": (client, {}), "404": (stored.client, IDENTITY), "502": (client, IDENTITY)}
+    for (method, path), statuses in READS.items():
+        assert statuses == answers.keys()
+        url = path.format(evidence_id="any", document_id="any", version_id="any")
+        for status, (caller, headers) in answers.items():
+            response = caller.request(method, url, headers=headers)
+            assert (path, str(response.status_code)) == (path, status)
+            assert response.headers["content-type"] == PROBLEM
+            declared = _operations(spec)[method, path]["responses"][status]["content"][PROBLEM]
+            _assert_matches(spec, declared["schema"], response.json())
+    stored.engine.dispose()
 
 
 def test_malformed_body_keeps_its_own_422_shape(client: TestClient, spec: dict[str, Any]) -> None:

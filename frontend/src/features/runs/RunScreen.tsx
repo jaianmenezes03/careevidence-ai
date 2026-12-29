@@ -9,5 +9,5 @@ export function RunScreen(screen: Screen) {
   const { runs } = useApi();
   const { runId = "" } = useParams();
   if (!runs) return <UnavailableScreen {...screen} />;
-  return <RunDetails api={runs} title={screen.title} runId={runId} />;
+  return <RunDetails key={runId} api={runs} title={screen.title} runId={runId} />;
 }
