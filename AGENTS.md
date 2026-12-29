@@ -10,17 +10,28 @@
 
 ## 2. Start-of-Session Protocol
 
-1. Read `AGENTS.md`, `docs/STATE.md`, the active phase plan in `docs/plans/`, and relevant ADRs in `docs/adr/`.
+1. Read `AGENTS.md`, `docs/STATE.md`, the state file and plan of your lane, and relevant ADRs in `docs/adr/`. The session start hook (`scripts/session-context.sh`) picks the lane from the branch name, then from the worktree folder, and shows its state and next task.
 2. Execute small, reviewable tasks with explicit inputs, outputs, touched modules, and verifiable proof.
 3. Record an ADR in `docs/adr/` before introducing cross-cutting architectural changes or new external dependencies.
 
 ## 3. Canonical Verification Commands
 
+**Heavy tests run only in GitHub Actions.** Before a push, run locally only lint, type checks and the unit tests of the files you changed, with at most 2 workers:
+
+```bash
+uv run poe lint && uv run poe format-check && uv run poe typecheck && uv run poe imports
+uv run pytest -n 2 tests/unit/test_<changed>.py
+```
+
+- Do not run the full `uv run poe check`, coverage or Playwright locally before a push. In `frontend/`, run only lint, types and the Vitest files of the change.
+- The exception is proof that exists only locally, such as a live container that no workflow runs. Say so in the pull request.
+- This rule wins over a plan or skill that asks for `poe check`: there, the proof is the green check of the pull request on its current head. Never report it as passed before that.
+
 | Command | Purpose | Required When |
 |---|---|---|
 | `uv sync --locked` | Reproducible dependency sync against `uv.lock` | Clean checkout & every dependency change |
 | `uv run poe hooks-install` | Local Git hooks: fast gates and Conventional Commits on commit, no direct commit or push to `main` | Once per clone; linked worktrees share it |
-| `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR and task completion |
+| `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR, in GitHub Actions |
 | `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
 | `uv run poe data-generate` | Rebuild the H1 corpus, oracle, splits and manifest | Corpus, policy or template changes |
@@ -32,7 +43,8 @@
 | `uv run poe temporal-up`, `temporal-down` | Local Temporal server and read-only UI (Docker) | Temporal config or version changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 | `npm ci` (in `frontend/`) | Reproducible frontend install, with the Node version in `frontend/.nvmrc` | Clean checkout & every frontend dependency change |
-| `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/` |
+| `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/`, in GitHub Actions |
+| `npm run test:e2e` (in `frontend/`) | Playwright and axe on the fixture build, at four widths; run `npm run build:fixture` first | Any change to a screen or the shell, in GitHub Actions |
 | `npm run api:generate` (in `frontend/`) | Rebuild the OpenAPI snapshot and client types from the backend; `npm run api:drift` only compares | Any change to the API contract |
 
 Future-phase commands (`test-e2e`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.
@@ -58,8 +70,8 @@ Enforced via `import-linter` (`uv run poe imports`):
 ## 6. Stopping & Handoff Protocol
 
 On every completed task:
-1. Run `uv run poe check` and confirm exit code 0.
-2. Update `docs/STATE.md` (keep <= 60 lines) and `docs/VERIFICATION.md` with exact observed command outputs.
+1. Run the local checks of section 3 and confirm exit code 0. After the push, confirm that `Quality Gates`, which runs `uv run poe check`, is green on the current head.
+2. Update the state file of your lane (`docs/STATE.md` stays <= 60 lines) and `docs/VERIFICATION.md` with exact observed command outputs.
 3. Record generalizable engineering lessons in `docs/LESSONS.md`.
 4. Commit locally with Conventional Commits; stop before pushing unless explicitly authorized.
 5. Merge a pull request only with every check green on its current head, and with `--match-head-commit` set to that commit. If the branch is updated, wait for all checks to run again.

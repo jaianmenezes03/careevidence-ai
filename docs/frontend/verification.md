@@ -49,3 +49,18 @@ The skipped path was then seen on GitHub in pull request 18 (run 52407848886): t
 - Chromium: the fixture build shows the banner, answers from MSW and refuses an API call without a fixture; the live build registers no worker; the dev proxy reaches the real API. No page-level horizontal scroll at 390 and 360 px
 
 Not covered: no screen uses the client yet, and the live test does not run in CI.
+
+## F0.5 Application shell (2026-12-28)
+
+Local (Windows 11, Node 24.24.0): only lint, types, the license check and the unit tests of the changed files, by the owner's rule. The full gate ran in GitHub Actions, run 52417721011 on `9813e13`:
+
+- `npm run check`: 109 tests passed, 559 lockfile packages with 0 license problems, 0 bundle problems
+- `npm run test:e2e`: 48 tests passed on the fixture build in Chromium, at 1440, 1280, 390 and 360 px
+- 11 addresses per width (the 8 screens, 2 landing pages without a case or run, and an unknown address): no axe violation, no page-level horizontal scroll, no console error
+- Keyboard: skip link, main navigation, mobile menu with Escape, and focus on the content after a navigation
+- A unit test compares the paths, titles and groups with `screens.yaml`
+- Screenshots reviewed: all at 360 px and four at 1440 px
+
+Found by the tests and fixed: the current area was not marked for screen readers on inner screens, and the fixture notice was outside every landmark.
+
+Not covered: screen readers, 200% zoom, and the live build in a browser. The spacing of the header changed slightly after that run.

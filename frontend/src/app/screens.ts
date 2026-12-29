@@ -1,0 +1,96 @@
+export interface Screen {
+  title: string;
+  /** Route pattern. A test checks each one against the design contract. */
+  path: string;
+  /** Why the screen has no content yet. Missing data is explained, never invented. */
+  unavailable: string;
+}
+
+export interface NavigationGroup {
+  label: string;
+  /** Works without a case or run, unlike some of the screens below it. */
+  landing: string;
+  /** Second-level links. Screens that need a case or run ID are reached from their parent. */
+  links: { label: string; to: string }[];
+  screens: Screen[];
+}
+
+export const CASES_PATH = "/cases";
+export const CHOOSE_CASE_PATH = "/knowledge/evidence";
+export const CHOOSE_RUN_PATH = "/ai-lab/runs";
+
+export const navigation: NavigationGroup[] = [
+  {
+    label: "Cases",
+    landing: CASES_PATH,
+    links: [],
+    screens: [
+      {
+        title: "Evidence inbox",
+        path: CASES_PATH,
+        unavailable: "The case list is not built yet.",
+      },
+      {
+        title: "Evidence review",
+        path: "/cases/:caseId/evidence",
+        unavailable: "The API does not provide drafts, documents or evidence yet.",
+      },
+    ],
+  },
+  {
+    label: "Knowledge",
+    landing: CHOOSE_CASE_PATH,
+    links: [],
+    screens: [
+      {
+        title: "Evidence map",
+        path: "/knowledge/evidence/:caseId",
+        unavailable: "The API does not provide the links between claims and sources yet.",
+      },
+    ],
+  },
+  {
+    label: "AI Lab",
+    landing: CHOOSE_RUN_PATH,
+    links: [
+      { label: "Live execution", to: CHOOSE_RUN_PATH },
+      { label: "Retrieval", to: "/ai-lab/retrieval" },
+      { label: "Evaluations", to: "/ai-lab/evaluations" },
+      { label: "Routing", to: "/ai-lab/routing" },
+    ],
+    screens: [
+      {
+        title: "Live execution",
+        path: "/ai-lab/runs/:runId",
+        unavailable: "The API does not provide run status or events yet.",
+      },
+      {
+        title: "Retrieval laboratory",
+        path: "/ai-lab/retrieval",
+        unavailable: "The API does not provide retrieval comparisons yet.",
+      },
+      {
+        title: "Evaluation studio",
+        path: "/ai-lab/evaluations",
+        unavailable: "The API does not provide evaluation reports yet.",
+      },
+      {
+        title: "Model routing & FinOps",
+        path: "/ai-lab/routing",
+        unavailable: "The API does not provide routing decisions or usage records yet.",
+      },
+    ],
+  },
+  {
+    label: "Governance",
+    landing: "/governance/permissions",
+    links: [],
+    screens: [
+      {
+        title: "Permissions & human review",
+        path: "/governance/permissions",
+        unavailable: "The API does not provide permissions, reviews or audit events yet.",
+      },
+    ],
+  },
+];

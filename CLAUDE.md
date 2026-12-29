@@ -1,6 +1,10 @@
 @AGENTS.md
 @docs/STATE.md
 
+## Local Checks
+
+Heavy tests run only in GitHub Actions. Before a push, run only lint, types and the unit tests of the changed files, with at most 2 workers. No full `poe check`, coverage or Playwright locally, unless the proof exists only here (`AGENTS.md`, section 3).
+
 ## Compact Instructions
 
 When compacting, always preserve:
