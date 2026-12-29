@@ -28,6 +28,7 @@ from careevidence.domain.documents import (
     BlockKind,
     DocumentBlock,
     DocumentState,
+    DocumentSummary,
     DocumentVersion,
     NormalizedBox,
     PageFrame,
@@ -37,6 +38,7 @@ from careevidence.domain.documents import (
 from careevidence.domain.errors import (
     CareEvidenceError,
     NotFoundError,
+    QuarantineReason,
     UpstreamDataError,
     ValidationError,
 )
@@ -194,6 +196,29 @@ class DocumentRepositoryContract:
                 neighbor, make_version(neighbor, document_id=version.document_id)
             )
 
+    def test_versions_are_listed_in_the_order_they_were_recorded(
+        self, repository: SqlDocumentRepository, scope: FhirScope
+    ) -> None:
+        first = make_version(scope, version_id="v9")
+        document = {"document_id": first.document_id}
+        second = make_version(scope, "two", version_id="v1", recorded_at=NOW, **document)
+        for version in (second, first):
+            repository.add_version(scope, version)
+        repository.add_version(scope, make_version(scope, "three"))
+        assert repository.list_versions(scope, first.document_id) == (first, second)
+
+    def test_the_same_content_is_found_only_inside_one_patient(
+        self, repository: SqlDocumentRepository, scope: FhirScope
+    ) -> None:
+        version, copy = make_version(scope), make_version(scope)
+        for own in (version, copy, make_version(scope, "other")):
+            repository.add_version(scope, own)
+        for foreign in (new_scope(), new_scope("tenant_beta")):
+            alone = make_version(foreign)
+            repository.add_version(foreign, alone)
+            assert repository.find_same_content(foreign, alone) == ()
+        assert repository.find_same_content(scope, version) == (copy.document_id,)
+
     @pytest.mark.parametrize("kind", FOREIGN)
     def test_foreign_scopes_get_the_answer_of_a_missing_record(
         self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope, kind: str
@@ -205,8 +230,13 @@ class DocumentRepositoryContract:
         calls: list[Callable[[], object]] = [
             lambda: repository.add_version(other, version),
             lambda: repository.get_version(*key),
+            lambda: repository.list_versions(other, version.document_id),
+            lambda: repository.find_same_content(other, version),
             lambda: repository.get_state(*key),
             lambda: repository.set_state(*key, DocumentState.UNEMBEDDED),
+            lambda: repository.get_failure_reason(*key),
+            lambda: repository.tombstone(other, version.document_id, NOW),
+            lambda: repository.get_tombstone(other, version.document_id),
             lambda: repository.save_parsed(*key, parsed),
             lambda: repository.get_parsed(*key),
             lambda: repository.save_chunks(*key, split_document(version, parsed)),
@@ -221,6 +251,8 @@ class DocumentRepositoryContract:
                 call()
             assert caught.value.message == NotFoundError().message
         assert len(events_of(raw, version.document_id)) == before
+        assert repository.list_documents(other) == ()
+        assert repository.get_tombstone(scope, version.document_id) is None
 
     def test_scope_ids_are_validated(self, repository: SqlDocumentRepository) -> None:
         with pytest.raises(ValidationError):
@@ -269,6 +301,101 @@ class DocumentRepositoryContract:
         assert repository.get_state(*key) is DocumentState.UNEMBEDDED
         states = [json.loads(e["payload_json"])["state"] for e in events_of(raw, key[1])]
         assert states == ["INCOMPLETE", "UNEMBEDDED"]
+
+    def test_a_failure_keeps_its_first_reason_until_it_is_tried_again(
+        self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope
+    ) -> None:
+        version = make_version(scope)
+        key = (scope, version.document_id, "v1")
+        repository.add_version(scope, version)
+        with pytest.raises(ValidationError):
+            repository.set_state(*key, DocumentState.FAILED)
+        with pytest.raises(ValidationError):
+            repository.set_state(*key, DocumentState.UNEMBEDDED, QuarantineReason.SCRIPT)
+        assert repository.get_failure_reason(*key) is None
+        for reason in (QuarantineReason.SCRIPT, QuarantineReason.MALFORMED):
+            repository.set_state(*key, DocumentState.FAILED, reason)
+            assert repository.get_failure_reason(*key) is QuarantineReason.SCRIPT
+        assert len(events_of(raw, version.document_id)) == 2
+        repository.set_state(*key, DocumentState.INCOMPLETE)
+        assert repository.get_failure_reason(*key) is None
+
+    def test_the_database_keeps_a_reason_only_for_a_failure(
+        self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope
+    ) -> None:
+        version, table = make_version(scope), document_version_table
+        repository.add_version(scope, version)
+        query = update(table).where(table.c.document_id == version.document_id)
+        with pytest.raises(IntegrityError), raw.begin() as connection:
+            connection.execute(query.values(failure_reason="script"))
+
+    def test_a_tombstone_is_final_and_keeps_the_content(
+        self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope
+    ) -> None:
+        version = store_everything(repository, scope)
+        document_id, at = version.document_id, NOW - timedelta(hours=1)
+        assert repository.get_tombstone(scope, document_id) is None
+        for moment in (at, NOW):
+            repository.tombstone(scope, document_id, moment)
+        assert repository.get_tombstone(scope, document_id) == at
+        *_, event = events_of(raw, document_id)
+        assert (event["event_type"], event["projection_version"]) == ("document.tombstoned", 4)
+
+        repository.add_version(scope, version)  # a repeat of what is stored is still harmless
+        with pytest.raises(ValidationError):
+            repository.add_version(
+                scope, make_version(scope, "two", document_id=document_id, version_id="v2")
+            )
+        assert len(events_of(raw, document_id)) == 4
+        assert repository.list_versions(scope, document_id) == (version,)
+        assert repository.get_chunks(scope, document_id, "v1")
+        evidence = page_evidence(version)
+        assert repository.get_evidence(scope, evidence.evidence_id) == evidence
+
+    def test_the_event_of_a_tombstone_names_the_version_in_force(
+        self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope
+    ) -> None:
+        """``v1`` is recorded last, but ``v3`` replaced it."""
+        late = make_version(scope, recorded_at=NOW - timedelta(hours=2))
+        document_id = late.document_id
+        repository.add_version(scope, late)
+        newer = make_version(
+            scope, "three", document_id=document_id, version_id="v3", supersedes="v1"
+        )
+        repository.add_version(scope, newer)
+        repository.tombstone(scope, document_id, NOW)
+        *_, event = events_of(raw, document_id)
+        assert json.loads(event["payload_json"])["version_id"] == "v3"
+
+    def test_a_tombstone_needs_a_date_that_can_be_true(
+        self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope
+    ) -> None:
+        version = make_version(scope)
+        repository.add_version(scope, version)
+        too_early = version.recorded_at - timedelta(microseconds=1)
+        for moment in (too_early, NOW + timedelta(microseconds=1), NOW.replace(tzinfo=None)):
+            with pytest.raises(ValidationError):
+                repository.tombstone(scope, version.document_id, moment)
+        assert len(events_of(raw, version.document_id)) == 1
+        repository.tombstone(scope, version.document_id, version.recorded_at)
+
+    def test_documents_are_listed_with_their_newest_date_and_tombstone(
+        self, repository: SqlDocumentRepository, scope: FhirScope
+    ) -> None:
+        suffix = uuid.uuid4().hex
+        kept, gone = f"doc_a_{suffix}", f"doc_b_{suffix}"
+        first = make_version(scope, document_id=kept)
+        second = make_version(
+            scope, "two", document_id=kept, version_id="v2", recorded_at=NOW, supersedes="v1"
+        )
+        other = make_version(scope, document_id=gone)
+        for version in (other, first, second):
+            repository.add_version(scope, version)
+        repository.tombstone(scope, gone, NOW)
+        assert repository.list_documents(scope) == (
+            DocumentSummary(kept, NOW, None),
+            DocumentSummary(gone, other.recorded_at, NOW),
+        )
 
     def test_events_are_ordered_and_carry_no_text(
         self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope

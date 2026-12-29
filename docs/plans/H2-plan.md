@@ -117,6 +117,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 ### T10. Staged ingestion, versions and tombstones
 - **Files:** `src/careevidence/application/ingestion.py`, `src/careevidence/cli/main.py`, `tests/unit/test_ingestion_pipeline.py`, `tests/integration/test_ingestion.py`
 - **Work:** the steps themselves, as plain application functions with no Temporal import, so T20 can call them as activities. Object, parse, blocks, chunks, state and event, each step restartable. A new revision supersedes the old one, which stays readable by `as_of`. Duplicates are detected inside a tenant only. Below 80% text coverage the document stays `INCOMPLETE`. An empty or sharply smaller source listing aborts before any tombstone. Command: `careevidence ingest-documents`.
+- **Status (2026-12-29):** partly done in `feat/h2-staged-ingestion`: the steps, versions by `as_of`, duplicates and text coverage. Duplicates are looked for inside one patient, which is narrower than the tenant, because row-level security hides the others (ADR-010). Tombstones, the deletion fuse and the stored reason of a failure are done in `feat/h2-tombstones` (migration `0005`). Missing: the command and `tests/integration/test_ingestion.py`, which need the parser of T8.
 - **Proof:** a repeated run creates zero rows, objects or events; a crash injected after each step recovers to the same final state; an amended version, a tombstone and the deletion fuse behave as described; the same file in two tenants reveals nothing across them.
 
 ### T20. DocumentIngestionWorkflow

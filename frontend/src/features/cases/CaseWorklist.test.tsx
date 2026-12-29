@@ -142,6 +142,15 @@ describe("case progress", () => {
     expect(screen.queryByText(/does not provide the status/)).not.toBeInTheDocument();
   });
 
+  it("opens the review of the draft, and says when there is none", async () => {
+    const router = open(`/cases?case=${id("08")}`);
+    const link = await screen.findByRole("link", { name: "Open evidence review" });
+    expect(link).toHaveAttribute("href", `/cases/${id("08")}/evidence?run=run_syn_fixture_case_08`);
+    await act(() => router.navigate(`/cases?case=${id("02")}`));
+    expect(await screen.findByText("No draft to review yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open evidence review" })).not.toBeInTheDocument();
+  });
+
   it("moves the case to another queue when its run is accepted", async () => {
     open(`/cases?case=${id("02")}`);
     await screen.findByRole("table");

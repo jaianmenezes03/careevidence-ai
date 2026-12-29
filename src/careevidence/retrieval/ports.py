@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Protocol
 
+from careevidence.domain.errors import UpstreamUnavailableError
 from careevidence.retrieval.contracts import Leg, LegResult, SearchQuery
 from careevidence.retrieval.scope import PatientSearchScope, PolicySearchScope
 
@@ -36,8 +37,20 @@ class EncoderPort(Protocol):
     def encode_passages(self, texts: Sequence[str]) -> tuple[tuple[float, ...], ...]: ...
 
 
+class RerankerTimeoutError(UpstreamUnavailableError):
+    """Raised by a reranker adapter when its time limit is reached."""
+
+
+class RerankerRateLimitedError(UpstreamUnavailableError):
+    """Raised by a reranker adapter when the model service refuses more calls (HTTP 429)."""
+
+
 class RerankerPort(Protocol):
-    """Scores passages for one query, in the order given. Scores are not confidence."""
+    """Scores passages for one query, in the order given. Scores are not confidence.
+
+    The adapter enforces its own time limit, because only it can stop its model. It never
+    retries: the caller falls back to the order it already has.
+    """
 
     @property
     def model_id(self) -> str: ...

@@ -7,11 +7,13 @@ from typing import Protocol
 
 from careevidence.domain.documents import (
     DocumentState,
+    DocumentSummary,
     DocumentVersion,
     ParentChunk,
     ParsedDocument,
 )
 from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.domain.errors import QuarantineReason
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import (
     DocumentFilters,
@@ -113,11 +115,48 @@ class DocumentRepository(Protocol):
         self, scope: FhirScope, document_id: str, version_id: str
     ) -> DocumentVersion: ...
 
+    def list_versions(self, scope: FhirScope, document_id: str) -> tuple[DocumentVersion, ...]:
+        """Return every version of one document, in the order they were recorded."""
+        ...
+
+    def find_same_content(self, scope: FhirScope, version: DocumentVersion) -> tuple[str, ...]:
+        """Return the other documents of the same patient that hold the same bytes.
+
+        It never looks further, so nobody learns that another patient or tenant has the file.
+        """
+        ...
+
     def get_state(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentState: ...
 
     def set_state(
-        self, scope: FhirScope, document_id: str, version_id: str, target: DocumentState
-    ) -> None: ...
+        self,
+        scope: FhirScope,
+        document_id: str,
+        version_id: str,
+        target: DocumentState,
+        reason: QuarantineReason | None = None,
+    ) -> None:
+        """Change the state. ``FAILED``, and only it, needs a reason."""
+        ...
+
+    def get_failure_reason(
+        self, scope: FhirScope, document_id: str, version_id: str
+    ) -> QuarantineReason | None:
+        """Return why the version is ``FAILED``. Failures older than this record have none."""
+        ...
+
+    def list_documents(self, scope: FhirScope) -> tuple[DocumentSummary, ...]:
+        """Return every document of the patient, withdrawn ones too, ordered by ID."""
+        ...
+
+    def tombstone(self, scope: FhirScope, document_id: str, at: datetime) -> None:
+        """Withdraw a document for good, keeping all its content.
+
+        It takes no new version after that. Repeating it does nothing and keeps the first date.
+        """
+        ...
+
+    def get_tombstone(self, scope: FhirScope, document_id: str) -> datetime | None: ...
 
     def save_parsed(
         self, scope: FhirScope, document_id: str, version_id: str, parsed: ParsedDocument
@@ -177,6 +216,22 @@ class WorkflowStarterPort(Protocol):
         ...
 
     async def state(self, run_id: str) -> WorkflowState: ...
+
+
+class DocumentIntakePort(Protocol):
+    """Decides whether a file may go further. A refusal is a ``QuarantineError``."""
+
+    def check_received(self, content: bytes, version: DocumentVersion) -> None:
+        """Refuse what must not even be stored, without opening the file."""
+        ...
+
+    def inspect(self, content: bytes, version: DocumentVersion) -> int:
+        """Return the number of pages of a file that is safe to parse."""
+        ...
+
+    def text_coverage(self, content: bytes, parsed: ParsedDocument) -> float:
+        """Return how much of the text of the file the parser found, from 0 to 1."""
+        ...
 
 
 class DocumentParserPort(Protocol):

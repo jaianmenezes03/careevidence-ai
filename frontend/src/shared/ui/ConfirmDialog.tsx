@@ -14,6 +14,7 @@ interface ConfirmDialogProps extends Required<
   children: ReactNode;
   /** The button that confirms. It does not close the dialog by itself. */
   action: ReactNode;
+  onOpenAutoFocus?: (event: Event) => void;
 }
 
 /** Asks before an action. It opens with the focus on the button that changes nothing. */
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   closeLabel,
   children,
   action,
+  onOpenAutoFocus,
   onCloseAutoFocus,
 }: ConfirmDialogProps) {
   return (
@@ -32,6 +34,7 @@ export function ConfirmDialog({
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 bg-ink/30" />
         <AlertDialog.Content
+          {...(onOpenAutoFocus && { onOpenAutoFocus })}
           onCloseAutoFocus={onCloseAutoFocus}
           className="fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-md border border-line bg-surface p-5 shadow-xl"
         >
