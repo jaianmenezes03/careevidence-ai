@@ -290,6 +290,8 @@ At `dc95f1c`, the test passed at 1280 px, so the focus is fixed. What was left:
 
 At `9c74456`, 126 of 128 browser tests passed. The two that failed, at 360 and 390 px, had found a real defect: a tap on a box that was partly out of sight did nothing. The focus moved the graph before the finger was up, so the tap ended outside the box. The graph now moves only for a focus from the keyboard. A script in Chromium on the fixture development server, at both widths, with touch, mouse and the click of Playwright: 0 of 6 opened the record before the fix, and 6 of 6 after it. The keyboard still brought a hidden box into view in all of them.
 
-Pending: the checks of the commit with this fix, and its phone screenshots after the tap.
+At `05b3158`, 362 unit tests and 128 browser tests passed, with axe at the four widths. The screenshots after the tap and after the zoom, at 360 and 1440 px, were reviewed. `Frontend Quality` still failed, in its last comparison: `main` has two new endpoints since pull request 94, and the client of this branch does not. Pull request 125 brings them.
+
+Pending: a green `Frontend Quality`, after 125 is merged and `main` comes into this branch.
 
 Not covered: axe with the graph zoomed in, screen readers, touch gestures, and the speed of the drawing with 200 records.
