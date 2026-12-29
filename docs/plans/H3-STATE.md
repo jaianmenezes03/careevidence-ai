@@ -2,14 +2,15 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T6, in `feat/h3-index-lifecycle` (pull request 82). T4 is merged (78).
-- **Next:** T3 and T9 wait for request 10. The PostgreSQL adapter (T10) waits for request 8.
+- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78) and T6 (82).
+- **Now:** the adapter part of T7, in `feat/h3-reranker-adapter`.
+- **Next:** T3 and T9 wait for request 10. T10 waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
 - **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
+- **T7, adapter (owner, 2026-12-29):** build the adapter of the local rerankers before T9, for all the cross-encoder candidates and Qwen3, without choosing one. Only quick checks for now.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
@@ -43,6 +44,14 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
+
+## T7 Adapter (2026-12-29)
+- **Adapter:** `adapters/search/reranker.py` runs all five candidates on PyTorch, on the CPU or the GPU. `reranker_candidates.py` pins them by revision and hashes. None is a default, and nothing uses the adapter yet.
+- **Proof in the gate:** 21 tests with a fake model. Each of 25 safeguards was removed once, and a test failed every time.
+- **Proof outside the gate:** `tests/retrieval/reranker_check.py --tiny` compares the adapter with the usual code of each model, on small models with random weights and the real tokenizers. All five agree within 1e-7. Eight more safeguards were removed once there, and the check failed every time.
+- **Found on the way:** a document with `</s>` in its text could forge the separator of BGE v2 M3 and GTE Multilingual. The adapter drops such markers.
+- **Not run:** the real weights with this adapter (`--real`), and the GPU. Both need a free PC. Nothing was measured about quality or speed.
+- **Open, so T7 stays unticked:** degraded runs counted apart in the report, which is T9.
 
 ## T6 Result (2026-12-29)
 - **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
