@@ -1,0 +1,5 @@
+*
+!deploy/parser/requirements.lock
+!scripts/parser/convert.py
+!scripts/parser/model_files.py
+!scripts/parser/models.json

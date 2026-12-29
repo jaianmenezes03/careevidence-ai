@@ -70,11 +70,17 @@ def _feed(pipe: IO[bytes], content: bytes) -> None:
         pipe.write(content)
 
 
-def run_sandboxed(command: Sequence[str], content: bytes, limits: SandboxLimits) -> bytes:
+def run_sandboxed(
+    command: Sequence[str], content: bytes, limits: SandboxLimits, ready: bytes = b""
+) -> bytes:
     """Send the content to the command and return its output.
 
     A timeout, a crash or too much output raises ``QuarantineError``. The error output of the
     child is discarded, because it can quote the document. No process survives the call.
+
+    A child that writes ``ready`` first says that it works and has not read the content yet.
+    Whatever goes wrong before that is an ``UpstreamUnavailableError``, because it says nothing
+    about the document. The mark is not part of the returned output.
     """
     deadline = time.monotonic() + limits.timeout_seconds
     environment = {name: os.environ[name] for name in _ENVIRONMENT if name in os.environ}
@@ -99,10 +105,12 @@ def run_sandboxed(command: Sequence[str], content: bytes, limits: SandboxLimits)
     writer.join(_DRAIN_SECONDS)
     reader.join(_DRAIN_SECONDS)
 
+    if not reader.output.startswith(ready):
+        raise UpstreamUnavailableError("The document parser is not working.")
     if reader.exceeded:
         raise QuarantineError(QuarantineReason.PARSER_OUTPUT_LIMIT)
     if not finished:
         raise QuarantineError(QuarantineReason.PARSER_TIMEOUT)
     if exit_code != 0:
         raise QuarantineError(QuarantineReason.PARSER_CRASHED)
-    return bytes(reader.output)
+    return bytes(reader.output[len(ready) :])

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 from collections.abc import Collection, Iterable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
@@ -23,43 +24,98 @@ type _Members = Annotated[tuple[Name, ...], Field(min_length=1)]
 
 
 class SplitMembers(Record):
-    """Who is in one split. It holds identifiers, never labels."""
+    """Who is in one split. It holds identifiers, never labels.
+
+    ``queries`` lists the queries of each case that has any.
+    """
 
     groups: _Members
     patients: _Members
     template_families: _Members
     cases: _Members
     oracle_sha256: Sha256
+    queries: dict[Name, _Members] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.queries.keys() <= set(self.cases):
+            raise ValueError("a query belongs to a case of another split")
+        return self
+
+
+class SealedMembers(Record):
+    """What is public about a private test split: opaque IDs, and a commitment to each file.
+
+    The commitment is an HMAC-SHA-256 with a private key, because the plain hash of a short
+    label can be guessed.
+    """
+
+    groups: _Members
+    patients: _Members
+    cases: _Members
+    commitments_hmac_sha256: Annotated[dict[Name, Sha256], Field(min_length=1)]
+
+
+@dataclass(frozen=True, slots=True)
+class HeldOutIdentifiers:
+    """Every known identifier of the held-out split. All are empty before it exists."""
+
+    cases: tuple[str, ...] = ()
+    patients: tuple[str, ...] = ()
+    groups: tuple[str, ...] = ()
 
 
 class SplitManifest(Record):
-    """Split membership written by the dataset build."""
+    """Split membership written by the dataset build.
 
-    schema_version: Literal[1]
+    Version 1 lists the four splits, each with the hash of its labels. In version 2 the test
+    split is absent, or sealed once it exists, and cases can have queries.
+    """
+
+    schema_version: Literal[1, 2]
     corpus_sha256: Sha256
     policies_sha256: Sha256
     grouped_by: tuple[Name, ...]
     near_duplicate_threshold: float
     max_cross_split_similarity: float
     splits: dict[DatasetSplit, SplitMembers]
+    sealed: SealedMembers | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        if set(self.splits) != set(DatasetSplit):
-            raise ValueError("every split must be listed")
-        members = self.splits.values()
-        _require_disjoint(m.cases for m in members)
-        _require_disjoint(m.patients for m in members)
-        _require_disjoint(m.groups for m in members)
-        _require_disjoint(m.template_families for m in members)
+        members = tuple(self.splits.values())
+        if self.schema_version == 1:
+            if set(self.splits) != set(DatasetSplit):
+                raise ValueError("every split must be listed")
+            if self.sealed is not None or any(m.queries for m in members):
+                raise ValueError("queries and a sealed split need version 2")
+        elif set(self.splits) != set(OPEN_SPLITS):
+            raise ValueError("version 2 lists the open splits, and seals the test split")
+        sealed = HeldOutIdentifiers() if self.sealed is None else self.held_out
+        _require_disjoint([*(m.cases for m in members), sealed.cases])
+        _require_disjoint([*(m.patients for m in members), sealed.patients])
+        _require_disjoint([*(m.groups for m in members), sealed.groups])
+        _require_disjoint([*(m.template_families for m in members), sealed.groups])
+        _require_disjoint(ids for m in members for ids in m.queries.values())
         return self
 
     @property
-    def held_out(self) -> SplitMembers:
-        return self.splits[HELD_OUT]
+    def held_out(self) -> HeldOutIdentifiers:
+        if self.sealed is not None:
+            return HeldOutIdentifiers(self.sealed.cases, self.sealed.patients, self.sealed.groups)
+        members = self.splits.get(HELD_OUT)
+        if members is None:
+            return HeldOutIdentifiers()
+        groups = (*members.groups, *members.template_families)
+        return HeldOutIdentifiers(members.cases, members.patients, groups)
 
     def split_of(self, case_id: str) -> DatasetSplit | None:
+        if case_id in self.held_out.cases:
+            return HELD_OUT
         return next((s for s, members in self.splits.items() if case_id in members.cases), None)
+
+    def has_query(self, case_id: str, query_id: str) -> bool:
+        return any(query_id in m.queries.get(case_id, ()) for m in self.splits.values())
 
 
 def _require_disjoint(collections: Iterable[tuple[str, ...]]) -> None:
@@ -92,6 +148,8 @@ def load_cases(dataset_directory: Path, splits: Collection[DatasetSplit]) -> tup
         found = {case.case_id for case in cases if case.split is split}
         if found != set(manifest.splits[split].cases):
             raise ValidationError(f"The {split} oracle holds other cases than its manifest.")
+    if manifest.schema_version != 1 and any(case.must_abstain is None for case in cases):
+        raise ValidationError("A case does not say must_abstain, so its label could be wrong.")
     return cases
 
 

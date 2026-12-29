@@ -95,13 +95,34 @@ class Evidence(Record):
     location: Annotated[PageLocation | FhirLocation | PolicyLocation, Field(discriminator="kind")]
 
 
+class Passage(Record):
+    """Characters ``[start, end)`` of the source text of one evidence of the item."""
+
+    evidence_id: Name
+    start: Count
+    end: Count
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if self.end <= self.start:
+            raise ValueError("a passage must not be empty")
+        return self
+
+
 class RetrievedItem(Record):
-    """One ranked retrieval unit and the evidence it carries."""
+    """One ranked retrieval unit, the evidence it carries and the text it was cut from."""
 
     item_id: Name
     rank: int
     score: float
     evidence: Annotated[tuple[Evidence, ...], Field(min_length=1)]
+    passages: tuple[Passage, ...] = ()
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not {p.evidence_id for p in self.passages} <= {e.evidence_id for e in self.evidence}:
+            raise ValueError("a passage must point to evidence of its item")
+        return self
 
 
 class ContextItem(Record):
@@ -166,13 +187,14 @@ class ExecutionStatus(StrEnum):
 
 
 class CandidateExecution(Record):
-    """What one candidate produced for one case, seed and repetition."""
+    """What one candidate produced for one case, or one query of it, seed and repetition."""
 
     schema_version: Literal[1]
     origin: Origin
     dataset_version: Name
     split: DatasetSplit
     case_id: Name
+    query_id: Name | None = None
     candidate: CandidateManifest
     seed: Count
     repetition: Annotated[int, Field(ge=1)]
@@ -198,6 +220,8 @@ class CandidateExecution(Record):
             raise ValueError("a failure code is required for a failure, and only for it")
         if self.draft is not None and self.output is None:
             raise ValueError("a draft needs the raw output it was parsed from")
+        if self.query_id is not None and self.task is not Task.RETRIEVAL:
+            raise ValueError("only a retrieval execution answers a single query")
         if self.task is Task.RETRIEVAL and self.output is not None:
             raise ValueError("a retrieval execution has no generated output")
         if self.task is Task.DRAFT and not failed and self.output is None:
@@ -208,9 +232,12 @@ class CandidateExecution(Record):
 
 
 class CaseSubject(Record):
+    """One case, or one query of it when ``query_id`` is given."""
+
     kind: Literal["case"]
     case_id: Name
     execution_id: Name
+    query_id: Name | None = None
 
 
 class SetSubject(Record):
