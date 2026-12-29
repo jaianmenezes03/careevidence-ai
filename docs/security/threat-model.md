@@ -46,7 +46,17 @@
 |---|---|---|
 | Actor without an assigned patient reads the whole tenant | One rule for the case API and FHIR reads: same tenant, reading role and explicit assignment, `admin` included; denied and missing cases return the same 404 | `tests/security/test_patient_assignment.py` |
 
+### Document Intake (H2)
+
+| Threat | Control | Evidence |
+|---|---|---|
+| Hostile file reaches the parser | Approved source, size, hash and signature are checked first; a child process then refuses encryption, scripts, external actions, embedded files, archives and oversized content, each with its own reason | `tests/unit/test_intake.py`, `tests/security/test_hostile_documents.py` |
+| Parser hangs, crashes or floods its output | Limits on time, output and memory; the child and its descendants are stopped, and the document goes to quarantine | `tests/security/test_hostile_documents.py` |
+| Document text or credentials leak through the parser | Error output discarded, fixed reasons instead of library messages, reduced environment | `tests/security/test_hostile_documents.py` |
+
 ### Open Risks
+
+- The intake sandbox does not block network or file access. The parser container (H2 T8) must do it.
 
 - HAPI has no authentication. It must stay on localhost until the gateway exists.
 - HAPI's own access log contains patient IDs in URLs.

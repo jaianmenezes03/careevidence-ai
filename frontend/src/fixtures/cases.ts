@@ -5,6 +5,11 @@ export const fixtureCases: Case[] = [
   ["01", "fictional-policy-referral"],
   ["02", "fictional-policy-imaging"],
   ["03", "fictional-policy-device"],
+  ["04", "fictional-policy-referral"],
+  ["05", "fictional-policy-imaging"],
+  ["06", "fictional-policy-device"],
+  ["07", "fictional-policy-referral"],
+  ["08", "fictional-policy-imaging"],
 ].map(([number = "", policy_family = ""]) => ({
   case_id: `case_syn_fixture_${number}`,
   tenant_id: "tenant_fixture",
