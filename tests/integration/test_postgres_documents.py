@@ -6,15 +6,18 @@ Run it with ``uv run poe postgres-up`` and ``uv run poe test-postgres``.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 
 import pytest
 from sqlalchemy import Engine, text
 
 from careevidence.adapters.db import UnsafeDatabaseRoleError
 from careevidence.adapters.documents import SqlDocumentRepository, open_document_repository
-from careevidence.domain.documents import DocumentState
+from careevidence.domain.documents import DocumentState, DocumentVersion
 from careevidence.domain.errors import UpstreamUnavailableError, ValidationError
+from careevidence.domain.fhir import FhirScope
 from tests.contract.document_repository_contract import (
+    NOW,
     DocumentRepositoryContract,
     FixedClock,
     events_of,
@@ -78,6 +81,34 @@ class TestPostgresRepository(DocumentRepositoryContract):
             list(pool.map(lambda _: repository.set_state(*key, UNEMBEDDED), range(8)))
         kinds = [event["event_type"] for event in events_of(raw, version.document_id)]
         assert kinds == ["document.version_added", "document.parsed", "document.state_changed"]
+
+    def test_a_tombstone_and_new_versions_at_once_never_overlap(
+        self, repository: SqlDocumentRepository, raw: Engine
+    ) -> None:
+        """Whoever gets the lock first wins, and nothing is stored after the tombstone."""
+        for _ in range(5):
+            scope = new_scope()
+            first = make_version(scope)
+            document_id = first.document_id
+            repository.add_version(scope, first)
+            versions = [
+                make_version(scope, str(i), document_id=document_id, version_id=f"v{i}")
+                for i in range(2, 9)
+            ]
+
+            def add(version: DocumentVersion, scope: FhirScope = scope) -> None:
+                with suppress(ValidationError):
+                    repository.add_version(scope, version)
+
+            with ThreadPoolExecutor(8) as pool:
+                added = [pool.submit(add, version) for version in versions]
+                removed = pool.submit(repository.tombstone, scope, document_id, NOW)
+                for future in (*added, removed):
+                    future.result()
+            kinds = [event["event_type"] for event in events_of(raw, document_id)]
+            assert kinds[-1] == "document.tombstoned"
+            assert kinds.count("document.tombstoned") == 1
+            assert len(repository.list_versions(scope, document_id)) == len(kinds) - 1
 
 
 def test_only_the_restricted_login_can_open_the_repository(postgres: PostgresDatabase) -> None:

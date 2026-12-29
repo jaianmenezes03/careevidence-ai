@@ -35,7 +35,7 @@ type Splitter = Callable[[DocumentVersion, ParsedDocument], tuple[ParentChunk, .
 
 @dataclass(frozen=True, slots=True)
 class StepResult:
-    """State after a step. ``reason`` and ``coverage`` are set only by the step that found them."""
+    """State after a step. ``coverage`` is set only by the step that measured it."""
 
     state: DocumentState
     reason: QuarantineReason | None = None
@@ -99,7 +99,7 @@ class IngestDocumentUseCase:
         key = (scope, document_id, version_id)
         state = self._repository.get_state(*key)
         if state is not DocumentState.INCOMPLETE or self._is_parsed(*key):
-            return StepResult(state)
+            return self._stored_result(*key, state)
         version = self._repository.get_version(*key)
         content = self._objects.read(version)
         try:
@@ -117,7 +117,7 @@ class IngestDocumentUseCase:
         key = (scope, document_id, version_id)
         state = self._repository.get_state(*key)
         if state is not DocumentState.INCOMPLETE:
-            return StepResult(state)
+            return self._stored_result(*key, state)
         coverage = None
         if not self._repository.get_chunks(*key):
             version = self._repository.get_version(*key)
@@ -138,6 +138,12 @@ class IngestDocumentUseCase:
         self._repository.set_state(*key, DocumentState.UNEMBEDDED)
         return StepResult(DocumentState.UNEMBEDDED, coverage=coverage)
 
+    def _stored_result(
+        self, scope: FhirScope, document_id: str, version_id: str, state: DocumentState
+    ) -> StepResult:
+        reason = self._repository.get_failure_reason(scope, document_id, version_id)
+        return StepResult(state, reason=reason)
+
     def _is_parsed(self, scope: FhirScope, document_id: str, version_id: str) -> bool:
         try:
             self._repository.get_parsed(scope, document_id, version_id)
@@ -148,7 +154,9 @@ class IngestDocumentUseCase:
     def _quarantine(
         self, scope: FhirScope, document_id: str, version_id: str, error: QuarantineError
     ) -> StepResult:
-        self._repository.set_state(scope, document_id, version_id, DocumentState.FAILED)
+        self._repository.set_state(
+            scope, document_id, version_id, DocumentState.FAILED, error.reason
+        )
         _log.warning(
             "document_quarantined",
             document_id=document_id,
