@@ -75,7 +75,10 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Bridge to the H6 scorers:** `tests/retrieval/evaluation/executions.py` turns a retrieval result into a `CandidateExecution`, with passages counted in the whole source text. It computes no metric and keeps degraded runs marked, for T9.
 - **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
 - **Limits:** a chunk with table rows has no place in the text, so passage relevance gives an error for it, not a zero. A quote that crosses a blank line counts as missed.
-- **Open, so T3 stays unticked:** reading the CareEvidenceBench artifact and its labels (request 10), `config/retrieval/` and ADR-031.
+- **Open, so T3 stays unticked:** reading the CareEvidenceBench artifact and its labels (request 10), and the version and hash of the artifact in ADR-031.
+- **ADR-031 (Proposed):** metric, pool sizes and selection rule are written, before any result. **Waiting for the owner:** the minimum gain. No quality comparison runs on `selection` before it is recorded there.
+- **Found while writing it:** a retrieved chunk with table rows makes the passage scorer fail, and then the whole comparison is inconclusive. T3 has to solve it before the first run.
+- **For the H6 lane:** G-RETRIEVAL counts the right source version, and ADR-031 compares rerankers by passage. Both are reported. Nothing changes in the gate.
 
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
