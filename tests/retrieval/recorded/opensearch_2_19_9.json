@@ -1,0 +1,275 @@
+{
+ "POST /h3-recorded-patients/_bulk": {
+  "took": 11,
+  "errors": false,
+  "items": [
+   {
+    "index": {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_0",
+     "_version": 1,
+     "result": "created",
+     "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+     },
+     "_seq_no": 0,
+     "_primary_term": 1,
+     "status": 201
+    }
+   },
+   {
+    "index": {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_1",
+     "_version": 1,
+     "result": "created",
+     "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+     },
+     "_seq_no": 1,
+     "_primary_term": 1,
+     "status": 201
+    }
+   },
+   {
+    "index": {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_2",
+     "_version": 1,
+     "result": "created",
+     "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+     },
+     "_seq_no": 2,
+     "_primary_term": 1,
+     "status": 201
+    }
+   }
+  ]
+ },
+ "POST /h3-recorded-patients/_refresh": {
+  "_shards": {
+   "total": 1,
+   "successful": 1,
+   "failed": 0
+  }
+ },
+ "GET /h3-recorded-patients/_mapping": {
+  "h3-recorded-patients": {
+   "mappings": {
+    "dynamic": "strict",
+    "_meta": {
+     "schema_version": 1,
+     "model_id": "hash@1",
+     "dimension": 32,
+     "kind": "patient"
+    },
+    "properties": {
+     "chunk_hash": {
+      "type": "keyword",
+      "index": false,
+      "doc_values": false
+     },
+     "chunk_id": {
+      "type": "keyword"
+     },
+     "content_sha256": {
+      "type": "keyword",
+      "index": false,
+      "doc_values": false
+     },
+     "document_type": {
+      "type": "keyword"
+     },
+     "effective_at": {
+      "type": "long"
+     },
+     "encounters": {
+      "type": "keyword"
+     },
+     "parent_id": {
+      "type": "keyword"
+     },
+     "patient_id": {
+      "type": "keyword"
+     },
+     "recorded_at": {
+      "type": "long"
+     },
+     "reference": {
+      "type": "keyword"
+     },
+     "sibling_order": {
+      "type": "integer"
+     },
+     "source_system": {
+      "type": "keyword",
+      "index": false,
+      "doc_values": false
+     },
+     "spans": {
+      "type": "object",
+      "enabled": false
+     },
+     "splitter_version": {
+      "type": "keyword",
+      "index": false,
+      "doc_values": false
+     },
+     "superseded_at": {
+      "type": "long"
+     },
+     "tenant_id": {
+      "type": "keyword"
+     },
+     "text": {
+      "type": "text"
+     },
+     "token_count": {
+      "type": "integer",
+      "index": false
+     },
+     "vector": {
+      "type": "knn_vector",
+      "dimension": 32,
+      "method": {
+       "engine": "faiss",
+       "space_type": "innerproduct",
+       "name": "hnsw",
+       "parameters": {
+        "ef_construction": 128,
+        "m": 16
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "POST /h3-recorded-patients/_search": {
+  "took": 4,
+  "timed_out": false,
+  "_shards": {
+   "total": 1,
+   "successful": 1,
+   "skipped": 0,
+   "failed": 0
+  },
+  "hits": {
+   "max_score": 0.26706278,
+   "hits": [
+    {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_0",
+     "_score": 0.26706278,
+     "_source": {
+      "tenant_id": "tenant_a",
+      "spans": [
+       {
+        "start": 0,
+        "block": "block_1",
+        "end": 22
+       }
+      ],
+      "content_sha256": "4e19221a5ffefd35e3bd997aa800b66b34f5bb51d4af78b9ae49726a498eaa15",
+      "source_system": "test",
+      "splitter_version": "test",
+      "chunk_hash": "c88535c4dc9c0716a1f16f014e0ca6c559ee18e4454ddb8d20056e2aeb5a1e89",
+      "chunk_id": "tenant_a_patient_1_part_0",
+      "reference": "DocumentReference/doc.5/_history/1",
+      "recorded_at": 1780315200000000,
+      "effective_at": 1780228800000000,
+      "superseded_at": null,
+      "sibling_order": 0,
+      "token_count": 4,
+      "encounters": [],
+      "parent_id": "tenant_a_patient_1_family",
+      "patient_id": "patient_1",
+      "text": "signed referral part 0",
+      "document_type": "letter"
+     },
+     "sort": [
+      0.26706278,
+      "tenant_a_patient_1_part_0"
+     ]
+    },
+    {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_1",
+     "_score": 0.26706278,
+     "_source": {
+      "tenant_id": "tenant_a",
+      "spans": [
+       {
+        "start": 0,
+        "block": "block_1",
+        "end": 22
+       }
+      ],
+      "content_sha256": "4e19221a5ffefd35e3bd997aa800b66b34f5bb51d4af78b9ae49726a498eaa15",
+      "source_system": "test",
+      "splitter_version": "test",
+      "chunk_hash": "f1c2761612a3593ad879eb4576fb4fa3b1b0d0f7bd2facc698a75686812336ab",
+      "chunk_id": "tenant_a_patient_1_part_1",
+      "reference": "DocumentReference/doc.5/_history/1",
+      "recorded_at": 1780315200000000,
+      "effective_at": 1780228800000000,
+      "superseded_at": null,
+      "sibling_order": 1,
+      "token_count": 4,
+      "encounters": [],
+      "parent_id": "tenant_a_patient_1_family",
+      "patient_id": "patient_1",
+      "text": "signed referral part 1",
+      "document_type": "letter"
+     },
+     "sort": [
+      0.26706278,
+      "tenant_a_patient_1_part_1"
+     ]
+    },
+    {
+     "_index": "h3-recorded-patients",
+     "_id": "tenant_a_patient_1_part_2",
+     "_score": 0.26706278,
+     "_source": {
+      "tenant_id": "tenant_a",
+      "spans": [
+       {
+        "first_row": 1,
+        "last_row": 4,
+        "block": "block_2"
+       }
+      ],
+      "content_sha256": "4e19221a5ffefd35e3bd997aa800b66b34f5bb51d4af78b9ae49726a498eaa15",
+      "source_system": "test",
+      "splitter_version": "test",
+      "chunk_hash": "eed935981ebde4612c124c69e548b8f178a615159d9479a27256aecbd598a56d",
+      "chunk_id": "tenant_a_patient_1_part_2",
+      "reference": "DocumentReference/doc.5/_history/1",
+      "recorded_at": 1780315200000000,
+      "effective_at": 1780228800000000,
+      "superseded_at": null,
+      "sibling_order": 2,
+      "token_count": 4,
+      "encounters": [],
+      "parent_id": "tenant_a_patient_1_family",
+      "patient_id": "patient_1",
+      "text": "signed referral part 2",
+      "document_type": "letter"
+     },
+     "sort": [
+      0.26706278,
+      "tenant_a_patient_1_part_2"
+     ]
+    }
+   ]
+  }
+ }
+}

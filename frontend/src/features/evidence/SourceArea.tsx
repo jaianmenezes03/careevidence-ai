@@ -2,16 +2,11 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
+import { CITATION_PARAM } from "../../app/screens";
 import { Drawer } from "../../shared/ui/Drawer";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { ComparisonPanel } from "./ComparisonPanel";
-import {
-  CITATION_PARAM,
-  citationButtonId,
-  compareButtonId,
-  findComparison,
-  withoutSource,
-} from "./selection";
+import { citationButtonId, compareButtonId, findComparison, withoutSource } from "./selection";
 import { SourcePanel } from "./SourcePanel";
 
 interface SourceAreaProps {

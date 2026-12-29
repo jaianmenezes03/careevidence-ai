@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from collections.abc import Callable
@@ -25,6 +26,7 @@ from careevidence.evaluation.cases import (
     load_split_manifest,
 )
 from careevidence.evaluation.contracts import Origin, Task
+from careevidence.evaluation.scorers.abstention import AbstentionLabel
 from tests.evaluation.builders import execution
 
 DATASET = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "h1"
@@ -223,6 +225,24 @@ def test_the_second_version_must_say_which_cases_abstain(dataset: Path) -> None:
     manifest(dataset)
     with pytest.raises(ValidationError, match="must_abstain"):
         load_cases(dataset, [DatasetSplit.TRAIN])
+
+
+def test_a_dataset_of_the_second_version_is_read_with_its_labels(dataset: Path) -> None:
+    path = dataset / "oracle" / "train.jsonl"
+    cases = [json.loads(line) for line in path.read_bytes().splitlines()]
+    for case in cases:
+        case |= {"schema_version": 2, "must_abstain": True, "expected_requirements": []}
+    content = "".join(json.dumps(case) + "\n" for case in cases).encode()
+    path.write_bytes(content)
+
+    def edit(payload: dict[str, Any]) -> None:
+        second_version(payload)
+        payload["splits"]["train"]["oracle_sha256"] = hashlib.sha256(content).hexdigest()
+
+    _edit_manifest(dataset, edit)
+    loaded = load_cases(dataset, [DatasetSplit.TRAIN])
+    assert len(loaded) == len(cases)
+    assert all(AbstentionLabel.from_oracle(case).must_abstain for case in loaded)
 
 
 def test_a_measured_query_must_belong_to_its_case(dataset: Path) -> None:

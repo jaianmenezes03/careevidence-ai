@@ -12,3 +12,8 @@ it("shows an unreadable value as received", () => {
   render(<Timestamp value="soon" />);
   expect(screen.getByText("soon")).toBeInTheDocument();
 });
+
+it("shows seconds when it must be precise", () => {
+  render(<Timestamp value="2026-01-19T10:20:02.600Z" precise />);
+  expect(screen.getByText("Jan 19, 2026, 10:20:02.6 AM UTC")).toBeInTheDocument();
+});
