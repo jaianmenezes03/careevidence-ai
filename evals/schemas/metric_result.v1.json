@@ -1,0 +1,356 @@
+{
+  "$defs": {
+    "CaseSubject": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "execution_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "case",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "case_id",
+        "execution_id"
+      ],
+      "title": "CaseSubject",
+      "type": "object"
+    },
+    "DatasetSplit": {
+      "description": "Dataset partitions; selection and confirmation follow ADR-013.",
+      "enum": [
+        "train",
+        "selection",
+        "confirmation",
+        "test"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "Why one item lowered the score.",
+      "properties": {
+        "item_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Item Id",
+          "type": "string"
+        },
+        "reason_code": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Reason Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason_code",
+        "item_id"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Origin": {
+      "description": "Whether a candidate really ran, or a person wrote the record by hand.",
+      "enum": [
+        "measured",
+        "simulated"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "ResultStatus": {
+      "enum": [
+        "success",
+        "error",
+        "not_applicable",
+        "skipped"
+      ],
+      "title": "ResultStatus",
+      "type": "string"
+    },
+    "SetSubject": {
+      "additionalProperties": false,
+      "description": "A group of cases scored together. Build it with ``identity.set_subject``.",
+      "properties": {
+        "kind": {
+          "const": "set",
+          "title": "Kind",
+          "type": "string"
+        },
+        "members_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Members Sha256",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "members_sha256",
+        "size"
+      ],
+      "title": "SetSubject",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One score, or the recorded reason why there is none.",
+  "properties": {
+    "candidate_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "candidate_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Candidate Sha256",
+      "type": "string"
+    },
+    "dataset_version": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "denominator": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Denominator"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "judge_model_revision": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Judge Model Revision"
+    },
+    "judge_prompt_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Judge Prompt Sha256"
+    },
+    "metric_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Metric Id",
+      "type": "string"
+    },
+    "metric_version": {
+      "minimum": 1,
+      "title": "Metric Version",
+      "type": "integer"
+    },
+    "numerator": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Numerator"
+    },
+    "origin": {
+      "$ref": "#/$defs/Origin"
+    },
+    "output_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Output Sha256",
+      "type": "string"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Code"
+    },
+    "repetition": {
+      "minimum": 1,
+      "title": "Repetition",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "scorer_config_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scorer Config Sha256",
+      "type": "string"
+    },
+    "scorer_engine": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Scorer Engine",
+      "type": "string"
+    },
+    "scorer_version": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Scorer Version",
+      "type": "string"
+    },
+    "scoring_cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scoring Cost Usd"
+    },
+    "scoring_latency_ms": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scoring Latency Ms"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "split": {
+      "$ref": "#/$defs/DatasetSplit"
+    },
+    "status": {
+      "$ref": "#/$defs/ResultStatus"
+    },
+    "subject": {
+      "discriminator": {
+        "mapping": {
+          "case": "#/$defs/CaseSubject",
+          "set": "#/$defs/SetSubject"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CaseSubject"
+        },
+        {
+          "$ref": "#/$defs/SetSubject"
+        }
+      ],
+      "title": "Subject"
+    },
+    "trace_id": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Id"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Value"
+    }
+  },
+  "required": [
+    "schema_version",
+    "origin",
+    "dataset_version",
+    "split",
+    "subject",
+    "candidate_id",
+    "candidate_sha256",
+    "output_sha256",
+    "seed",
+    "repetition",
+    "metric_id",
+    "metric_version",
+    "scorer_engine",
+    "scorer_version",
+    "scorer_config_sha256",
+    "status"
+  ],
+  "title": "MetricResult",
+  "type": "object"
+}
