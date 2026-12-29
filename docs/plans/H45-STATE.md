@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T9 is done on `feat/h4-graph-evaluation`, which includes T8 (pull request 83). The result is in `H4-plan.md`: the graph helps only in questions with more than one hop.
-- **Next:** H4 closes when both pull requests are merged and request R13 is done. H5 starts when its plan is approved (pull request 59).
+- **Now:** H4 T9 is done on `feat/h4-graph-evaluation`, in review in pull request 86. T8 is merged (pull request 83). The result is in `H4-plan.md`: the graph helps only in questions with more than one hop.
+- **Next:** H4 closes when pull request 86 is merged and request R13 is done. H5 starts when its plan is approved (pull request 59).
 - **Mutation tests:** done for T3 to T7 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -18,8 +18,8 @@
 | H4 T5 | Merged (pull request 53) |
 | H4 T6 | Merged (pull request 61) |
 | H4 T7 | Merged (pull request 76) |
-| H4 T8 | In review (pull request 83) |
-| H4 T9 | In review |
+| H4 T8 | Merged (pull request 83) |
+| H4 T9 | In review (pull request 86) |
 | H5 plan | In review (pull request 59) |
 
 ## Decisions by the Orchestrator (2026-12-28)

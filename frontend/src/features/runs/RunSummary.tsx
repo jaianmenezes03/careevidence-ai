@@ -1,0 +1,48 @@
+import type { RunSnapshot, RunTask } from "../../api/proposed/runEvents";
+import { RunStatusBadge } from "../../shared/RunStatusBadge";
+import { Badge } from "../../shared/ui/Badge";
+import { Timestamp } from "../../shared/ui/Timestamp";
+import { DraftLink } from "./DraftLink";
+import { pollingInterval } from "./runQueries";
+
+const openStatuses: RunTask["status"][] = ["QUEUED", "RUNNING", "RETRYING"];
+
+export function RunSummary({ run }: { run: RunSnapshot }) {
+  const ended = run.tasks.filter((task) => !openStatuses.includes(task.status)).length;
+  // Once the run has ended, its status says what became of the request.
+  const isCancelling = run.cancel_requested && pollingInterval(run.status) !== false;
+  return (
+    <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-words [&_dt]:text-secondary">
+      <dt>Status</dt>
+      <dd>
+        <div role="status" className="flex flex-wrap gap-2">
+          <RunStatusBadge status={run.status} />
+          {isCancelling && <Badge tone="warning">Cancel requested</Badge>}
+        </div>
+      </dd>
+      <dt>Run</dt>
+      <dd className="break-all">{run.run_id}</dd>
+      <dt>Case</dt>
+      <dd className="break-all">{run.case_id}</dd>
+      <dt>Draft</dt>
+      <dd>
+        {run.draft_revision > 0 ? (
+          <DraftLink run={run}>Open revision {run.draft_revision}</DraftLink>
+        ) : (
+          "No draft yet"
+        )}
+      </dd>
+      <dt>Tasks</dt>
+      {/* Not a percentage: a run can still add tasks (GAP-44). */}
+      <dd>
+        {run.tasks.length > 0
+          ? `${String(ended)} ended, of ${String(run.tasks.length)} known so far`
+          : "None yet"}
+      </dd>
+      <dt>State at</dt>
+      <dd>
+        <Timestamp value={run.observed_at} precise />
+      </dd>
+    </dl>
+  );
+}

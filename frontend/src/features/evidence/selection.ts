@@ -1,8 +1,8 @@
 import type { Requirement } from "../../api/proposed/drafts";
+import { CITATION_PARAM } from "../../app/screens";
 
 // What the source area shows lives in the address, so a link shows the same thing. It is either
 // one citation or two citations of one requirement.
-export const CITATION_PARAM = "citation";
 const COMPARE_PARAM = "compare";
 
 export const citationButtonId = (evidenceId: string) => `citation-${evidenceId}`;
