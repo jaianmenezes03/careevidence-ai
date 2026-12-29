@@ -1,0 +1,6 @@
+# Local values. Limits are lower than the defaults, so an oversized payload fails here first.
+# Histories hold identifiers and hashes, never documents (ADR-027).
+limit.blobSize.warn:
+  - value: 16384
+limit.blobSize.error:
+  - value: 262144
