@@ -1,16 +1,17 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-28
-- **Now:** `docs/plans/H4-plan.md` is approved (pull request 21). No code is written.
-- **Next:** when pull request 21 is merged, H4 T1 (relationship model) in a new branch from `main`, then T2. `H5-plan.md` comes later, in its own pull request.
+- **Now:** H4 T1 (relationship model, ADR-032) is in review.
+- **Next:** H4 T2 (traversal contract and reference implementation), after T1 is merged. `H5-plan.md` comes later, in its own pull request.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
 
 | Task | Status |
 |---|---|
-| H4 plan | Approved |
-| H4 T1 to T9 | Not started |
+| H4 plan | Merged (pull request 21) |
+| H4 T1 | In review |
+| H4 T2 to T9 | Not started |
 | H5 plan | Not started |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -48,3 +49,4 @@ None is urgent. T1, T2, T4 and T5 can be finished without them.
 
 - Plan facts: 20 cases outside the `test` split, read through `build_fixture_reader` on 2026-12-28.
 - Dependency resolution: `uv pip compile --python-version 3.12 --universal`, outside the repository, exit 0.
+- H4 T1, 2026-12-28: `uv run poe check` exit 0 with 2 test workers, 684 tests passed, 98.02% coverage, both graph modules at 100%. Eleven safeguards were removed one at a time. Nine made a test fail at once, and the other two do so with the tests added for them.
