@@ -3,8 +3,8 @@
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78) and T6 (82).
-- **In review:** the adapter of T7 (88), the evaluation bridge (90) and the variant manifests (91) of T3.
-- **Now:** the variant guards, in `feat/h3-variant-guards`. The branch is stacked: it starts from `feat/h3-retrieval-manifests` and merges the branches of 88 and 90, without rebase. Its pull request stays a draft until 88, 90 and 91 are merged, and the orchestrator takes it out of draft.
+- **Also merged:** the adapter of T7 (88), the evaluation bridge (90) and the variant manifests (91) of T3.
+- **Now:** the variant guards, in `feat/h3-variant-guards` (pull request 99). It was stacked on those three and now has `main` merged in.
 - **Next:** T3 and T9 wait for request 10. T10 waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
