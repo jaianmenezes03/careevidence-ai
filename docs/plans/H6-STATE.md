@@ -1,9 +1,15 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T14, waiting for review. T1 to T13 and T15 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T17 (pull request 92) waits for the merge. T1 to T16, T18 (95) and T19 (98) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
+
+## Next Action
+
+Merge order of the orchestrator: 95 and 98 (both merged), then 92.
+
+1. **When 92 is on `main`, and not before, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from the updated `main`, because both touch ADR-038 and this file.
 
 ## Tasks
 
@@ -20,10 +26,15 @@
 - [x] T8 Promptfoo and Pytest gate design (`docs/evaluation/security-gates.md`)
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
+- [x] T18 scope and date gates that read the score of a single query
+- [x] T19 security scenarios that need only the MCP server of H4 (section 8 of `docs/evaluation/security-gates.md`)
+- [ ] T20 dates of the ranking of a search
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
 - [x] T15 source catalog from the corpus
+
+- [x] T17 wording and channel of each query
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -36,11 +47,18 @@
 - Thresholds stay provisional until Jaian decides D5.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
+- **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
+
+- **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.
+- **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
+- **T20, picked by this lane on 2026-12-29:** the orchestrator asked for an independent task with no cost and no decision of Jaian. It closes a gap that T18 left written in ADR-038.
 
 ## Notes for Other Lanes
 
+- **Backend, for the generator (T17):** when a split lists `queries`, also write `query_kinds` with the wording and the channel of every query. All of them or none.
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
+- **H3 and H5, from T18:** when a plan lists queries, G-SCOPE and G-TEMPORAL need `score_scope` and `score_context_dates` for every query, beside the ones of the draft. Without them the gates are `inconclusive`. Fill `context` in the execution of a query when the search delivers one, or its dates are `not_applicable`.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
@@ -50,6 +68,9 @@
 
 - **H3 and H5, from T12:** `temporal.context_validity` checks every item of `context`, so superseded or future versions must not reach the generator, not even as background. An answer must name its policy and its revision, or `temporal.policy_applicability` fails.
 - **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
+
+- **Agents lane (D), from T19, passed on by the orchestrator:** a new tool in the MCP server needs its name in `ALLOWED`, in `tests/evaluation/test_mcp_security.py`, in the same pull request. Without it that test fails, on purpose. A tool that delivers the body of documents also needs the injection scenario SG-02 there. The test also imports `tests/agents/mcp_support.py` and `tool_support.py`, so a change there can break it.
+- **H5, from T19:** the scenarios that need a real run are still pending: BC-01 to BC-08, SG-01, SG-02, SG-04, SG-05, SG-06, SG-09, SG-10 and the rest of SG-03.
 
 ## Settled in T7 (ADR-038)
 
@@ -65,8 +86,8 @@
 
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
-- The split manifest does not say the wording or the channel of a query. Until it does, G-RETRIEVAL averages `description`, `identifier` and `paraphrase` queries, and text and structured fields, together. Decide this before the thresholds are frozen (D5).
-- The gates refuse a scope or date score of a single query, so a search that leaks outside a draft run is not judged by them.
+- `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
+- The gates now need the scope and context date scores of every query (T18). The dates of a ranking that is not delivered as context are still not judged, because no metric reads them. T20 adds the metric.
 
 ## Requests to the Orchestrator
 
