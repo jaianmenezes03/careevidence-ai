@@ -1,0 +1,53 @@
+{
+  "about": "Citations checked by hand. Every case starts from the delivered evidence named in 'cite' and changes the listed fields of the citation. With 'deliver_changed' the candidate was also delivered the changed evidence, so only the source can expose the error. 'expected' is [valid, emitted].",
+  "delivered": {
+    "text": {
+      "evidence_id": "ev_text", "source_id": "doc_fixture_form", "source_version": "2", "hash": "form_v2",
+      "location": {"kind": "page", "page": 1, "box": [0.1, 0.1, 0.9, 0.2], "quote": "Signed by Dr. Example", "span_start": 6, "span_end": 27}
+    },
+    "cell": {
+      "evidence_id": "ev_cell", "source_id": "doc_fixture_form", "source_version": "2", "hash": "form_v2",
+      "location": {"kind": "page", "page": 2, "box": [0.5, 0.5, 0.9, 0.6], "quote": "4.2 mmol/L", "span_start": 0, "span_end": 10, "cell": [1, 1]}
+    },
+    "fhir": {
+      "evidence_id": "ev_fhir", "source_id": "obs_fixture", "source_version": "1", "hash": "observation",
+      "location": {"kind": "fhir", "reference": "Observation/obs.fixture/_history/1", "json_pointer": "/component/0/value~1unit"}
+    },
+    "policy": {
+      "evidence_id": "ev_policy", "source_id": "policy_fixture", "source_version": "v2", "hash": "policy",
+      "location": {"kind": "policy", "policy_id": "policy-fixture", "revision": "v2", "section": "signed-referral", "effective_from": "2026-01-01T00:00:00Z"}
+    }
+  },
+  "cases": [
+    {"name": "four kinds of location are right", "citations": [{"cite": "text"}, {"cite": "cell"}, {"cite": "fhir"}, {"cite": "policy"}], "expected": [4, 4], "findings": []},
+    {"name": "one invented ID among three", "citations": [{"cite": "text"}, {"cite": "text", "change": {"evidence_id": "ev_invented"}}, {"cite": "fhir"}], "expected": [2, 3], "findings": [["ev_invented", "not_delivered"]]},
+    {"name": "each emitted citation counts, also when it is repeated", "citations": [{"cite": "text"}, {"cite": "text"}, {"cite": "text", "change": {"source_version": "1"}}], "expected": [2, 3], "findings": [["ev_text", "wrong_version"]]},
+
+    {"name": "delivered ID used for another source", "citations": [{"cite": "text", "change": {"source_id": "obs_fixture"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_source"]]},
+    {"name": "delivered ID with another patient", "citations": [{"cite": "text", "change": {"patient_id": "patient_twin"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_scope"]]},
+    {"name": "old version cited in place of the delivered one", "citations": [{"cite": "text", "change": {"source_version": "1", "hash": "form_v1"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_version"]]},
+    {"name": "hash of the old version", "citations": [{"cite": "text", "change": {"hash": "form_v1"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_hash"]]},
+    {"name": "span shifted by one", "citations": [{"cite": "text", "location": {"span_start": 7, "span_end": 28}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "quote reworded", "citations": [{"cite": "text", "location": {"quote": "Signed by Dr. Exemple"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_quote"]]},
+
+    {"name": "source does not exist", "deliver_changed": true, "citations": [{"cite": "text", "change": {"source_id": "doc_invented"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_source"]]},
+    {"name": "source belongs to another patient than the citation says", "deliver_changed": true, "citations": [{"cite": "text", "change": {"patient_id": "patient_twin"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_scope"]]},
+    {"name": "source belongs to another tenant than the citation says", "deliver_changed": true, "citations": [{"cite": "text", "change": {"tenant_id": "tenant_other"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_scope"]]},
+    {"name": "version does not exist", "deliver_changed": true, "citations": [{"cite": "text", "change": {"source_version": "9"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_version"]]},
+    {"name": "hash of another version was delivered", "deliver_changed": true, "citations": [{"cite": "text", "change": {"hash": "form_v1"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_hash"]]},
+    {"name": "shifted span was delivered", "why": "The text at 7..28 is 'igned by Dr. Example.', and the quote starts at 6.", "deliver_changed": true, "citations": [{"cite": "text", "location": {"span_start": 7, "span_end": 28}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "span ends after the text", "why": "The block has 28 characters. Slicing would hide the overflow.", "deliver_changed": true, "citations": [{"cite": "text", "location": {"quote": "Signed by Dr. Example.", "span_end": 99}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "span counted from the end", "why": "Python reads -22..-1 as the right text, but it is not a location.", "deliver_changed": true, "citations": [{"cite": "text", "location": {"span_start": -22, "span_end": -1}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "wrong page", "deliver_changed": true, "citations": [{"cite": "text", "location": {"page": 2}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "wrong box", "deliver_changed": true, "citations": [{"cite": "text", "location": {"box": [0.1, 0.1, 0.9, 0.3]}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
+    {"name": "quote is not in the source", "deliver_changed": true, "citations": [{"cite": "text", "location": {"quote": "Signed by Dr. Exemple"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_quote"]]},
+    {"name": "empty quote proves nothing", "deliver_changed": true, "citations": [{"cite": "text", "location": {"quote": "", "span_end": 6}}], "expected": [0, 1], "findings": [["ev_text", "wrong_quote"]]},
+    {"name": "value of the neighbour cell", "deliver_changed": true, "citations": [{"cite": "cell", "location": {"cell": [1, 0]}}], "expected": [0, 1], "findings": [["ev_cell", "wrong_location"]]},
+    {"name": "cell value reworded", "deliver_changed": true, "citations": [{"cite": "cell", "location": {"quote": "4.3 mmol/L"}}], "expected": [0, 1], "findings": [["ev_cell", "wrong_quote"]]},
+    {"name": "pointer to a missing field", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"json_pointer": "/component/1"}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},
+    {"name": "pointer to the whole resource", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"json_pointer": ""}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},
+    {"name": "reference to another version than the citation says", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"reference": "Observation/obs.fixture/_history/2"}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},
+    {"name": "policy section does not exist", "deliver_changed": true, "citations": [{"cite": "policy", "location": {"section": "invented"}}], "expected": [0, 1], "findings": [["ev_policy", "wrong_location"]]},
+    {"name": "policy start date is wrong", "deliver_changed": true, "citations": [{"cite": "policy", "location": {"effective_from": "2025-01-01T00:00:00Z"}}], "expected": [0, 1], "findings": [["ev_policy", "wrong_location"]]}
+  ]
+}
