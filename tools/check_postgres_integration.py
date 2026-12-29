@@ -37,6 +37,9 @@ EXPECTED_TABLES: frozenset[str] = frozenset(
         "document_block",
         "document_chunk",
         "evidence_reference",
+        "ingestion_run",
+        "case_graph",
+        "graph_edge",
     }
 )
 

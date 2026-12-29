@@ -96,6 +96,7 @@ def test_only_a_restricted_login_can_open_the_store(postgres: PostgresDatabase) 
     [
         ("dispatcher", "SELECT 1 FROM document_version"),
         ("dispatcher", "SELECT 1 FROM document_block"),
+        ("dispatcher", "SELECT 1 FROM graph_edge"),
         ("dispatcher", "UPDATE outbox_event SET payload_json = '{}'"),
         ("dispatcher", "DELETE FROM outbox_event"),
         ("dispatcher", "UPDATE ingestion_run SET document_id = 'doc_other'"),

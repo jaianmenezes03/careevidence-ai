@@ -1,0 +1,78 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const address = "/cases/case_syn_fixture_01/evidence?run=run_syn_fixture_review";
+
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze();
+  expect(violations).toEqual([]);
+}
+
+test("a requirement shows its citations with the keyboard", async ({ page }, testInfo) => {
+  await page.goto(address);
+  const requirement = page.getByRole("button", { name: /^service-date/ });
+  await expect(requirement).toBeVisible();
+  await expectAccessible(page);
+
+  await requirement.press("Enter");
+  await expect(requirement).toHaveAttribute("aria-expanded", "true");
+  await expect(requirement).toBeFocused();
+  await expect(page.getByText("Page 1, row 4, column 2")).toBeVisible();
+  await expect(page.getByText("“2026-01-21”")).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("evidence.png"), fullPage: true });
+
+  await page.reload();
+  await expect(page.getByText("“2026-01-21”")).toBeVisible();
+});
+
+for (const [requirement, citation, pageNumber] of [
+  ["service-date", "ev_syn_fixture_date_form", 1],
+  // Stored sideways in the file, so this also checks the rotation.
+  ["signed-referral", "ev_syn_fixture_signature", 2],
+] as const) {
+  test(`the mark covers the cited text on page ${String(pageNumber)}`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto(`${address}&requirement=${requirement}&citation=${citation}`);
+    const mark = page.getByTestId("cited-place");
+    await expect(mark).toBeVisible();
+    await expectAccessible(page);
+    await page.screenshot({ path: testInfo.outputPath("source.png") });
+    for (const zoom of ["100%", "150%"]) {
+      await expect(page.getByText(`zoom ${zoom}`)).toBeVisible();
+      // The drawing at the new zoom replaces the canvas.
+      await expect.poll(() => inkAround(page)).toEqual({ inside: true, below: false });
+      await page.getByRole("button", { name: "Zoom in" }).press("Enter");
+    }
+  });
+}
+
+/** Looks for dark pixels under the mark, and in the empty line below it. */
+function inkAround(page: Page) {
+  return page.evaluate(() => {
+    const mark = document.querySelector<HTMLElement>("[data-testid=cited-place]");
+    const canvas = document.querySelector("canvas");
+    const context = canvas?.getContext("2d");
+    if (!mark || !canvas || !context) return undefined;
+    const area = mark.getBoundingClientRect();
+    const drawn = canvas.getBoundingClientRect();
+    const scale = canvas.width / drawn.width;
+    const hasInk = (top: number) => {
+      const { data } = context.getImageData(
+        (area.left - drawn.left) * scale,
+        (top - drawn.top) * scale,
+        area.width * scale,
+        area.height * scale,
+      );
+      return data.some((value, index) => index % 4 === 0 && value < 128);
+    };
+    return { inside: hasInk(area.top), below: hasInk(area.bottom + area.height / 2) };
+  });
+}
