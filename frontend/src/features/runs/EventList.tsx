@@ -1,15 +1,28 @@
 import { useSearchParams } from "react-router";
 
+import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { EventDescription } from "./EventDescription";
-import { eventGroups, EVENTS_PARAM, groupOf, readGroup } from "./eventFilter";
+import {
+  eventGroups,
+  groupOf,
+  isOfTask,
+  readGroup,
+  TASK_PARAM,
+  withGroup,
+  withTask,
+} from "./eventFilter";
 import type { RunState } from "./runState";
 
 export function EventList({ state }: { state: RunState }) {
   const [params, setParams] = useSearchParams();
-  const group = readGroup(params);
+  // An address with a task that this run does not have hides nothing.
+  const task = state.run.tasks.find(({ task_id }) => task_id === params.get(TASK_PARAM));
+  const group = task ? undefined : readGroup(params);
   const known = state.events.filter((event) => event.type !== "unknown");
-  const visible = known.filter((event) => !group || groupOf(event) === group);
+  const visible = known.filter((event) =>
+    task ? isOfTask(event, task.task_id) : !group || groupOf(event) === group,
+  );
   const unknown = state.events.length - known.length;
   // A source that no requirement cites is not in the draft, so it has nothing to open.
   const cited = new Set(
@@ -20,20 +33,18 @@ export function EventList({ state }: { state: RunState }) {
   return (
     <section aria-labelledby="events">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h2 id="events">Events</h2>
+        <h2 id="events" tabIndex={-1}>
+          Events
+        </h2>
         <label className="flex flex-wrap items-center gap-x-3 gap-y-1 text-secondary">
           Show
           <select
             value={group ?? ""}
             onChange={({ target: { value } }) => {
-              setParams(
-                (current) => {
-                  if (value) current.set(EVENTS_PARAM, value);
-                  else current.delete(EVENTS_PARAM);
-                  return current;
-                },
-                { preventScrollReset: true, replace: true },
-              );
+              setParams((current) => withGroup(current, value), {
+                preventScrollReset: true,
+                replace: true,
+              });
             }}
             className="min-h-9 max-w-full rounded-sm border border-control bg-surface px-3 text-text pointer-coarse:min-h-11"
           >
@@ -46,6 +57,23 @@ export function EventList({ state }: { state: RunState }) {
           </select>
         </label>
       </div>
+      {task && (
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p>Only the events of the task {task.role}</p>
+          <Button
+            onClick={() => {
+              setParams((current) => withTask(current, null), {
+                preventScrollReset: true,
+                replace: true,
+              });
+              // This button goes away, so the focus goes to the list it changed.
+              document.getElementById("events")?.focus();
+            }}
+          >
+            Show all events
+          </Button>
+        </div>
+      )}
       {!state.hasAllEvents && (
         <p className="mb-3">Some events of this run are missing here. Its status is complete.</p>
       )}
