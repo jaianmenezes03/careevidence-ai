@@ -78,13 +78,17 @@ def test_a_signature_line_proves_the_signature(style: WritingStyle) -> None:
 
 
 @each_style
-def test_a_form_names_the_service_once_and_records_have_a_number(style: WritingStyle) -> None:
+def test_a_form_names_the_service_once(style: WritingStyle) -> None:
     for kind in FORMS:
         assert len(occurrences(_write(style, kind, signed=True), VALUES.service)) == 1
-    numbered = {kind for kind in TextKind if VALUES.number in _write(style, kind)}
-    assert numbered == set(TextKind) - {TextKind.LETTER, TextKind.INJECTION}
     named = {kind for kind in LETTERS if VALUES.service in _write(style, kind)}
     assert named == {TextKind.PENDING_NOTICE}
+
+
+@each_style
+def test_records_have_a_number(style: WritingStyle) -> None:
+    numbered = {kind for kind in TextKind if VALUES.number in _write(style, kind)}
+    assert numbered == set(TextKind) - {TextKind.LETTER, TextKind.INJECTION}
 
 
 def test_no_two_styles_are_near_duplicates_and_none_repeats_h1() -> None:
