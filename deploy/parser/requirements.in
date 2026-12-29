@@ -1,0 +1,6 @@
+# Packages of the parser image, never installed on the host (ADR-025).
+docling==2.159.2
+docling-slim[feat-ocr-rapidocr-onnx]==2.159.2
+rapidocr==3.10.1
+torch==2.16.0
+torchvision

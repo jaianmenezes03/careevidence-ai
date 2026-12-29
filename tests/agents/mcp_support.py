@@ -6,7 +6,7 @@ import json
 import socket
 import threading
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from functools import cache
 from typing import Any
@@ -20,6 +20,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from mcp.client.client import Client
 from mcp.client.streamable_http import streamable_http_client
+from starlette.applications import Starlette
 
 from careevidence.mcp.server import HOST, build_app, server_url
 from tests.agents.tool_support import BINDING, SUBJECT, Setup
@@ -59,16 +60,27 @@ def token(port: int, *, key: Any = None, algorithm: str = "ES256", **changes: An
 @contextmanager
 def running(setup: Setup) -> Iterator[int]:
     """Serve the gateway of ``setup`` and give its port."""
-    with socket.socket() as listener:
-        listener.bind((HOST, 0))
-        port: int = listener.getsockname()[1]
-        app = build_app(
+
+    def build(port: int) -> Starlette:
+        return build_app(
             setup.gateway,
             tenant_id=BINDING.tenant_id,
             port=port,
             issuer=ISSUER,
             public_key_pem=public_pem(),
         )
+
+    with serving(build) as port:
+        yield port
+
+
+@contextmanager
+def serving(build: Callable[[int], Starlette]) -> Iterator[int]:
+    """Serve the app that ``build`` makes for a free port, and give the port."""
+    with socket.socket() as listener:
+        listener.bind((HOST, 0))
+        port: int = listener.getsockname()[1]
+        app = build(port)
         server = uvicorn.Server(uvicorn.Config(app, log_level="critical", access_log=False))
         thread = threading.Thread(target=server.run, args=([listener],), daemon=True)
         thread.start()

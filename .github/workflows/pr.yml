@@ -57,7 +57,7 @@ jobs:
           enable-cache: true
 
       - name: Export locked dependencies
-        run: uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements.txt
+        run: uv export --frozen --group search --no-hashes --no-emit-project -o /tmp/requirements.txt
 
       - name: Audit dependencies for known vulnerabilities
         # No fixed Pillow release exists and ImageMath is banned here; see ADR-025.
