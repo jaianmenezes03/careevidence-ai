@@ -83,7 +83,8 @@ Same file, for the backend to accept or change. The fixture rules are in `fronte
 - A payload has IDs, statuses and reason codes only. No prompt, model text, quote or error message
 - A new attempt while the last one is open means that the worker died. The UI marks the old one as interrupted, with no end time
 - A new type in version 1.x keeps its place in the sequence and shows nothing. Another major version, or an event that does not fit the state, makes the UI ask for the state again. It never guesses
-- Polling and SSE send the same events. Polling needs a way to ask for the events after a sequence number
+- Polling and SSE send the same events. For polling, `GET /v1/runs/{run_id}/events?after=12` answers with `items`, the events after number 12 in order, and `has_more`. The client is in `frontend/src/api/proposed/runs.ts`
+- The UI reads the state first and asks for events only when `last_sequence` grew, so a round without news is one request. It checks every 5 seconds while the run works and every 30 seconds while a person decides. It stops when the run ends
 
 Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part of the proposal.
 

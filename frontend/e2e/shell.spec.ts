@@ -7,7 +7,12 @@ const COMPACT_WIDTH = 900;
 const paths = [
   ...navigation.flatMap(({ landing, screens }) => [landing, ...screens.map(({ path }) => path)]),
   "/nothing-here",
-].map((path) => path.replace(/:\w+/, "record_syn_with_a_long_identifier_0123456789"));
+].map((path) =>
+  path
+    // An unknown run answers 404, and the browser reports it as an error. runs.spec.ts has that case.
+    .replace(":runId", "run_syn_fixture_review")
+    .replace(/:\w+/, "record_syn_with_a_long_identifier_0123456789"),
+);
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page })

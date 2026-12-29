@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 
+import type { RunAccepted } from "../api/cases";
 import type {
   Queue,
   RequirementCounts,
@@ -61,7 +62,10 @@ function queueOf({ run_status, requirements }: WorklistCase): Queue {
  * The handlers of the real endpoints, with the proposed fields and filters in front.
  * "reviewed" has the status of each run whose draft got a decision.
  */
-export function createWorklistHandlers(reviewed = new Map<string, RunStatus>()) {
+export function createWorklistHandlers(
+  reviewed = new Map<string, RunStatus>(),
+  onRunAccepted: (run: RunAccepted) => void = () => undefined,
+) {
   const cases = new Map<string, WorklistCase>();
   work.forEach(([run_status, requirements, document_count, updated_at, draft_run_id], index) => {
     const base = fixtureCases[index];
@@ -111,6 +115,7 @@ export function createWorklistHandlers(reviewed = new Map<string, RunStatus>()) 
         : problem(404, "Not Found", "Case not found.");
     }),
     ...createHandlers((run) => {
+      onRunAccepted(run);
       const found = cases.get(run.case_id);
       if (!found) return;
       // The new run is now the latest one.
