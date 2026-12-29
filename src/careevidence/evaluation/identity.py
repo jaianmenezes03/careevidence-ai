@@ -74,6 +74,12 @@ def set_subject(case_ids: Collection[str]) -> SetSubject:
 def result_key(result: MetricResult) -> str:
     """Deduplication key of one score."""
     subject = result.subject
-    identity = subject.case_id if isinstance(subject, CaseSubject) else subject.members_sha256
+    if isinstance(subject, CaseSubject):
+        identity = [subject.kind, subject.case_id]
+        # A whole case keeps the key it had before queries existed.
+        if subject.query_id is not None:
+            identity.append(subject.query_id)
+    else:
+        identity = [subject.kind, subject.members_sha256]
     fields = result.model_dump(mode="json", include=_KEY_FIELDS)
-    return canonical_sha256(fields | {"subject": [subject.kind, identity]})
+    return canonical_sha256(fields | {"subject": identity})

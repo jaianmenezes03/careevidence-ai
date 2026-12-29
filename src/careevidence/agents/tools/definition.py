@@ -24,7 +24,11 @@ class _Strict(BaseModel):
 
 
 class ToolInput(_Strict):
-    """Arguments from the model. The IDs must match the bound case and never select one."""
+    """Arguments from the model. They never choose a tenant, a patient or a role."""
+
+
+class CaseInput(ToolInput):
+    """Arguments about the bound case. The IDs must match it and never select another."""
 
     request_id: DomainId
 
@@ -41,6 +45,7 @@ class ToolContext:
     """The scope a tool works in. It comes from the gateway."""
 
     scope: FhirScope
+    assigned_patient_ids: frozenset[str]
     request_id: str
     policy_id: str
     as_of: datetime

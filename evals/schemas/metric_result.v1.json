@@ -2,6 +2,7 @@
   "$defs": {
     "CaseSubject": {
       "additionalProperties": false,
+      "description": "One case, or one query of it when ``query_id`` is given.",
       "properties": {
         "case_id": {
           "maxLength": 200,
@@ -19,6 +20,20 @@
           "const": "case",
           "title": "Kind",
           "type": "string"
+        },
+        "query_id": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Id"
         }
       },
       "required": [

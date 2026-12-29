@@ -12,8 +12,20 @@ import pytest
 
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
-from careevidence.evaluation.audit import audit_open_splits
-from careevidence.evaluation.cases import OPEN_SPLITS, load_cases, load_split_manifest
+from careevidence.evaluation.audit import (
+    AuditKind,
+    audit_files,
+    audit_open_splits,
+    audit_records,
+)
+from careevidence.evaluation.cases import (
+    OPEN_SPLITS,
+    SplitManifest,
+    load_cases,
+    load_split_manifest,
+)
+from careevidence.evaluation.contracts import Origin, Task
+from tests.evaluation.builders import execution
 
 DATASET = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "h1"
 
@@ -109,3 +121,125 @@ def test_unusable_manifest_is_refused(
 def test_missing_manifest_is_a_clear_error(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="manifest"):
         load_split_manifest(tmp_path)
+
+
+# --- Version 2: no test split, or only a commitment to it -------------------
+
+SEALED = {
+    "groups": ["cluster_sealed"],
+    "patients": ["patient_sealed"],
+    "cases": ["case_sealed"],
+    "commitments_hmac_sha256": {"oracle/test.jsonl": "c" * 64},
+}
+
+
+def second_version(payload: dict[str, Any], sealed: dict[str, Any] | None = None) -> None:
+    del payload["splits"]["test"]
+    payload["schema_version"] = 2
+    payload["splits"]["train"]["queries"] = {"case_syn_001": ["query_1", "query_2"]}
+    if sealed is not None:
+        payload["sealed"] = sealed
+
+
+def manifest(dataset: Path, sealed: dict[str, Any] | None = None) -> SplitManifest:
+    _edit_manifest(dataset, lambda p: second_version(p, sealed))
+    return load_split_manifest(dataset)
+
+
+def test_a_dataset_can_exist_before_its_test_split(dataset: Path) -> None:
+    found = manifest(dataset)
+    assert set(found.splits) == set(OPEN_SPLITS)
+    assert (found.held_out.cases, found.held_out.patients, found.held_out.groups) == ((), (), ())
+    assert found.split_of("case_syn_001") is DatasetSplit.TRAIN
+    with pytest.raises(ValidationError, match="held out"):
+        load_cases(dataset, [DatasetSplit.TEST])
+
+
+def test_a_sealed_test_split_is_known_by_its_ids_only(dataset: Path, tmp_path: Path) -> None:
+    found = manifest(dataset, SEALED)
+    assert found.split_of("case_sealed") is DatasetSplit.TEST
+    folder = tmp_path / "fixtures"
+    folder.mkdir()
+    (folder / "a.txt").write_text("case_sealed patient.sealed cluster_sealed", encoding="utf-8")
+    assert [finding.kind for finding in audit_files(folder, found)] == [
+        AuditKind.HELD_OUT_CASE,
+        AuditKind.HELD_OUT_PATIENT,
+        AuditKind.HELD_OUT_GROUP,
+    ]
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda p: p["splits"].pop("confirmation"),
+        lambda p: p["splits"].update(test=p["splits"]["selection"] | {"cases": ["case_x"]}),
+        lambda p: p["sealed"].update(commitments_hmac_sha256={}),
+        lambda p: p["sealed"].update(commitments_hmac_sha256={"oracle/test.jsonl": "short"}),
+        lambda p: p["sealed"].update(oracle_sha256="c" * 64),
+        lambda p: p["sealed"].update(cases=["case_syn_001"]),
+        lambda p: p["sealed"].update(patients=["patient_syn_01"]),
+        lambda p: p["sealed"].update(groups=["group_syn_01"]),
+        lambda p: p["sealed"].update(groups=["style_a"]),
+        lambda p: p["splits"]["train"].update(queries={"case_syn_007": ["query_1"]}),
+        lambda p: p["splits"]["train"].update(queries={"case_syn_001": ["query_1", "query_1"]}),
+        lambda p: p["splits"]["selection"].update(queries={"case_syn_007": ["query_1"]}),
+        lambda p: p["splits"]["train"].update(queries={"case_syn_001": []}),
+        lambda p: p.update(schema_version=3),
+    ],
+)
+def test_unusable_second_version_is_refused(
+    dataset: Path, edit: Callable[[dict[str, Any]], object]
+) -> None:
+    def change(payload: dict[str, Any]) -> None:
+        second_version(payload, json.loads(json.dumps(SEALED)))
+        edit(payload)
+
+    _edit_manifest(dataset, change)
+    with pytest.raises(ValidationError, match="split manifest"):
+        load_split_manifest(dataset)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"sealed": SEALED},
+        {"queries": {"case_syn_001": ["query_1"]}},
+    ],
+)
+def test_the_first_version_has_no_field_of_the_second(
+    dataset: Path, change: dict[str, Any]
+) -> None:
+    def edit(payload: dict[str, Any]) -> None:
+        target = payload if "sealed" in change else payload["splits"]["train"]
+        target.update(change)
+
+    _edit_manifest(dataset, edit)
+    with pytest.raises(ValidationError):
+        load_split_manifest(dataset)
+
+
+def test_the_second_version_must_say_which_cases_abstain(dataset: Path) -> None:
+    """The reader of the first oracle format would drop the field without a word."""
+    manifest(dataset)
+    with pytest.raises(ValidationError, match="must_abstain"):
+        load_cases(dataset, [DatasetSplit.TRAIN])
+
+
+def test_a_measured_query_must_belong_to_its_case(dataset: Path) -> None:
+    found = manifest(dataset)
+
+    def kinds(case_id: str, query_id: str, origin: Origin = Origin.MEASURED) -> list[AuditKind]:
+        run = execution(
+            case_id=case_id,
+            query_id=query_id,
+            origin=origin,
+            task=Task.RETRIEVAL,
+            output=None,
+            draft=None,
+        )
+        return [finding.kind for finding in audit_records([run], found)]
+
+    assert kinds("case_syn_001", "query_2") == []
+    assert kinds("case_syn_001", "query_9") == [AuditKind.UNKNOWN_QUERY]
+    assert kinds("case_syn_002", "query_1") == [AuditKind.UNKNOWN_QUERY]
+    assert kinds("case_syn_002", "query_1", Origin.SIMULATED) == []

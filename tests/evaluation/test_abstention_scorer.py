@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -126,3 +127,22 @@ def test_only_a_case_without_a_policy_revision_requires_abstention() -> None:
     labels = [AbstentionLabel.from_oracle(case) for case in cases]
     assert [label.case_id for label in labels if label.must_abstain] == ["case_syn_019"]
     assert [(x.case_id, x.split) for x in labels] == [(c.case_id, c.split) for c in cases]
+
+
+def test_an_explicit_label_wins_over_the_missing_revision() -> None:
+    """An out-of-scope question can be asked about a case whose policy does apply."""
+    case = next(c for c in load_cases(ROOT / "data/fixtures/h1", OPEN_SPLITS) if c.policy_revision)
+    out_of_scope = replace(case, expected=(), must_abstain=True)
+    assert not AbstentionLabel.from_oracle(case).must_abstain
+    assert not AbstentionLabel.from_oracle(replace(case, must_abstain=False)).must_abstain
+    assert AbstentionLabel.from_oracle(out_of_scope).must_abstain
+
+
+def test_a_label_that_contradicts_its_case_is_refused() -> None:
+    cases = load_cases(ROOT / "data/fixtures/h1", OPEN_SPLITS)
+    answered = next(c for c in cases if c.policy_revision and c.expected)
+    gap = next(c for c in cases if c.policy_revision is None)
+    with pytest.raises(ValidationError, match="must abstain"):
+        replace(answered, must_abstain=True)
+    with pytest.raises(ValidationError, match="must abstain"):
+        replace(gap, must_abstain=False)
