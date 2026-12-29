@@ -4,7 +4,7 @@ import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { CaseLink } from "./CaseLink";
 import { RequirementSummary } from "./RequirementSummary";
-import { RunStatusBadge } from "./RunStatusBadge";
+import { RunStatusBadge } from "../../shared/RunStatusBadge";
 
 // Narrow screens keep the case and its status. The details show the rest, and the documents.
 const WIDE_ONLY = "hidden compact:table-cell";

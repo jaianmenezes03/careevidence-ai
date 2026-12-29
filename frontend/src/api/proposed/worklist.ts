@@ -7,7 +7,7 @@ import { type Case, caseSchema, unwrap } from "../cases";
 // yet: GAP-10 to GAP-13 in docs/frontend/api-gaps.md. Only the fixture build creates this client.
 // worklist.test.ts fails when the real contract gains one of these parts.
 
-const runStatusSchema = z.enum([
+export const runStatusSchema = z.enum([
   "QUEUED",
   "RUNNING",
   "AWAITING_REVIEW",

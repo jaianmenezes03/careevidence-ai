@@ -27,5 +27,14 @@ export function EvidenceScreen(screen: Screen) {
       </ScreenMessage>
     );
   }
-  return <DraftReview api={drafts} title={screen.title} caseId={caseId} runId={runId} />;
+  return (
+    <DraftReview
+      // What someone writes for one run must never appear in another.
+      key={`${caseId}/${runId}`}
+      api={drafts}
+      title={screen.title}
+      caseId={caseId}
+      runId={runId}
+    />
+  );
 }

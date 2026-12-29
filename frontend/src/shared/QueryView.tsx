@@ -20,6 +20,10 @@ export const errorMessages: Record<ApiErrorKind, string> = {
 /** Access may have been removed, so data loaded before must not stay on screen. */
 export const isDenied = (kind: ApiErrorKind) => kind === "unauthorized" || kind === "not-found";
 
+/** The API answered that a command did nothing. After any other failure, it may have worked. */
+export const isRefused = (kind: ApiErrorKind) =>
+  isDenied(kind) || kind === "conflict" || kind === "invalid";
+
 interface QueryViewProps<T> {
   query: UseQueryResult<T>;
   /** What is loading, as in "case list". */
