@@ -37,7 +37,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-40 | S04 | `GET /v1/runs/{run_id}/events` (SSE) with a versioned event schema | Spec | H5 |
 | GAP-41 | S04 | `POST /v1/runs/{run_id}/cancel` | Spec | H5 |
 | GAP-42 | S04 | Task tree and server timestamps per attempt | New | H5 |
-| GAP-43 | S04 | Bounded steering commands and replay branches | New | H5 or H6 |
+| GAP-43 | S04 | Bounded steering commands and replay branches. Left out of F3 by the owner on 2026-12-29: the UI shows no control for them until there is a contract | New | To be agreed |
+| GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
 | GAP-51 | S05 | Candidate ranks per stage, with stable IDs, versions and latency | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations` and `GET /v1/evaluations/{eval_id}` | Spec | H6 |
@@ -72,13 +73,19 @@ Same file, for the backend to accept or change. The fixture rules are in `fronte
 - It answers with the decision, its revision, the new status and the time. An old revision, or a decision that is not allowed now, gets 409
 - `GET /v1/runs/{run_id}/export` sends JSON, only for a reviewed draft. The screen saves the exact bytes
 
-## Run events may change (GAP-40, GAP-42, GAP-43)
+## Proposal for the state and the events of a run (GAP-14, GAP-40, GAP-42)
 
-The orchestrator is under review: Temporal is being evaluated in ADR-027. The contents of `docs/frontend/handoff/contracts/events.yaml` are therefore a proposal that may change.
+`frontend/src/api/proposed/runEvents.ts` has the shapes, for the backend to accept or change. It replaces the event names of `docs/frontend/handoff/contracts/events.yaml`. H5 is not approved yet, so this may still change.
 
-- The event reducer depends only on the versioned event schema (`schema_version`, `run_id`, `event_id`, `sequence`, `occurred_at`, `type`, `payload`), never on names or concepts of an engine.
-- Checkpoints, attempts and branches are optional in the UI until the backend confirms them.
-- An unknown schema version makes the UI reload the run snapshot and say so. It never guesses.
+- `GET /v1/runs/{run_id}` answers with the state of the run: status, cancel request, draft revision, tasks with their attempts, `last_sequence` (the last event it includes) and `observed_at` (server time)
+- Every event has `schema_version`, `run_id`, `event_id`, `sequence`, `occurred_at`, `type` and `payload`. The sequence starts at 1 and grows by 1 in each run, with no holes. A hole means a lost event
+- The types are `run.status_changed`, `run.cancel_requested`, `task.queued`, `task.started`, `task.retry_scheduled`, `task.finished`, `task.skipped`, `source.retrieved`, `requirement.status_changed` and `draft.revision_created`. They say "task", never a name of the engine
+- A payload has IDs, statuses and reason codes only. No prompt, model text, quote or error message
+- A new attempt while the last one is open means that the worker died. The UI marks the old one as interrupted, with no end time
+- A new type in version 1.x keeps its place in the sequence and shows nothing. Another major version, or an event that does not fit the state, makes the UI ask for the state again. It never guesses
+- Polling and SSE send the same events. Polling needs a way to ask for the events after a sequence number
+
+Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part of the proposal.
 
 ## Names that differ from the handoff
 
