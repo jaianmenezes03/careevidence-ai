@@ -73,6 +73,12 @@ Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner'
 - Vitest on the changed areas, 2 workers: 58 tests passed. They cover loading, empty, error with retry, 401, offline, outdated data, deep link, 404, the drawer and its focus
 - The screen in jsdom against the local FastAPI, with a throwaway test: list and details of the 2 cases of `tenant_alpha`, 404 for the case of another patient, 401 without identity
 
+GitHub Actions, run 52419449888 on `8105ddd`:
+
+- `npm run check`: 121 tests passed, 0 bundle problems
+- `npm run test:e2e`: 56 tests passed at 1440, 1280, 390 and 360 px, with axe, keyboard and page width on the list and the details
+- Screenshots reviewed: list at 1440 and 360 px, details at 1280 and 360 px
+
 After a failed refresh the old data stays, marked as outdated. After a 401 or 404 it is removed, because access may have ended.
 
-Not covered: screen readers, and the live build in a real browser. The full gate and Playwright run in CI on the pull request.
+Not covered: screen readers, and the live build in a real browser.
