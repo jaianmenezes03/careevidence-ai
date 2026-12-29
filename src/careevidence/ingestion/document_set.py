@@ -17,7 +17,13 @@ from careevidence.domain.dataset import DatasetSplit, OracleCase
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import from_fhir_id
 from careevidence.ingestion import fhir_builder as fhir
-from careevidence.ingestion.corpus import CorpusBundle, Templates, load_corpus_inputs
+from careevidence.ingestion.corpus import (
+    CorpusBundle,
+    Templates,
+    laboratory_document_id,
+    laboratory_panels,
+    load_corpus_inputs,
+)
 from careevidence.ingestion.dataset import Dataset, build_dataset
 from careevidence.ingestion.hostile import build_hostile_samples
 from careevidence.ingestion.leakage import label_markers
@@ -151,14 +157,13 @@ def _text_documents(bundle: CorpusBundle, templates: Templates) -> list[_Rendere
 def _laboratory_document(bundle: CorpusBundle, templates: Templates) -> _Rendered | None:
     """Collect the laboratory panels of a patient in one table, in the order of the reports."""
     assert bundle.patient_id is not None
-    by_id = {f"{r['resourceType']}/{r['id']}": r for r in bundle.resources}
-    panels = [r for r in bundle.resources if len(r.get("result", [])) > 1]
-    if not panels:
+    document_id = laboratory_document_id(bundle)
+    panels, results = laboratory_panels(bundle)
+    if not panels or document_id is None:
         return None
     family = _family(bundle.patient_id)
     date_format = templates[family]["date_format"]
     style = _LAB_STYLES[family]
-    results = [by_id[item["reference"]] for panel in panels for item in panel["result"]]
     rows = [
         (
             str(result["code"]["text"]),
@@ -184,7 +189,7 @@ def _laboratory_document(bundle: CorpusBundle, templates: Templates) -> _Rendere
     return _Rendered(
         bundle.tenant_id,
         bundle.patient_id,
-        bundle.patient_id.replace("patient_", "labdoc_"),
+        document_id,
         1,
         tuple(_source(r) for r in [*panels, *results]),
         content,
