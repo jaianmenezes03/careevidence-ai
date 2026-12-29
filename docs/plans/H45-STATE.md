@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T5 (typed tools and gateway) is in review, in pull request 53. H4 T6 (`feat/h4-mcp-adapter`) and H4 T7 (`feat/h4-aggregate-metrics`) are implemented, each on top of T5.
-- **Next:** after T5 is merged, open the pull request of T6 and then the one of T7. Both change ADR-033, so the second one renumbers its decisions. `H5-plan.md` comes later, in its own pull request.
+- **Now:** H4 T6 (MCP adapter) is in review, in pull request 61. H4 T7 (aggregates) is ready on `feat/h4-aggregate-metrics`, on top of `main` at `8b392a6`, without a pull request.
+- **Next:** after pull request 61 is merged, bring `main` into T7 and open its pull request. The code does not conflict. ADR-033 and this file do: T7 moves its decision 13 to the end of the list. The H5 plan is in review in pull request 59.
 - **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 and the mutation tests for T4, T5, T6 and T7 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -15,11 +15,11 @@
 | H4 T2 | Merged (pull request 36) |
 | H4 T3 | Merged (pull requests 41 and 51) |
 | H4 T4 | Merged (pull request 44) |
-| H4 T5 | In review (pull request 53) |
-| H4 T6 | Implemented on `feat/h4-mcp-adapter`, on top of T5, no pull request yet |
-| H4 T7 | Implemented on `feat/h4-aggregate-metrics`, on top of T5, no pull request yet |
+| H4 T5 | Merged (pull request 53) |
+| H4 T6 | In review (pull request 61) |
+| H4 T7 | Ready on `feat/h4-aggregate-metrics`, waits for pull request 61 |
 | H4 T8 and T9 | Not started |
-| H5 plan | Not started |
+| H5 plan | In review (pull request 59) |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
@@ -31,7 +31,7 @@
 
 ## Requests to the Orchestrator
 
-None blocks T6.
+None blocks T6 or T7.
 
 | ID | Request | Needed by |
 |---|---|---|
