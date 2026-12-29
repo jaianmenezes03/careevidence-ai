@@ -4,3 +4,5 @@ package-lock.json
 dist-fixture/
 openapi/
 src/api/generated/
+playwright-report/
+test-results/
