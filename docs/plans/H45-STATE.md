@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T5 (typed tools and gateway) is in review, in pull request 53. H4 T6 (MCP adapter) is implemented on `feat/h4-mcp-adapter`, on top of T5.
-- **Next:** open the pull request of T6 after T5 is merged, then H4 T7 (aggregates). `H5-plan.md` comes later, in its own pull request.
+- **Now:** H4 T6 (MCP adapter) is in review, on `feat/h4-mcp-adapter`. H4 T7 (aggregates) is implemented on `feat/h4-aggregate-metrics`, without a pull request.
+- **Next:** after T6 is merged, open the pull request of T7. Both change ADR-033, so T7 renumbers its decisions. The H5 plan is in review in pull request 59.
 - **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 and the mutation tests for T4, T5 and T6 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -15,10 +15,11 @@
 | H4 T2 | Merged (pull request 36) |
 | H4 T3 | Merged (pull requests 41 and 51) |
 | H4 T4 | Merged (pull request 44) |
-| H4 T5 | In review (pull request 53) |
-| H4 T6 | Implemented on `feat/h4-mcp-adapter`, on top of T5, no pull request yet |
-| H4 T7 to T9 | Not started |
-| H5 plan | Not started |
+| H4 T5 | Merged (pull request 53) |
+| H4 T6 | In review |
+| H4 T7 | Implemented on `feat/h4-aggregate-metrics`, no pull request yet |
+| H4 T8 and T9 | Not started |
+| H5 plan | In review (pull request 59) |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
@@ -30,7 +31,7 @@
 
 ## Requests to the Orchestrator
 
-R12 is with the backend and must land before T6 is merged. The others block nothing now.
+R12 is in pull request 57 and must land before T6 is merged. The others block nothing now.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -42,7 +43,7 @@ R12 is with the backend and must land before T6 is merged. The others block noth
 | R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: the row for ADR-033 is still missing | T5 |
-| R12 | Sent to the backend by the orchestrator on 2026-12-29. `pyproject.toml`: declare `pyjwt[crypto]` and `cryptography`, which `careevidence.mcp` imports and which come today only through `mcp`. The tests also import `httpx2` | T6 |
+| R12 | In pull request 57, still open on 2026-12-29. `pyproject.toml`: declare `pyjwt[crypto]` and `cryptography`, which `careevidence.mcp` imports and which come today only through `mcp`. The tests also import `httpx2` | T6 |
 | R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
 | R10 | FHIR adapter: expose the `issued` date of a `DiagnosticReport`. Policies speak of the issue date and `ResourceView` has only the effective date. They are equal in the imaging reports of H1, so no answer changes today | Records where the two dates differ |
 
