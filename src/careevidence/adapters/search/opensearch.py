@@ -92,6 +92,24 @@ class OpenSearchClient:
             raise UpstreamDataError
         return payload
 
+    def search(self, index: str, body: Json) -> list[Json]:
+        """Hits of a complete answer. A partial one is a failure, never a short result."""
+        limits: Json = {
+            "track_total_hits": False,
+            "timeout": f"{int(self.limits.request_seconds * 1000)}ms",
+        }
+        path = f"/{index}/_search?allow_partial_search_results=false"
+        answer = self.call("POST", path, body=body | limits)
+        try:
+            if answer["timed_out"] is not False or answer["_shards"]["failed"] != 0:
+                raise UpstreamUnavailableError
+            hits = answer["hits"]["hits"]
+            if len(hits) > body["size"] or any(hit["_index"] != index for hit in hits):
+                raise UpstreamDataError
+        except (KeyError, TypeError):
+            raise UpstreamDataError from None
+        return list(hits)
+
 
 class OpenSearchIndex:
     """Creates and fills one physical index. Publishing it is a separate step (H3 T6)."""
@@ -104,9 +122,10 @@ class OpenSearchIndex:
         self._kind = kind
         self._space = space
 
-    def create(self) -> None:
-        """Fail if the name exists. An index is never reused for other content."""
-        self._client.call("PUT", f"/{self._name}", body=index_body(self._kind, self._space))
+    def create(self, build: Json | None = None) -> None:
+        """Fail if the name exists. ``build`` records what the index is made from."""
+        body = index_body(self._kind, self._space, build)
+        self._client.call("PUT", f"/{self._name}", body=body)
 
     def add(self, chunks: Sequence[EmbeddedChunk]) -> None:
         """Write the chunks. Repeating it writes the same documents again, not copies."""
@@ -157,9 +176,11 @@ class OpenSearchRetriever[S: (PatientSearchScope, PolicySearchScope)]:
         ((index, content),) = answer.items()
         try:
             meta = content["mappings"]["_meta"]
+            wanted = index_meta(kind, VectorSpace.of(encoder))
+            fits = all(meta[name] == value for name, value in wanted.items())
         except (KeyError, TypeError):
             raise UpstreamDataError from None
-        if meta != index_meta(kind, VectorSpace.of(encoder)):
+        if not fits:
             raise UpstreamDataError("The index was made for another schema, source or model.")
         return cls(client, index, kind, encoder)
 
@@ -202,24 +223,8 @@ class OpenSearchRetriever[S: (PatientSearchScope, PolicySearchScope)]:
         require(IndexKind.of_scope(scope) is self._kind, "This index holds another kind of source.")
 
     def _hits(self, body: Json) -> list[Json]:
-        """Hits of a complete answer. A partial one is a failure, never a short result."""
-        body |= {
-            "_source": {"excludes": [VECTOR]},
-            "track_scores": True,
-            "track_total_hits": False,
-            "timeout": f"{int(self._client.limits.request_seconds * 1000)}ms",
-        }
-        path = f"/{self._index}/_search?allow_partial_search_results=false"
-        answer = self._client.call("POST", path, body=body)
-        try:
-            if answer["timed_out"] is not False or answer["_shards"]["failed"] != 0:
-                raise UpstreamUnavailableError
-            hits = answer["hits"]["hits"]
-            if len(hits) > body["size"] or any(hit["_index"] != self._index for hit in hits):
-                raise UpstreamDataError
-        except (KeyError, TypeError):
-            raise UpstreamDataError from None
-        return list(hits)
+        shown: Json = {"_source": {"excludes": [VECTOR]}, "track_scores": True}
+        return self._client.search(self._index, body | shown)
 
     def _item(self, hit: Json) -> IndexedChunk:
         return from_document(hit.get("_source"), self._kind)
