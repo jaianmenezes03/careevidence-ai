@@ -19,13 +19,18 @@ from careevidence.ingestion.corpus import (
     laboratory_panels,
     recorded_at,
 )
-from careevidence.ingestion.intake import PDF_MEDIA_TYPE
+from careevidence.ingestion.intake import PDF_MEDIA_TYPE, IntakePolicy, PdfIntake
 
 FIXTURE_SOURCE = "h2_fixture"
 
 # Rendition 1 is the original. The others are scans of the same version, kept to measure the
 # parser, and a version has only one original.
 _ORIGINAL = re.compile(r"(?P<document>\w+)\.v(?P<version>[1-9]\d*)\.r1\.pdf")
+
+
+def fixture_intake() -> PdfIntake:
+    """Accept files of this source, and of no other."""
+    return PdfIntake(FIXTURE_SOURCE, IntakePolicy(frozenset({FIXTURE_SOURCE})))
 
 
 def read_patient_documents(
