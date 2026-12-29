@@ -5,6 +5,7 @@ import type { WorklistApi } from "../../api/proposed/worklist";
 import { worklistQueries } from "../../api/proposed/worklistQueries";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
+import { ReviewLink } from "./ReviewLink";
 import { RequirementSummary } from "./RequirementSummary";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 
@@ -18,22 +19,29 @@ export function CaseProgress({ api, caseId }: { api: WorklistApi; caseId: string
       </h3>
       <QueryView query={query} subject="progress of the case">
         {(item) => (
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 [&_dt]:text-secondary">
-            <dt>Latest run</dt>
-            <dd>
-              <RunStatusBadge status={item.run_status} />
-            </dd>
-            <dt>Requirements</dt>
-            <dd>
-              <RequirementSummary counts={item.requirements} />
-            </dd>
-            <dt>Documents</dt>
-            <dd>{item.document_count}</dd>
-            <dt>Updated</dt>
-            <dd>
-              <Timestamp value={item.updated_at} />
-            </dd>
-          </dl>
+          <>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 [&_dt]:text-secondary">
+              <dt>Latest run</dt>
+              <dd>
+                <RunStatusBadge status={item.run_status} />
+              </dd>
+              <dt>Requirements</dt>
+              <dd>
+                <RequirementSummary counts={item.requirements} />
+              </dd>
+              <dt>Documents</dt>
+              <dd>{item.document_count}</dd>
+              <dt>Updated</dt>
+              <dd>
+                <Timestamp value={item.updated_at} />
+              </dd>
+            </dl>
+            {item.draft_run_id ? (
+              <ReviewLink caseId={caseId} runId={item.draft_run_id} />
+            ) : (
+              <p className="mt-3 text-secondary">No draft to review yet.</p>
+            )}
+          </>
         )}
       </QueryView>
     </section>

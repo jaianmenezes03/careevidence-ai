@@ -77,6 +77,18 @@ test("two sources that disagree are shown side by side", async ({ page }, testIn
   await expect(page.getByTestId("cited-place")).toBeVisible();
 });
 
+test("a case goes from the inbox to its review and to the closed queue", async ({ page }) => {
+  await page.goto("/cases?case=case_syn_fixture_04");
+  await page.getByRole("link", { name: "Open evidence review" }).press("Enter");
+  await page.getByRole("button", { name: "Mark draft as reviewed" }).press("Enter");
+  await page.getByRole("button", { name: "Mark as reviewed" }).press("Enter");
+  await expect(page.getByText("Finalized")).toBeVisible();
+  // Inside the application, because a page load would start new fixtures. The open details hide the list.
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Closed 2", includeHidden: true })).toBeAttached();
+  await expectAccessible(page);
+});
+
 test("a blocked draft says why, and takes a correction", async ({ page }, testInfo) => {
   await page.goto(address);
   const accept = page.getByRole("button", { name: "Mark draft as reviewed" });
