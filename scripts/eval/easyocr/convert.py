@@ -6,6 +6,7 @@ answer still names RapidOCR in its version. The report names the engine from the
 
 from __future__ import annotations
 
+import sys
 from typing import Any
 
 
@@ -21,6 +22,9 @@ def main() -> None:
 
     options = _easyocr_options()
     pipeline_options.RapidOcrOptions = lambda: options
+    if "--only-load" in sys.argv:
+        parser_convert._load()
+        return
     parser_convert.main()
 
 

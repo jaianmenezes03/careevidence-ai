@@ -36,12 +36,17 @@ on:
         type: choice
         default: none
         options: [none, train, selection, confirmation]
+      extraction_engine:
+        description: OCR engine; easyocr reads only the scans, in an image made to compare both
+        type: choice
+        default: rapidocr
+        options: [rapidocr, easyocr]
 
 permissions:
   contents: read
 
 concurrency:
-  group: parser-${{ github.workflow }}-${{ github.ref }}-${{ inputs.extraction_split || 'none' }}
+  group: parser-${{ github.workflow }}-${{ github.ref }}-${{ inputs.extraction_split || 'none' }}-${{ inputs.extraction_engine || 'none' }}
   cancel-in-progress: true
 
 jobs:
@@ -74,20 +79,32 @@ jobs:
         run: uv run poe parser-build
 
       - name: Run the parser over the split
+        if: inputs.extraction_engine == 'rapidocr'
         run: uv run python scripts/eval/extraction_report.py run --split "$SPLIT"
 
-      - name: Run the other OCR engine over the scans of selection
-        if: inputs.extraction_split == 'selection'
+      - name: Build the comparison image
+        if: inputs.extraction_engine == 'easyocr'
         run: |
           uv run python scripts/eval/easyocr/fetch_models.py
           docker build -f scripts/eval/easyocr/Dockerfile -t careevidence-parser-easyocr:local scripts/eval/easyocr
-          uv run python scripts/eval/extraction_report.py run --split "$SPLIT" --engine easyocr --only-scans
+
+      # The parser hides its errors, because they can quote a document. Here there is none.
+      - name: Check that the comparison image starts
+        if: inputs.extraction_engine == 'easyocr'
+        run: |
+          docker run --rm --network=none --read-only --tmpfs=/tmp --user=65534:65534 \
+            --mount "type=bind,source=$PWD/.local/parser-models-easyocr,target=/models,readonly" \
+            careevidence-parser-easyocr:local python /app/convert.py --only-load
+
+      - name: Run the comparison image over the scans
+        if: inputs.extraction_engine == 'easyocr'
+        run: uv run python scripts/eval/extraction_report.py run --split "$SPLIT" --engine easyocr --only-scans
 
       - name: Keep the answers to commit
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: extraction-answers-${{ inputs.extraction_split }}
+          name: extraction-answers-${{ inputs.extraction_split }}-${{ inputs.extraction_engine }}
           path: reports/h2/answers
           retention-days: 7
 
