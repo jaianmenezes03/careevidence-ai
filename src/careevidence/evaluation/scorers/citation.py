@@ -21,7 +21,13 @@ from careevidence.evaluation.contracts import (
     ResultStatus,
     Task,
 )
-from careevidence.evaluation.scorers.outcomes import CANDIDATE_FAILED, NoScore, Score, Scorer
+from careevidence.evaluation.scorers.outcomes import (
+    CANDIDATE_FAILED,
+    OUTPUT_NOT_PARSED,
+    NoScore,
+    Score,
+    Scorer,
+)
 from careevidence.evaluation.sources import (
     FhirContent,
     Owner,
@@ -34,8 +40,6 @@ from careevidence.evaluation.sources import (
 
 _VALIDITY = Scorer("citation.validity", {})
 _NO_CITATION = NoScore(ResultStatus.NOT_APPLICABLE, "no_citation")
-# The raw output may hold citations nobody could read, so this is not "no citation".
-_NOT_PARSED = NoScore(ResultStatus.ERROR, "output_not_parsed")
 
 
 def score_citations(execution: CandidateExecution, catalog: SourceCatalog) -> MetricResult:
@@ -47,7 +51,7 @@ def _outcome(execution: CandidateExecution, catalog: SourceCatalog) -> Score | N
     if execution.status is ExecutionStatus.FAILED:
         return CANDIDATE_FAILED
     if execution.task is Task.DRAFT and execution.draft is None:
-        return _NOT_PARSED
+        return OUTPUT_NOT_PARSED
     citations = execution.draft.citations if execution.draft else ()
     if not citations:
         return _NO_CITATION
