@@ -94,6 +94,13 @@ class QuarantineError(CareEvidenceError):
         self.reason = reason
 
 
+class ProcessingStoppedError(CareEvidenceError):
+    """Raised when we stopped the work ourselves. It says nothing about the document."""
+
+    def __init__(self) -> None:
+        super().__init__("The processing was stopped.", code="processing_stopped")
+
+
 class DeletionFuseError(CareEvidenceError):
     """Raised when a source listing lost so many documents that it is not believed."""
 

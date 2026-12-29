@@ -154,6 +154,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** options, trade-offs, cost and one recommendation for each open decision, short enough to answer at once. No model, no cost and no change to a threshold.
 - **Proof:** the sample sizes come from `careevidence.evaluation.statistics`, and every price names its source and date. Assumptions are marked.
 
+### T18. Scope and date gates that read a single query (picked by this lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/{gates,metrics}.py`, matching tests, ADR-038
+- **Work:** when a plan lists queries, `scope.validity` and `temporal.context_validity` need a score for every whole case and for every query. Today a query score of them is refused, so a search that leaks outside a draft run is not judged. The other draft metrics stay by whole case. `release.yaml` and every threshold stay as they are.
+- **Proof:** the real scorers on hand-made executions. A search that returns an item of another tenant fails G-SCOPE with clean drafts, and one that delivers late context fails G-TEMPORAL. A missing query or a missing draft score leaves the gate `inconclusive`. A plan without queries gives the same decision as today.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.

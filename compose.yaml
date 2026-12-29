@@ -18,6 +18,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-careevidence}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-careevidence_local_dev_only}
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-careevidence_app_local_dev_only}
+      POSTGRES_DISPATCHER_PASSWORD: ${POSTGRES_DISPATCHER_PASSWORD:-careevidence_dispatcher_local_dev_only}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
