@@ -17,7 +17,7 @@
 | H4 T4 | Merged (pull request 44) |
 | H4 T5 | In review |
 | H4 T6 to T9 | Not started |
-| H5 plan | Written on `docs/h5-plan`, waits for decisions D1 to D7 of the plan |
+| H5 plan | In review. No task starts before Jaian settles D2 and D4 |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
@@ -26,6 +26,12 @@
 - **D3:** Neo4j is measured once, outside the repository. No heavy Docker work on the night of 2026-12-28.
 - **D4:** the bounded corrective search moves to H5.
 - **D5:** aggregates count only the patients assigned to the actor.
+
+## Decisions on the H5 Plan (orchestrator, 2026-12-29 at 03:08)
+
+- **Approved as recommended:** D1 (file ownership), D3 (current statuses stay), D5 (limits of a run), D6 (OIDC in its own task, outside H5) and D7 (who starts a run may review it).
+- **Pending, for Jaian:** D2 (the review waits in Temporal, which changes ADR-007) and D4 (real model and its cost). Jaian reviews the Temporal part in person.
+- **No H5 task starts before both are settled.**
 
 ## Requests to the Orchestrator
 

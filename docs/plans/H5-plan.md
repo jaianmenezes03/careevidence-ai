@@ -1,6 +1,6 @@
 # Phase H5 Execution Plan: Durable Agentic Workflow and Human Review
 
-**Status:** Proposed on 2026-12-29. Nothing here is implemented. D1 to D7 wait for the orchestrator.
+**Status:** Proposed on 2026-12-29. Nothing here is implemented. The orchestrator approved D1, D3, D5, D6 and D7. D2 and D4 wait for Jaian, who reviews the Temporal part in person. **No H5 task starts before that.**
 **Spec Reference:** `careevidence-ai-spec.md` Sections 9.1, 9.2, 10.1 to 10.3, 11.2, 16 (H5); ADR-004, 007, 010, 012, 018, 022, 023, 027, 033
 **Base:** `main` at `c8133a2`
 **Tracking:** `docs/plans/H45-STATE.md`
@@ -132,7 +132,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 
 T1 and T2 first, in parallel. Then T3, T4 and T5. T6 needs T3 to T5. T7 needs T1 and T6. T8 needs T7. T9 can follow T3 in parts. T10 needs T7 and D4. T11 needs T8 and H2 T20. T12 is last.
 
-Without any approved request, T2, T4 and T5 can be finished, and T6 with stores in memory.
+Everything waits for D2 and D4. After that, and without any approved request, T2, T4 and T5 can be finished, and T6 with stores in memory.
 
 ## Requests
 
@@ -187,15 +187,20 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 - [ ] OpenAPI, diagrams and recovery evidence are committed (T9, T12).
 - [ ] Every gap above is closed or still listed as open.
 
-## Decisions for the Orchestrator
+## Decisions
 
-1. **D1, ownership:** this lane gets only the new files named in the tasks, in `domain/`, `application/`, `adapters/runs/`, `adapters/models/` and `workflows/`. Existing files, migrations and routes stay with the backend. Recommended, because one owner of the schema avoids migration conflicts.
-2. **D2, where the review waits:** in the Temporal workflow, after the graph has ended, and not in a LangGraph `interrupt()`. Recommended. The wait becomes simpler, and the interrupt limits in ADR-027 stop mattering. It changes ADR-007, which the owner approved, and LG-09 would test repeated review rounds. T1 still tests the interrupt, so the choice can be reversed.
-3. **D3, statuses:** keep the current ones. `FINALIZED` stays instead of `COMPLETED`, waiting for a retry is an event and not a status, and `NOT_APPLICABLE` and `UNKNOWN` are not added. Recommended, because H6 and the frontend already use them. Spec section 9.2 would get a note.
-4. **D4, real model:** provider or local model, spending cap, and permission to send synthetic text out. The owner decides. Without it T10 is blocked and H5 stays open.
-5. **D5, limits of a run:** start from the spec: 8 model calls, 3 attempts for each step, 1 corrective pass, 180 seconds without the human wait. Proposed here: 72 hours of review and 3 correction rounds.
-6. **D6, identity:** the directory (R18) is in H5. A real OIDC issuer moves to its own task, outside H5. Recommended. Until it exists, no shared profile can run this workflow.
-7. **D7, reviewer:** the person who started a run may also review it, and the audit shows it. Recommended for a demonstration with few users. The alternative is to require a second person.
+**Approved by the orchestrator on 2026-12-29 at 03:08, as recommended**
+
+- **D1, ownership:** this lane gets only the new files named in the tasks, in `domain/`, `application/`, `adapters/runs/`, `adapters/models/` and `workflows/`. Existing files, migrations and routes stay with the backend. One owner of the schema avoids migration conflicts.
+- **D3, statuses:** keep the current ones. `FINALIZED` stays instead of `COMPLETED`, waiting for a retry is an event and not a status, and `NOT_APPLICABLE` and `UNKNOWN` are not added. H6 and the frontend already use them. Spec section 9.2 gets a note.
+- **D5, limits of a run:** start from the spec: 8 model calls, 3 attempts for each step, 1 corrective pass, 180 seconds without the human wait. Added here: 72 hours of review and 3 correction rounds.
+- **D6, identity:** the directory (R18) is in H5. A real OIDC issuer moves to its own task, outside H5. Until it exists, no shared profile can run this workflow.
+- **D7, reviewer:** the person who started a run may also review it, and the audit shows it. This fits a demonstration with few users. The alternative was to require a second person.
+
+**Pending, for Jaian. No H5 task starts before both are settled**
+
+- **D2, where the review waits:** in the Temporal workflow, after the graph has ended, and not in a LangGraph `interrupt()`. Recommended. The wait becomes simpler, and the interrupt limits in ADR-027 stop mattering. It changes ADR-007, which the owner approved, and LG-09 would test repeated review rounds. T1 still tests the interrupt, so the choice can be reversed.
+- **D4, real model:** provider or local model, spending cap, and permission to send synthetic text out. Without it T10 is blocked and H5 stays open.
 
 ## Risks
 
