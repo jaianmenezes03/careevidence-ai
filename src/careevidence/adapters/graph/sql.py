@@ -1,6 +1,6 @@
 """Case graphs in SQL: a bounded recursive read, and a rebuild in one transaction (ADR-032).
 
-The queries are portable, but only SQLite is verified. PostgreSQL waits for its migration.
+The queries filter by tenant and patient, and on PostgreSQL row-level security does it again.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.exc import DBAPIError
 
+from careevidence.adapters.db import case_graph_table, graph_edge_table, scoped_transaction
 from careevidence.adapters.graph.rows import (
     Row,
     case_key,
@@ -33,7 +34,6 @@ from careevidence.adapters.graph.rows import (
     graph_to_row,
     scope_key,
 )
-from careevidence.adapters.graph.tables import case_graph_table, graph_edge_table
 from careevidence.agents.graph.model import CaseGraph
 from careevidence.agents.graph.ports import (
     SHARED_TYPES,
@@ -43,7 +43,7 @@ from careevidence.agents.graph.ports import (
     TraversalQuery,
 )
 from careevidence.agents.graph.traverse import traverse_graph
-from careevidence.domain.errors import NotFoundError, UpstreamUnavailableError
+from careevidence.domain.errors import NotFoundError, UpstreamUnavailableError, ValidationError
 from careevidence.domain.fhir import FhirReference, FhirScope
 
 _edge = graph_edge_table.c
@@ -61,8 +61,16 @@ class SqlCaseGraphStore:
 
     def traverse(self, scope: CaseScope, query: TraversalQuery) -> Traversal:
         # One statement, so a rebuild at the same moment cannot mix two versions of the graph.
-        with _database_errors(), self._engine.connect() as connection:
-            rows = connection.execute(_within_reach(scope_key(scope), query)).all()
+        statement = _within_reach(scope_key(scope), query)
+        try:
+            with (
+                _database_errors(),
+                scoped_transaction(self._engine, scope.patient) as connection,
+            ):
+                rows = connection.execute(statement).all()
+        except ValidationError:
+            # An ID that no patient can have gets the answer of a patient who does not exist.
+            raise NotFoundError from None
         if not rows:
             raise NotFoundError
         edges = [
@@ -86,7 +94,7 @@ class SqlCaseGraphWriter:
             raise NotFoundError
         key = case_key(graph)
         edges = [{**key, **edge_to_row(edge)} for edge in graph.edges]
-        with _database_errors(), self._engine.begin() as connection:
+        with _database_errors(), scoped_transaction(self._engine, scope) as connection:
             connection.execute(delete(graph_edge_table).where(_of_case(graph_edge_table, key)))
             connection.execute(delete(case_graph_table).where(_of_case(case_graph_table, key)))
             connection.execute(insert(case_graph_table).values(graph_to_row(graph)))
