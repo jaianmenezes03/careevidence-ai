@@ -24,6 +24,8 @@
 - [x] T14 release gates that read results by query
 - [x] T15 source catalog from the corpus
 
+- [ ] T17 wording and channel of each query. Blocked until pull request 84 (T14) is merged; Jaian says when
+
 ## Decisions in Force (orchestrator, 2026-12-28)
 
 - **D1:** the 24 H1 cases are contract fixtures only, with no held-out claim. The release gets a new held-out set, with labels out of the public repository until use. The protocol belongs to H6-F.
@@ -35,6 +37,7 @@
 - Thresholds stay provisional until Jaian decides D5.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
+- **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 ## Notes for Other Lanes

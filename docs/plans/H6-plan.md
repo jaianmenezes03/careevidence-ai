@@ -144,6 +144,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** hand-made results with several queries per case. Removing one query leaves G-RETRIEVAL `inconclusive`. A case with many queries weighs the same as another. A plan without queries gives the same report as today.
 - **Label:** `gate-change` only if `evals/gates/` changes.
 
+### T17. Wording and channel of each query (approved on 2026-12-29, runs after T14 is merged)
+- **Files:** `src/careevidence/evaluation/{cases,gates,gate_policy}.py`, matching tests, ADR-038 and the case specification
+- **Work:** the split manifest gives the `wording` and the `channel` of each query, with the values of section 4 of the case specification. The plan of a gate carries them, and a check can name the wording and the channel it counts. A check that names none counts every query, as today. Which queries G-RETRIEVAL counts is part of D5, so `release.yaml` does not change.
+- **Proof:** hand-made results where the `description` queries over text pass and the others do not, and the reverse. A missing query that the check counts leaves the gate `inconclusive`. A filter that matches no planned query never passes. A manifest, a policy or a plan without the new fields keeps its meaning and its hash.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ### T15. Source catalog from the corpus
 - **Files:** `src/careevidence/evaluation/corpus_sources.py`, `tests/evaluation/test_corpus_sources.py`
 - **Work:** build the sources that the citation, scope and temporal scorers need from the corpus and the policy registry. The owner comes from the corpus. The hash comes from the function of the running system, given by the caller, because this package cannot import adapters.
