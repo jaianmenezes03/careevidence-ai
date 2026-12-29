@@ -6,7 +6,7 @@ pull-request policy workflow. It inspects a git diff and the pull request labels
 and fails (exit 1) unless the 'gate-change' label is present when the diff:
 
 * touches a protected harness/gate path:
-  .github/workflows/, tools/, pyproject.toml, AGENTS.md,
+  .github/workflows/, tools/, evals/gates/, pyproject.toml, AGENTS.md,
   CLAUDE.md, .claude/settings.json, .pre-commit-config.yaml;
 * touches a frontend gate configuration, in frontend/ or any folder below it:
   Vite and Vitest, Playwright, ESLint, TypeScript, axe, Prettier, bundle budget,
@@ -46,7 +46,7 @@ from pathlib import Path, PurePosixPath
 
 GATE_LABEL = "gate-change"
 
-PROTECTED_PREFIXES: tuple[str, ...] = (".github/workflows/", "tools/")
+PROTECTED_PREFIXES: tuple[str, ...] = (".github/workflows/", "tools/", "evals/gates/")
 PROTECTED_FILES: frozenset[str] = frozenset(
     {
         "pyproject.toml",

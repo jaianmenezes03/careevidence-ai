@@ -4,10 +4,10 @@ import { useApi } from "../../api/ApiContext";
 import type { WorklistApi } from "../../api/proposed/worklist";
 import { worklistQueries } from "../../api/proposed/worklistQueries";
 import { QueryView } from "../../shared/QueryView";
-import { Timestamp } from "../../shared/ui/Timestamp";
-import { ReviewLink } from "./ReviewLink";
-import { RequirementSummary } from "./RequirementSummary";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
+import { Timestamp } from "../../shared/ui/Timestamp";
+import { RequirementSummary } from "./RequirementSummary";
+import { ReviewLink } from "./ReviewLink";
 
 export function CaseProgress({ api, caseId }: { api: WorklistApi; caseId: string }) {
   const { workspaceId } = useApi();

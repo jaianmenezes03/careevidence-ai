@@ -13,7 +13,12 @@ from careevidence.domain.errors import ValidationError
 from careevidence.ingestion.corpus import Corpus, load_corpus, recorded_at
 from careevidence.ingestion.dataset import build_dataset, render_dataset
 from careevidence.ingestion.files import check_files
-from careevidence.ingestion.oracle import load_oracle, resolve_json_path
+from careevidence.ingestion.oracle import (
+    load_oracle,
+    parse_oracle,
+    render_oracle,
+    resolve_json_path,
+)
 from careevidence.ingestion.scenarios import SCENARIOS
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -134,6 +139,19 @@ def test_committed_dataset_matches_a_fresh_build() -> None:
 
 
 @pytest.mark.unit
+def test_one_split_is_parsed_from_its_bytes(cases: tuple[OracleCase, ...]) -> None:
+    for name, content in render_oracle(cases).items():
+        expected = tuple(case for case in cases if f"{case.split.value}.jsonl" == name)
+        assert expected
+        assert parse_oracle(content) == expected
+
+
+@pytest.mark.parametrize("content", [b"\xff", b"{", b"[]", b"{}", b"\n"])
+def test_malformed_bytes_of_a_split_are_refused(content: bytes) -> None:
+    with pytest.raises(ValidationError, match="Malformed"):
+        parse_oracle(content)
+
+
 def test_json_path_resolution_and_malformed_oracle(tmp_path: Path) -> None:
     resource = {"content": [{"attachment": {"data": "x"}}]}
     assert resolve_json_path(resource, "$.content[0].attachment.data") == "x"
