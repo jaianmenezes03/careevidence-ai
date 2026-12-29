@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. No generator code exists yet.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1 is implemented: the label types and their file format. Nothing generates a case yet.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -37,9 +37,10 @@ The minimum effect (D4) and the person who reviews the labels stay with Jaian. N
 Each one is a branch and a pull request.
 
 ### B1. Types and format
-- **Files:** `domain/dataset.py`, `ingestion/bench/{__init__,labels}.py`, `ingestion/oracle.py`, `tests/unit/test_bench_labels.py`
+- **Files:** `domain/bench.py`, `ingestion/bench/{__init__,labels}.py`, `ingestion/oracle.py`, `tests/unit/test_bench_labels.py`
 - **Work:** queries, quotes with ranges and places, distractors, causes, cluster and abstention reason. Write version 2 and read it back whole.
 - **Proof:** a round trip gives the same bytes; a wrong range, an unknown wording or channel and an answerable query without gold are refused; the H1 files do not change.
+- **Shapes the spec leaves open:** a quote has `start` and `end` for its first range and `repeats` for the others; `chart_chunks` has `count` and `splitter_version`; a box is `[x0, y0, x1, y1]` and a cell is `[row, column]`. `parse_oracle` still reads the same file, but refuses a `PRESENT` requirement whose alternative needs two sources, which only `multi_document` would have.
 
 ### B2. Query wording and channel in the split manifest
 - **Done by the H6 lane** in pull request 92. Nothing to write here; B6 waits for its merge.
@@ -70,7 +71,7 @@ Each one is a branch and a pull request.
 
 ## Order
 
-- [ ] B1
+- [x] B1
 - [ ] B2 (H6 lane, pull request 92)
 - [ ] B3
 - [ ] B4

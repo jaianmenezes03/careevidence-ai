@@ -247,7 +247,8 @@ def derive_oracle(
     )
 
 
-def _to_json(case: OracleCase) -> dict[str, Any]:
+def oracle_payload(case: OracleCase) -> dict[str, Any]:
+    """Return the fields of version 1. The labels of the bench add those of version 2."""
     return {
         "schema_version": 1,
         "case_id": case.case_id,
@@ -314,7 +315,8 @@ def _require_same_meaning(requirement: dict[str, Any]) -> None:
         raise ValidationError("The oracle has alternatives that cannot be represented yet.")
 
 
-def _from_json(payload: dict[str, Any]) -> OracleCase:
+def oracle_from_payload(payload: dict[str, Any]) -> OracleCase:
+    """Read the fields that ``OracleCase`` can hold, from version 1 or 2."""
     return OracleCase(
         must_abstain=_must_abstain(payload),
         case_id=payload["case_id"],
@@ -348,7 +350,7 @@ def render_oracle(cases: tuple[OracleCase, ...]) -> dict[str, bytes]:
     """Render one JSONL file per split, so the test labels stay in a file of their own."""
     return {
         f"{split.value}.jsonl": "".join(
-            json.dumps(_to_json(c), sort_keys=True) + "\n" for c in cases if c.split is split
+            json.dumps(oracle_payload(c), sort_keys=True) + "\n" for c in cases if c.split is split
         ).encode("utf-8")
         for split in DatasetSplit
     }
@@ -362,7 +364,9 @@ def parse_oracle(content: bytes) -> tuple[OracleCase, ...]:
     as the queries and the quotes, are not returned.
     """
     try:
-        return tuple(_from_json(json.loads(line)) for line in content.decode("utf-8").splitlines())
+        return tuple(
+            oracle_from_payload(json.loads(line)) for line in content.decode("utf-8").splitlines()
+        )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValidationError("Malformed oracle file.") from exc
 
