@@ -7,7 +7,7 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review:** F1.2 start run, branch `feat/fe-start-run`
 - **Next:** F1.3 queue, status, counts and filters from labeled fixtures. F2 to F7 need a short `docs/plans/FE-F<n>-plan.md` before code
 
-- **Started, not pushed:** F2.1 requirements and citations, branch `feat/fe-evidence-checklist`, from `main` at `e436d4d`. Status "fixture". `docs/plans/FE-F2-plan.md` waits for approval; F2.2 starts after it
+- **Started, not pushed:** F2.1 requirements and citations, branch `feat/fe-evidence-checklist`, from `main` at `e436d4d`. Status "fixture". The decisions for F2.2 are approved in `docs/plans/FE-F2-plan.md`
 
 Notes for F2:
 - The review opens only with `?run=run_syn_fixture_review` in the address. Link it from the case details when F1.3 is in `main`

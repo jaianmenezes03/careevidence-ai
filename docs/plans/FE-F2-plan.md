@@ -1,6 +1,6 @@
 # F2 Plan: Evidence review (S02)
 
-**Status:** Proposed on 2026-12-28. F2.1 was started ahead of approval because it adds no dependency.
+**Status:** Decisions for F2.2 approved by the owner on 2026-12-28. F2.1 was started before that, because it adds no dependency.
 **Base:** `main` at `e436d4d`. **Sources:** `FE-plan.md`, S02 in `docs/frontend/handoff/`, spec 6.3 and 10.3, ADR-023, GAP-20 to GAP-24
 
 ## Observed facts
@@ -17,10 +17,10 @@
 - **F2.4 Conflict and versions.** Two sources side by side with exact excerpts and dates. No clinical conclusion
 - **Live:** each part moves to the generated client when its endpoint reaches OpenAPI. `operations.test.ts` fails on that day
 
-## Decisions to approve
-1. `pdfjs-dist` (Apache-2.0) enters in F2.2, pinned, with the worker served from our own build
-2. The draft gains `supported` per requirement, true, false or null when not checked
-3. Fixture PDFs are small and made for the frontend. They are not copied from the corpus
+## Decisions approved by the owner (2026-12-28)
+1. `pdfjs-dist` enters in F2.2 with an exact version and its license checked. The worker is served from our own build
+2. The proposed draft has `supported` per requirement: true, false, or null when not checked. It is recorded in `docs/frontend/api-gaps.md`
+3. Test PDFs are small, synthetic and made only for the frontend. They are not copied from the corpus
 
 ## Left out
 Resizable panes, search inside the document and the case timeline of the print. The first two can come later; the timeline has no source.
