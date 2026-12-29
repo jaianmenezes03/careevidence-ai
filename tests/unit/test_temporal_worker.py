@@ -7,8 +7,11 @@ import json
 import logging
 import signal
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from temporalio.client import Client
 from temporalio.exceptions import ApplicationError
 from temporalio.testing import ActivityEnvironment
@@ -92,6 +95,20 @@ def test_sdk_logs_keep_the_error_type_and_drop_its_text(
     assert (event["message"], event["error_type"]) == ("Activity failed", "ValueError")
     assert "Maria" not in output.out + output.err
     assert not caplog.records, "the record also reached the root logger"
+
+
+def test_a_migration_in_the_same_process_does_not_silence_the_sdk_logs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Alembic configures logging, and by default that disables every existing logger."""
+    root = Path(__file__).resolve().parents[2]
+    sdk = logging.getLogger("temporalio.activity")
+    monkeypatch.setattr(sdk, "disabled", False)
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("script_location", str(root / "migrations"))
+    config.set_main_option("sqlalchemy.url", f"sqlite+pysqlite:///{tmp_path / 'logs.sqlite3'}")
+    command.upgrade(config, "head")
+    assert not sdk.disabled
 
 
 def test_retries_are_bounded_and_the_wait_is_72_hours() -> None:
