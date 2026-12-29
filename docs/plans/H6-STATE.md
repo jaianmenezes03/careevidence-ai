@@ -18,7 +18,7 @@
 - [x] T7 gate engine, failing candidate and ADR-038
 - [x] T12 the two temporal metrics that G-TEMPORAL lacked
 - [ ] T8 Promptfoo and Pytest gate design
-- [ ] T9 calibration protocol and ADR-039, then stop for Jaian
+- [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -75,4 +75,13 @@ These touch files this lane does not own.
 ## Waiting For
 
 - **Jaian, before CareEvidenceBench is frozen:** who reviews the labels and who keeps the private `test` set
-- **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)
+- **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds)
+- **Jaian, D6, before any label or judge call** (section 11 of `docs/evaluation/calibration-protocol.md`, ADR-039 Proposed):
+  - C1, who labels. Proposal: two people who did not write the cases or the seeded errors. With one, every scorer stays diagnostic
+  - C2, who settles their differences
+  - C3, which judge models may receive the synthetic text. Proposal: Claude Sonnet 5.6 and GPT-6.2 Sol, the main one not from the provider of the generator
+  - C4, spending limit. Proposal: 150 USD, with 10 for the pilot
+  - C5, the numbers of the rule in section 8
+  - C6, both frameworks, as the addendum asks, or the smaller option
+- **Orchestrator:** the judges need the model gateway of ADR-011, planned for H8, after H6. Either a small part of it comes earlier or the calibration waits
+- **Other lanes, before the calibration can run:** CareEvidenceBench (backend) and real outputs with citations (H5)
