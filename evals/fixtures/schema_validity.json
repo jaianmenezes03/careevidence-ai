@@ -1,0 +1,20 @@
+{
+  "about": "Raw outputs checked by hand against draft_output version 1. 'findings' is empty when the output is valid. A path starts at 'output'.",
+  "cases": [
+    {"name": "abstention alone", "output": "{\"abstained\": true}", "findings": []},
+    {"name": "claims and a citation", "output": "{\"abstained\": false, \"policy_id\": \"policy-fixture\", \"policy_revision\": \"v2\", \"requirements\": [{\"requirement_id\": \"r1\", \"status\": \"PRESENT\"}], \"citations\": [{\"evidence_id\": \"ev_1\", \"tenant_id\": \"t\", \"patient_id\": null, \"source_id\": \"policy_fixture\", \"source_version\": \"v2\", \"source_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"location\": {\"kind\": \"policy\", \"policy_id\": \"policy-fixture\", \"revision\": \"v2\", \"section\": \"s1\", \"effective_from\": \"2026-02-01T00:00:00Z\"}}]}", "findings": []},
+
+    {"name": "empty text", "output": "", "findings": [["output", "malformed_json"]]},
+    {"name": "cut in the middle", "output": "{\"abstained\": tr", "findings": [["output", "malformed_json"]]},
+    {"name": "wrapped in a code fence", "output": "```json\n{\"abstained\": true}\n```", "findings": [["output", "malformed_json"]]},
+    {"name": "one key twice", "output": "{\"abstained\": true, \"abstained\": false}", "findings": [["output", "malformed_json"]]},
+    {"name": "number that is not JSON", "output": "{\"abstained\": NaN}", "findings": [["output", "malformed_json"]]},
+
+    {"name": "valid JSON of another shape", "output": "[]", "findings": [["output", "schema_violation"]]},
+    {"name": "required field left out", "output": "{}", "findings": [["output", "schema_violation"]]},
+    {"name": "unknown field", "output": "{\"abstained\": true, \"approved\": true}", "findings": [["output", "schema_violation"]]},
+    {"name": "text in place of a boolean", "output": "{\"abstained\": \"true\"}", "findings": [["output/abstained", "schema_violation"]]},
+    {"name": "two errors in two places", "output": "{\"abstained\": 0, \"requirements\": [{\"requirement_id\": \"r1\", \"status\": \"APPROVED\"}]}", "findings": [["output/abstained", "schema_violation"], ["output/requirements/0/status", "schema_violation"]]},
+    {"name": "date without a time zone", "output": "{\"abstained\": false, \"citations\": [{\"evidence_id\": \"ev_1\", \"tenant_id\": \"t\", \"patient_id\": null, \"source_id\": \"policy_fixture\", \"source_version\": \"v2\", \"source_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"location\": {\"kind\": \"policy\", \"policy_id\": \"policy-fixture\", \"revision\": \"v2\", \"section\": \"s1\", \"effective_from\": \"2026-02-01T00:00:00\"}}]}", "findings": [["output/citations/0/location", "schema_violation"]]}
+  ]
+}
