@@ -22,7 +22,7 @@ const findCase = (id: unknown): Case | undefined =>
   fixtureCases.find((candidate) => candidate.case_id === id);
 
 /** Same rules as the real API for the endpoints that exist today. */
-export function createHandlers() {
+export function createHandlers(onRunAccepted: (run: RunAccepted) => void = () => undefined) {
   const runs = new Map<string, { fingerprint: string; run: RunAccepted }>();
   return [
     http.get("*/v1/cases", () => {
@@ -57,6 +57,7 @@ export function createHandlers() {
         warnings: ["Synthetic documentation workflow; human review required."],
       };
       runs.set(slot, { fingerprint, run });
+      if (!existing) onRunAccepted(run);
       return HttpResponse.json(run, { status: 202 });
     }),
   ];
