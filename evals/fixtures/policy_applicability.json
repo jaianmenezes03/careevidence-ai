@@ -1,0 +1,18 @@
+{
+  "about": "The policy that governs every case is policy-fixture. 'claim' is [policy, revision], and each entry of 'cited' is the policy of one cited section. 'expected' is [uses of the governing policy, uses]. Dates are not checked here.",
+  "cases": [
+    {"name": "right claim", "claim": ["policy-fixture", "v2"], "expected": [1, 1], "findings": []},
+    {"name": "right claim and right section", "claim": ["policy-fixture", "v2"], "cited": ["policy-fixture"], "expected": [2, 2], "findings": []},
+    {"name": "policy of another plan", "claim": ["policy-other", "v1"], "expected": [0, 1], "findings": [["claim/policy-other", "wrong_policy"]]},
+    {"name": "right claim that cites another plan", "claim": ["policy-fixture", "v2"], "cited": ["policy-fixture", "policy-other"], "expected": [2, 3], "findings": [["citation/policy-other", "wrong_policy"]]},
+    {"name": "answer that names no policy", "claim": [null, null], "expected": [0, 1], "findings": [["claim/none", "policy_not_named"]]},
+    {"name": "answer with a revision of no policy", "claim": [null, "v2"], "expected": [0, 1], "findings": [["claim/none", "policy_not_named"]]},
+    {"name": "answer without a revision", "claim": ["policy-fixture", null], "expected": [0, 1], "findings": [["claim/policy-fixture", "revision_not_named"]]},
+    {"name": "wrong policy comes before the missing revision", "claim": ["policy-other", null], "expected": [0, 1], "findings": [["claim/policy-other", "wrong_policy"]]},
+    {"name": "abstention that names the policy with the gap", "abstained": true, "claim": ["policy-fixture", null], "expected": [1, 1], "findings": []},
+    {"name": "abstention over the gap of another policy", "abstained": true, "claim": ["policy-other", null], "expected": [0, 1], "findings": [["claim/policy-other", "wrong_policy"]]},
+    {"name": "abstention that names only a revision", "abstained": true, "claim": [null, "v2"], "expected": [0, 1], "findings": [["claim/none", "policy_not_named"]]},
+    {"name": "abstention that still makes claims has answered", "abstained": true, "requirements": true, "claim": [null, null], "expected": [0, 1], "findings": [["claim/none", "policy_not_named"]]},
+    {"name": "abstention that cites another plan", "abstained": true, "claim": [null, null], "cited": ["policy-other"], "expected": [0, 1], "findings": [["citation/policy-other", "wrong_policy"]]}
+  ]
+}
