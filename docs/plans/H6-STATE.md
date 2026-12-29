@@ -58,9 +58,9 @@ Changes in `careevidence.evaluation`, from section 9 of the case specification. 
 These touch files this lane does not own.
 
 - **R1, done (pull request 33):** import-linter contracts in `pyproject.toml`. `careevidence.evaluation` must not import `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package may import `evaluation`.
-- **R2, needed now:** declare `pyyaml` outside the `dev` group. `careevidence.evaluation.gate_policy` imports it, and today the runtime only gets it through `uvicorn[standard]`.
-- **R3, ready when T7 is merged:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
-- **R4, ready when T7 is merged:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
+- **R2, passed to the backend lane on 2026-12-29:** declare `pyyaml` outside the `dev` group. `careevidence.evaluation.gate_policy` imports it, and today the runtime only gets it through `uvicorn[standard]`.
+- **R3, passed to the backend lane on 2026-12-29:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
+- **R4, passed to the backend lane on 2026-12-29:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
