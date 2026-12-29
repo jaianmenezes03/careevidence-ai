@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -27,13 +28,15 @@ class ParserContainer:
     """One container for each document. The image is named by its hash, never by a tag.
 
     Docker down, no image or a wrong model is ``UpstreamUnavailableError``. Only a problem after
-    the parser is loaded counts against the document.
+    the parser is loaded counts against the document. Setting ``stop`` removes the container and
+    raises ``ProcessingStoppedError``.
     """
 
     image: str
     models: Path
     limits: SandboxLimits = DEFAULT_LIMITS
     docker: Sequence[str] = ("docker",)
+    stop: threading.Event | None = None
 
     def __post_init__(self) -> None:
         require(_IMAGE.fullmatch(self.image) is not None, "The parser image needs a hash.")
@@ -43,7 +46,7 @@ class ParserContainer:
         name = f"careevidence-parser-{uuid.uuid4().hex}"
         finished = False
         try:
-            output = run_sandboxed(self._command(name), content, self.limits, _READY)
+            output = run_sandboxed(self._command(name), content, self.limits, _READY, self.stop)
             finished = True
         finally:
             # Stopping the Docker client leaves its container running.
