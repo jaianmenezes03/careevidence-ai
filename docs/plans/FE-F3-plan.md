@@ -1,6 +1,6 @@
 # F3 Plan: Live execution (S04)
 
-**Status:** Proposed on 2026-12-29. F3.1 was started before the approval, because it adds no dependency and no screen. The other tasks wait for the owner.
+**Status:** Approved by the owner on 2026-12-29. F3.1 was started before that, because it adds no dependency and no screen.
 **Base:** `main` at `b59cfc3`. **Sources:** `FE-plan.md`, S04 and `contracts/events.yaml` in `docs/frontend/handoff/`, spec 10.2, ADR-022, ADR-027, GAP-14 and GAP-40 to GAP-43, and the proposed H5 plan (pull request 59)
 
 ## Observed facts
@@ -19,10 +19,13 @@
 - **F3.6 Recorded replay.** Play, pause, step and reset over the recorded run, labeled "Recorded simulation". *Proof:* same reducer, no request to the server, reduced motion
 - **Live:** each part moves to the generated client when its endpoint reaches OpenAPI. `operations.test.ts` fails on that day
 
-## Decisions for the owner
-1. **Polling before SSE.** Recommended. It is the order of H5 T9, and the reducer accepts both. The cost is an update every few seconds until F3.5
-2. **No steering and no branches in F3.** Recommended. No backend phase has a contract for them (GAP-43), and a disabled control would promise something that may not come
-3. **Reader of the SSE stream (F3.5).** `EventSource` hides the HTTP status, so a 401 looks like a lost connection. Recommended: `fetch` with the small library `eventsource-parser`, after its license is checked. It can wait until F3.5
+## Decisions approved by the owner (2026-12-29)
+1. **Polling now, SSE in F3.5.** It is the order of H5 T9, and the reducer accepts both. The cost is an update every few seconds until F3.5
+2. **No steering and no branches in F3.** No backend phase has a contract for them (GAP-43), and a disabled control would promise something that may not come
+3. **No progress percentage.** The total of tasks is not known while a run can add them (GAP-44), so the number would be invented
+
+## Still open, for F3.5
+`EventSource` hides the HTTP status, so a 401 looks like a lost connection. Recommended: `fetch` with the small library `eventsource-parser`, after its license is checked and the owner agrees.
 
 ## Left out
-Progress percentage, cost, "Logs" and "Configuration" tabs, trace link and animations beyond the status change. None has a source today.
+Steering, branches, progress percentage, cost, "Logs" and "Configuration" tabs, trace link and animations beyond the status change. None has a source today.
