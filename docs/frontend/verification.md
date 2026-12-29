@@ -96,6 +96,23 @@ Pending: the full gate, and Playwright with axe on the fixture build, run in Git
 
 Not covered: screen readers, and the `Retry-After` header of a 429, which the API does not send today.
 
+## F1.3 Queues, status, counts and filters (2026-12-28)
+
+Status: **fixture**. The API has none of this data yet (GAP-10 to GAP-13), so the live build keeps the plain list.
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/cases`, `src/api` and `src/app`, 2 workers: 85 tests passed. They cover the totals, both filters, an address with unknown values, an empty result, 503 and 401 after a refresh, a started run that changes queue, and the live list without queues
+- A contract test fails when the real OpenAPI gains one of the proposed fields or a filter on the case list
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px: list, details and filtered list without horizontal scroll or console errors. Screenshots of the list and the details reviewed at 1280 and 360 px, and of the list at 1440 px
+
+The documents column was then removed from the table, because the dates wrapped into four lines at 1280 px. Only 1280 px was opened again after that.
+
+Pending: the full gate with both builds, and Playwright with axe, run in GitHub Actions after the push.
+
+Not covered: screen readers, sorting by the user and pagination.
+
 ## F2.1 Requirements and citations (2026-12-28)
 
 Status: **fixture**. The live build still shows "Not available in this profile", because the API has no draft or evidence yet.

@@ -9,7 +9,7 @@ export type CaseList = components["schemas"]["CaseListResponse"];
 export type RunRequest = components["schemas"]["CreateRunRequest"];
 export type RunAccepted = components["schemas"]["RunAcceptedResponse"];
 
-const caseSchema = z.object({
+export const caseSchema = z.object({
   case_id: z.string(),
   tenant_id: z.string(),
   patient_id: z.string(),

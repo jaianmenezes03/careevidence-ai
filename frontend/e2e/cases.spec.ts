@@ -70,3 +70,31 @@ test("a run starts only after the confirmation, with the keyboard", async ({ pag
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("run-accepted.png") });
 });
+
+test("queues and filters narrow the list with the keyboard", async ({ page }, testInfo) => {
+  await page.goto("/cases");
+  const queues = page.getByRole("navigation", { name: "Queues" });
+  await expect(queues.getByRole("link", { name: "All cases 8" })).toBeVisible();
+  const queue = queues.getByRole("link", { name: /^Awaiting review/ });
+  await queue.press("Enter");
+  await expect(page).toHaveURL("/cases?queue=awaiting_review");
+  await expect(page.getByText("2 cases shown")).toBeVisible();
+  await expect(queue).toBeFocused();
+
+  await page.getByLabel("Policy family").selectOption("fictional-policy-imaging");
+  await expect(page.getByText("1 case shown")).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("filtered.png"), fullPage: true });
+
+  await page.reload();
+  await expect(page.getByText("1 case shown")).toBeVisible();
+  await queues.getByRole("link", { name: /^Closed/ }).press("Enter");
+  await expect(page.getByText("1 case shown")).toBeVisible();
+  await page.getByLabel("Policy family").selectOption("fictional-policy-device");
+  await expect(page.getByText("No case matches these filters.")).toBeVisible();
+  await expectAccessible(page);
+});

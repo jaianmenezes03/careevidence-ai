@@ -6,10 +6,11 @@ import { caseQueries } from "../../api/queries";
 import { EVIDENCE_PATH } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
+import { CaseProgress } from "./CaseProgress";
 import { StartRun } from "./StartRun";
 
 export function CaseDetails({ caseId }: { caseId: string }) {
-  const { cases, workspaceId } = useApi();
+  const { cases, worklist, workspaceId } = useApi();
   const query = useQuery(caseQueries.detail(cases, workspaceId, caseId));
   return (
     <QueryView query={query} subject="case">
@@ -29,9 +30,13 @@ export function CaseDetails({ caseId }: { caseId: string }) {
               <Timestamp value={item.created_at} />
             </dd>
           </dl>
-          <p className="text-secondary">
-            The API does not provide the status, requirements or documents of a case yet.
-          </p>
+          {worklist ? (
+            <CaseProgress api={worklist} caseId={caseId} />
+          ) : (
+            <p className="text-secondary">
+              The API does not provide the status, requirements or documents of a case yet.
+            </p>
+          )}
           <StartRun item={item} />
           <Link
             to={generatePath(EVIDENCE_PATH, { caseId: item.case_id })}
