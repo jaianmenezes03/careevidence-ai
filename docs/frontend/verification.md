@@ -126,3 +126,17 @@ Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only quick checks:
 Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
 
 Not covered: screen readers, and a link from the case to its review.
+
+## F2.2 Document viewer (2026-12-28)
+
+Status: **fixture**. Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only quick checks:
+
+- `pdfjs-dist` 6.5.438, exact version. Apache-2.0 confirmed in its `LICENSE` and in the header of the shipped files; `npm run licenses`: 572 packages, 0 problems. The license text goes into every build
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers: 13 tests passed for the viewer and the fixture PDFs. With the real PDF.js, the cited text is inside its box on pages rotated by 0, 90, 180 and 270 degrees
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px, zoom 100% and 150%, on an upright page and on one stored sideways: dark pixels under the mark and none in the line below. No page-level horizontal scroll, no console errors, no request to another server
+- Screenshots reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
+
+Not covered: screen readers, real scans, and very large files.
