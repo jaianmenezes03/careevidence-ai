@@ -12,7 +12,7 @@ from careevidence.adapters.config import Settings
 from careevidence.adapters.documents import open_document_repository
 from careevidence.adapters.memory import SystemClock
 from careevidence.adapters.objects import open_s3_object_store
-from careevidence.adapters.parsing import DoclingParser, ParserContainer
+from careevidence.adapters.parsing import open_docling_parser
 from careevidence.application.ingestion import IngestDocumentUseCase
 from careevidence.application.source_ingestion import IngestSourceUseCase, SourceIngestionResult
 from careevidence.application.withdrawal import WithdrawMissingDocumentsUseCase
@@ -20,8 +20,7 @@ from careevidence.domain.errors import DeletionFuseError, ValidationError
 from careevidence.domain.fhir import FhirScope
 from careevidence.ingestion.chunking import split_document
 from careevidence.ingestion.corpus import CorpusBundle, load_corpus
-from careevidence.ingestion.fixture_documents import FIXTURE_SOURCE, read_patient_documents
-from careevidence.ingestion.intake import IntakePolicy, PdfIntake
+from careevidence.ingestion.fixture_documents import fixture_intake, read_patient_documents
 from careevidence.ingestion.validation import validate_dataset
 
 _ACTOR = "cli_ingest_documents"
@@ -63,14 +62,11 @@ def _select(
 
 
 def _build(settings: Settings) -> IngestSourceUseCase:
-    if settings.parser_image is None:
-        raise ValidationError("Set CAREEVIDENCE_PARSER_IMAGE to the hash of the parser image.")
-    parser = DoclingParser(ParserContainer(settings.parser_image, settings.parser_models).run)
+    parser = open_docling_parser(settings)
     objects = open_s3_object_store(settings)
     repository = open_document_repository(settings.database_url, SystemClock())
-    intake = PdfIntake(FIXTURE_SOURCE, IntakePolicy(frozenset({FIXTURE_SOURCE})))
     return IngestSourceUseCase(
-        IngestDocumentUseCase(repository, objects, intake, parser, split_document),
+        IngestDocumentUseCase(repository, objects, fixture_intake(), parser, split_document),
         WithdrawMissingDocumentsUseCase(repository),
     )
 

@@ -123,6 +123,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 ### T20. DocumentIngestionWorkflow
 - **Files:** `src/careevidence/workflows/document_ingestion.py`, `src/careevidence/workers/activities/`, `tests/integration/test_ingestion_workflow.py`, `tests/security/test_workflow_history.py`
 - **Work:** run the T10 steps as activities over the object store (T5) and the parser (T8), on the queues `case-orchestration` and `document-processing`. Each activity has a timeout, a maximum number of attempts, a heartbeat when it is long, and a list of errors that must not be retried. Embedding and indexing join in H3.
+- **Status (2026-12-29):** written in `feat/h2-document-ingestion-workflow`. The live suites run only in the pull request; tick T20 when `Temporal Recovery` and `Document Parser` are green there.
 - **Proof:** the worker is killed during parsing, and again after a write but before its confirmation: the document ends in the same state as an undisturbed run, with no duplicated row, object, event or audit record, and finished steps do not run again. A hostile file goes to quarantine without retries. Cancelling stops the parser container and keeps the audit. Every activity refuses the wrong tenant or patient. A scan of the exported history finds no document text, patient name or secret.
 
 ### T11. Evidence and source reads
