@@ -1,9 +1,9 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-28
-- **Now:** H4 T3 (SQL edge store, SQLite part) is in review, on `feat/h4-graph-sql-store`.
-- **Next:** H4 T4 (requirement decomposition), which does not depend on T3. The PostgreSQL part of T3 waits for R4 and R5. `H5-plan.md` comes later, in its own pull request.
-- **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
+- **Now:** H4 T4 (requirement decomposition) is in review, on `feat/h4-requirement-decomposition`.
+- **Next:** H4 T5 (typed tools and gateway, with ADR-033 first), after T4 is merged. The PostgreSQL part of T3 waits for R4 and R5. `H5-plan.md` comes later, in its own pull request.
+- **Waiting for H3 T2 to finish measuring on this PC:** the second round of mutation tests for T3 and the mutation tests for T4 (see Evidence). Until then, run only lint, types and the tests of changed files, with at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
@@ -13,8 +13,9 @@
 | H4 plan | Merged (pull request 21) |
 | H4 T1 | Merged (pull request 24) |
 | H4 T2 | Merged (pull request 36) |
-| H4 T3 | SQLite part in review; PostgreSQL part waits for R4 and R5 |
-| H4 T4 to T9 | Not started |
+| H4 T3 | SQLite part merged (pull request 41); PostgreSQL part waits for R4 and R5 |
+| H4 T4 | In review |
+| H4 T5 to T9 | Not started |
 | H5 plan | Not started |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -40,6 +41,7 @@ None is urgent. T2, T4 and T5 can be finished without them.
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: rows for ADR-032 and ADR-033 when each one lands | T1, T5 |
 | R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
+| R10 | FHIR adapter: expose the `issued` date of a `DiagnosticReport`. Policies speak of the issue date and `ResourceView` has only the effective date. They are equal in the imaging reports of H1, so no answer changes today | Records where the two dates differ |
 
 ### R9: coverage fails in CI depending on process numbers
 
@@ -64,3 +66,4 @@ None is urgent. T2, T4 and T5 can be finished without them.
 - H4 T1, 2026-12-28: `uv run poe check` exit 0 with 2 test workers, 684 tests passed, 98.02% coverage, both graph modules at 100%. Eleven safeguards were removed one at a time. Nine made a test fail at once, and the other two do so with the tests added for them.
 - H4 T2, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Nineteen changes that remove or break a safeguard were tried one at a time. Eighteen made a test fail at once, and the last one, the `incoming` direction, does so with the cases added for it. The full `poe check` runs only in the pull request.
 - H4 T3, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. In the first round, 22 changes that remove or break a safeguard were tried one at a time: 15 made a test fail and 7 did not. Those 7 never changed an answer, because the shared walk filters again, but some loaded more edges than needed. One condition was redundant and was removed. Tests of the loaded edges were added for the others. **Pending:** the second round, which shows that the new tests catch them.
+- H4 T4, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents/test_decomposition.py` pass locally, 29 tests. In the 16 cases of `train` and `selection`, the questions that work today find exactly the labeled evidence. Contradictions and the service named in a form are not covered: they need the document text. **Pending:** mutation tests, after H3 T2 finishes measuring on this PC.
