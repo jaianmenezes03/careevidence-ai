@@ -2,8 +2,9 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Now:** T1 (retrieval contracts and pure ranking), pull request open, waiting for orchestrator review.
-- **Next:** T2 (model and engine spike), on 2026-12-29, in a time window given by the orchestrator.
+- **Done:** T1, merged on 2026-12-28 (pull request 26).
+- **Now:** T7, pure part only (sub-query pool, rerank policy and fallback), in `feat/h3-rerank-policy`. The reranker adapter waits for T2, so T7 stays open.
+- **Next:** T2 (model and engine spike), on 2026-12-29, in a time window given by the orchestrator. If it is delayed, the pure part of T8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -40,4 +41,5 @@ Exact versions and hashes are added after the T2 measurements.
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
 - T1, on 2026-12-28: 40 retrieval tests pass. Each of 20 safeguards was removed once, and a test failed every time. The first round missed one (a wrong policy revision with valid dates), so a test was added.
+- T7 pure part, on 2026-12-28: 31 rerank tests pass with a fake model. Each of 23 safeguards was removed once, and a test failed every time. The first round missed one (best rank before fused score), so a test was added.
 - No model, OpenSearch or PostgreSQL has been run by this lane.
