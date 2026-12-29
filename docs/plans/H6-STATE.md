@@ -1,12 +1,13 @@
 # H6 EvalOps Lane — State
 
-- **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28
+- **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
+- **Now:** T1, waiting for review. **Next:** T2, evaluation contract
 - **Implemented:** nothing. No scorer, gate or evaluation result exists yet
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
 
-- [ ] T1 inventory and ADR-036
+- [x] T1 inventory and ADR-036 (`docs/evaluation/inventory.md`)
 - [ ] T2 evaluation contract
 - [ ] T3 split access and audits
 - [ ] T4 citation and scope scorers
@@ -37,8 +38,9 @@ These touch files this lane does not own.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, after T11:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`.
+- **R9, before H3 T3 starts:** that task plans its own Recall@K, MRR and nDCG in `careevidence.retrieval`, which D2 gave to T10 here. Remove them from the H3 plan. If H3 T3 would come first, T10 can move up to right after T2, its only code dependency. Please also decide whether the generated corpus of H3 T3 and CareEvidenceBench are one corpus or two.
 
 ## Waiting For
 
-- **Orchestrator:** merge of the plan, before T1 starts
+- **Orchestrator:** review of T1; R1 before T2 merges; R9 before H3 T3 starts
 - **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)
