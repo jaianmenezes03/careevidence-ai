@@ -40,7 +40,7 @@ from careevidence.evaluation.gate_policy import (
     Severity,
 )
 from careevidence.evaluation.identity import canonical_sha256, result_key, set_subject
-from careevidence.evaluation.metrics import QUERY_METRICS, Direction, SubjectKind
+from careevidence.evaluation.metrics import QUERY_METRICS, SHARED_METRICS, Direction, SubjectKind
 from careevidence.evaluation.results import ResultSet, mean_by_case
 from careevidence.evaluation.scorers.outcomes import ENGINE
 
@@ -53,9 +53,10 @@ type _Unit = tuple[str, str | None]
 class EvaluationPlan(Record):
     """What had to run, written before the results, so nothing can go missing unnoticed.
 
-    With ``queries``, the metrics in ``QUERY_METRICS`` are planned by query and all others by
-    whole case. It names every case, also one without queries, so none can be forgotten. Take
-    it from ``SplitMembers.planned_queries``.
+    With ``queries``, the metrics in ``QUERY_METRICS`` are planned by query, the ones in
+    ``SHARED_METRICS`` by query and by whole case, and all others by whole case. It names every
+    case, also one without queries, so none can be forgotten. Take it from
+    ``SplitMembers.planned_queries``.
     """
 
     schema_version: Literal[1]
@@ -92,11 +93,13 @@ class EvaluationPlan(Record):
 
     def units(self, metric_id: str) -> frozenset[_Unit]:
         """Everything that needs a score of this metric in each run."""
+        by_query: frozenset[_Unit] = frozenset(
+            (c, query_id) for c, found in self.queries.items() for query_id in found
+        )
         if self.queries and metric_id in QUERY_METRICS:
-            return frozenset(
-                (c, query_id) for c, found in self.queries.items() for query_id in found
-            )
-        return frozenset((case_id, None) for case_id in self.cases)
+            return by_query
+        whole: frozenset[_Unit] = frozenset((case_id, None) for case_id in self.cases)
+        return whole | by_query if metric_id in SHARED_METRICS else whole
 
 
 class GateStatus(StrEnum):
@@ -127,7 +130,7 @@ class Blocker(StrEnum):
 class CheckDecision(Record):
     """One check with the counts behind it. ``value`` is the mean, also for a hard gate.
 
-    ``imperfect`` names cases, or queries when the metric was planned by query.
+    ``imperfect`` names cases, and queries when the metric was planned by query.
     """
 
     metric_id: Name
@@ -300,7 +303,7 @@ def _decide_check(check: Check, plan: EvaluationPlan, scores: ResultSet) -> Chec
     scored = [r for r in results if r.value is not None]
     values = [r.value for r in scored if r.value is not None]
     imperfect = sorted({_unit_id(r) for r in scored if r.value != _best(check)})
-    if plan.queries and check.metric_id in QUERY_METRICS:
+    if plan.queries and check.metric_id in QUERY_METRICS | SHARED_METRICS:
         # A case with many queries weighs the same as another.
         values = list(_case_means(scored))
     value = fmean(values) if values else None
