@@ -12,18 +12,18 @@
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
-- **D3, OpenSearch version:** decided in T2 from measurements.
+- **D3, OpenSearch version:** settled in T2 (ADR-028). 2.18.0 passed every probe but gets no more fixes, so the target is 2.19.9, after the same probe passes on it in T4. Needs a download of about 1 GB, still to be approved.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
 
 ## Requests to the Orchestrator
 
-Exact versions and hashes are added after the T2 measurements.
+Exact versions come from the T2 measurements (ADR-028, ADR-029).
 
 1. **`domain/documents.py` (H2):** a path to `READY`, needed by T6 (G3).
 2. **H2 answers:** where encounter and document type will live for a chunk (G4), and whether policy evidence should carry the patient of the request (G6).
-3. **`pyproject.toml`, `uv.lock` (gate-change):** optional group for the model runtime; import rules that keep it out of `domain` and `application`; poe tasks for the search container, live tests, `index-build` and `eval-retrieval`. Needed by T4 and T5.
-4. **`compose.yaml`:** a `search` profile, digest and memory limit for OpenSearch. Needed by T4.
+3. **`pyproject.toml`, `uv.lock` (gate-change):** optional group for the CPU runtime with `onnxruntime` 1.32.0 and `tokenizers` 0.23.3; a second optional group for the GPU with `torch` 2.14.1 (`cu130` index), `transformers` 5.27.1 and `safetensors` 0.8.0; import rules that keep it out of `domain` and `application`; poe tasks for the search container, live tests, `index-build` and `eval-retrieval`. Needed by T4 and T5.
+4. **`compose.yaml`:** a `search` profile for OpenSearch, with `mem_limit: 1536m` and a heap of 512 MB. Image 2.19.9 by the digest in ADR-028 once the probe passes; until then 2.18.0 by digest. Needed by T4.
 5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Needed by T4.
 6. **Path `reports/h3/`:** add it to this lane. Needed by T9.
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
@@ -38,6 +38,13 @@ Exact versions and hashes are added after the T2 measurements.
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
+
+## T2 Result (2026-12-29)
+- **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
+- **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
+- **Not measured:** search quality, OpenSearch 2.19.9, `bge-m3`, and BGE in ONNX on the CPU.
+- The three models and OpenSearch 2.18.0 have now run in this lane, outside the repository. PostgreSQL has not.
+- The PC was not idle. Overlapped samples were repeated or marked in the ADRs.
 
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
