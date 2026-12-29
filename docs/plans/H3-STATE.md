@@ -60,6 +60,12 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Embeddings and cache:** `retrieval/embeddings.py`. Each of 40 safeguards in both files was removed once, and a test failed every time. A 41st was redundant and was deleted.
 - **For T4 and T6:** every index writer calls `require_space` before writing, and the index stores the model ID and the dimension.
 
+## T3 Progress (2026-12-29)
+- **Bridge to the H6 scorers:** `tests/retrieval/evaluation/executions.py` turns a retrieval result into a `CandidateExecution`, with passages counted in the whole source text. It computes no metric and keeps degraded runs marked, for T9.
+- **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
+- **Limits:** a chunk with table rows has no place in the text, so passage relevance gives an error for it, not a zero. A quote that crosses a blank line counts as missed.
+- **Open, so T3 stays unticked:** reading the CareEvidenceBench artifact and its labels (request 10), `config/retrieval/` and ADR-031.
+
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
 - **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
