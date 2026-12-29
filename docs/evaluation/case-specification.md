@@ -161,7 +161,7 @@ The limits are 95% bounds, `1 - 0.05 ** (1 / n)`.
 
 - **Tool timeout, provider outage, model schema failure, queue redelivery and stale index** are faults of the runtime, not of a case. They are tested by injecting the fault while existing cases run. H6 T8 maps them, and H3 and H5 own the components. They get no label or slice here.
 - **`multi_document` and `structured_value`** need a requirement that `PolicyRequirement` cannot express today: it has one evidence kind and no value. Until the backend extends it, these slices are reported as absent, not as passed.
-- **`UNVERIFIED`** has no rule in the H1 oracle. This document proposes one: a source of the right type, scope and date exists, but its deciding fact cannot be read. It applies only to `unreadable_field`, and needs the approval of the orchestrator.
+- **`UNVERIFIED`** has no rule in the H1 oracle. This one was approved by the orchestrator on 2026-12-29: a source of the right type, scope and date exists, but its deciding fact cannot be read. It applies only to `unreadable_field`.
 - **Hostile files,** such as `data/fixtures/h2/hostile/`, are refused at intake and never reach a case.
 - **Retrieval training pairs** and the scaling corpus of spec 5.2 are separate artifacts. Training pairs come from `train` only.
 
@@ -215,4 +215,4 @@ The private set passes the same checks where it is kept. Only counts and pass or
 ## 10. Open Decisions
 
 - **Jaian:** the minimum effect (D4), who reviews the labels, and who keeps the private set.
-- **Orchestrator:** the rule for `UNVERIFIED`, and the work of writing 92 new styles, because the six of H1 are not reused.
+- **Orchestrator:** the work of writing 92 new styles, because the six of H1 are not reused.
