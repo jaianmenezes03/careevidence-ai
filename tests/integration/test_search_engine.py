@@ -29,7 +29,7 @@ def _node(path: str) -> Any:
 
 
 def test_the_engine_is_the_measured_version_with_vector_search() -> None:
-    assert _get("")["version"]["number"] == "2.18.0"
+    assert _get("")["version"]["number"] == "2.19.9"
     plugins = {plugin["component"] for plugin in _get("_cat/plugins?format=json")}
     assert "opensearch-knn" in plugins
     assert "opensearch-security" in plugins  # present and turned off, so only localhost is safe

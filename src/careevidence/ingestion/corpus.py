@@ -455,6 +455,20 @@ def state_at(bundle: CorpusBundle, as_of: datetime) -> list[Resource]:
     return list(latest.values())
 
 
+def laboratory_document_id(bundle: CorpusBundle) -> str | None:
+    """Return the ID of the table that collects the laboratory results of a patient."""
+    if bundle.patient_id is None:
+        return None
+    return bundle.patient_id.replace("patient_", "labdoc_")
+
+
+def laboratory_panels(bundle: CorpusBundle) -> tuple[list[Resource], list[Resource]]:
+    """Return the reports with more than one result, and those results in report order."""
+    by_id = {f"{r['resourceType']}/{r['id']}": r for r in bundle.resources}
+    panels = [r for r in bundle.resources if len(r.get("result", [])) > 1]
+    return panels, [by_id[item["reference"]] for panel in panels for item in panel["result"]]
+
+
 def narrative_texts(resource: Resource) -> list[str]:
     """Return the free text of a resource, which retrieval will index."""
     texts = [str(resource["conclusion"])] if "conclusion" in resource else []

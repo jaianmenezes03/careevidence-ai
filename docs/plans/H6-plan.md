@@ -134,6 +134,21 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 
 T1, T2, T3, T4, T5, T10, T6, T11, T7, T12, T8, T9, T13. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
 
+## Tasks Added on 2026-12-29
+
+T15 does not depend on T13. T14 runs after T13 is merged.
+
+### T14. Release gates that read results by query
+- **Files:** `src/careevidence/evaluation/{gates,gate_policy,comparison,promotion}.py` as needed, `evals/fixtures/`, matching tests, ADR-038
+- **Work:** the plan of a gate lists the queries of each case, taken from the split manifest. A missing query, one that is not in the plan, or a whole-case result where queries are planned never passes. Metrics of a draft still answer the whole case. No threshold changes.
+- **Proof:** hand-made results with several queries per case. Removing one query leaves G-RETRIEVAL `inconclusive`. A case with many queries weighs the same as another. A plan without queries gives the same report as today.
+- **Label:** `gate-change` only if `evals/gates/` changes.
+
+### T15. Source catalog from the corpus
+- **Files:** `src/careevidence/evaluation/corpus_sources.py`, `tests/evaluation/test_corpus_sources.py`
+- **Work:** build the sources that the citation, scope and temporal scorers need from the corpus and the policy registry. The owner comes from the corpus. The hash comes from the function of the running system, given by the caller, because this package cannot import adapters.
+- **Proof:** every version of both tenants is there. References made by the retrieval code of H3 pass the citation scorer, and a wrong hash, a wrong version and a document of another tenant do not. A pointer that disagrees with the corpus is refused.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
