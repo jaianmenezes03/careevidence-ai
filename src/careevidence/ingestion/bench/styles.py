@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 from pathlib import Path
@@ -171,11 +171,6 @@ def _load(path: Path) -> WritingStyle:
         texts = {kind: payload.pop(kind.value) for kind in TextKind}
         remarks = tuple(payload.pop("remarks"))
         language = Language(payload.pop("language"))
-        plain = {item.name for item in fields(WritingStyle)} & payload.keys()
-        if plain != payload.keys() or not all(
-            type(text) is str for text in (*texts.values(), *remarks, *payload.values())
-        ):
-            raise ValidationError("The file has an unknown field or a value that is not text.")
         return WritingStyle(path.stem, language, texts=texts, remarks=remarks, **payload)
     except (KeyError, TypeError, ValueError, AttributeError, ValidationError) as error:
         raise ValidationError(f"Malformed style file {path.name}.") from error

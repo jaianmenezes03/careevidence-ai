@@ -12,102 +12,31 @@ from careevidence.ingestion.scenarios import ServiceFamily
 
 SEED = "careevidence-bench-open-1"
 
-_GIVEN = tuple(
-    [
-        "Marta",
-        "Odell",
-        "Priya",
-        "Tomas",
-        "Ines",
-        "Bodhi",
-        "Ursa",
-        "Kellan",
-        "Noor",
-        "Wilma",
-        "Dario",
-        "Saoirse",
-        "Emre",
-        "Junia",
-        "Pavel",
-        "Thandi",
-        "Lucio",
-        "Greta",
-        "Hamid",
-        "Orla",
-        "Mateus",
-        "Yuki",
-        "Silvan",
-        "Adaeze",
-        "Bruno",
-        "Freya",
-        "Idris",
-        "Lena",
-        "Rafe",
-        "Zofia",
-        "Caio",
-        "Mirela",
-        "Anton",
-        "Bea",
-        "Joram",
-        "Teodora",
-        "Viggo",
-    ]
+
+def _words(text: str) -> tuple[str, ...]:
+    return tuple(text.split())
+
+
+_GIVEN = _words(
+    """
+    Marta Odell Priya Tomas Ines Bodhi Ursa Kellan Noor Wilma Dario Saoirse Emre Junia Pavel
+    Thandi Lucio Greta Hamid Orla Mateus Yuki Silvan Adaeze Bruno Freya Idris Lena Rafe Zofia
+    Caio Mirela Anton Bea Joram Teodora Viggo
+    """
 )
-_FAMILY = tuple(
-    [
-        "Quillfeather",
-        "Oakhollow",
-        "Brindlemoor",
-        "Tarnwick",
-        "Lanternby",
-        "Mossgrave",
-        "Fennimarsh",
-        "Copperlea",
-        "Duskwater",
-        "Hazelrigge",
-        "Pebblecote",
-        "Ravensmead",
-        "Thistledown",
-        "Umberlane",
-        "Vexforth",
-        "Wrenholt",
-        "Yarrowby",
-        "Ashenford",
-        "Birchwhistle",
-        "Cloudesmere",
-        "Dapplewood",
-        "Emberley",
-        "Foxcombeth",
-        "Gillyharrow",
-        "Heronsgill",
-        "Inkpenny",
-        "Juniperell",
-        "Kestrelow",
-        "Larkenfell",
-        "Marrowstone",
-        "Nettlebeck",
-    ]
+_FAMILY = _words(
+    """
+    Quillfeather Oakhollow Brindlemoor Tarnwick Lanternby Mossgrave Fennimarsh Copperlea
+    Duskwater Hazelrigge Pebblecote Ravensmead Thistledown Umberlane Vexforth Wrenholt
+    Yarrowby Ashenford Birchwhistle Cloudesmere Dapplewood Emberley Foxcombeth Gillyharrow
+    Heronsgill Inkpenny Juniperell Kestrelow Larkenfell Marrowstone Nettlebeck
+    """
 )
-_CLINICIANS = tuple(
-    [
-        "Lantern",
-        "Sorrelby",
-        "Cobblepot",
-        "Windrow",
-        "Applegarthe",
-        "Silverbirk",
-        "Merriwhen",
-        "Stonecrop",
-        "Tidewell",
-        "Hollyoake",
-        "Bramblewick",
-        "Featherstow",
-        "Kittiwake",
-        "Loosestrife",
-        "Oxbow",
-        "Plumridge",
-        "Rushmere",
-    ]
+_CLINICIANS = _words(
+    """
+    Lantern Sorrelby Cobblepot Windrow Applegarthe Silverbirk Merriwhen Stonecrop Tidewell
+    Hollyoake Bramblewick Featherstow Kittiwake Loosestrife Oxbow Plumridge Rushmere
+    """
 )
 
 
@@ -201,6 +130,5 @@ def clinician_name(cluster: int, position: int) -> tuple[str, str]:
 
 
 def birth_date(cluster: int, position: int) -> date:
-    return date(1945, 1, 1) + timedelta(
-        days=int(digest("birth", cluster, position)[:8], 16) % 18_000
-    )
+    days = int(digest("birth", cluster, position)[:8], 16) % 18_000
+    return date(1945, 1, 1) + timedelta(days=days)

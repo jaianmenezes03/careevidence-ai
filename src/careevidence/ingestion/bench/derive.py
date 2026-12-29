@@ -241,9 +241,7 @@ class _CaseDeriver:
             facts[DecidingFact.DATE] = self._cluster.style.format_date(_day(resource["date"]))
         text = document_text(resource)
         quotes = tuple(Quote(f, quote, occurrences(text, quote)) for f, quote in facts.items())
-        label = EvidenceLabel(gold, source_sha256(resource), quotes)
-        label.require_exact(text)
-        return label
+        return EvidenceLabel(gold, source_sha256(resource), quotes)
 
     def _add_queries(
         self, index: int, requirement: PolicyRequirement, evidence: list[EvidenceLabel]
