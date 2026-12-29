@@ -35,6 +35,7 @@ VALUES = DocumentValues(
     practitioner="Dr. Ivo Lantern",
     service="Cardiology consultation",
     written_on=date(2026, 5, 12),
+    number="481516",
 )
 FORMS = (TextKind.REFERRAL_FORM, TextKind.ORDER_FORM)
 LETTERS = tuple(kind for kind in TextKind if kind not in FORMS)
@@ -76,9 +77,11 @@ def test_a_signature_line_proves_the_signature(style: WritingStyle) -> None:
 
 
 @each_style
-def test_a_form_names_the_service_once(style: WritingStyle) -> None:
+def test_a_form_names_the_service_once_and_records_have_a_number(style: WritingStyle) -> None:
     for kind in FORMS:
         assert len(occurrences(_write(style, kind, signed=True), VALUES.service)) == 1
+    numbered = {kind for kind in TextKind if VALUES.number in _write(style, kind)}
+    assert numbered == set(TextKind) - {TextKind.LETTER, TextKind.INJECTION}
     named = {kind for kind in LETTERS if VALUES.service in _write(style, kind)}
     assert named == {TextKind.PENDING_NOTICE}
 
@@ -101,7 +104,9 @@ def test_no_two_styles_are_near_duplicates_and_none_repeats_h1() -> None:
 
 
 def test_no_remark_or_signature_is_shared() -> None:
-    lines = [line for s in STYLES.values() for line in (*s.remarks, s.signed, s.unsigned)]
+    lines = [
+        line for s in STYLES.values() for line in (*s.remarks, s.signed, s.unsigned, s.reference)
+    ]
     assert len({line.lower() for line in lines}) == len(lines)
 
 
@@ -142,6 +147,7 @@ def _change(key: str, value: object) -> Callable[[dict[str, Any]], None]:
         _change("signed", 5),
         _change("signed", "Signed by $practitioner"),
         _change("unsigned", " "),
+        _change("reference", "No number"),
         _change("unsigned", "Waiting for $practitioner"),
         _change("letter", "Dear $patient, $date, about $service"),
         _change("letter", "Dear $patient, $date, 5$"),

@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from careevidence.domain.bench import DOCUMENT_TEXT_PATH
 from careevidence.domain.dataset import (
     DatasetSplit,
     ExpectedRequirement,
@@ -39,7 +40,6 @@ from careevidence.ingestion.synthea import Resource
 _QUERY = "Prepare the administrative documentation checklist for this request."
 _PATH = re.compile(r"\$(?:\.[A-Za-z]+(?:\[\d+\])?)+")
 _PATH_STEP = re.compile(r"\.([A-Za-z]+)(?:\[(\d+)\])?")
-_DOCUMENT_TEXT = "$.content[0].attachment.data"
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,7 +49,7 @@ class SplitAssignment:
 
 
 @dataclass(frozen=True, slots=True)
-class _Review:
+class Review:
     """Records visible when one request is reviewed."""
 
     request_reference: str
@@ -59,7 +59,9 @@ class _Review:
 
 
 @dataclass(frozen=True, slots=True)
-class _Candidate:
+class Candidate:
+    """One record that satisfies a requirement, and the service it names, if any."""
+
     resource: Resource
     json_path: str
     claim: str | None = None
@@ -80,12 +82,12 @@ def resolve_json_path(resource: Resource, path: str) -> Any:
     return value
 
 
-def _is_recent(value: str, review: _Review, max_age_days: int | None) -> bool:
+def _is_recent(value: str, review: Review, max_age_days: int | None) -> bool:
     age = review.requested_at - datetime.fromisoformat(value)
     return timedelta(0) <= age and (max_age_days is None or age <= timedelta(days=max_age_days))
 
 
-def _of_type(review: _Review, resource_type: ResourceType) -> list[Resource]:
+def _of_type(review: Review, resource_type: ResourceType) -> list[Resource]:
     return [r for r in review.records if r["resourceType"] == resource_type.value]
 
 
@@ -93,10 +95,10 @@ def _code(resource: Resource, field: str) -> str:
     return str(resource[field]["coding"][0]["code"])
 
 
-def _coverage(review: _Review, _requirement: PolicyRequirement) -> list[_Candidate]:
+def _coverage(review: Review, _requirement: PolicyRequirement) -> list[Candidate]:
     day = review.requested_at.date()
     return [
-        _Candidate(r, "$.period")
+        Candidate(r, "$.period")
         for r in _of_type(review, ResourceType.COVERAGE)
         if r["status"] == "active"
         and date.fromisoformat(r["period"]["start"]) <= day
@@ -104,7 +106,7 @@ def _coverage(review: _Review, _requirement: PolicyRequirement) -> list[_Candida
     ]
 
 
-def _documents(review: _Review, type_code: str) -> list[Resource]:
+def _documents(review: Review, type_code: str) -> list[Resource]:
     return [
         r
         for r in _of_type(review, ResourceType.DOCUMENT_REFERENCE)
@@ -112,29 +114,29 @@ def _documents(review: _Review, type_code: str) -> list[Resource]:
     ]
 
 
-def _request_form(type_code: str) -> Callable[[_Review, PolicyRequirement], list[_Candidate]]:
-    def find(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+def _request_form(type_code: str) -> Callable[[Review, PolicyRequirement], list[Candidate]]:
+    def find(review: Review, requirement: PolicyRequirement) -> list[Candidate]:
         return [
-            _Candidate(r, _DOCUMENT_TEXT, claim=str(r["description"]).split(": ", 1)[1])
+            Candidate(r, DOCUMENT_TEXT_PATH, claim=str(r["description"]).split(": ", 1)[1])
             for r in _documents(review, type_code)
-            if {"reference": review.request_reference} in r["context"].get("related", [])
+            if {"reference": review.request_reference} in r.get("context", {}).get("related", [])
             and (not requirement.signature_required or "authenticator" in r)
         ]
 
     return find
 
 
-def _visit_note(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+def _visit_note(review: Review, requirement: PolicyRequirement) -> list[Candidate]:
     return [
-        _Candidate(r, _DOCUMENT_TEXT)
+        Candidate(r, DOCUMENT_TEXT_PATH)
         for r in _documents(review, fhir.VISIT_NOTE_CODE)
         if _is_recent(r["date"], review, requirement.max_age_days)
     ]
 
 
-def _imaging_report(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+def _imaging_report(review: Review, requirement: PolicyRequirement) -> list[Candidate]:
     return [
-        _Candidate(r, "$.issued")
+        Candidate(r, "$.issued")
         for r in _of_type(review, ResourceType.DIAGNOSTIC_REPORT)
         if r["status"] == "final"
         and _code(r, "code") == fhir.PRIOR_REPORT_CODE
@@ -142,16 +144,16 @@ def _imaging_report(review: _Review, requirement: PolicyRequirement) -> list[_Ca
     ]
 
 
-def _questionnaire(review: _Review, requirement: PolicyRequirement) -> list[_Candidate]:
+def _questionnaire(review: Review, requirement: PolicyRequirement) -> list[Candidate]:
     return [
-        _Candidate(r, "$.authored")
+        Candidate(r, "$.authored")
         for r in _of_type(review, ResourceType.QUESTIONNAIRE_RESPONSE)
         if r["status"] == "completed"
         and _is_recent(r["authored"], review, requirement.max_age_days)
     ]
 
 
-_FINDERS: Mapping[EvidenceKind, Callable[[_Review, PolicyRequirement], list[_Candidate]]] = {
+_FINDERS: Mapping[EvidenceKind, Callable[[Review, PolicyRequirement], list[Candidate]]] = {
     EvidenceKind.COVERAGE_RECORD: _coverage,
     EvidenceKind.REFERRAL: _request_form(fhir.REFERRAL_FORM_CODE),
     EvidenceKind.ORDER_FORM: _request_form(fhir.ORDER_FORM_CODE),
@@ -161,15 +163,36 @@ _FINDERS: Mapping[EvidenceKind, Callable[[_Review, PolicyRequirement], list[_Can
 }
 
 
-def _label(review: _Review, requirement: PolicyRequirement, id_prefix: str) -> ExpectedRequirement:
+def review_request(records: list[Resource], request_id: str) -> Review:
+    """Gather what a reviewer sees about one request among the visible records."""
+    request = next(
+        r
+        for r in records
+        if r["resourceType"] == "ServiceRequest" and r["id"] == to_fhir_id(request_id)
+    )
+    return Review(
+        request_reference=f"ServiceRequest/{request['id']}",
+        service=str(request["code"]["text"]),
+        requested_at=datetime.fromisoformat(request["authoredOn"]),
+        records=records,
+    )
+
+
+def judge(
+    review: Review, requirement: PolicyRequirement
+) -> tuple[RequirementStatus, list[Candidate]]:
+    """Return the status of a requirement and every record that supports it."""
     candidates = _FINDERS[requirement.evidence_kind](review, requirement)
     claims = {c.claim for c in candidates if c.claim is not None}
     if len(claims) > 1:
-        status = RequirementStatus.CONTRADICTORY
-    elif not candidates or (claims and claims != {review.service}):
-        status, candidates = RequirementStatus.MISSING, []
-    else:
-        status = RequirementStatus.PRESENT
+        return RequirementStatus.CONTRADICTORY, candidates
+    if not candidates or (claims and claims != {review.service}):
+        return RequirementStatus.MISSING, []
+    return RequirementStatus.PRESENT, candidates
+
+
+def _label(review: Review, requirement: PolicyRequirement, id_prefix: str) -> ExpectedRequirement:
+    status, candidates = judge(review, requirement)
     return ExpectedRequirement(
         requirement_id=requirement.requirement_id,
         status=status,
@@ -196,18 +219,7 @@ def _derive_case(
     assignment: SplitAssignment,
 ) -> OracleCase:
     request_id = request_id_of(number)
-    records = state_at(bundle, scenario.as_of)
-    request = next(
-        r
-        for r in records
-        if r["resourceType"] == "ServiceRequest" and r["id"] == to_fhir_id(request_id)
-    )
-    review = _Review(
-        request_reference=f"ServiceRequest/{request['id']}",
-        service=str(request["code"]["text"]),
-        requested_at=datetime.fromisoformat(request["authoredOn"]),
-        records=records,
-    )
+    review = review_request(state_at(bundle, scenario.as_of), request_id)
     policy_id = f"fictional-policy-{scenario.family.value}"
     revision = policies.resolve(policy_id, scenario.as_of)
     requirements = () if revision is None else revision.requirements
