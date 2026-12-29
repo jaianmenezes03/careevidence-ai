@@ -34,10 +34,10 @@ from careevidence.ingestion.bench.coverage import (
 )
 from careevidence.ingestion.bench.derive import derive_cluster, document_text
 from careevidence.ingestion.bench.identity import digest
-from careevidence.ingestion.bench.plan import CLUSTERS
+from careevidence.ingestion.bench.plan import CLUSTER_1
+from careevidence.ingestion.bench.policies import load_bench_policies
 from careevidence.ingestion.bench.styles import load_styles
 from careevidence.ingestion.corpus import Corpus, render_corpus
-from careevidence.ingestion.policies import load_policy_registry
 from careevidence.ingestion.splits import jaccard, shingles, similar_pairs
 from careevidence.ingestion.synthea import Resource
 
@@ -45,12 +45,12 @@ pytestmark = pytest.mark.unit
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 STYLES = load_styles(DATA / "bench" / "styles")
-POLICIES = load_policy_registry(DATA / "policies")
+POLICIES = load_bench_policies(DATA)
 TRAIN, SELECTION = DatasetSplit.TRAIN, DatasetSplit.SELECTION
 PLANS = (
-    CLUSTERS[0],
-    replace(CLUSTERS[0], number=2, style_id="cbs_02"),
-    replace(CLUSTERS[0], number=13, style_id="cbs_13", split=SELECTION),
+    CLUSTER_1,
+    replace(CLUSTER_1, number=2, style_id="cbs_02"),
+    replace(CLUSTER_1, number=13, style_id="cbs_13", split=SELECTION),
 )
 
 
@@ -61,7 +61,7 @@ class Bench:
     background: dict[str, BackgroundPatient]
 
     def audit(self) -> BenchAudit:
-        return audit_bench(self.corpus, self.cases, self.background, POLICIES)
+        return audit_bench(self.corpus, self.cases, self.background, POLICIES.registry)
 
 
 def _build() -> Bench:
@@ -76,7 +76,7 @@ def _build() -> Bench:
 
 
 BENCH = _build()
-PER_CLUSTER = len(CLUSTERS[0].cases)
+PER_CLUSTER = len(CLUSTER_1.cases)
 FIRST = BENCH.cases[0]
 
 

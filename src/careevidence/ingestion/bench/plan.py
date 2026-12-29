@@ -34,7 +34,10 @@ class Imitation:
 
 @dataclass(frozen=True, slots=True)
 class DocumentPlan:
-    """One document of a request. ``same_as`` gives equal text to documents that share it."""
+    """One document of a request. ``same_as`` gives equal text to documents that share it.
+
+    A form ``by_encounter`` does not name its request, only the encounter of the request.
+    """
 
     kind: TextKind
     days_before: int = 0
@@ -43,6 +46,7 @@ class DocumentPlan:
     copies: int = 1
     signed_after: timedelta | None = None
     same_as: str | None = None
+    by_encounter: bool = False
     imitates: tuple[Imitation, ...] = ()
 
     def __post_init__(self) -> None:
@@ -85,13 +89,17 @@ class RequestPlan:
 
 @dataclass(frozen=True, slots=True)
 class PatientPlan:
-    """``same_name`` copies the name of another patient, ``same_person`` the birth date too."""
+    """``same_name`` copies the name of another patient, ``same_person`` the birth date too.
+
+    A member of the second health plan is reviewed with the policies of that plan.
+    """
 
     key: str
     tenant: str
     same_name: str | None = None
     same_person: str | None = None
     entries: int = 0
+    second_plan: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +132,9 @@ class ClusterPlan:
         tenants = {p.tenant for p in self.patients if p.key in {r.patient for r in self.cases}}
         require(tenants == set(TENANTS), "Both tenants have a case in every cluster.")
 
+    def patient_of(self, request: RequestPlan) -> PatientPlan:
+        return next(patient for patient in self.patients if patient.key == request.patient)
+
     @property
     def cases(self) -> tuple[RequestPlan, ...]:
         return tuple(request for request in self.requests if request.has_case)
@@ -151,7 +162,7 @@ def _notice(case: str, evidence: EvidenceKind) -> DocumentPlan:
     return DocumentPlan(TextKind.PENDING_NOTICE, days_before=1, imitates=(imitation,))
 
 
-_CLUSTER_1 = ClusterPlan(
+CLUSTER_1 = ClusterPlan(
     number=1,
     style_id="cbs_01",
     split=DatasetSplit.TRAIN,
@@ -309,5 +320,3 @@ _CLUSTER_1 = ClusterPlan(
         ),
     ),
 )
-
-CLUSTERS: tuple[ClusterPlan, ...] = (_CLUSTER_1,)

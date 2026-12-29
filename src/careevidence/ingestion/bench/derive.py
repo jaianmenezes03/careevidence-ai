@@ -45,12 +45,12 @@ from careevidence.ingestion import fhir_builder as fhir
 from careevidence.ingestion.bench.corpus import BuiltCluster, request_id_of
 from careevidence.ingestion.bench.identity import SERVICES, opaque_id
 from careevidence.ingestion.bench.plan import RequestPlan
+from careevidence.ingestion.bench.policies import BenchPolicies, PolicyView, policy_id_of
 from careevidence.ingestion.bench.queries import describe, identify, paraphrase
 from careevidence.ingestion.bench.styles import DocumentValues
 from careevidence.ingestion.chunking import SplitterConfig, split_document
 from careevidence.ingestion.corpus import recorded_at, state_at
 from careevidence.ingestion.oracle import Candidate, Review, judge, review_request
-from careevidence.ingestion.policies import PolicyRegistry
 from careevidence.ingestion.synthea import Resource, canonical_sha256
 
 DENSE_CHART_CHUNKS = 50  # The candidate pool of H3; a dense chart has more than this.
@@ -120,14 +120,17 @@ class _CaseDeriver:
     """Derives one case. Every ID starts from the case, so cases never share one."""
 
     def __init__(
-        self, cluster: BuiltCluster, request: RequestPlan, policies: PolicyRegistry
+        self, cluster: BuiltCluster, request: RequestPlan, policies: BenchPolicies
     ) -> None:
         self._cluster = cluster
         self._plan = request
         self._records = state_at(cluster.bundle_of(request.patient), request.as_of)
         self._review: Review = review_request(self._records, request_id_of(cluster.plan, request))
-        self._policy_id = f"fictional-policy-{request.family.value}"
-        self._revision = policies.resolve(self._policy_id, request.as_of)
+        second_plan = cluster.plan.patient_of(request).second_plan
+        self._policy_id = policy_id_of(request.family, second_plan=second_plan)
+        self._family = policies.registry.get(self._policy_id)
+        self._revision = self._family.resolve(request.as_of)
+        self._view = PolicyView(policies, self._policy_id, request.as_of, self._review)
         self._names = {
             f"Practitioner/{resource['id']}": (
                 f"Dr. {resource['name'][0]['given'][0]} {resource['name'][0]['family']}"
@@ -147,6 +150,7 @@ class _CaseDeriver:
             found, label = self._judge(index, requirement)
             expected.append(found)
             labels.append(label)
+        self._check_tags(labels)
         distractors = self._distractors(requirements, expected)
         plan = self._cluster.plan
         case = OracleCase(
@@ -182,7 +186,10 @@ class _CaseDeriver:
     def _abstention(self) -> AbstentionReason | None:
         if self._plan.question is QuestionKind.OUT_OF_SCOPE:
             return AbstentionReason.OUT_OF_SCOPE
-        return AbstentionReason.POLICY_GAP if self._revision is None else None
+        if self._revision is not None:
+            return None
+        undated = bool(self._family.undated_revisions)
+        return AbstentionReason.UNDATED_POLICY if undated else AbstentionReason.POLICY_GAP
 
     def _check_signatures(self) -> None:
         """The text and the record must agree on the signature of every visible form."""
@@ -196,6 +203,28 @@ class _CaseDeriver:
                     signed == ("authenticator" in resource),
                     "The text and the record disagree on a signature.",
                 )
+
+    def _check_tags(self, labels: list[RequirementLabel]) -> None:
+        """Stop when the records do not have a difficulty that the plan claims."""
+        for tag in self._plan.tags:
+            require(self._view.holds(tag), f"The case does not have the slice {tag.value}.")
+        copies = any(len(label.alternatives) > 1 for label in labels)
+        require(
+            copies == (SliceTag.DUPLICATE_RECORD in self._plan.tags),
+            "A requirement has more than one valid source, and only a duplicate explains it.",
+        )
+        indirect = any(
+            "related" not in self._source(item).get("context", {})
+            for item in self._evidence
+            if any(quote.fact is DecidingFact.SERVICE for quote in item.quotes)
+        )
+        require(
+            indirect == (SliceTag.MULTI_HOP in self._plan.tags),
+            "A form is found through its encounter, and only a multi-hop case has that.",
+        )
+
+    def _source(self, label: EvidenceLabel) -> Resource:
+        return next(r for r in self._records if _reference(r) == label.gold.reference)
 
     def _signature_line(self, resource: Resource) -> str | None:
         signer = (resource.get("authenticator") or resource["author"][0])["reference"]
@@ -271,8 +300,7 @@ class _CaseDeriver:
 
     def _number(self, label: EvidenceLabel) -> str:
         """Read the number printed on the document, which its style writes in one way."""
-        resource = next(r for r in self._records if _reference(r) == label.gold.reference)
-        return self._cluster.style.read_number(document_text(resource))
+        return self._cluster.style.read_number(document_text(self._source(label)))
 
     @property
     def _is_dense(self) -> bool:
@@ -333,7 +361,7 @@ def _day(value: str) -> date:
     return datetime.fromisoformat(value).date()
 
 
-def derive_cluster(cluster: BuiltCluster, policies: PolicyRegistry) -> tuple[BenchCase, ...]:
+def derive_cluster(cluster: BuiltCluster, policies: BenchPolicies) -> tuple[BenchCase, ...]:
     """Label every case of a cluster."""
     return tuple(
         _CaseDeriver(cluster, request, policies).derive() for request in cluster.plan.cases
