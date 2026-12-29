@@ -42,9 +42,8 @@ services:
       retries: 10
 
   opensearch:
-    # 2.19.9 replaces it once the T2 probe passes there (ADR-028).
     # No authentication: whoever reaches 9200 reads and changes every index. Localhost only.
-    image: opensearchproject/opensearch:2.18.0@sha256:7f6fa1efee8f39e94ca30a0a31f95d866c8a99f25a86e6cf6691142d1eab4f9e
+    image: opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43
     profiles: ["demo-lite", "demo-full", "search"]
     mem_limit: 1536m
     environment:

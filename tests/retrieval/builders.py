@@ -26,6 +26,7 @@ from careevidence.retrieval.scope import (
     PatientSearchScope,
     PatientSource,
     PolicySearchScope,
+    SearchScope,
     Source,
     Visibility,
     superseded_times,
@@ -135,6 +136,14 @@ class ExactRetriever[S: (PatientSearchScope, PolicySearchScope)]:
             (h for h in hits if h.score > 0), key=lambda h: (-h.score, h.item.chunk.chunk_id)
         )
         return LegResult(scope, query, leg, "exact-test", "test_1", tuple(found[:limit]))
+
+    def siblings(self, scope: SearchScope, parent_id: str) -> Sequence[IndexedChunk]:
+        return [
+            item
+            for item in self._items
+            if scope.visibility(item.source) in {Visibility.VISIBLE, Visibility.UNDATED}
+            and item.chunk.parent_id == parent_id
+        ]
 
     @staticmethod
     def _features(text: str, leg: Leg) -> frozenset[str]:
