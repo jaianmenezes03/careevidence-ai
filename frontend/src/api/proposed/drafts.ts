@@ -81,6 +81,11 @@ const evidenceSchema = z.object({
   source_sha256: z.string(),
   quote: z.string(),
   retrieved_at: z.string(),
+  // As in careevidence.domain.documents.DocumentVersion. Null when the source does not say.
+  recorded_at: z.string().nullable(),
+  effective_at: z.string().nullable(),
+  /** The version of the same source that this one replaced. */
+  supersedes: z.string().nullable(),
   locator: locatorSchema,
 });
 
