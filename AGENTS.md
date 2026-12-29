@@ -41,7 +41,7 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
 | `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
 | `uv run poe objects-up`, `test-objects`, `objects-down` | Object store contract against real Garage (Docker) | Object store adapter or Garage config changes |
-| `uv run poe temporal-up`, `temporal-down` | Local Temporal server and read-only UI (Docker) | Temporal config or version changes |
+| `uv run poe temporal-up`, `test-temporal`, `temporal-down` | Recovery suite against real Temporal (Docker); it restarts the local server | Workflow, worker, Temporal config or version changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 | `npm ci` (in `frontend/`) | Reproducible frontend install, with the Node version in `frontend/.nvmrc` | Clean checkout & every frontend dependency change |
 | `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/`, in GitHub Actions |

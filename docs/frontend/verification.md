@@ -64,3 +64,21 @@ Local (Windows 11, Node 24.24.0): only lint, types, the license check and the un
 Found by the tests and fixed: the current area was not marked for screen readers on inner screens, and the fixture notice was outside every landmark.
 
 Not covered: screen readers, 200% zoom, and the live build in a browser. The spacing of the header changed slightly after that run.
+
+## F1.1 Case list and details (2026-12-28)
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest on the changed areas, 2 workers: 58 tests passed. They cover loading, empty, error with retry, 401, offline, outdated data, deep link, 404, the drawer and its focus
+- The screen in jsdom against the local FastAPI, with a throwaway test: list and details of the 2 cases of `tenant_alpha`, 404 for the case of another patient, 401 without identity
+
+GitHub Actions, run 52419449888 on `8105ddd`:
+
+- `npm run check`: 121 tests passed, 0 bundle problems
+- `npm run test:e2e`: 56 tests passed at 1440, 1280, 390 and 360 px, with axe, keyboard and page width on the list and the details
+- Screenshots reviewed: list at 1440 and 360 px, details at 1280 and 360 px
+
+After a failed refresh the old data stays, marked as outdated. After a 401 or 404 it is removed, because access may have ended.
+
+Not covered: screen readers, and the live build in a real browser.
