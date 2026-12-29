@@ -3,10 +3,8 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"). F2 is complete, except for the live part
-- **In review:** F3.1 events and state of a run, pull request 74, branch `feat/fe-run-events`
-- **In progress:** F3.2 run screen by polling, branch `feat/fe-run-screen`, pushed. Its pull request opens after 74 is merged. Status "fixture"
-- **In progress:** F3.3 tasks and timeline, branch `feat/fe-run-timeline`, made on top of F3.2. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"). F2 is complete, except for the live part
+- **In review:** F3.3 tasks and timeline, branch `feat/fe-run-timeline`. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
 - **Next:** F3.4, cancel and the path to and from the run (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
 
