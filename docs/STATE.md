@@ -44,11 +44,11 @@
 - Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here. Redis and OpenSearch were never started in Compose here.
 
 ## Next Action
-**Resume here: H2 T7, in a new branch from `main`, after pull request 38 (T6, `feat/h2-document-metadata`) is merged by the orchestrator.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
+**Resume here: three branches are open. T7 is pull request 43. T19 (`feat/h2-outbox-dispatch`, from `main`) is written, and its live tests run only in the pull request. T8 (`feat/h2-docling-parser`, from the T7 branch) waits for the container run, after the latency measurement of H3 T2.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
 1. **Merged since the last update:** 20 to 36. Among them 24 (H4 T1), 26 (H3 retrieval contracts), 32 (case list), 34 (T18, `e52ee40`), 35 (H6 metrics) and 36 (H4 graph traversal).
 2. **T18 result:** `poe test-temporal` proves retry, killed worker, server restart, repeated signal and the 72-hour wait on the real server (ADR-027, `VERIFICATION.md`). `Temporal Recovery` is now a required check. Start a worker with `poe temporal-worker`. The volume `careevidence-ai_temporal_postgres_data` stays. **T6 result:** `poe test-postgres` proves the repository and row-level security on real PostgreSQL (ADR-010, ADR-021).
 3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS`, `CAREEVIDENCE_TEMPORAL_NAMESPACE`, `CAREEVIDENCE_TEMPORAL_TASK_QUEUE`, `CAREEVIDENCE_MIGRATION_DATABASE_URL` and `POSTGRES_APP_PASSWORD` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults cover the Temporal ones.
-4. Order: T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
+4. Order: T7, T8, T19, then T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
 - **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.

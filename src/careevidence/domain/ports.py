@@ -20,6 +20,12 @@ from careevidence.domain.fhir import (
     PatientContext,
     ResourceView,
 )
+from careevidence.domain.ingestion_runs import (
+    IngestionRequest,
+    IngestionRunStatus,
+    PendingIngestion,
+    WorkflowState,
+)
 
 
 class ClockPort(Protocol):
@@ -134,6 +140,43 @@ class DocumentRepository(Protocol):
     def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None: ...
 
     def get_evidence(self, scope: FhirScope, evidence_id: str) -> EvidenceRef: ...
+
+
+class IngestionRunStore(Protocol):
+    """Outbox events that ask for an ingestion, and the runs they create."""
+
+    def pending(self, after: PendingIngestion | None, limit: int) -> list[PendingIngestion]:
+        """Return committed events with no accepted workflow, oldest first."""
+        ...
+
+    def claim(self, request: IngestionRequest) -> IngestionRunStatus | None:
+        """Create the run of an event once and return its status.
+
+        ``None`` means that another run of the same document version is still active.
+        """
+        ...
+
+    def mark_accepted(self, request: IngestionRequest) -> None:
+        """Record that the workflow exists: the event is published and the run is running."""
+        ...
+
+    def active(self, after_run_id: str, limit: int) -> list[IngestionRequest]:
+        """Return runs without a final state, ordered by ID."""
+        ...
+
+    def finish(self, run_id: str, status: IngestionRunStatus) -> None:
+        """Set the final state. A run that already has one keeps it."""
+        ...
+
+
+class WorkflowStarterPort(Protocol):
+    """Starts durable workflows. A failure to reach the engine is ``UpstreamUnavailableError``."""
+
+    async def start(self, request: IngestionRequest) -> None:
+        """Return once the workflow exists. Starting it again, open or closed, does nothing."""
+        ...
+
+    async def state(self, run_id: str) -> WorkflowState: ...
 
 
 class DocumentParserPort(Protocol):
