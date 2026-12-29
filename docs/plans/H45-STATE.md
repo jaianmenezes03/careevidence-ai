@@ -1,16 +1,17 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-28
-- **Now:** `docs/plans/H4-plan.md` is approved (pull request 21). No code is written.
-- **Next:** when pull request 21 is merged, H4 T1 (relationship model) in a new branch from `main`, then T2. `H5-plan.md` comes later, in its own pull request.
+- **Now:** H4 T1 (relationship model, ADR-032) is in review.
+- **Next:** H4 T2 (traversal contract and reference implementation), after T1 is merged. `H5-plan.md` comes later, in its own pull request.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
 
 | Task | Status |
 |---|---|
-| H4 plan | Approved |
-| H4 T1 to T9 | Not started |
+| H4 plan | Merged (pull request 21) |
+| H4 T1 | In review |
+| H4 T2 to T9 | Not started |
 | H5 plan | Not started |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -23,7 +24,7 @@
 
 ## Requests to the Orchestrator
 
-None is urgent. T1, T2, T4 and T5 can be finished without them.
+None is urgent. T2, T4 and T5 can be finished without them.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -35,6 +36,15 @@ None is urgent. T1, T2, T4 and T5 can be finished without them.
 | R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: rows for ADR-032 and ADR-033 when each one lands | T1, T5 |
+| R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
+
+### R9: coverage fails in CI depending on process numbers
+
+- **Seen:** `Quality Gates` failed twice on pull request 24 at `9a779fb`, with all 684 tests passing. Coverage stopped with `Can't combine statement coverage data with branch data`.
+- **Cause:** some tests start Python in a temporary folder. `pytest-cov` finds no `.coveragerc` and passes no configuration, so those processes do not find the `branch` option in `pyproject.toml` and write empty files without it. Coverage skips files with a repeated hash and keeps the first by name. Empty files with and without `branch` have the same hash, and the name contains the process number. If one without `branch` comes first, the run fails.
+- **Reproduced:** the same two files combine in one order and fail in the other.
+- **Fix, partly verified:** with the path of `pyproject.toml` passed, a process in a temporary folder does write branch data. The full suite with this option has not run.
+- The tests of T1 start no process. They may change the order in which others start.
 
 ## Notes for the H5 Plan
 
@@ -48,3 +58,4 @@ None is urgent. T1, T2, T4 and T5 can be finished without them.
 
 - Plan facts: 20 cases outside the `test` split, read through `build_fixture_reader` on 2026-12-28.
 - Dependency resolution: `uv pip compile --python-version 3.12 --universal`, outside the repository, exit 0.
+- H4 T1, 2026-12-28: `uv run poe check` exit 0 with 2 test workers, 684 tests passed, 98.02% coverage, both graph modules at 100%. Eleven safeguards were removed one at a time. Nine made a test fail at once, and the other two do so with the tests added for them.
