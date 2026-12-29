@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T18, in `feat/h6-query-scope-gates`. T1 to T16 are merged, and T17 is in pull request 92. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T18, waiting for review. T1 to T16 are merged, and T17 is in pull request 92. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -20,7 +20,7 @@
 - [x] T8 Promptfoo and Pytest gate design (`docs/evaluation/security-gates.md`)
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
-- [ ] T18 scope and date gates that read the score of a single query
+- [x] T18 scope and date gates that read the score of a single query
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
@@ -44,6 +44,7 @@
 ## Notes for Other Lanes
 
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
+- **H3 and H5, from T18:** when a plan lists queries, G-SCOPE and G-TEMPORAL need `score_scope` and `score_context_dates` for every query, beside the ones of the draft. Without them the gates are `inconclusive`. Fill `context` in the execution of a query when the search delivers one, or its dates are `not_applicable`.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
@@ -69,7 +70,7 @@
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
 - The split manifest does not say the wording or the channel of a query. Until it does, G-RETRIEVAL averages `description`, `identifier` and `paraphrase` queries, and text and structured fields, together. Decide this before the thresholds are frozen (D5).
-- The gates refuse a scope or date score of a single query, so a search that leaks outside a draft run is not judged by them.
+- The gates now need the scope and context date scores of every query (T18). The dates of a ranking that is not delivered as context are still not judged, because no metric reads them.
 
 ## Requests to the Orchestrator
 

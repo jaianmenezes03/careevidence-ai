@@ -96,7 +96,11 @@ def recall(**values: float | None) -> list[MetricResult]:
     return [scored(RECALL, owner[query], query, value) for query, value in values.items()]
 
 
-SCOPE_OK = [scored("scope.validity", case_id, None, 1.0) for case_id in QUERIES]
+SCOPE_OK = [
+    scored("scope.validity", case_id, unit, 1.0)
+    for case_id, queries in QUERIES.items()
+    for unit in (None, *queries)
+]
 RECALL_OK = recall(q_1=1.0, q_2=1.0, q_3=1.0, q_4=1.0)
 
 
@@ -126,7 +130,7 @@ def test_one_missing_query_leaves_the_gate_inconclusive(absent: int) -> None:
         scored(RECALL, "case_2", "q_1", 1.0),  # a planned query under another case
         scored(RECALL, "case_1", None, 1.0),  # a whole case where queries are planned
         scored(RECALL, "case_3", None, 1.0),  # a whole case that has no query
-        scored("scope.validity", "case_1", "q_1", 1.0),  # a draft metric for one query
+        scored("citation.validity", "case_1", "q_1", 1.0),  # a draft metric for one query
     ],
 )
 def test_a_result_that_answers_something_else_is_refused(foreign: MetricResult) -> None:
@@ -212,8 +216,9 @@ def test_a_plan_without_queries_is_written_and_hashed_as_before() -> None:
     plan = EvaluationPlan(**FIELDS)
     assert plan.model_dump(mode="json") == old
     assert EvaluationPlan.model_validate_json(plan.model_dump_json()) == plan
-    whole = [scored(RECALL, case_id, None, 1.0) for case_id in QUERIES]
-    assert decide(POLICY, plan, [*SCOPE_OK, *whole]).plan_sha256 == canonical_sha256(old)
+    metrics = ("scope.validity", RECALL)
+    whole = [scored(metric, case_id, None, 1.0) for metric in metrics for case_id in QUERIES]
+    assert decide(POLICY, plan, whole).plan_sha256 == canonical_sha256(old)
 
 
 def test_queries_are_part_of_the_hash_of_a_plan() -> None:
