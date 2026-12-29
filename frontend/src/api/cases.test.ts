@@ -111,7 +111,10 @@ describe("queries", () => {
     const client = createQueryClient();
     const mutation = client
       .getMutationCache()
-      .build(client, client.defaultMutationOptions({ ...createRunMutation(api), retryDelay: 0 }));
+      .build(
+        client,
+        client.defaultMutationOptions({ ...createRunMutation(api, "one", known), retryDelay: 0 }),
+      );
     const accepted = await mutation.execute(newRunCommand(known, request));
     expect(accepted.status).toBe("QUEUED");
     expect(keys).toHaveLength(2);
