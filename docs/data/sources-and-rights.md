@@ -5,6 +5,7 @@ Reviewed on 2026-12-28. `data/sources.json` is the machine-readable registry and
 | Source | License | Use here | Status |
 |---|---|---|---|
 | Policies, templates, scenarios | MIT (this repository) | Written for this project | Approved |
+| Writing styles of CareEvidenceBench (`data/bench/`) | MIT (this repository) | Written for this project | Approved |
 | Synthea v3.4.0 | Apache-2.0 (generator) | Normalized output only | Approved |
 | LOINC laboratory terms | LOINC License | 26 reviewed codes with names | Approved, notice required |
 | FHIR R4 JSON Schema 4.0.1 | CC0 | Unmodified archive for validation | Approved |
