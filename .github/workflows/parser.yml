@@ -13,6 +13,9 @@ on:
       - src/careevidence/application/ingestion.py
       - src/careevidence/application/source_ingestion.py
       - src/careevidence/cli/documents.py
+      - src/careevidence/workers/activities/**
+      - src/careevidence/workers/documents.py
+      - src/careevidence/workflows/document_ingestion.py
       - src/careevidence/domain/documents.py
       - src/careevidence/ingestion/chunking.py
       - src/careevidence/ingestion/coverage.py
@@ -23,7 +26,9 @@ on:
       - tests/contract/parser_contract.py
       - tests/fixtures/parser/**
       - tests/integration/test_docling.py
+      - tests/integration/ingestion_support.py
       - tests/integration/test_ingestion.py
+      - tests/integration/test_ingestion_container.py
   workflow_dispatch:
 
 permissions:
@@ -58,10 +63,11 @@ jobs:
       - name: Build the parser image
         run: uv run poe parser-build
 
-      - name: Start PostgreSQL and Garage on localhost and wait until they are healthy
+      - name: Start PostgreSQL, Garage and Temporal on localhost and wait until they are healthy
         run: |
           uv run poe postgres-up
           uv run poe objects-up
+          uv run poe temporal-up
 
       - name: Run the live suite
         run: uv run poe test-documents
@@ -75,13 +81,14 @@ jobs:
 
       - name: Show the logs of the services on failure
         if: failure()
-        run: docker compose --profile test --profile objects logs --tail 100 postgres object-store
+        run: docker compose --profile test --profile objects --profile temporal logs --tail 100
 
-      - name: Stop PostgreSQL and Garage
+      - name: Stop PostgreSQL, Garage and Temporal
         if: always()
         run: |
           uv run poe postgres-down
           uv run poe objects-down
+          uv run poe temporal-down
 
       - name: Keep the answers of the parser
         if: always()

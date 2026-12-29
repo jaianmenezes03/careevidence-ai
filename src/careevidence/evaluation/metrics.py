@@ -53,6 +53,12 @@ class MetricCatalog:
         return self._index.get((metric_id, version))
 
 
+# A case with several queries has one score of these for each of them. The other metrics of a
+# case read its draft, which answers the whole case.
+QUERY_METRICS = frozenset(
+    {"retrieval.recall_at_k", "retrieval.reciprocal_rank", "retrieval.ndcg_at_k"}
+)
+
 _NO_RELEVANT = "The query has no relevant evidence"
 _NO_LABEL = "The set has no label"
 

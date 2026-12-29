@@ -111,6 +111,39 @@ Each task ends with `uv run poe check` at exit 0. New behavior starts with a fai
 - **Work:** compare the flat context with the graph on the same questions: gold records found, and wrong-patient or wrong-date records returned. Send the text for `VERIFICATION.md`, `ROADMAP.md` and `LESSONS.md` as a request.
 - **Proof:** counts with denominators from a real run. If the graph adds nothing on this corpus, the report says so.
 
+## Result of T9 (2026-12-29)
+
+**The graph earns its place only in questions with more than one hop.** For the forms of a request, reading the link that the flat context already has gives the same answers.
+
+The methods were fixed in commit `e3270ac`, and only then was `confirmation` read, once. Records are counted, not patients or cases.
+
+Forms of the request: 19 questions in 19 cases, 15 gold records. The table adds `train` (12 questions), `selection` (3) and `confirmation` (4).
+
+| Method | Exact answers | Gold found | Extra records |
+|---|---|---|---|
+| Whole context | 0 of 19 | 15 of 15 | 314 |
+| Fields: type, code, date and signature | 16 of 19 | 15 of 15 | 3 |
+| Newest record by fields | 17 of 19 | 15 of 15 | 2 |
+| Fields and the direct link to the request | 18 of 19 | 15 of 15 | 1 |
+| Graph | 18 of 19 | 15 of 15 | 1 |
+
+Questions with one to three hops: the 6 hand-written questions of T2, all in `train`, 18 gold records. The flat methods were told the record types of the answer.
+
+| Method | Exact answers | Gold found | Extra records |
+|---|---|---|---|
+| Whole context | 0 of 6 | 15 of 18 | 106 |
+| Fields: type | 0 of 6 | 15 of 18 | 29 |
+| Type and one direct link | 3 of 6 | 7 of 18 | 1 |
+| Graph | 6 of 6 | 18 of 18 | 0 |
+
+- **By number of hops:** one direct link answers both questions of one hop, and 1 of the 4 with more, because that document also links to the request. The graph answers all 6.
+- **Wrong patient or wrong date:** 0 records in every method. The scoped reader guarantees it before any method runs, so it is not a gain of the graph. A test proves that the count would see such a record.
+- **The error of the graph:** in one `confirmation` case, a form is linked to the right request but its text names another service. No link shows that. It needs document search, as T4 already says. No rule was changed after this result.
+- **Without the link:** when the form of the request is missing, the fields can return the form of an older request, and a missing document looks present.
+- **Out of the flat context:** 3 gold records are practitioners and organizations, which the context names only in links.
+
+Limits: the sample is small and synthetic, so these counts support no claim about real records. The graph passes the 6 questions by construction, because T2 was built with them. `test` was not opened.
+
 ## Order
 
 T1, T2, then T3 and T4 in parallel, T5, T6. T7 can follow T5 at any time. T8 follows T3. T9 is last. Without any approved request, T1, T2, T4 and T5 can still be finished.
