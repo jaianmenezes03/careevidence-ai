@@ -151,6 +151,7 @@ document_table = Table(
     Column("patient_id", String(64), nullable=False),
     Column("projection_version", Integer, nullable=False),
     Column("created_at", UtcDateTime, nullable=False),
+    Column("tombstoned_at", UtcDateTime, nullable=True),
     UniqueConstraint("tenant_id", "patient_id", "document_id", name="uq_document_patient"),
 )
 
@@ -171,6 +172,7 @@ document_version_table = Table(
     Column("parser_version", Text, nullable=True),
     Column("pages_json", Text, nullable=True),
     Column("created_at", UtcDateTime, nullable=False),
+    Column("failure_reason", String(32), nullable=True),
     ForeignKeyConstraint(
         ["tenant_id", "patient_id", "document_id"],
         ["document.tenant_id", "document.patient_id", "document.document_id"],
@@ -211,6 +213,9 @@ document_version_table = Table(
     ),
     CheckConstraint(
         "(parser_version IS NULL) = (pages_json IS NULL)", name="ck_document_version_parsed"
+    ),
+    CheckConstraint(
+        "failure_reason IS NULL OR state = 'FAILED'", name="ck_document_version_failure"
     ),
     Index("ix_document_version_content", "tenant_id", "patient_id", "content_sha256"),
 )
