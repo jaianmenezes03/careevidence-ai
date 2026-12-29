@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T7 (aggregates) is in review, on `feat/h4-aggregate-metrics`.
-- **Next:** H4 T8 (Neo4j) needs the time window of request R6, and H4 T9 closes the phase after it. The H5 plan is in review in pull request 59.
+- **Now:** H4 T7 (aggregates) is in the merge queue, in pull request 76. H4 T8 (Neo4j) is prepared and waits for its window. **No container starts before the owner opens it**, because H3 uses OpenSearch first and this PC runs one heavy thing at a time.
+- **Next:** in the window, run `trial` and then `measure` of the T8 lab, and write the result in ADR-032. H4 T9 closes the phase after it. The H5 plan is in review in pull request 59.
 - **Mutation tests:** done for T3 to T7 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -17,8 +17,9 @@
 | H4 T4 | Merged (pull request 44) |
 | H4 T5 | Merged (pull request 53) |
 | H4 T6 | Merged (pull request 61) |
-| H4 T7 | In review |
-| H4 T8 and T9 | Not started |
+| H4 T7 | In review (pull request 76) |
+| H4 T8 | Prepared on 2026-12-29, not measured. Waits for the window |
+| H4 T9 | Not started |
 | H5 plan | In review (pull request 59) |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -40,7 +41,7 @@ None blocks T6 or T7.
 | R3 | Granted by D1: `src/careevidence/adapters/graph/` and `src/careevidence/adapters/aggregates.py` | T3, T7 |
 | R4 | Done in pull request 51: migration `0004_case_graph` with row-level security | T3 on PostgreSQL |
 | R5 | Done in pull request 51: `test-postgres` also runs the graph tests | T3 on PostgreSQL |
-| R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
+| R6 | Approved on 2026-12-29 for one Neo4j Community container on localhost. The owner opens the window when H3 is done with OpenSearch | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: the row for ADR-033 is still missing | T5 |
 | R11 | Row-level security of `case` and `case_run` in H5: the counts of T7 read every patient assigned to the actor in one query, and the scope of H2 T6 covers one patient. The policy needs a way to cover both | T7 on PostgreSQL, in H5 |
@@ -75,3 +76,4 @@ None blocks T6 or T7.
 - H4 T5, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The tools run on the real records of one `train` case. The actor directory and the audit sink are test doubles, because no adapter exists for them. Mutation tests, 2026-12-29: 81 changes, 58 caught at once and the other 23 with new tests. The code was right. The gaps were exact limits, bytes against letters, the lock of the budget, fields of the answers and the second hop of a path.
 - H4 T6, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The authentication tests use a real server on a loopback port, with a key created for the test. `python -m careevidence.mcp` was also run as a real process: a valid token got the answer of the three tools, a call without a token got 401 and a foreign `Host` got 421. Nothing sent by the caller appeared in its log or audit file. Mutation tests, 2026-12-29: 55 changes, 35 caught at once and 17 more with new tests, one of which runs the server that `python -m careevidence.mcp` builds. The last 3 change no answer: a second check of the token audience, empty arguments, and an environment that does not exist.
 - H4 T7, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally, on SQLite. PostgreSQL is not verified. Eighteen changes that remove or break a safeguard were tried one at a time: 11 made a test fail and 7 did not. The code was right, but no test covered the interval and the metric through the tool, dates east of UTC, an end date without offset and the order of the groups. With the tests added for them, all 18 make a test fail.
+- H4 T8, 2026-12-29, **prepared and not measured:** the lab is in `C:/Users/User/Documents/careevidence-lab/h4-t8-neo4j`, outside the repository, with its own Python environment and a copy of `main` at `a8aeb5c`. `neo4j` 6.4.1 is only there. The image is `neo4j:5.26.35-community`, pinned by digest and not downloaded. `run_window.sh` refuses to start without `T8_WINDOW=open` or while OpenSearch runs. Without a server, the change of format keeps every graph and the script runs on SQLite with no wrong answer in 2,808 questions. The Cypher query has not run yet.
