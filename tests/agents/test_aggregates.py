@@ -175,6 +175,14 @@ def test_database_failure_carries_no_details(engine: Engine) -> None:
     assert "case_run" not in str(caught.value)
 
 
+def test_published_definition_is_pinned() -> None:
+    definition = GetAggregateMetrics.definition
+    assert (definition.version, definition.sha256) == (
+        "1",
+        "29c3ebf13e600b3069c876b2f5696926ad5c2a114f7e3b9fa1003f4faa508993",
+    )
+
+
 ALL_TIME = {"created_from": None, "created_before": None}
 
 
