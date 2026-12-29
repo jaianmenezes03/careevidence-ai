@@ -167,6 +167,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Pending:** every scenario that needs a real run of H5, listed in the design.
 - **Label:** none expected.
 
+### T20. Dates of the ranking of a search (picked by this lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/scorers/temporal.py`, `src/careevidence/evaluation/{metrics,gates}.py`, matching tests, ADR-036 and ADR-038
+- **Work:** a new metric, `temporal.ranking_validity`, applies the date rules of `temporal.context_validity` to `retrieved`. Today a search that returns late or superseded evidence and delivers no context gets `not_applicable`. Results are planned by query when the plan lists queries. No check enters `release.yaml`: that needs `gate-change` and is a later choice.
+- **Proof:** hand-made rankings with late, superseded, not yet effective and unknown versions, each with its reason. An empty ranking is `not_applicable` and a failed search is not a pass. The other two temporal metrics and the decision of `release.yaml` stay the same.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
