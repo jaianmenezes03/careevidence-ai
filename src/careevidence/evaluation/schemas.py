@@ -9,6 +9,7 @@ from pathlib import Path
 from careevidence.domain.errors import ValidationError
 from careevidence.evaluation.contracts import CandidateExecution, MetricResult
 from careevidence.evaluation.metrics import CATALOG, MetricCatalog
+from careevidence.evaluation.scorers.schema import DRAFT_OUTPUT
 
 CATALOG_FILE = "metric_catalog.json"
 _DEFAULT_DIRECTORY = Path("evals/schemas")
@@ -22,6 +23,7 @@ def render_schemas(catalog: MetricCatalog = CATALOG) -> dict[str, bytes]:
     """Render every file, keyed by name."""
     return {
         "candidate_execution.v1.json": _render(CandidateExecution.model_json_schema()),
+        f"{DRAFT_OUTPUT.name}.v{DRAFT_OUTPUT.version}.json": _render(DRAFT_OUTPUT.content),
         "metric_result.v1.json": _render(MetricResult.model_json_schema()),
         CATALOG_FILE: _render({"metrics": [asdict(d) for d in catalog.definitions]}),
     }
