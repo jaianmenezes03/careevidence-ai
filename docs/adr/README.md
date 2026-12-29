@@ -30,4 +30,8 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
 | [ADR-025](ADR-025.md) | Document Parser, OCR Engine, Object Store and H2 Dependencies | Accepted (H2) |
 | [ADR-026](ADR-026.md) | Frontend Stack and Early Start | Accepted |
-| [ADR-027](ADR-027.md) | Temporal as the Durable Execution Engine | Accepted; not implemented |
+| [ADR-027](ADR-027.md) | Temporal as the Durable Execution Engine | Accepted; server, recovery proof and outbox dispatch implemented (H2), no business workflow yet |
+| [ADR-028](ADR-028.md) | Retrieval Port, Scoped Search Contracts and Rank Fusion | Accepted for the contracts and fusion (H3); engine access proposed |
+| [ADR-032](ADR-032.md) | Case Graph from Typed, Derived Edges | Accepted (H4); Neo4j comparison not started |
+| [ADR-036](ADR-036.md) | Evaluation Contract, Tool Responsibilities and Metric Catalog | Accepted (H6) |
+| [ADR-037](ADR-037.md) | Paired Statistics by Cluster | Accepted (H6); no candidate compared yet |

@@ -140,8 +140,8 @@ audit_event_table = Table(
 )
 
 
-# Every table below holds patient data: tenant_id and patient_id are in each row and in each
-# foreign key, and migration 0002 puts row-level security on all of them (ADR-010).
+# The tables in PATIENT_TABLES hold patient data: tenant_id and patient_id are in each row and in
+# each foreign key between them, and their migrations add row-level security (ADR-010).
 
 document_table = Table(
     "document",
@@ -361,12 +361,70 @@ ingestion_run_table = Table(
     ),
 )
 
+_CASE_KEY = ("tenant_id", "patient_id", "request_id", "as_of")
+
+# One row for each graph. It keeps the request, which has no edge when it links to nothing.
+case_graph_table = Table(
+    "case_graph",
+    metadata,
+    Column("tenant_id", String(64), ForeignKey("tenant.tenant_id"), primary_key=True),
+    Column("patient_id", String(64), primary_key=True),
+    Column("request_id", String(64), primary_key=True),
+    Column("as_of", UtcDateTime, primary_key=True),
+    Column("request_version", String(64), nullable=False),
+    Column("request_system", Text, nullable=False),
+    Column("request_sha256", String(64), nullable=False),
+    Column("request_recorded_at", UtcDateTime, nullable=False),
+    Column("request_effective_at", UtcDateTime, nullable=True),
+)
+
+# target_version is the version written in the source. The held_* columns describe the target
+# record of the same case, and are empty when the case does not hold it.
+graph_edge_table = Table(
+    "graph_edge",
+    metadata,
+    Column("tenant_id", String(64), primary_key=True),
+    Column("patient_id", String(64), primary_key=True),
+    Column("request_id", String(64), primary_key=True),
+    Column("as_of", UtcDateTime, primary_key=True),
+    Column("edge_id", String(64), primary_key=True),
+    Column("kind", String(32), nullable=False),
+    Column("source_type", String(32), nullable=False),
+    Column("source_id", String(64), nullable=False),
+    Column("source_version", String(64), nullable=False),
+    Column("source_system", Text, nullable=False),
+    Column("source_sha256", String(64), nullable=False),
+    Column("source_recorded_at", UtcDateTime, nullable=False),
+    Column("source_effective_at", UtcDateTime, nullable=True),
+    Column("target_type", String(32), nullable=False),
+    Column("target_id", String(64), nullable=False),
+    Column("target_version", String(64), nullable=True),
+    Column("held_version", String(64), nullable=True),
+    Column("held_system", Text, nullable=True),
+    Column("held_sha256", String(64), nullable=True),
+    Column("held_recorded_at", UtcDateTime, nullable=True),
+    Column("held_effective_at", UtcDateTime, nullable=True),
+    Column("derivation_version", Text, nullable=False),
+    ForeignKeyConstraint(
+        _CASE_KEY, [f"case_graph.{name}" for name in _CASE_KEY], name="fk_graph_edge_case_graph"
+    ),
+    CheckConstraint(
+        "(held_version IS NULL) = (held_system IS NULL)"
+        " AND (held_version IS NULL) = (held_sha256 IS NULL)"
+        " AND (held_version IS NULL) = (held_recorded_at IS NULL)"
+        " AND (held_version IS NOT NULL OR held_effective_at IS NULL)",
+        name="ck_graph_edge_held",
+    ),
+)
+
 PATIENT_TABLES = (
     document_table,
     document_version_table,
     document_block_table,
     document_chunk_table,
     evidence_reference_table,
+    case_graph_table,
+    graph_edge_table,
 )
 
 _SET_SCOPE = text(
