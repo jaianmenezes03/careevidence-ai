@@ -79,6 +79,7 @@ None of these is redistributed here; they are installed from their own sources. 
 | `pypdfium2` | BSD-3-Clause and Apache-2.0 |
 | `pillow` | MIT-CMU |
 | `temporalio` 1.38.0 | MIT |
+| `mcp` 2.4.1 and `mcp-types` (H4) | MIT; the packages they add are MIT, BSD, Apache-2.0 or PSF |
 | Temporal server, `admin-tools` and UI images | MIT for the Temporal code; the other packages inside the images were not reviewed |
 
 The committed PDFs embed parts of the Bitstream Vera Sans font that comes with `reportlab`. Its license allows this and asks for the notice kept in `licenses/bitstream-vera.txt`.

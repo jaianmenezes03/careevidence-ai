@@ -62,17 +62,27 @@ class PolicyContent:
 
 @dataclass(frozen=True, slots=True)
 class Source:
-    """One version of a source, with its owner, its hash and its content."""
+    """One version of a source, with its owner, its hash and its content.
+
+    A policy takes its dates from its revisions. Any other source without a recording date
+    counts as unknown, never as valid.
+    """
 
     source_id: str
     version: str
     sha256: str
     owner: Owner
     content: ParsedDocument | FhirContent | PolicyContent
+    recorded_at: datetime | None = None
+    effective_at: datetime | None = None
 
     def __post_init__(self) -> None:
         require(bool(self.source_id and self.version), "A source needs an ID and a version.")
         require_sha256(self.sha256)
+        if self.recorded_at is not None:
+            require_aware(self.recorded_at, "recorded_at")
+        if self.effective_at is not None:
+            require_aware(self.effective_at, "effective_at")
 
 
 class SourceCatalog:
