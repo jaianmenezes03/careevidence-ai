@@ -24,7 +24,7 @@
 
 ## Requests to the Orchestrator
 
-None is urgent. T1, T2, T4 and T5 can be finished without them.
+Only R9 is urgent. T2, T4 and T5 can be finished without the others.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -36,6 +36,15 @@ None is urgent. T1, T2, T4 and T5 can be finished without them.
 | R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: rows for ADR-032 and ADR-033 when each one lands | T1, T5 |
+| R9 | **Blocks T1.** `pyproject.toml`, task `test-unit`: add `--cov-config=pyproject.toml`. The cause is below | T1 merge |
+
+### R9: coverage fails in CI depending on process numbers
+
+- **Seen:** `Quality Gates` failed twice on pull request 24 at `9a779fb`, with all 684 tests passing. Coverage stopped with `Can't combine statement coverage data with branch data`.
+- **Cause:** some tests start Python in a temporary folder. `pytest-cov` finds no `.coveragerc` and passes no configuration, so those processes do not find the `branch` option in `pyproject.toml` and write empty files without it. Coverage skips files with a repeated hash and keeps the first by name. Empty files with and without `branch` have the same hash, and the name contains the process number. If one without `branch` comes first, the run fails.
+- **Reproduced:** the same two files combine in one order and fail in the other.
+- **Fix, partly verified:** with the path of `pyproject.toml` passed, a process in a temporary folder does write branch data. The full suite with this option has not run.
+- The tests of T1 start no process. They may change the order in which others start.
 
 ## Notes for the H5 Plan
 
