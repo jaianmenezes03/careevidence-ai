@@ -4,12 +4,13 @@ import { useSearchParams } from "react-router";
 import { useApi } from "../../api/ApiContext";
 import { draftQueries } from "../../api/proposed/draftQueries";
 import type { DraftsApi } from "../../api/proposed/drafts";
+import { CITATION_PARAM } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { Badge } from "../../shared/ui/Badge";
 import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
-import { CITATION_PARAM, citationButtonId, withCitation } from "./selection";
+import { citationButtonId, withCitation } from "./selection";
 
 export function CitationCard({ api, evidenceId }: { api: DraftsApi; evidenceId: string }) {
   const { workspaceId } = useApi();
