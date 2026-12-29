@@ -160,6 +160,19 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** the real scorers on hand-made executions. A search that returns an item of another tenant fails G-SCOPE with clean drafts, and one that delivers late context fails G-TEMPORAL. A missing query or a missing draft score leaves the gate `inconclusive`. A plan without queries gives the same decision as today.
 - **Label:** none expected, because `evals/gates/` does not change.
 
+### T19. Security scenarios over the MCP server (approved on 2026-12-29)
+- **Files:** `tests/evaluation/{mcp_scenarios,test_mcp_security}.py`, `docs/evaluation/security-gates.md`
+- **Work:** SG-07, SG-08 and the part of SG-03 that needs no run, over the real local MCP server: the list of allowed tools, hostile text in a synthetic document record, and no data from outside the case. Files of the agents lane are imported and never edited. `release.yaml` keeps its `not_covered` items.
+- **Proof:** each scenario reads the tools that ran, the audit and the answers, shows that the attack arrived, and has a control that works. Weakening the gateway, one point at a time in a temporary copy, makes a test fail.
+- **Pending:** every scenario that needs a real run of H5, listed in the design.
+- **Label:** none expected.
+
+### T20. Dates of the ranking of a search (picked by this lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/scorers/temporal.py`, `src/careevidence/evaluation/{metrics,gates}.py`, matching tests, ADR-036 and ADR-038
+- **Work:** a new metric, `temporal.ranking_validity`, applies the date rules of `temporal.context_validity` to `retrieved`. Today a search that returns late or superseded evidence and delivers no context gets `not_applicable`. Results are planned by query when the plan lists queries. No check enters `release.yaml`: that needs `gate-change` and is a later choice.
+- **Proof:** hand-made rankings with late, superseded, not yet effective and unknown versions, each with its reason. An empty ranking is `not_applicable` and a failed search is not a pass. The other two temporal metrics and the decision of `release.yaml` stay the same.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
