@@ -125,9 +125,14 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 - **Work:** `temporal.policy_applicability` says whether the draft works with the policy that governs the case. `temporal.context_validity` applies the date rules to everything delivered, cited or not. Both enter G-TEMPORAL as perfect checks and leave its `not_covered` list. No threshold changes and no paid call is made.
 - **Proof:** fixtures calculated by hand, one per reason. One simulated candidate with late context and one with the wrong policy are refused by G-TEMPORAL alone. Without the result of any of the three metrics, the gate does not pass.
 
+### T13. What CareEvidenceBench needs from this package (approved on 2026-12-29, runs after T12)
+- **Files:** `src/careevidence/evaluation/`, `src/careevidence/domain/dataset.py` (one optional field), `evals/schemas/`, `evals/fixtures/`, matching tests, ADR-036, ADR-038 and the case specification
+- **Work:** the four changes of section 9 of the case specification, in this order: identity per query, passage relevance, explicit `must_abstain`, and a split manifest without `test` or with a commitment to it. No model and no cost.
+- **Proof:** ranges and weights counted by hand. A case with many queries weighs the same as another. H1 gives the same labels and its manifest is still refused without `test`. A version 2 dataset that does not say who must abstain is refused.
+
 ## Order
 
-T1, T2, T3, T4, T5, T10, T6, T11, T7, T12, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
+T1, T2, T3, T4, T5, T10, T6, T11, T7, T12, T8, T9, T13. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
 
 ## Tasks Added on 2026-12-29
 

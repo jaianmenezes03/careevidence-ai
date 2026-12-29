@@ -26,7 +26,8 @@ from careevidence.evaluation.statistics import (
     smallest_testable_sample,
 )
 
-type _RunKey = tuple[str, int, int]
+# Case, query of the case if there is one, seed and repetition.
+type _RunKey = tuple[str, str | None, int, int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +115,9 @@ def compare(
     clusters: Mapping[str, str],
     plan: ComparisonPlan,
 ) -> Comparison:
-    """Compare one metric of two candidates that ran on the same cases.
+    """Compare one metric of two candidates that ran on the same cases, or the same queries.
+
+    ``clusters`` maps each case. A query belongs to the cluster of its case.
 
     A case that does not apply to either side is left out and counted. Any other missing score
     makes the comparison inconclusive, because dropping the case could favor one side.
@@ -182,7 +185,7 @@ def _pair(before: ResultSet, after: ResultSet) -> dict[_RunKey, tuple[MetricResu
 
 def _by_run(results: ResultSet) -> dict[_RunKey, MetricResult]:
     return {
-        (r.subject.case_id, r.seed, r.repetition): r
+        (r.subject.case_id, r.subject.query_id, r.seed, r.repetition): r
         for r in results
         if isinstance(r.subject, CaseSubject)
     }
@@ -193,12 +196,18 @@ def _applies_to_neither(pair: tuple[MetricResult, MetricResult]) -> bool:
 
 
 def _cluster_means(gains: Mapping[_RunKey, float], clusters: Mapping[str, str]) -> list[float]:
-    """Average runs into cases and cases into clusters, so no size gives extra weight."""
-    unknown = {case_id for case_id, _, _ in gains} - clusters.keys()
+    """Average runs into queries, those into cases and these into clusters.
+
+    No size gives extra weight. Without queries, the runs go straight into their case.
+    """
+    unknown = {case_id for case_id, _, _, _ in gains} - clusters.keys()
     require(not unknown, f"{len(unknown)} case(s) have no cluster.")
+    by_query: dict[tuple[str, str | None], list[float]] = defaultdict(list)
+    for (case_id, query_id, _, _), gain in gains.items():
+        by_query[case_id, query_id].append(gain)
     by_case: dict[str, list[float]] = defaultdict(list)
-    for (case_id, _, _), gain in gains.items():
-        by_case[case_id].append(gain)
+    for (case_id, _), values in by_query.items():
+        by_case[case_id].append(fmean(values))
     by_cluster: dict[str, list[float]] = defaultdict(list)
     for case_id, values in by_case.items():
         by_cluster[clusters[case_id]].append(fmean(values))

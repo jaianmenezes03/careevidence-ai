@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T12, waiting for review. T8 (pull request 58) and T9 (pull request 60) are also waiting. **Next:** no open task in the plan
+- **Now:** T13, waiting for review. T1 to T12 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -17,8 +17,9 @@
 - [x] T11 CareEvidenceBench case specification (`docs/evaluation/case-specification.md`)
 - [x] T7 gate engine, failing candidate and ADR-038
 - [x] T12 the two temporal metrics that G-TEMPORAL lacked
-- [ ] T8 Promptfoo and Pytest gate design
+- [x] T8 Promptfoo and Pytest gate design (`docs/evaluation/security-gates.md`)
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
+- [x] T13 what CareEvidenceBench needs from this package
 
 - [ ] T14 release gates that read results by query. Blocked until pull request 73 (T13) is merged
 - [x] T15 source catalog from the corpus, waiting for review
@@ -33,11 +34,13 @@
 - **One corpus generator:** the CareEvidenceBench generator, owned by the backend lane. The corpus of H3 T3 is a versioned artifact of it, and no second generator is written.
 - Thresholds stay provisional until Jaian decides D5.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
+- **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 ## Notes for Other Lanes
 
-- **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. Relevance is by source version, so chunks of one document are not told apart until T11 defines quote-level gold.
+- **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
+- **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
 - **H3 and H5:** the citation, scope and temporal scorers need a `SourceCatalog` with every source of the dataset, other tenants included, and every version with its `recorded_at`. A version without that date fails `temporal.validity`. `corpus_sources` and `policy_sources` in `careevidence.evaluation.corpus_sources` build them (T15). Pass `lambda r: project(r).pointer` as `pointer_of`, so the hash is the one of the running system.
@@ -59,12 +62,9 @@ The plan of a gate lists whole cases, so T13 made the gates refuse results of si
 
 ## Before CareEvidenceBench Is Used
 
-Changes in `careevidence.evaluation`, from section 9 of the case specification. No task covers them yet:
+The four changes of section 9 of the case specification are done (T13). Still open, and no task covers it:
 
-- An identity per query. `case_scores` refuses several queries of one case.
-- Passage relevance in `score_retrieval`.
-- `AbstentionLabel` reads an explicit `must_abstain`, for out-of-scope questions.
-- `SplitManifest` accepts a dataset without `test`, and later a commitment for it.
+- The gate plan lists whole cases, so the release gates refuse results of single queries. G-RETRIEVAL needs a plan that lists queries before it can judge CareEvidenceBench.
 
 ## Requests to the Orchestrator
 
@@ -79,6 +79,7 @@ These touch files this lane does not own.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
+- **R12, for the backend lane, with the generator:** the reader of oracle `schema_version: 2` fills `OracleCase.must_abstain`. Today `parse_oracle` ignores the version and drops the field, so `load_cases` refuses such a dataset. T13 added that optional field to `domain/dataset.py`.
 - **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
