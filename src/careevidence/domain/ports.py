@@ -5,7 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
-from careevidence.domain.documents import DocumentVersion, ParsedDocument
+from careevidence.domain.documents import (
+    DocumentState,
+    DocumentVersion,
+    ParentChunk,
+    ParsedDocument,
+)
 from careevidence.domain.entities import CaseRun, SyntheticCase
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import (
@@ -91,7 +96,9 @@ class ObjectStorePort(Protocol):
 class DocumentRepository(Protocol):
     """Single-patient document metadata.
 
-    Missing, foreign-tenant and foreign-patient records all raise ``NotFoundError``.
+    Missing, foreign-tenant and foreign-patient records all raise ``NotFoundError``. Every
+    document change commits together with its outbox event. Stored content is immutable:
+    saving the same thing again does nothing, and saving something else is refused.
     """
 
     def add_version(self, scope: FhirScope, version: DocumentVersion) -> None: ...
@@ -99,6 +106,32 @@ class DocumentRepository(Protocol):
     def get_version(
         self, scope: FhirScope, document_id: str, version_id: str
     ) -> DocumentVersion: ...
+
+    def get_state(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentState: ...
+
+    def set_state(
+        self, scope: FhirScope, document_id: str, version_id: str, target: DocumentState
+    ) -> None: ...
+
+    def save_parsed(
+        self, scope: FhirScope, document_id: str, version_id: str, parsed: ParsedDocument
+    ) -> None: ...
+
+    def get_parsed(self, scope: FhirScope, document_id: str, version_id: str) -> ParsedDocument: ...
+
+    def save_chunks(
+        self,
+        scope: FhirScope,
+        document_id: str,
+        version_id: str,
+        parents: tuple[ParentChunk, ...],
+    ) -> None: ...
+
+    def get_chunks(
+        self, scope: FhirScope, document_id: str, version_id: str
+    ) -> tuple[ParentChunk, ...]: ...
+
+    def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None: ...
 
     def get_evidence(self, scope: FhirScope, evidence_id: str) -> EvidenceRef: ...
 

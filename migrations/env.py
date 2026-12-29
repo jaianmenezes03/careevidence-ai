@@ -22,7 +22,10 @@ def _resolve_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
-    return os.environ.get("CAREEVIDENCE_DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    # Migrations own the tables, so on PostgreSQL they need another login than the application.
+    return os.environ.get("CAREEVIDENCE_MIGRATION_DATABASE_URL") or os.environ.get(
+        "CAREEVIDENCE_DATABASE_URL", "sqlite+pysqlite:///:memory:"
+    )
 
 
 def run_migrations_offline() -> None:

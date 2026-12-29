@@ -55,6 +55,9 @@ jobs:
       - name: Run Alembic roundtrip and tenant isolation on PostgreSQL
         run: uv run --with 'psycopg[binary]==3.3.11' python tools/check_postgres_integration.py
 
+      - name: Run the document contract and row-level security suites on PostgreSQL
+        run: uv run poe test-postgres
+
   hapi-fhir:
     name: HAPI FHIR R4 Contract and Validation
     runs-on: ubuntu-latest
