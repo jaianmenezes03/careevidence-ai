@@ -22,17 +22,17 @@ from careevidence.ingestion.bench.identity import person_name
 from careevidence.ingestion.bench.labels import parse_labels, render_labels
 from careevidence.ingestion.bench.plan import (
     ALPHA,
-    CLUSTERS,
+    CLUSTER_1,
     ClusterPlan,
     DocumentPlan,
     Imitation,
     PatientPlan,
 )
+from careevidence.ingestion.bench.policies import load_bench_policies
 from careevidence.ingestion.bench.queries import paraphrase
 from careevidence.ingestion.bench.styles import TextKind, load_styles
 from careevidence.ingestion.corpus import CorpusBundle, recorded_at, render_corpus
 from careevidence.ingestion.oracle import resolve_json_path
-from careevidence.ingestion.policies import load_policy_registry
 from careevidence.ingestion.synthea import Resource
 from careevidence.ingestion.validation import validate_corpus
 
@@ -40,8 +40,8 @@ pytestmark = pytest.mark.unit
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 STYLES = load_styles(DATA / "bench" / "styles")
-POLICIES = load_policy_registry(DATA / "policies")
-PLAN = CLUSTERS[0]
+POLICIES = load_bench_policies(DATA)
+PLAN = CLUSTER_1
 P, M, C = (
     RequirementStatus.PRESENT,
     RequirementStatus.MISSING,
@@ -227,7 +227,12 @@ def test_a_late_signature_is_not_visible_and_an_old_version_is_not_gold() -> Non
 
 
 def test_an_extra_valid_source_becomes_an_alternative() -> None:
-    label = _derive(_change("complete", 0, copies=2))["complete"].requirements[0]
+    plan = _change("complete", 0, copies=2)
+    with pytest.raises(ValidationError, match="more than one valid source"):
+        _derive(plan)
+    first, *others = plan.requests
+    declared = replace(first, tags=(SliceTag.DUPLICATE_RECORD,))
+    label = _derive(replace(plan, requests=(declared, *others)))["complete"].requirements[0]
     assert len(CASES["complete"].requirements[0].alternatives) == 1
     assert [len(group) for group in label.alternatives] == [1, 1]
 
@@ -319,10 +324,10 @@ def test_a_paraphrase_avoids_the_words_of_the_quote() -> None:
 
 
 def test_people_of_the_bench_never_share_a_name_by_accident() -> None:
-    names = [person_name(cluster, position) for cluster in range(1, 61) for position in range(8)]
+    names = [person_name(cluster, position) for cluster in range(1, 61) for position in range(12)]
     assert len(set(names)) == len(names)
     with pytest.raises(ValidationError):
-        person_name(1, 8)
+        person_name(1, 12)
 
 
 def test_ids_say_nothing_about_the_case() -> None:

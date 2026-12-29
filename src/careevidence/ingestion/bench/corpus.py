@@ -32,6 +32,7 @@ from careevidence.ingestion.scenarios import TENANTS, ServiceFamily
 from careevidence.ingestion.synthea import Resource
 
 DAILY_ENTRY_CODE = "fict-doc-entry"
+_SECOND_PLAN = ("fict-plan-02", "Fictional second health plan")
 _LETTER_TYPE = ("fict-doc-letter", "Correspondence")
 _TYPES = {
     TextKind.REFERRAL_FORM: (fhir.REFERRAL_FORM_CODE, "Referral form"),
@@ -149,6 +150,8 @@ class _PatientBuilder:
         body = fhir.coverage(
             patient_id=self._id, payer_id=_payer_id(self._patient.tenant), start=start, end=end
         )
+        if self._patient.second_plan:
+            body["type"] = fhir.concept(*_SECOND_PLAN)
         self._add(self._coverage_id, body, f"{start.isoformat()}T00:00:00+00:00")
 
     def _add_encounter(self, encounter_id: str, start: datetime) -> None:
@@ -254,7 +257,11 @@ class _PatientBuilder:
             ),
             created_at=created_at,
             encounter_id=encounter_id,
-            request_id=request_id_of(self._plan, request) if is_form else None,
+            request_id=(
+                request_id_of(self._plan, request)
+                if is_form and not document.by_encounter
+                else None
+            ),
             authenticator_id=self._practitioner_id(0) if document.signed else None,
         )
 
