@@ -194,6 +194,29 @@ class DocumentRepositoryContract:
                 neighbor, make_version(neighbor, document_id=version.document_id)
             )
 
+    def test_versions_are_listed_in_the_order_they_were_recorded(
+        self, repository: SqlDocumentRepository, scope: FhirScope
+    ) -> None:
+        first = make_version(scope, version_id="v9")
+        document = {"document_id": first.document_id}
+        second = make_version(scope, "two", version_id="v1", recorded_at=NOW, **document)
+        for version in (second, first):
+            repository.add_version(scope, version)
+        repository.add_version(scope, make_version(scope, "three"))
+        assert repository.list_versions(scope, first.document_id) == (first, second)
+
+    def test_the_same_content_is_found_only_inside_one_patient(
+        self, repository: SqlDocumentRepository, scope: FhirScope
+    ) -> None:
+        version, copy = make_version(scope), make_version(scope)
+        for own in (version, copy, make_version(scope, "other")):
+            repository.add_version(scope, own)
+        for foreign in (new_scope(), new_scope("tenant_beta")):
+            alone = make_version(foreign)
+            repository.add_version(foreign, alone)
+            assert repository.find_same_content(foreign, alone) == ()
+        assert repository.find_same_content(scope, version) == (copy.document_id,)
+
     @pytest.mark.parametrize("kind", FOREIGN)
     def test_foreign_scopes_get_the_answer_of_a_missing_record(
         self, repository: SqlDocumentRepository, raw: Engine, scope: FhirScope, kind: str
@@ -205,6 +228,8 @@ class DocumentRepositoryContract:
         calls: list[Callable[[], object]] = [
             lambda: repository.add_version(other, version),
             lambda: repository.get_version(*key),
+            lambda: repository.list_versions(other, version.document_id),
+            lambda: repository.find_same_content(other, version),
             lambda: repository.get_state(*key),
             lambda: repository.set_state(*key, DocumentState.UNEMBEDDED),
             lambda: repository.save_parsed(*key, parsed),

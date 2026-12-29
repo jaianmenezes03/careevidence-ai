@@ -320,16 +320,20 @@ def render_oracle(cases: tuple[OracleCase, ...]) -> dict[str, bytes]:
     }
 
 
-def load_oracle(directory: Path) -> tuple[OracleCase, ...]:
-    """Load every split file, ordered by case ID."""
+def parse_oracle(content: bytes) -> tuple[OracleCase, ...]:
+    """Parse the bytes of one split file, in the order of its lines.
+
+    A caller that checked a hash parses the bytes it checked, without reading the file again.
+    """
     try:
-        cases = [
-            _from_json(json.loads(line))
-            for path in directory.glob("*.jsonl")
-            for line in path.read_text(encoding="utf-8").splitlines()
-        ]
+        return tuple(_from_json(json.loads(line)) for line in content.decode("utf-8").splitlines())
     except (KeyError, TypeError, ValueError) as exc:
         raise ValidationError("Malformed oracle file.") from exc
+
+
+def load_oracle(directory: Path) -> tuple[OracleCase, ...]:
+    """Load every split file, ordered by case ID."""
+    cases = [case for path in directory.glob("*.jsonl") for case in parse_oracle(path.read_bytes())]
     if not cases:
         raise ValidationError("Oracle is empty.")
     return tuple(sorted(cases, key=lambda c: c.case_id))
