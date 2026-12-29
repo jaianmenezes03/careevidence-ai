@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
 import type { Draft, Evidence, Locator, Verification } from "../api/proposed/drafts";
+import { caseDrafts, caseEvidence } from "./caseDrafts";
 import { problem } from "./handlers";
 import { createPdf, lineBox, type PdfLine } from "./pdf";
 import { createReviewHandlers } from "./reviews";
@@ -227,11 +228,13 @@ const fixtureEvidence: Evidence[] = [
   ),
 ];
 
-export function createDraftHandlers() {
+const allEvidence = [...fixtureEvidence, ...caseEvidence];
+
+export function createDraftHandlers(onChange: (draft: Draft) => void = () => undefined) {
   return [
-    ...createReviewHandlers([fixtureDraft, readyDraft], fixtureEvidence),
+    ...createReviewHandlers([fixtureDraft, readyDraft, ...caseDrafts], allEvidence, onChange),
     http.get("*/v1/evidence/:evidenceId", ({ params }) => {
-      const found = fixtureEvidence.find((item) => item.evidence_id === params.evidenceId);
+      const found = allEvidence.find((item) => item.evidence_id === params.evidenceId);
       return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evidence not found.");
     }),
     http.get("*/v1/documents/:documentId/versions/:versionId/content", ({ params }) => {

@@ -53,6 +53,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 - `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
 - The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
 
+- For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
+
 Sorting by the user and keyset pagination are not part of the proposal yet.
 
 ## Proposal for the evidence review (GAP-20, GAP-22)

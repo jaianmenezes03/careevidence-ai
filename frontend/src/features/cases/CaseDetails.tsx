@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { generatePath, Link } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
 import { caseQueries } from "../../api/queries";
-import { EVIDENCE_PATH } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { CaseProgress } from "./CaseProgress";
+import { ReviewLink } from "./ReviewLink";
 import { StartRun } from "./StartRun";
 
 export function CaseDetails({ caseId }: { caseId: string }) {
@@ -38,12 +37,7 @@ export function CaseDetails({ caseId }: { caseId: string }) {
             </p>
           )}
           <StartRun item={item} />
-          <Link
-            to={generatePath(EVIDENCE_PATH, { caseId: item.case_id })}
-            className="inline-flex min-h-11 items-center text-forest underline underline-offset-4"
-          >
-            Open evidence review
-          </Link>
+          {!worklist && <ReviewLink caseId={caseId} />}
         </div>
       )}
     </QueryView>

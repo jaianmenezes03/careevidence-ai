@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "origin": "simulated",
+  "dataset_version": "fixtures-1",
+  "split": "train",
+  "candidate_id": "candidate_wrong_policy",
+  "candidate_sha256": "348484e37ba8fa41bc15250149c2fe86bb31f278fd2a4c0e77a55595ed6150ab",
+  "cases": [
+    "case_gate_answered",
+    "case_gate_policy_gap"
+  ],
+  "seeds": [
+    7
+  ],
+  "repetitions": 1
+}
