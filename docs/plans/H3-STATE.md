@@ -44,6 +44,11 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - The three models and OpenSearch 2.18.0 have now run in this lane, outside the repository. PostgreSQL has not.
 - The PC was not idle. Overlapped samples were repeated or marked in the ADRs.
 
+## T8 Progress (2026-12-29)
+- **Done:** context packing in `retrieval/context.py`, in `feat/h3-context-packing`. 28 tests pass. Each of 28 safeguards was removed once, and a test failed every time. A 29th was redundant and was deleted.
+- **Open:** the retrieval service, which needs T7 merged. T8 stays unticked.
+- **For T4:** the search adapter also implements `SiblingPort`.
+
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
 - T1, on 2026-12-28: 40 retrieval tests pass. Each of 20 safeguards was removed once, and a test failed every time. The first round missed one (a wrong policy revision with valid dates), so a test was added.
