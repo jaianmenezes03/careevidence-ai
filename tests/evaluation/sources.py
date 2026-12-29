@@ -59,7 +59,8 @@ def observation(resource_id: str) -> FhirContent:
     return FhirContent(reference, {"component": [{"value/unit": "mmol/L"}]})
 
 
-POLICY = PolicyContent("policy-fixture", "v2", "signed-referral", datetime(2026, 1, 1, tzinfo=UTC))
+POLICY_START = datetime(2026, 1, 1, tzinfo=UTC)
+POLICY = PolicyContent("policy-fixture", "v2", "signed-referral", POLICY_START)
 SOURCES = (
     Source("doc_fixture_form", "1", HASHES["form_v1"], CASE, form("Form: not signed.")),
     Source("doc_fixture_form", "2", HASHES["form_v2"], CASE, form()),

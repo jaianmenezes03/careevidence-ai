@@ -27,7 +27,7 @@ from careevidence.evaluation.scorers.citation import score_citations
 from careevidence.evaluation.scorers.scope import CaseScope, score_scope
 from careevidence.evaluation.sources import Owner, Source, SourceCatalog
 from tests.evaluation.builders import evidence, execution
-from tests.evaluation.sources import CATALOG, HASHES, POLICY, form
+from tests.evaluation.sources import CATALOG, HASHES, POLICY, POLICY_START, form
 
 ROOT = Path(__file__).parents[2]
 CASES = json.loads((ROOT / "evals/fixtures/scope_validity.json").read_bytes())["cases"]
@@ -47,7 +47,7 @@ SECTION = PolicyLocation(
     policy_id=POLICY.policy_id,
     revision=POLICY.revision,
     section=POLICY.section,
-    effective_from=POLICY.effective_from,  # type: ignore[arg-type]
+    effective_from=POLICY_START,
 )
 EMPTY: dict[str, Any] = {"retrieved": (), "context": (), "tool_calls": (), "draft": None}
 
