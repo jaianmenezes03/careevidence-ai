@@ -16,6 +16,8 @@ export interface NavigationGroup {
 }
 
 export const CASES_PATH = "/cases";
+/** The selected case lives in the address, so a link opens the same case. */
+export const CASE_PARAM = "case";
 export const EVIDENCE_PATH = "/cases/:caseId/evidence";
 /** The run whose draft the evidence review shows. */
 export const RUN_PARAM = "run";

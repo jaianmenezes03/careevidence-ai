@@ -38,10 +38,10 @@
 - **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
 - **CareEvidenceBench generator** (`docs/plans/BENCH-plan.md`): it goes before T12 to T16, because H3 T3, H3 T9 and the H6 evaluation wait for it (orchestrator, 2026-12-29). Decisions: labels, manifests, hashes and a sample are committed, and CI rebuilds the rest from the seed; `train` and `selection` come before `confirmation`; `multi_document` and `structured_value` are declared absent; `evaluation/cases.py` belongs to H6 (pull request 92); queries stay in English in version 0.1, also for a chart in Portuguese, and Portuguese queries enter in B6 only if H3 asks. B1 (label format), B3 (28 writing styles), B4 (one cluster, nine cases) and B5 (build checks) are done. No split is written yet.
 - **H2 T14 (MongoDB) is back in the queue**, after T13: the community `mongod` and `mongot` images are under SSPL, without the limits of the Atlas image (ADR-021).
+- **Request to the frontend lane, from T11** (the owner passes it on; no file of `frontend/` was changed): run `npm run api:generate`, move GAP-20 and GAP-21 from `proposed/` to the generated client, and expect `operations.test.ts` to fail until then. `source_title` is always null, because no document has a stored title. The API has no `retrieved_at`, which the proposed shape requires. `locator` also has `span`, and `kind` is only `page` for now. There are no range requests.
 
 ## Environment
-- Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.
-- Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here. Redis and OpenSearch were never started in Compose here.
+- Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5. Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here. Redis and OpenSearch were never started in Compose here.
 
 ## Next Action
 **Resume here: T11 is done in pull request 94, which only the orchestrator merges. The CareEvidenceBench generator comes next, before T12 to T16. T10 never ran on the other 10 patients with the real parser, or with the container on Windows. The real parser runs only in the workflow `Document Parser` of GitHub Actions, never on the PC.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
@@ -51,7 +51,7 @@
 4. Order: the generator, then T12 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
-- **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.
+- **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Only the orchestrator merges and updates branches in the queue: never run `gh pr merge`.
 - **`/clear` only at a natural pause, with the task finished and this file updated, never in the middle of a task.** After it, "go on to the next task" is enough: the session start hook shows the state and the next open task of the plan. Tick the task under `## Order` in its own pull request.
 - No Jira ticket in this repository.
 - The Git hooks (`pre-commit`, `commit-msg`, `pre-push`) are installed since 2026-12-28 in the shared `.git`, for every worktree. Heavy tests run only in GitHub Actions (`AGENTS.md`, section 3). Each lane has its own state file, and the session start hook picks it.
