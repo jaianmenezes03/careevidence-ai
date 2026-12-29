@@ -56,7 +56,10 @@ class Scorer:
 
     def score_case(self, execution: CandidateExecution, outcome: Score | NoScore) -> MetricResult:
         subject = CaseSubject(
-            kind="case", case_id=execution.case_id, execution_id=execution.execution_id
+            kind="case",
+            case_id=execution.case_id,
+            execution_id=execution.execution_id,
+            query_id=execution.query_id,
         )
         return self._result(execution, subject, output_sha256(execution), outcome)
 
