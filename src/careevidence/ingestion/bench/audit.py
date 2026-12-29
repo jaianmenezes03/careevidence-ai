@@ -15,15 +15,17 @@ from careevidence.domain.bench import ABSENT_SLICES, BenchCase, EvidenceLabel, S
 from careevidence.domain.dataset import DatasetSplit, OracleCase
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.policy import PolicyRequirement
+from careevidence.domain.validation import require
 from careevidence.ingestion.bench.derive import (
     DENSE_CHART_CHUNKS,
     chart_chunks,
-    document_text,
     source_sha256,
 )
+from careevidence.ingestion.bench.pages import PLAIN_PAGE, Pages, place_quotes
+from careevidence.ingestion.bench.records import document_text, judge_readable
 from careevidence.ingestion.corpus import Corpus, CorpusBundle, recorded_at, state_at
 from careevidence.ingestion.leakage import LeakageAudit, audit_leakage
-from careevidence.ingestion.oracle import judge, resolve_json_path, review_request
+from careevidence.ingestion.oracle import resolve_json_path, review_request
 from careevidence.ingestion.policies import PolicyRegistry
 from careevidence.ingestion.splits import group_patients
 from careevidence.ingestion.synthea import Resource
@@ -82,6 +84,7 @@ def audit_bench(
     cases: tuple[BenchCase, ...],
     background: Mapping[str, BackgroundPatient],
     policies: PolicyRegistry,
+    pages: Pages,
 ) -> BenchAudit:
     """Run every check on the content. The result is empty when the bench is sound."""
     leakage = _leakage(corpus, cases, background)
@@ -101,7 +104,7 @@ def audit_bench(
             detail = f"{bench.case.case_id}: its patient is not in its tenant"
             findings.append(BenchFinding(BenchCheck.SCOPE, detail))
             continue
-        findings += _case_findings(bench, bundle, versions, policies)
+        findings += _case_findings(bench, bundle, versions, policies, pages)
     return BenchAudit(tuple(findings), leakage.max_cross_split_similarity)
 
 
@@ -162,6 +165,7 @@ def _case_findings(
     bundle: CorpusBundle,
     versions: Mapping[str, _Version],
     policies: PolicyRegistry,
+    pages: Pages,
 ) -> Iterator[BenchFinding]:
     case = bench.case
     for label in bench.evidence:
@@ -169,14 +173,14 @@ def _case_findings(
         if source is None:
             yield BenchFinding(BenchCheck.QUOTES, f"{label.gold.evidence_id}: no such version")
             continue
-        yield from _evidence_findings(label, source, case)
+        yield from _evidence_findings(label, source, case, pages)
     for item in bench.distractors:
         if str(item.reference) not in versions:
             detail = f"{case.case_id}: {item.reference} does not exist"
             yield BenchFinding(BenchCheck.DISTRACTORS, detail)
     records = state_at(bundle, case.as_of)
     yield from _answer_findings(bench, records, policies)
-    chart = chart_chunks(records)
+    chart = chart_chunks(records, pages)
     if chart != bench.chart:
         yield BenchFinding(BenchCheck.DENSITY, f"{case.case_id}: {chart.chunks} chunks counted")
     dense = SliceTag.DENSE_CHART.value in case.slice_tags
@@ -185,13 +189,15 @@ def _case_findings(
 
 
 def _evidence_findings(
-    label: EvidenceLabel, source: _Version, case: OracleCase
+    label: EvidenceLabel, source: _Version, case: OracleCase, pages: Pages
 ) -> Iterator[BenchFinding]:
     name, resource = label.gold.evidence_id, source.resource
     try:
         resolve_json_path(resource, label.gold.json_path)
         if label.is_text:
             label.require_exact(document_text(resource))
+            page = pages.get(label.gold.reference, PLAIN_PAGE)
+            require(label == place_quotes(label, resource, page), "A quote is at another place.")
     except ValidationError as error:
         yield BenchFinding(BenchCheck.QUOTES, f"{name}: {error}")
     if label.source_sha256 != source_sha256(resource):
@@ -221,7 +227,7 @@ def _answer_findings(
     review = review_request(records, case.request_id)
     for requirement, expected in zip(requirements, case.expected, strict=True):
         name = f"{case.case_id}: {requirement.requirement_id}"
-        status, candidates = judge(review, requirement)
+        status, candidates = judge_readable(review, requirement)
         valid = {
             f"{c.resource['resourceType']}/{c.resource['id']}/_history/"
             f"{c.resource['meta']['versionId']}"

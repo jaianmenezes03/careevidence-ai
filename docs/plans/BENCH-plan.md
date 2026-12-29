@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3, B4 and B5 are implemented: the label types with their file format, 28 writing styles, one cluster from its plan to its labels, and the build checks. B6a added the 172 cases of `train` and `selection`. Nothing generates a case yet.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3, B4 and B5 are implemented: the label types with their file format, 28 writing styles, one cluster from its plan to its labels, and the build checks. B6a added the 172 cases of `train` and `selection`, and B6b their pages. No split file is written yet.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -81,6 +81,11 @@ Split in three, because one pull request would be too large to review.
 - **Work:** render the documents, with scans of low quality, rotated and partial pages, and tables. Add the places of each quote, the field that nobody can read and the `UNVERIFIED` status. Count the chunks again on the pages.
 - **Table cells (asked by the H3 lane through the orchestrator, 2026-12-29):** record the position of every table cell in the source text, before any split is written. Proposed shape: row, column and the range `[start, end)` in characters of the decoded source text, as in a quote. Today a place has only the row and the column of a cell. Confirm the shape against what H3 reads before writing it.
 - **Proof:** the five missing slices reach their minimums, every box holds its quote, and every cell range gives exactly the text of its cell.
+- **Files:** `ingestion/bench/{pages,records}.py`, `ingestion/{render,scan}.py`, `domain/bench.py`, `tests/unit/test_bench_pages.py`
+- **Result:** both splits reach every minimum. Each document version has one file, so an easier copy never exists beside a scan. The page layout is not in the records or in the file name.
+- **Table cells:** `render_tables` writes one line per table, with the source version, the file and, for each cell, `row`, `column`, `text` and `[start, end)`. `parse_tables` reads it back. This fits the passage bridge of H3 (pull request 90), which needs characters for each row.
+- **Unreadable field:** the record says `[illegible]` in the place of the signature line and has no `authenticator`. The requirement is `UNVERIFIED`, without gold, and the form is its distractor.
+- **Choices to review:** `form_or_table` counts only real tables, not every form. A table is a form drawn with one row per value and no header row. A partial page loses the lines above the service. In `selection`, the unreadable field shares its four cases with `age_boundary`, on different requirements, because no other case was free.
 
 #### B6c. The artifact
 - **Work:** `splits.json` with `query_kinds`, `manifest.json` with the absent slices, the committed sample, the dataset card, one command and the CI step that builds everything and compares the hashes. It needs pull request 92, and `gate-change` for `pyproject.toml` and the workflow.
@@ -98,7 +103,7 @@ Split in three, because one pull request would be too large to review.
 - [x] B4
 - [x] B5
 - [x] B6a
-- [ ] B6b
+- [x] B6b
 - [ ] B6c
 - [ ] B7
 

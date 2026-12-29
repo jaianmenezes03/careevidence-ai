@@ -14,7 +14,8 @@ from careevidence.domain.entities import RequirementStatus
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.policy import PolicyFamily, PolicyRevision
 from careevidence.domain.validation import require
-from careevidence.ingestion.oracle import Review, judge
+from careevidence.ingestion.bench.records import judge_readable
+from careevidence.ingestion.oracle import Review
 from careevidence.ingestion.policies import PolicyRegistry, load_policy_registry
 from careevidence.ingestion.scenarios import ServiceFamily
 
@@ -79,7 +80,7 @@ class PolicyView:
         return self.policies.registry.get(self.policy_id)
 
     def outcome(self, revision: PolicyRevision) -> Outcome:
-        return {r.requirement_id: judge(self.review, r)[0] for r in revision.requirements}
+        return {r.requirement_id: judge_readable(self.review, r)[0] for r in revision.requirements}
 
     def differs(self, other: PolicyRevision) -> bool:
         """Compare the requirements that both revisions have."""

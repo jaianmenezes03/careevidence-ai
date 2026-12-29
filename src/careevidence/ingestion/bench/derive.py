@@ -7,7 +7,6 @@ the plan.
 
 from __future__ import annotations
 
-import base64
 import hashlib
 from datetime import date, datetime
 
@@ -28,39 +27,39 @@ from careevidence.domain.bench import (
     occurrences,
 )
 from careevidence.domain.dataset import ExpectedRequirement, GoldEvidence, OracleCase
-from careevidence.domain.documents import (
-    BlockKind,
-    DocumentBlock,
-    DocumentVersion,
-    NormalizedBox,
-    PageFrame,
-    ParsedDocument,
-)
+from careevidence.domain.documents import DocumentVersion
 from careevidence.domain.entities import RequirementStatus
 from careevidence.domain.errors import ValidationError
-from careevidence.domain.fhir import FhirReference, ResourceType, from_fhir_id
+from careevidence.domain.fhir import ResourceType, from_fhir_id
 from careevidence.domain.policy import EvidenceKind, PolicyRequirement
 from careevidence.domain.validation import require
 from careevidence.ingestion import fhir_builder as fhir
 from careevidence.ingestion.bench.corpus import BuiltCluster, request_id_of
 from careevidence.ingestion.bench.identity import SERVICES, opaque_id
+from careevidence.ingestion.bench.pages import (
+    LAYOUT_TAGS,
+    PLAIN_PAGE,
+    Pages,
+    parsed_page,
+    place_quotes,
+)
 from careevidence.ingestion.bench.plan import RequestPlan
 from careevidence.ingestion.bench.policies import BenchPolicies, PolicyView, policy_id_of
 from careevidence.ingestion.bench.queries import describe, identify, paraphrase
+from careevidence.ingestion.bench.records import (
+    document_text,
+    judge_readable,
+    reference_of,
+)
 from careevidence.ingestion.bench.styles import DocumentValues
 from careevidence.ingestion.chunking import SplitterConfig, split_document
 from careevidence.ingestion.corpus import recorded_at, state_at
-from careevidence.ingestion.oracle import Candidate, Review, judge, review_request
+from careevidence.ingestion.oracle import Candidate, Review, review_request
 from careevidence.ingestion.synthea import Resource, canonical_sha256
 
 DENSE_CHART_CHUNKS = 50  # The candidate pool of H3; a dense chart has more than this.
 _DOCUMENT = ResourceType.DOCUMENT_REFERENCE.value
 _FORM_CODES = frozenset({fhir.REFERRAL_FORM_CODE, fhir.ORDER_FORM_CODE})
-_PAGE = PageFrame(1, 600, 800)
-
-
-def document_text(resource: Resource) -> str:
-    return base64.b64decode(resource["content"][0]["attachment"]["data"]).decode("utf-8")
 
 
 def source_sha256(resource: Resource) -> str:
@@ -70,12 +69,13 @@ def source_sha256(resource: Resource) -> str:
     return canonical_sha256([resource])
 
 
-def chart_chunks(records: list[Resource]) -> ChartSize:
-    """Count the chunks of the visible documents, one paragraph for each line of text."""
+def chart_chunks(records: list[Resource], pages: Pages) -> ChartSize:
+    """Count the chunks of the visible documents, as their pages show them."""
     chunks = 0
     for resource in records:
         if resource["resourceType"] == _DOCUMENT and resource["status"] == "current":
-            parents = split_document(_version(resource), _parsed(document_text(resource)))
+            page = pages.get(reference_of(resource), PLAIN_PAGE)
+            parents = split_document(_version(resource), parsed_page(resource, page))
             chunks += sum(len(parent.children) for parent in parents)
     return ChartSize(chunks, SplitterConfig().version)
 
@@ -91,28 +91,6 @@ def _version(resource: Resource) -> DocumentVersion:
         media_type="text/plain",
         size_bytes=len(text),
         recorded_at=recorded_at(resource),
-    )
-
-
-def _parsed(text: str) -> ParsedDocument:
-    lines = [line for line in text.splitlines() if line.strip()]
-    height = 1 / len(lines)
-    blocks = tuple(
-        DocumentBlock(
-            f"b{index}",
-            BlockKind.PARAGRAPH,
-            1,
-            NormalizedBox(0.0, index * height, 1.0, min(1.0, (index + 1) * height)),
-            line,
-        )
-        for index, line in enumerate(lines)
-    )
-    return ParsedDocument("bench_text_v1", (_PAGE,), blocks)
-
-
-def _reference(resource: Resource) -> FhirReference:
-    return FhirReference(
-        ResourceType(resource["resourceType"]), resource["id"], resource["meta"]["versionId"]
     )
 
 
@@ -137,7 +115,7 @@ class _CaseDeriver:
             )
             for _, resource in cluster.practitioners
         }
-        self._chart = chart_chunks(self._records)
+        self._chart = chart_chunks(self._records, cluster.pages)
         self._evidence: list[EvidenceLabel] = []
         self._queries: list[BenchQuery] = []
 
@@ -224,7 +202,7 @@ class _CaseDeriver:
         )
 
     def _source(self, label: EvidenceLabel) -> Resource:
-        return next(r for r in self._records if _reference(r) == label.gold.reference)
+        return next(r for r in self._records if reference_of(r) == label.gold.reference)
 
     def _signature_line(self, resource: Resource) -> str | None:
         signer = (resource.get("authenticator") or resource["author"][0])["reference"]
@@ -235,11 +213,11 @@ class _CaseDeriver:
     def _judge(
         self, index: int, requirement: PolicyRequirement
     ) -> tuple[ExpectedRequirement, RequirementLabel]:
-        status, candidates = judge(self._review, requirement)
+        status, candidates = judge_readable(self._review, requirement)
         gold = []
         for order, candidate in enumerate(candidates):
             item = GoldEvidence(
-                self._id("cbe", index, order), _reference(candidate.resource), candidate.json_path
+                self._id("cbe", index, order), reference_of(candidate.resource), candidate.json_path
             )
             gold.append(item)
             self._evidence.append(self._label(item, candidate, requirement))
@@ -247,6 +225,10 @@ class _CaseDeriver:
         require(
             (cause is None) == (status is RequirementStatus.PRESENT),
             "A status has a cause when evidence is missing or contradictory, and only then.",
+        )
+        require(
+            (cause is SliceTag.UNREADABLE_FIELD) == (status is RequirementStatus.UNVERIFIED),
+            "Only a field that nobody can read leaves a requirement unverified.",
         )
         ids = tuple(item.evidence_id for item in gold)
         alone = status is RequirementStatus.PRESENT
@@ -270,7 +252,9 @@ class _CaseDeriver:
             facts[DecidingFact.DATE] = self._cluster.style.format_date(_day(resource["date"]))
         text = document_text(resource)
         quotes = tuple(Quote(f, quote, occurrences(text, quote)) for f, quote in facts.items())
-        return EvidenceLabel(gold, source_sha256(resource), quotes)
+        label = EvidenceLabel(gold, source_sha256(resource), quotes)
+        page = self._cluster.pages.get(gold.reference, PLAIN_PAGE)
+        return place_quotes(label, resource, page)
 
     def _add_queries(
         self, index: int, requirement: PolicyRequirement, evidence: list[EvidenceLabel]
@@ -340,6 +324,8 @@ class _CaseDeriver:
         tags = set(self._plan.tags)
         tags |= {label.cause for label in labels if label.cause is not None}
         tags |= {item.kind for item in distractors}
+        shown = [self._cluster.pages.get(e.gold.reference, PLAIN_PAGE) for e in self._evidence]
+        tags |= {LAYOUT_TAGS[page.layout] for page in shown if page.layout in LAYOUT_TAGS}
         if reason is not None:
             tags.add(SliceTag(reason.value))
         if self._is_dense:

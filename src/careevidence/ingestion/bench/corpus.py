@@ -19,10 +19,12 @@ from careevidence.ingestion.bench.identity import (
     opaque_id,
     person_name,
 )
+from careevidence.ingestion.bench.pages import DocumentPage, Pages
 from careevidence.ingestion.bench.plan import (
     ClusterPlan,
     DocumentPlan,
     Imitation,
+    PageLayout,
     PatientPlan,
     RequestPlan,
 )
@@ -72,6 +74,7 @@ class BuiltCluster:
     bundles: tuple[CorpusBundle, ...]
     practitioners: tuple[tuple[str, Resource], ...]
     distractors: tuple[PlantedDistractor, ...]
+    pages: Pages
 
     def patient_id(self, key: str) -> str:
         return opaque_id("cbp", self.plan.number, key)
@@ -109,6 +112,7 @@ class _PatientBuilder:
         self._born = birth_date(plan.number, positions[patient.same_person or patient.key])
         self._resources: list[Resource] = []
         self.distractors: list[PlantedDistractor] = []
+        self.pages: dict[FhirReference, DocumentPage] = {}
 
     def build(self) -> CorpusBundle:
         requests = [r for r in self._plan.requests if r.patient == self._patient.key]
@@ -217,6 +221,7 @@ class _PatientBuilder:
             request, document, created_at, linked, document_number(self._number, *key)
         )
         self._add_document(document_id, content, created_at + _RECORDING)
+        self._add_page(document_id, document, content.text)
         if document.signed_after is not None:
             signed = self._content(
                 request,
@@ -227,11 +232,20 @@ class _PatientBuilder:
             )
             recorded = created_at + _RECORDING + document.signed_after
             self._add_document(document_id, signed, recorded, version=2)
+            self._add_page(document_id, document, signed.text, version=2)
         for imitation in document.imitates:
-            reference = FhirReference(
-                ResourceType.DOCUMENT_REFERENCE, to_fhir_id(document_id), str(imitation.version)
-            )
+            reference = _document_reference(document_id, imitation.version)
             self.distractors.append(PlantedDistractor(imitation.case, imitation, reference))
+
+    def _add_page(
+        self, document_id: str, document: DocumentPlan, text: str, version: int = 1
+    ) -> None:
+        """Note how a version is drawn, unless its page is a plain one."""
+        if document.layout is PageLayout.PLAIN:
+            return
+        is_table = document.layout is PageLayout.TABLE
+        cells = self._style.table_of(document.kind, text) if is_table else ()
+        self.pages[_document_reference(document_id, version)] = DocumentPage(document.layout, cells)
 
     def _content(
         self,
@@ -254,6 +268,7 @@ class _PatientBuilder:
                 document.kind,
                 self._values(service, created_at.date(), number),
                 signed=document.signed,
+                illegible=document.layout is PageLayout.UNREADABLE,
             ),
             created_at=created_at,
             encounter_id=encounter_id,
@@ -317,6 +332,10 @@ class _PatientBuilder:
             )
 
 
+def _document_reference(document_id: str, version: int) -> FhirReference:
+    return FhirReference(ResourceType.DOCUMENT_REFERENCE, to_fhir_id(document_id), str(version))
+
+
 def _document_type(kind: TextKind, family: ServiceFamily) -> tuple[str, str]:
     """A pending notice has the type of the form it is about."""
     if kind is TextKind.PENDING_NOTICE:
@@ -347,7 +366,8 @@ def build_cluster(plan: ClusterPlan, style: WritingStyle) -> BuiltCluster:
             body = fhir.practitioner(family, given)
             practitioners.append((tenant, _shared(practitioner_id, tenant, body)))
     distractors = tuple(item for builder in builders for item in builder.distractors)
-    return BuiltCluster(plan, style, bundles, tuple(practitioners), distractors)
+    pages = {reference: page for builder in builders for reference, page in builder.pages.items()}
+    return BuiltCluster(plan, style, bundles, tuple(practitioners), distractors, pages)
 
 
 def _shared(domain_id: str, tenant: str, body: Resource) -> Resource:
