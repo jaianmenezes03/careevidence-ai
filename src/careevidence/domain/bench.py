@@ -157,6 +157,53 @@ class EvidenceLabel:
             )
 
 
+@dataclass(frozen=True, slots=True)
+class CellRange:
+    """One table cell and where the source text says it: ``[start, end)`` in characters."""
+
+    row: int
+    column: int
+    text: str = field(repr=False)
+    start: int
+    end: int
+
+    def __post_init__(self) -> None:
+        require(self.row >= 0 and self.column >= 0, "Cell position must not be negative.")
+        require(bool(self.text.strip()), "A cell without text has no range.")
+        require(
+            self.start >= 0 and self.end - self.start == len(self.text),
+            "A range must be as long as its cell.",
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SourceTable:
+    """The table on the page of one source version. A document has at most one."""
+
+    reference: FhirReference
+    file: str
+    cells: tuple[CellRange, ...]
+
+    def __post_init__(self) -> None:
+        require(self.reference.version is not None, "A table names the version of its source.")
+        require(bool(self.file), "A table names its file.")
+        require(bool(self.cells), "A table has cells.")
+        places = [(cell.row, cell.column) for cell in self.cells]
+        require(places == sorted(set(places)), "Cells are in order and differ.")
+        ends = [0, *(cell.end for cell in self.cells)]
+        require(
+            all(cell.start >= end for cell, end in zip(self.cells, ends, strict=False)),
+            "Cells follow the source text and do not overlap.",
+        )
+
+    def require_exact(self, text: str) -> None:
+        """Fail unless every range gives exactly the text of its cell."""
+        require(
+            all(text[cell.start : cell.end] == cell.text for cell in self.cells),
+            "A cell does not match its source text.",
+        )
+
+
 def occurrences(text: str, quote: str) -> tuple[tuple[int, int], ...]:
     """Return every range where the quote stands on its own, not inside a longer word or number."""
     whole = rf"(?<!\w)(?<!\d[.,])(?={re.escape(quote)}(?!\w|[.,]\d))"
