@@ -17,7 +17,7 @@
 | H4 T4 | Merged (pull request 44) |
 | H4 T5 | In review |
 | H4 T6 to T9 | Not started |
-| H5 plan | Not started |
+| H5 plan | Written on `docs/h5-plan`, waits for decisions D1 to D7 of the plan |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
