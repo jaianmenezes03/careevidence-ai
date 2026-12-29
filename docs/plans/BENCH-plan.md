@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** proposed on 2026-12-29, waiting for the orchestrator. No generator code exists yet.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. No generator code exists yet.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -21,12 +21,14 @@ Measured on this PC on 2026-12-29:
 
 At least 54 clusters need a dense patient (6, 16 and 32, spec section 4). That is about 3,200 filler documents, all below the similarity limit between clusters. This is the largest risk of the work.
 
-## Decisions Needed
+## Decisions in Force (orchestrator, 2026-12-29)
 
-1. **What is committed.** Proposal: labels, split manifest, content hashes and a small sample of the corpus. The full corpus is rebuilt by one command and checked against the hashes. The alternative is to commit all of it, as in H1, which adds thousands of files.
-2. **`evaluation/cases.py`.** The query wording and channel have to be in the split manifest, and that reader refuses unknown fields. It belongs to the H6 lane. Proposal: this lane makes that one change, in its own pull request, and the H6 lane reviews it.
-3. **Delivery in parts.** Proposal: H3 gets `train` and `selection` first, as version 0.1, and `confirmation` comes later as a new version.
-4. **Slices left out at first:** `multi_document` and `structured_value`, which need new requirement types. The spec allows them to be reported as absent.
+1. **What is committed:** labels, manifests, content hashes and a sample of the corpus. One deterministic command with a fixed seed builds the rest, and CI builds it and checks the hashes.
+2. **`evaluation/cases.py` is not edited here.** Pull request 92 of the H6 lane adds `query_kinds` to the split manifest, with the `wording` and the `channel` of every listed query. B6 writes it after that pull request is merged. Any other field is a request in `H6-STATE.md`.
+3. **Delivery in parts:** `train` and `selection` first, as version 0.1, so that H3 can start. `confirmation` comes later, as a new version.
+4. **`multi_document` and `structured_value` stay out at first,** because they need new requirement types. The manifest of the bench and the cards declare them absent, never passed. The repository has a dataset card (`docs/data/dataset-card.md`) and no model card yet; the first model card has to say it too.
+
+`splits.json` refuses unknown fields. The version, hashes, slice counts and absent slices go into a second file, `manifest.json`, as spec section 8 asks.
 
 The minimum effect (D4) and the person who reviews the labels stay with Jaian. Neither blocks B1 to B6.
 
@@ -40,9 +42,7 @@ Each one is a branch and a pull request.
 - **Proof:** a round trip gives the same bytes; a wrong range, an unknown wording or channel and an answerable query without gold are refused; the H1 files do not change.
 
 ### B2. Query wording and channel in the split manifest
-- **Files:** `evaluation/cases.py`, its tests, `docs/adr/ADR-036.md`
-- **Work:** each query in the manifest names its wording and its channel. Version 1 stays readable.
-- **Proof:** a query without them is refused, and H1 is still read.
+- **Done by the H6 lane** in pull request 92. Nothing to write here; B6 waits for its merge.
 
 ### B3. Styles
 - **Files:** `data/bench/styles/`, `ingestion/bench/styles.py`, `tests/unit/test_bench_styles.py`
@@ -60,8 +60,8 @@ Each one is a branch and a pull request.
 - **Proof:** one planted defect for each check is found, and the indexed comparison finds the same pairs as the full one.
 
 ### B6. `train` and `selection`, version 0.1
-- **Files:** `ingestion/bench/plan.py`, `data/bench/`, `cli/main.py`, `pyproject.toml`
-- **Work:** 28 clusters, 172 cases, slices at their minimums, page places for the gold, manifest and one command. It needs `gate-change` for the new task in `pyproject.toml`.
+- **Files:** `ingestion/bench/plan.py`, `data/bench/`, `cli/main.py`, `docs/data/dataset-card.md`, `pyproject.toml`, a workflow
+- **Work:** 28 clusters, 172 cases, slices at their minimums, page places for the gold, `splits.json` with `query_kinds`, `manifest.json` with the absent slices, the dataset card and one command with a fixed seed. CI builds the corpus and checks the hashes. It needs `gate-change` for the new task in `pyproject.toml` and the CI step.
 - **Proof:** counts per slice reach the table of spec section 6; the build passes its own checks in GitHub Actions; H3 can read the artifact. A slice that falls short is reported as such.
 
 ### B7. `confirmation`, version 0.2
@@ -71,11 +71,11 @@ Each one is a branch and a pull request.
 ## Order
 
 - [ ] B1
-- [ ] B2
+- [ ] B2 (H6 lane, pull request 92)
 - [ ] B3
 - [ ] B4
 - [ ] B5
 - [ ] B6
 - [ ] B7
 
-B3 can run beside B1. B4 needs B1 and B3; B5 needs B4; B6 needs B2 and B5. Later, outside this plan: the two missing requirement types, the review by a person, and `test`.
+B3 can run beside B1. B4 needs B1 and B3; B5 needs B4; B6 needs B5 and pull request 92. Later, outside this plan: the two missing requirement types, the review by a person, and `test`.
