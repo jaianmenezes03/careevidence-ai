@@ -14,19 +14,26 @@ from sqlalchemy.exc import ProgrammingError
 
 from careevidence.adapters.db import (
     PATIENT_TABLES,
+    case_graph_table,
     document_table,
     document_version_table,
     evidence_reference_table,
+    graph_edge_table,
     scoped_transaction,
 )
 from careevidence.adapters.documents import SqlDocumentRepository
+from careevidence.adapters.graph import SqlCaseGraphWriter
+from careevidence.agents.graph.ports import CaseScope
 from careevidence.domain.fhir import FhirScope
+from tests.agents.graph_store_contract import graph_of
+from tests.agents.test_graph_derivation import AS_OF, VISIT
 from tests.contract.document_repository_contract import FixedClock, new_scope, store_everything
 from tests.integration.conftest import PostgresDatabase
 
 pytestmark = pytest.mark.integration
 
 H0_TABLES_UNTIL_H5 = {"case"}
+GRAPH_TABLES = (graph_edge_table, case_graph_table)  # derived, so the application may delete
 RLS_DENIED = "row-level security"
 every_table = pytest.mark.parametrize("table", PATIENT_TABLES, ids=lambda table: table.name)
 
@@ -45,6 +52,8 @@ def patients(postgres: PostgresDatabase) -> Patients:
     repository = SqlDocumentRepository(postgres.app, FixedClock())
     for scope in (found.mine, found.neighbor, found.stranger):
         store_everything(repository, scope)
+        graph = graph_of(VISIT, scope=CaseScope(scope, "request_1", AS_OF))
+        SqlCaseGraphWriter(postgres.app).replace(scope, graph)
     return found
 
 
@@ -186,7 +195,23 @@ def test_an_unfiltered_delete_removes_only_the_patient_in_scope(
         raise RuntimeError  # keep the row for the other tests
 
 
-def test_the_application_updates_only_its_columns_and_deletes_nothing(
+def test_an_unfiltered_delete_of_the_application_removes_only_the_graph_in_scope(
+    postgres: PostgresDatabase, patients: Patients
+) -> None:
+    def left() -> list[int]:
+        with postgres.admin.connect() as connection:
+            return [len(_owners(connection, table)) for table in GRAPH_TABLES]
+
+    before = left()
+    with postgres.app.begin() as connection:
+        assert [connection.execute(t.delete()).rowcount for t in GRAPH_TABLES] == [0, 0]
+    with pytest.raises(RuntimeError), scoped_transaction(postgres.app, patients.mine) as c:
+        assert all(c.execute(table.delete()).rowcount >= 1 for table in GRAPH_TABLES)
+        raise RuntimeError  # keep the rows for the other tests
+    assert left() == before
+
+
+def test_the_application_updates_only_its_columns_and_deletes_no_document(
     postgres: PostgresDatabase, patients: Patients
 ) -> None:
     mine = patients.mine
@@ -196,7 +221,7 @@ def test_the_application_updates_only_its_columns_and_deletes_nothing(
     ]
     with scoped_transaction(postgres.app, mine) as connection:
         assert [connection.execute(statement).rowcount for statement in allowed] == [1, 1]
-    refused = [table.delete() for table in PATIENT_TABLES]
+    refused = [table.delete() for table in PATIENT_TABLES if table not in GRAPH_TABLES]
     refused += [update(table).values(patient_id=mine.patient_id) for table in PATIENT_TABLES]
     refused += [update(document_version_table).values(content_sha256="0" * 64)]
     refused += [text("ALTER TABLE document DISABLE ROW LEVEL SECURITY")]
