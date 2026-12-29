@@ -153,3 +153,16 @@ Status: **fixture**. The API has no review or export yet (GAP-22 to GAP-24). Loc
 Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
 
 Not covered: screen readers, and real roles, because the backend decides them.
+
+## F2.4 Conflict and versions (2026-12-29)
+
+Status: **fixture**. The API has no evidence yet (GAP-20). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence` and `src/fixtures`: 43 tests passed. They cover two sources, two versions of one source, dates that the source does not state, a side that cannot be read, an address with evidence of another case or of another requirement, and the drawer with its focus
+- The browser tests, with axe, on the fixture development server at 1280 and 360 px: 44 passed. The new one checks that both sides stay side by side with no text cut
+- Screenshots of the comparison reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and a highlight of the words that differ.

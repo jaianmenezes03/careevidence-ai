@@ -56,6 +56,27 @@ for (const [requirement, citation, pageNumber] of [
   });
 }
 
+test("two sources that disagree are shown side by side", async ({ page }, testInfo) => {
+  await page.goto(`${address}&requirement=service-date`);
+  await page.getByRole("button", { name: "Compare sources" }).press("Enter");
+  const table = page.getByRole("table", { name: "Compared sources" });
+  await expect(table.getByText("2026-01-21")).toBeVisible();
+  await page.getByLabel("Second source").selectOption("3. Referral form, version v1");
+  await expect(table.getByText("v2, replaces v1")).toBeVisible();
+  await expectAccessible(page);
+  // Side by side at every width, and nothing is cut.
+  const [left, right] = await table.getByRole("columnheader").all();
+  const [leftBox, rightBox] = [await left?.boundingBox(), await right?.boundingBox()];
+  expect(leftBox?.y).toBe(rightBox?.y);
+  const cut = await table.evaluate((element) =>
+    [...element.querySelectorAll("td")].some((cell) => cell.scrollWidth > cell.clientWidth),
+  );
+  expect(cut).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath("comparison.png") });
+  await page.getByRole("button", { name: /^Show in document: .* v1$/ }).press("Enter");
+  await expect(page.getByTestId("cited-place")).toBeVisible();
+});
+
 test("a blocked draft says why, and takes a correction", async ({ page }, testInfo) => {
   await page.goto(address);
   const accept = page.getByRole("button", { name: "Mark draft as reviewed" });
