@@ -1,4 +1,4 @@
-"""Deduplicated results of one origin, and strict JSON Lines files."""
+"""Deduplicated results of one origin, and strict JSON files."""
 
 from __future__ import annotations
 
@@ -135,10 +135,15 @@ def read_jsonl[R: BaseModel](path: Path, record: type[R]) -> tuple[R, ...]:
     return tuple(_parse(line, number, record) for number, line in enumerate(lines, start=1))
 
 
-def _parse[R: BaseModel](line: bytes, number: int, record: type[R]) -> R:
+def read_json[R: BaseModel](path: Path, record: type[R]) -> R:
+    """Read a file that holds one record."""
+    return _parse(path.read_bytes(), 1, record)
+
+
+def _parse[R: BaseModel](text: bytes, number: int, record: type[R]) -> R:
     try:
         # Pydantic keeps the last of two equal keys, so the text is checked first.
-        parse_strict(line)
-        return record.model_validate_json(line)
+        parse_strict(text)
+        return record.model_validate_json(text)
     except (PydanticValidationError, ValueError, RecursionError):
         raise ValidationError(f"Invalid {record.__name__} on line {number}.") from None
