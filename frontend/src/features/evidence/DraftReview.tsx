@@ -1,0 +1,52 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { useApi } from "../../api/ApiContext";
+import { draftQueries } from "../../api/proposed/draftQueries";
+import type { DraftsApi } from "../../api/proposed/drafts";
+import { QueryView } from "../../shared/QueryView";
+import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { RequirementChecklist } from "./RequirementChecklist";
+import { countByStatus } from "./requirementStatus";
+
+interface DraftReviewProps {
+  api: DraftsApi;
+  title: string;
+  caseId: string;
+  runId: string;
+}
+
+export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
+  useDocumentTitle(title);
+  const { workspaceId } = useApi();
+  const query = useQuery(draftQueries.draft(api, workspaceId, caseId, runId));
+  return (
+    <div className="max-w-[860px]">
+      <h1 className="mb-2">{title}</h1>
+      <p className="mb-4 text-secondary">
+        Illustrative draft and citations. The API does not provide them yet.
+      </p>
+      <QueryView query={query} subject="draft">
+        {(draft) => (
+          <>
+            <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-all [&_dt]:text-secondary">
+              <dt>Case</dt>
+              <dd>{draft.case_id}</dd>
+              <dt>Run</dt>
+              <dd>{draft.run_id}</dd>
+              <dt>Draft revision</dt>
+              <dd>{draft.draft_revision}</dd>
+            </dl>
+            {draft.warnings.map((warning) => (
+              <p key={warning} className="mb-4">
+                {warning}
+              </p>
+            ))}
+            <h2 id="requirements">Requirements</h2>
+            <p className="mb-3 text-secondary">{countByStatus(draft.requirements)}</p>
+            <RequirementChecklist api={api} requirements={draft.requirements} />
+          </>
+        )}
+      </QueryView>
+    </div>
+  );
+}

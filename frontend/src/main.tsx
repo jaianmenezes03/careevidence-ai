@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
-import { ApiContext } from "./api/ApiContext";
+import { type Api, ApiContext } from "./api/ApiContext";
 import { createCasesApi } from "./api/cases";
 import { createQueryClient } from "./api/queries";
 import { createRoutes } from "./app/routes";
@@ -16,17 +16,25 @@ if (!container) {
   throw new Error("Missing #root element");
 }
 
+const proposed: Pick<Api, "drafts"> = {};
+
 // Vite replaces MODE at build time, so the live build drops this import entirely.
 if (import.meta.env.MODE === "fixture") {
   const { startFixtures } = await import("./fixtures/start");
   await startFixtures();
+  const { createDraftsApi } = await import("./api/proposed/drafts");
+  proposed.drafts = createDraftsApi(window.location.origin);
 }
 
 const router = createBrowserRouter(createRoutes(import.meta.env.MODE === "fixture"));
 
 // Created after the fixtures start: the client keeps the fetch it finds here. The API has no
 // session endpoint yet (GAP-04), so one page load is one workspace.
-const api = { cases: createCasesApi(window.location.origin), workspaceId: "current" };
+const api: Api = {
+  cases: createCasesApi(window.location.origin),
+  workspaceId: "current",
+  ...proposed,
+};
 
 createRoot(container).render(
   <StrictMode>

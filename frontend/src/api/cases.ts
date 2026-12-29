@@ -42,7 +42,7 @@ interface Result {
 }
 
 /** Turns every outcome into validated data or an ApiError. Aborts pass through untouched. */
-async function unwrap<T>(
+export async function unwrap<T>(
   request: Promise<Result>,
   schema: z.ZodType<T>,
   signal?: AbortSignal,

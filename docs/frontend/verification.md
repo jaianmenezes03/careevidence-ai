@@ -95,3 +95,17 @@ Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner'
 Pending: the full gate, and Playwright with axe on the fixture build, run in GitHub Actions after the push.
 
 Not covered: screen readers, and the `Retry-After` header of a 429, which the API does not send today.
+
+## F2.1 Requirements and citations (2026-12-28)
+
+Status: **fixture**. The live build still shows "Not available in this profile", because the API has no draft or evidence yet.
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only quick checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence`, `src/app` and `src/api/proposed`, 2 workers: 45 tests passed. They cover missing, contradictory, a failed check, an unresolved citation, an unknown run, the draft of another case, and a missing run
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px: a requirement opens with the keyboard and keeps the focus, with no page-level horizontal scroll or console errors. Screenshots reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
+
+Not covered: screen readers, and a link from the case to its review.

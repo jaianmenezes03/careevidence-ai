@@ -45,6 +45,10 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
 
+## Proposal for the evidence review (GAP-20, GAP-22)
+
+`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new: `supported` in the checks of a requirement, null when nobody checked it, and `source_title` in the evidence. Review eligibility and blockers come in F2.3.
+
 ## Run events may change (GAP-40, GAP-42, GAP-43)
 
 The orchestrator is under review: Temporal is being evaluated in ADR-027. The contents of `docs/frontend/handoff/contracts/events.yaml` are therefore a proposal that may change.

@@ -1,9 +1,12 @@
 import { createContext, use } from "react";
 
 import type { CasesApi } from "./cases";
+import type { DraftsApi } from "./proposed/drafts";
 
 export interface Api {
   cases: CasesApi;
+  /** Not in the real API yet, so only the fixture build has it. */
+  drafts?: DraftsApi;
   /** First part of every query key. Change it on a workspace switch. */
   workspaceId: string;
 }

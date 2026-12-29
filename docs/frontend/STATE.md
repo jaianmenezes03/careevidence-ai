@@ -7,6 +7,12 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review:** F1.2 start run, branch `feat/fe-start-run`
 - **Next:** F1.3 queue, status, counts and filters from labeled fixtures. F2 to F7 need a short `docs/plans/FE-F<n>-plan.md` before code
 
+- **Started, not pushed:** F2.1 requirements and citations, branch `feat/fe-evidence-checklist`, from `main` at `e436d4d`. Status "fixture". `docs/plans/FE-F2-plan.md` waits for approval; F2.2 starts after it
+
+Notes for F2:
+- The review opens only with `?run=run_syn_fixture_review` in the address. Link it from the case details when F1.3 is in `main`
+- F1.3 and F2.1 both add an optional part to `Api`, `src/main.tsx`, `openApp` and `src/fixtures/start.ts`. Keep both sides when merging
+
 Notes for the next task:
 - An accepted run is shown in the case details, with a link to its run screen. The design contract asks to navigate there; do that when F3 gives that screen content
 - The start of a run is read from the mutation cache (`src/features/cases/StartRun.tsx`), so its key survives closing the case. A page reload loses it
