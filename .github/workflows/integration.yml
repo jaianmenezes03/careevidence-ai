@@ -122,6 +122,38 @@ jobs:
         if: always()
         run: uv run poe objects-down
 
+  opensearch:
+    name: OpenSearch Engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Start OpenSearch on localhost and wait until it is healthy
+        run: uv run poe search-up
+
+      - name: Run the live suite
+        run: uv run poe test-search
+
+      - name: Show OpenSearch logs on failure
+        if: failure()
+        run: docker compose --profile search logs --tail 200 opensearch
+
+      - name: Stop OpenSearch
+        if: always()
+        run: uv run poe search-down
+
   temporal-recovery:
     name: Temporal Recovery
     runs-on: ubuntu-latest
