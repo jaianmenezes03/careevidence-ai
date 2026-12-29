@@ -3,11 +3,12 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture")
-- **In review:** F2.3 review, branch `feat/fe-draft-review`. Status "fixture"
-- **Next:** F2.4 conflict and versions, in `docs/plans/FE-F2-plan.md`. F3 to F7 need a short plan before code
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture")
+- **In review:** F2.4 conflict and versions, branch `feat/fe-source-comparison`. Status "fixture"
+- **Next:** F2 ends with F2.4, except for the live part. F3 to F7 need a short plan before code
 
 Notes for F2:
+- The source area shows one citation (`citation`) or two (`compare`, twice) from the address. `selection.ts` is the only file that reads and writes them, except for `CITATION_PARAM`
 - `?run=run_syn_fixture_ready` opens a draft that can be accepted and exported; the other one is blocked. A decision does not change the inbox of the fixture build
 - `useReview.ts` keeps what the person wrote and the revision they read, above the draft query. Leaving the screen loses the text
 - The review opens only with `?run=run_syn_fixture_review` in the address. A link from the case details needs the run of the case, which the proposed worklist does not have yet (GAP-16)

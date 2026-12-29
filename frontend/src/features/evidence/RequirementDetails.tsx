@@ -1,5 +1,6 @@
 import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
 import { CitationCard } from "./CitationCard";
+import { CompareButton } from "./CompareButton";
 import { VerificationChecks } from "./VerificationChecks";
 
 interface RequirementDetailsProps {
@@ -21,6 +22,7 @@ export function RequirementDetails({ api, requirement }: RequirementDetailsProps
         <p>The sources below disagree. Compare them; this page does not say which one is right.</p>
       )}
       {verification && <VerificationChecks verification={verification} />}
+      <CompareButton requirement={requirement} />
       {evidenceIds.length > 0 ? (
         <ul aria-label="Citations" className="flex flex-col gap-4">
           {evidenceIds.map((evidenceId) => (
