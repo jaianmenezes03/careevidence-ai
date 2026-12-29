@@ -19,6 +19,7 @@
 - [x] T12 the two temporal metrics that G-TEMPORAL lacked
 - [x] T8 Promptfoo and Pytest gate design (`docs/evaluation/security-gates.md`)
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
+- [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query

@@ -6,19 +6,28 @@ import copy
 import importlib.util
 import json
 import sys
+import threading
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
 
-from careevidence.adapters.parsing import DoclingParser, ParserContainer, RecordedParser
+from careevidence.adapters.config import Settings
+from careevidence.adapters.parsing import (
+    DoclingParser,
+    ParserContainer,
+    RecordedParser,
+    open_docling_parser,
+)
 from careevidence.adapters.parsing import container as container_module
 from careevidence.adapters.parsing.output import parse_output
 from careevidence.adapters.parsing.tables import KNOWN_UNITS
 from careevidence.domain.documents import BlockKind, ParsedDocument, TableCell
 from careevidence.domain.errors import (
     NotFoundError,
+    ProcessingStoppedError,
     QuarantineError,
     QuarantineReason,
     UpstreamUnavailableError,
@@ -141,6 +150,34 @@ def test_a_failed_container_is_removed_by_name(
     started, removed = calls(docker)
     (name,) = [option.split("=")[1] for option in started if option.startswith("--name=")]
     assert removed == ["rm", "--force", name]
+
+
+def test_a_stopped_container_is_removed_and_the_document_is_not_blamed(docker: Path) -> None:
+    (docker / "hangs").touch()
+    stop = threading.Event()
+    threading.Timer(1, stop.set).start()
+    with pytest.raises(ProcessingStoppedError):
+        replace(container(docker, 50), stop=stop).run(CONTENT)
+    assert calls(docker)[-1][:2] == ["rm", "--force"]
+
+
+def test_the_parser_of_the_settings_needs_an_image_and_gets_the_stop_event(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    with pytest.raises(ValidationError, match="CAREEVIDENCE_PARSER_IMAGE"):
+        open_docling_parser(Settings(parser_image=None))
+    used: list[ParserContainer] = []
+
+    def run(self: ParserContainer, _content: bytes) -> bytes:
+        used.append(self)
+        return json.dumps(recorded("digital")).encode()
+
+    monkeypatch.setattr(ParserContainer, "run", run)
+    stop = threading.Event()
+    settings = Settings(parser_image=IMAGE, parser_models=tmp_path)
+    open_docling_parser(settings, stop).parse(CONTENT, "application/pdf")
+    assert (used[0].image, used[0].models) == (IMAGE, tmp_path)
+    assert used[0].stop is stop
 
 
 @pytest.mark.parametrize(("problem", "seconds"), [("never_ready", 20), ("hangs_early", 2)])
