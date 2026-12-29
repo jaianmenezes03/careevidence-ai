@@ -7,9 +7,12 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review:** F1.2 start run, branch `feat/fe-start-run`
 - **Next:** F1.3 queue, status, counts and filters from labeled fixtures. F2 to F7 need a short `docs/plans/FE-F<n>-plan.md` before code
 
-- **Started, not pushed:** F2.1 requirements and citations, branch `feat/fe-evidence-checklist`, from `main` at `e436d4d`. Status "fixture". The decisions for F2.2 are approved in `docs/plans/FE-F2-plan.md`
+- **Done locally, not pushed:** F2.1 requirements and citations, branch `feat/fe-evidence-checklist`, from `main` at `e436d4d`. F2.2 document viewer, branch `feat/fe-document-viewer`, on top of F2.1. Both have status "fixture". The decisions for F2.2 are approved in `docs/plans/FE-F2-plan.md`
 
 Notes for F2:
+- Merge F2.1 before F2.2. The next task is F2.3, the review
+- Change `package-lock.json` only with the npm of `packageManager`, as in `npx npm@11.21.3 install`. An older npm drops the `libc` fields
+- `src/features/evidence/pdfDocument.ts` is the only file that imports PDF.js. Unit tests replace it, because jsdom cannot draw
 - The review opens only with `?run=run_syn_fixture_review` in the address. Link it from the case details when F1.3 is in `main`
 - F1.3 and F2.1 both add an optional part to `Api`, `src/main.tsx`, `openApp` and `src/fixtures/start.ts`. Keep both sides when merging
 

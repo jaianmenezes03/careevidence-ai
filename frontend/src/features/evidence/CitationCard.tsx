@@ -1,15 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
 import { draftQueries } from "../../api/proposed/draftQueries";
 import type { DraftsApi } from "../../api/proposed/drafts";
 import { QueryView } from "../../shared/QueryView";
 import { Badge } from "../../shared/ui/Badge";
+import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
+import { CITATION_PARAM, citationButtonId } from "./selection";
 
 export function CitationCard({ api, evidenceId }: { api: DraftsApi; evidenceId: string }) {
   const { workspaceId } = useApi();
+  const [params, setParams] = useSearchParams();
   const query = useQuery(draftQueries.evidence(api, workspaceId, evidenceId));
   return (
     <div className="border-l-2 border-control pl-4">
@@ -40,6 +44,24 @@ export function CitationCard({ api, evidenceId }: { api: DraftsApi; evidenceId: 
                 <Timestamp value={evidence.retrieved_at} />
               </dd>
             </dl>
+            {evidence.locator.kind === "page" && (
+              <Button
+                id={citationButtonId(evidenceId)}
+                className="mt-3"
+                aria-pressed={params.get(CITATION_PARAM) === evidenceId}
+                onClick={() => {
+                  setParams(
+                    (current) => {
+                      current.set(CITATION_PARAM, evidenceId);
+                      return current;
+                    },
+                    { preventScrollReset: true },
+                  );
+                }}
+              >
+                Show in document
+              </Button>
+            )}
           </>
         )}
       </QueryView>

@@ -24,6 +24,10 @@ The PDF files in `data/fixtures/h2` embed parts of the Bitstream Vera Sans font.
 
 The frontend ships the Inter font, through the `@fontsource-variable/inter` package. Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). Licensed under the SIL Open Font License 1.1. The full text is in `frontend/public/licenses/inter-ofl.txt` and is copied into every build.
 
+## PDF.js
+
+The frontend shows documents with PDF.js, through the `pdfjs-dist` package. Copyright 2024 Mozilla Foundation. Licensed under the Apache License 2.0. The full text is in `frontend/public/licenses/pdfjs-apache-2.0.txt` and is copied into every build.
+
 ## Synthea
 
 `data/synthea/` contains normalized output of the [Synthea](https://github.com/synthetichealth/synthea) patient generator, which is under the Apache License 2.0. The patients are not real.
