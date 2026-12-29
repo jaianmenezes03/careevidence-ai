@@ -288,6 +288,8 @@ At `dc95f1c`, the test passed at 1280 px, so the focus is fixed. What was left:
 - At 360 and 390 px, the test looked for the graph behind the open drawer, where it is hidden on purpose. The test was wrong
 - The screenshots showed a long name cut in its box, and a word broken in the details. Both changed
 
-Pending: the checks and the screenshots of the commit with these changes.
+At `9c74456`, 126 of 128 browser tests passed. The two that failed, at 360 and 390 px, had found a real defect: a tap on a box that was partly out of sight did nothing. The focus moved the graph before the finger was up, so the tap ended outside the box. The graph now moves only for a focus from the keyboard. A script in Chromium on the fixture development server, at both widths, with touch, mouse and the click of Playwright: 0 of 6 opened the record before the fix, and 6 of 6 after it. The keyboard still brought a hidden box into view in all of them.
+
+Pending: the checks of the commit with this fix, and its phone screenshots after the tap.
 
 Not covered: axe with the graph zoomed in, screen readers, touch gestures, and the speed of the drawing with 200 records.

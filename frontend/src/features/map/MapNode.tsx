@@ -34,7 +34,10 @@ export function MapNode({ data: { record, selected, onSelect, onFocus } }: NodeP
           onSelect(record.node_id, event.currentTarget);
         }}
         onFocus={(event) => {
-          onFocus(record.node_id, event.currentTarget);
+          // Not for a tap: the box would move away before the finger is up, and the tap be lost.
+          if (event.currentTarget.matches(":focus-visible")) {
+            onFocus(record.node_id, event.currentTarget);
+          }
         }}
         className="grid size-full grid-cols-[minmax(0,1fr)_auto] content-start gap-x-2 gap-y-1 rounded-sm border border-control bg-surface px-2.5 py-2 text-left hover:bg-surface-subtle aria-pressed:border-forest aria-pressed:bg-sage"
       >
