@@ -1,0 +1,17 @@
+import { createContext, use } from "react";
+
+import type { CasesApi } from "./cases";
+
+export interface Api {
+  cases: CasesApi;
+  /** First part of every query key. Change it on a workspace switch. */
+  workspaceId: string;
+}
+
+export const ApiContext = createContext<Api | undefined>(undefined);
+
+export function useApi(): Api {
+  const api = use(ApiContext);
+  if (!api) throw new Error("Missing ApiContext");
+  return api;
+}

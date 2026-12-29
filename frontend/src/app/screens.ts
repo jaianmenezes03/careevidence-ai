@@ -2,8 +2,8 @@ export interface Screen {
   title: string;
   /** Route pattern. A test checks each one against the design contract. */
   path: string;
-  /** Why the screen has no content yet. Missing data is explained, never invented. */
-  unavailable: string;
+  /** Why the screen has no content yet; left out once it is built. Never invent the data. */
+  unavailable?: string;
 }
 
 export interface NavigationGroup {
@@ -16,6 +16,7 @@ export interface NavigationGroup {
 }
 
 export const CASES_PATH = "/cases";
+export const EVIDENCE_PATH = "/cases/:caseId/evidence";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
 
@@ -25,14 +26,10 @@ export const navigation: NavigationGroup[] = [
     landing: CASES_PATH,
     links: [],
     screens: [
-      {
-        title: "Evidence inbox",
-        path: CASES_PATH,
-        unavailable: "The case list is not built yet.",
-      },
+      { title: "Evidence inbox", path: CASES_PATH },
       {
         title: "Evidence review",
-        path: "/cases/:caseId/evidence",
+        path: EVIDENCE_PATH,
         unavailable: "The API does not provide drafts, documents or evidence yet.",
       },
     ],
