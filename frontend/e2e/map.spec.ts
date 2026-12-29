@@ -20,6 +20,12 @@ test("the map leads from the review to an exact citation with the keyboard", asy
   const table = page.getByRole("table");
   await expect(table).toBeVisible();
   await expectAccessible(page);
+  // At every width, both records of a relation are in sight, without a sideways scroll.
+  const cut = await table.evaluate((element) => {
+    const region = element.parentElement;
+    return region ? region.scrollWidth > region.clientWidth : true;
+  });
+  expect(cut).toBe(false);
   await page.screenshot({ path: testInfo.outputPath("map.png"), fullPage: true });
 
   await page.getByLabel("Requirement status").selectOption("Contradictory");

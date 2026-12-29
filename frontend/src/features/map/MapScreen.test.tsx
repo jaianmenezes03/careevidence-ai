@@ -109,6 +109,11 @@ it("shows a record that has no relation", async () => {
 it("opens the record in a drawer on a narrow screen, and gives the focus back", async () => {
   open(address, { desktop: false });
   const button = (await table()).getByRole("button", { name: "Requirement dated-report" });
+  // The other record is beside the first one, not out of sight.
+  expect((await table()).getAllByRole("columnheader")).toHaveLength(2);
+  expect((await rows())[0]).toHaveTextContent(
+    "Request sr_syn_fixture_01requiresRequirement referral-form",
+  );
   await userEvent.click(button);
   expect(screen.getByRole("dialog", { name: "Record" })).toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
