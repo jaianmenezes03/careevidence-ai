@@ -85,6 +85,10 @@ Same file, for the backend to accept or change. The fixture rules are in `fronte
 - A new attempt while the last one is open means that the worker died. The UI marks the old one as interrupted, with no end time
 - A new type in version 1.x keeps its place in the sequence and shows nothing. Another major version, or an event that does not fit the state, makes the UI ask for the state again. It never guesses
 - Polling and SSE send the same events. For polling, `GET /v1/runs/{run_id}/events?after=12` answers with `items`, the events after number 12 in order, and `has_more`. The client is in `frontend/src/api/proposed/runs.ts`
+- For SSE, the same address with `Accept: text/event-stream` sends one event in each `data` field, as JSON, with the sequence in `id`. `Last-Event-ID: 12` starts after number 12, and the UI sends it from the first connection on. No `event` name is needed
+- The server sends a comment every 15 seconds. The UI takes 45 seconds of silence as a lost connection. `retry` sets the first wait of the UI, between 1 and 30 seconds. The server closes the stream after the last event of a run
+- The stream checks access before it opens and again on each connection. An error has its HTTP status and the usual problem document. After a lost connection, 429, 502, 503 or 504, the UI tries again, with longer waits up to 30 seconds. After any other error it only polls
+- The UI opens the stream only for a queued or running run, and polls every 30 seconds beside it
 - The UI reads the state first and asks for events only when `last_sequence` grew, so a round without news is one request. It checks every 5 seconds while the run works and every 30 seconds while a person decides. It stops when the run ends
 
 Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part of the proposal.

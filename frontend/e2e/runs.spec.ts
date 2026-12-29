@@ -32,7 +32,23 @@ test("the events of a run lead to its evidence with the keyboard", async ({ page
   await expect(page.getByText("Page 1, row 4, column 2")).toBeVisible();
 });
 
+test("a running run shows its updates as they happen", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_case_03");
+  await expect(page.getByRole("status")).toHaveText("Running");
+  await expect(page.getByText("Updates appear here as they happen.")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("live.png"), fullPage: true });
+});
+
 test("a running run says how often the page checks for updates", async ({ page }, testInfo) => {
+  // As a server without live events, so only the checks are left.
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (input, init) =>
+      new Headers(init?.headers).get("Accept") === "text/event-stream"
+        ? Promise.resolve(new Response(null, { status: 404 }))
+        : original(input, init);
+  });
   await page.goto("/ai-lab/runs/run_syn_fixture_case_03");
   await expect(page.getByRole("status")).toHaveText("Running");
   await expect(page.getByText("every 5 seconds")).toBeVisible();
@@ -41,7 +57,7 @@ test("a running run says how often the page checks for updates", async ({ page }
     response.url().endsWith("/v1/runs/run_syn_fixture_case_03"),
   );
   await expectAccessible(page);
-  await page.screenshot({ path: testInfo.outputPath("running.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("polling.png"), fullPage: true });
 });
 
 test("an unknown run with a long ID is refused and fits the page width", async ({ page }) => {
@@ -98,7 +114,8 @@ test("a run is cancelled with the keyboard, from its case and back", async ({ pa
   await expect(page.getByRole("status")).toHaveText("RunningCancel requested");
   await expect(page.getByText("The cancel request was accepted")).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath("cancel-requested.png"), fullPage: true });
-  await expect(page.getByRole("status")).toHaveText("Cancelled", { timeout: 15_000 });
+  // Well before the next check of the page, so this came with the live events.
+  await expect(page.getByRole("status")).toHaveText("Cancelled", { timeout: 10_000 });
   await expectNoOverflow(page);
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("cancelled.png"), fullPage: true });

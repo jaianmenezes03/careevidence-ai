@@ -4,12 +4,14 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
 - **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"), F3.3 tasks and timeline (87; status "fixture"). F2 is complete, except for the live part
-- **In review:** F3.4 cancel and the path to and from the run, branch `feat/fe-run-cancel`. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
+- **In review:** F3.5 SSE, branch `feat/fe-run-sse`, on top of F3.4. Status "fixture". Review its CI screenshots before the merge. F3.4 cancel and the path to and from the run, branch `feat/fe-run-cancel`. Status "fixture". Its CI screenshots were reviewed
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
-- **Next:** F3.5, SSE (`docs/plans/FE-F3-plan.md`, approved). The owner approved `eventsource-parser` on 2026-12-29, if its license is MIT and `npm audit` is clean. Branch `feat/fe-run-sse`, on top of `feat/fe-run-cancel` F4 to F7 need a short plan before code
+- **Next:** F3.6, recorded replay (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
 
 Notes for F3:
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording
+- `followRun.ts` keeps the live connection and decides when to try again. `runStream.ts` in `src/api/proposed/` is one connection. `useRunStream.ts` puts the events in the query of the run, so polling and SSE share one state
+- Node cannot abort an open answer of MSW without an error of `undici`. Unit tests of the stream use a real local server, and tests of a screen use `withoutStream` or a stream of their own
 - `loadRun.ts` is one round of polling and `runQueries.ts` says when the next one is. The state of the server is applied last, so a bad or lost event never causes a loop
 - In the fixture build, open `/ai-lab/runs/run_syn_fixture_case_03` (running) or `run_syn_fixture_review`. A run accepted there stays queued. Every other case with a run has its own events (`src/fixtures/caseRuns.ts`), and `journey.test.ts` keeps them in agreement with the inbox
 - A cancel in the fixture build takes 4 seconds to take effect (`src/fixtures/start.ts`), so a requested cancel and a cancelled run can be told apart

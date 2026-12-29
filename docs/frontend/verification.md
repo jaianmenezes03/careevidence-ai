@@ -216,6 +216,22 @@ Status: **fixture**. The API cannot cancel a run (GAP-41) or say which run is th
 - ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
 - Vitest, 2 workers, on `src/api`, `src/app`, `src/features` and `src/fixtures`: 224 tests passed. They cover the confirmation, requested and cancelled shown apart, the same key after a network failure and a 503, a lost answer that had worked, 409, 401, a failed update with the dialog open, the navigation after a run is accepted with and without the drawer, a dialog closed before the answer, and a second run after a cancelled one
 
-Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. Nobody has seen the dialog in a browser yet.
+In GitHub Actions, pull request 96 at `68c8152`: 283 unit tests and 112 browser tests passed, with axe at the four widths. Screenshots reviewed: the dialog and the requested cancel at 360 px, and the cancelled run and the case with its accepted run at 1440 px.
 
 Not covered: screen readers, and a cancel request that arrives at the same time as a review.
+
+## F3.5 Live events by SSE (2026-12-29)
+
+Status: **fixture**. The API has no events yet (GAP-40). New dependency `eventsource-parser` 4.1.4, exact version:
+
+- MIT confirmed in its `LICENSE` and `package.json`; `npm run licenses`: 573 packages, 0 problems. `npm audit`: 0 vulnerabilities. It has no dependencies of its own
+- 4.1.4 was three days old, so its changes since 4.1.3 were read one by one: a memory fix for the size limit that this client uses, and cleaning after an error
+
+Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/features` and `src/fixtures`: 235 tests passed. Against a real local HTTP server: an event cut in the middle, a letter cut in the middle, resume with `Last-Event-ID`, 401, 404, 500 and 503, an answer that is not a stream, an event with no end, silence, and the connection closed when the person leaves. For the screen: no duplicate, a hole, another version, back to polling and live again, access that ended, and no connection during the review
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The stream has not run in a browser yet.
+
+Not covered: a proxy that holds the events, many tabs open at once over HTTP/1.1, and a real server.
