@@ -70,7 +70,7 @@ These touch files this lane does not own.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
-- **R12, for the backend lane, with the generator:** the reader of oracle `schema_version: 2` fills `OracleCase.must_abstain`. Today `parse_oracle` ignores the version and drops the field, so `load_cases` refuses such a dataset. T13 added that optional field to `domain/dataset.py`.
+- **R12, reader written in `feat/h2-oracle-v2`:** `parse_oracle` reads `schema_version: 2`, requires `must_abstain` and `alternatives`, and fills `OracleCase.must_abstain`. It refuses an unknown version, and alternatives that need several sources together, because `ExpectedRequirement` cannot hold them. The other new fields are not returned yet. They come with the generator, which also has to write version 2.
 - **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
