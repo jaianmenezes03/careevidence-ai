@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import type { Draft, Evidence, Locator, Verification } from "../api/proposed/drafts";
 import { problem } from "./handlers";
 import { createPdf, lineBox, type PdfLine } from "./pdf";
+import { createReviewHandlers } from "./reviews";
 
 // Hand-written and illustrative. Nothing here comes from the corpus or its oracle.
 const checked: Verification = {
@@ -15,6 +16,7 @@ const checked: Verification = {
 export const fixtureDraft: Draft = {
   run_id: "run_syn_fixture_review",
   case_id: "case_syn_fixture_01",
+  status: "AWAITING_REVIEW",
   draft_revision: 2,
   requirements: [
     {
@@ -61,6 +63,27 @@ export const fixtureDraft: Draft = {
     },
   ],
   warnings: ["Synthetic documentation draft; human review required."],
+  review: {
+    allowed_decisions: ["REQUEST_CORRECTION", "REJECT_DRAFT"],
+    blockers: [
+      { requirement_id: "dated-report", reason: "The document is missing." },
+      { requirement_id: "service-date", reason: "The sources disagree." },
+    ],
+    can_export: false,
+  },
+};
+
+/** Another run of the same case, with nothing that blocks its review. */
+export const readyDraft: Draft = {
+  ...fixtureDraft,
+  run_id: "run_syn_fixture_ready",
+  draft_revision: 1,
+  requirements: fixtureDraft.requirements.filter((item) => item.status === "PRESENT"),
+  review: {
+    allowed_decisions: ["ACCEPT_DRAFT", "REQUEST_CORRECTION", "REJECT_DRAFT"],
+    blockers: [],
+    can_export: false,
+  },
 };
 
 const line = (x: number, y: number, text: string): PdfLine => ({ x, y, text });
@@ -156,11 +179,7 @@ const fixtureEvidence: Evidence[] = [
 
 export function createDraftHandlers() {
   return [
-    http.get("*/v1/runs/:runId/draft", ({ params }) =>
-      params.runId === fixtureDraft.run_id
-        ? HttpResponse.json(fixtureDraft)
-        : problem(404, "Not Found", "Draft not found."),
-    ),
+    ...createReviewHandlers([fixtureDraft, readyDraft], fixtureEvidence),
     http.get("*/v1/evidence/:evidenceId", ({ params }) => {
       const found = fixtureEvidence.find((item) => item.evidence_id === params.evidenceId);
       return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evidence not found.");

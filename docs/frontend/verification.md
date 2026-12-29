@@ -140,3 +140,16 @@ Status: **fixture**. Local (Windows 11, Node 24.13.0, below the pinned 24.24.0),
 Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
 
 Not covered: screen readers, real scans, and very large files.
+
+## F2.3 Review (2026-12-29)
+
+Status: **fixture**. The API has no review or export yet (GAP-22 to GAP-24). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence`, `src/features/cases` and `src/api/proposed`: 75 tests passed. They cover the reasons of a blocked draft, a reader without decisions, no "Finalized" before the server confirms, 409 with the text kept and the new revision to read, a failed update, the same key on a retry and a new one after a change, access that ended, and the export
+- The two new browser tests, with axe, on the fixture development server at 1280 and 360 px: 4 passed. They cover a correction and a reviewed draft with its downloaded file. No page-level horizontal scroll or console errors on the blocked draft
+- Screenshots of the correction reviewed at 1280 and 360 px, and of the reviewed draft at 1280 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and real roles, because the backend decides them.
