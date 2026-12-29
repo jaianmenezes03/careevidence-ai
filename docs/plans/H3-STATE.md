@@ -41,6 +41,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
 - **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
 - **Not measured:** search quality, OpenSearch 2.19.9, `bge-m3`, and BGE in ONNX on the CPU.
+- The three models and OpenSearch 2.18.0 have now run in this lane, outside the repository. PostgreSQL has not.
 - The PC was not idle. Overlapped samples were repeated or marked in the ADRs.
 
 ## Verified
