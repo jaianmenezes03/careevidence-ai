@@ -2,31 +2,30 @@ import { useQueries } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
-import { draftQueries } from "../../api/proposed/draftQueries";
-import type { DraftsApi } from "../../api/proposed/drafts";
+import { evidenceQueries } from "../../api/queries";
 import { QueryView } from "../../shared/QueryView";
 import { Badge } from "../../shared/ui/Badge";
 import { ComparisonTable } from "./ComparisonTable";
 import { type Comparison, type EvidencePair, withCitation, withComparison } from "./selection";
+import { sourceName } from "./sourceName";
 
 interface ComparisonPanelProps {
-  api: DraftsApi;
   comparison: Comparison;
 }
 
 /** Two citations of one requirement. It shows what each source says, never which one is right. */
-export function ComparisonPanel({ api, comparison }: ComparisonPanelProps) {
+export function ComparisonPanel({ comparison }: ComparisonPanelProps) {
   const { requirement, pair } = comparison;
   const ids = requirement.evidence_ids;
-  const { workspaceId } = useApi();
+  const { evidence: api, workspaceId } = useApi();
   const [, setParams] = useSearchParams();
   const queries = useQueries({
-    queries: ids.map((id) => draftQueries.evidence(api, workspaceId, id)),
+    queries: ids.map((id) => evidenceQueries.detail(api, workspaceId, id)),
   });
   const queryOf = (id: string) => queries[ids.indexOf(id)];
   const nameOf = (id: string) => {
     const evidence = queryOf(id)?.data;
-    const name = evidence ? `${evidence.source_title}, version ${evidence.source_version}` : id;
+    const name = evidence ? `${sourceName(evidence)}, version ${evidence.source_version}` : id;
     return `${String(ids.indexOf(id) + 1)}. ${name}`;
   };
 

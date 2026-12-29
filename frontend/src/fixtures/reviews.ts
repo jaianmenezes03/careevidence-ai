@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
-import type { Draft, Evidence, ReviewRequest, ReviewResult } from "../api/proposed/drafts";
+import type { Draft, ReviewRequest, ReviewResult } from "../api/proposed/drafts";
+import type { Evidence } from "../api/proposed/recordEvidence";
 import { problem } from "./handlers";
 
 interface Entry {
