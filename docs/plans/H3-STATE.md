@@ -3,7 +3,8 @@
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T4, in `feat/h3-opensearch`. **Next:** T6.
+- **Now:** T4, in `feat/h3-opensearch` (pull request 78), and T6 on top of it, in `feat/h3-index-lifecycle`.
+- **Next:** the 40,000 chunk measurement of T4, when the owner says that the PC is free. T3 and T9 wait for request 10.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -29,6 +30,8 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Done in pull request 69.
 6. **Path `reports/h3/`:** add it to this lane. Needed by T9.
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
+   - The `index-build` command also belongs here. It needs a reader of stored chunks from H2, with `superseded_at` set to the withdrawal time for withdrawn documents.
+   - Whoever calls `IndexPublisher` (H2 or H5) must run one operation per alias at a time, and send each withdrawal to it (ADR-030).
 8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8).
 9. **Done in pull request 30:** the random coverage failure of `poe check`. `test-unit` now names `pyproject.toml` as its coverage configuration.
 10. **H6 T11, then the backend generator:** what retrieval needs from CareEvidenceBench. Needed by T3 and T9.
@@ -40,6 +43,11 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
+
+## T6 Result (2026-12-29)
+- **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
+- **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part has not run on this PC, which was in use. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
+- **Not done here:** no document is set to `READY` (request 1), and no command builds an index from stored documents (request 7).
 
 ## T4 Result (2026-12-29)
 - **Adapter:** `adapters/search/opensearch.py` and `opensearch_documents.py`, with one index for patients and another for policies. It also gives the neighbours of a chunk (`SiblingPort`).

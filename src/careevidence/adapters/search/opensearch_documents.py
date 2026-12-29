@@ -12,6 +12,7 @@ from careevidence.domain.errors import CareEvidenceError, UpstreamDataError
 from careevidence.domain.fhir import FhirReference, SourcePointer
 from careevidence.retrieval.contracts import IndexedChunk, SearchQuery
 from careevidence.retrieval.embeddings import EmbeddedChunk, VectorSpace
+from careevidence.retrieval.index_lifecycle import Withdrawal
 from careevidence.retrieval.scope import (
     PatientSearchScope,
     PatientSource,
@@ -91,7 +92,8 @@ def index_meta(kind: IndexKind, space: VectorSpace) -> Json:
     }
 
 
-def index_body(kind: IndexKind, space: VectorSpace) -> Json:
+def index_body(kind: IndexKind, space: VectorSpace, build: Json | None = None) -> Json:
+    """Settings and mapping. ``build`` is kept in the index and never searched."""
     vector = {
         "type": "knn_vector",
         "dimension": space.dimension,
@@ -106,7 +108,7 @@ def index_body(kind: IndexKind, space: VectorSpace) -> Json:
         "settings": {"index": {"knn": True, "number_of_shards": 1, "number_of_replicas": 0}},
         "mappings": {
             "dynamic": "strict",
-            "_meta": index_meta(kind, space),
+            "_meta": index_meta(kind, space) | ({} if build is None else {"build": build}),
             "properties": {**_CHUNK_FIELDS, **_SOURCE_FIELDS[kind], VECTOR: vector},
         },
     }
@@ -146,6 +148,32 @@ def search_filter(scope: SearchScope, query: SearchQuery) -> Json:
     if query.encounter is not None:
         clauses["filter"].append({"term": {"encounters": str(query.encounter)}})
     return clauses
+
+
+def versions_filter(withdrawal: Withdrawal, *, recorded_later: bool) -> Json:
+    """Versions of the document that are still open at the withdrawal, or recorded after it."""
+    at = _micros(withdrawal.at)
+    clauses: Json = {
+        "filter": [
+            {"term": {"tenant_id": withdrawal.tenant_id}},
+            {"term": {"patient_id": withdrawal.patient_id}},
+            # The slash ends the ID, so "doc.1" never reaches "doc.10".
+            {"prefix": {"reference": f"{withdrawal.document}/_history/"}},
+            {"range": {"recorded_at": {"gt" if recorded_later else "lte": at}}},
+        ],
+    }
+    if not recorded_later:
+        clauses["must_not"] = [{"range": {"superseded_at": {"lte": at}}}]
+    return {"bool": clauses}
+
+
+def withdraw_script(withdrawal: Withdrawal) -> Json:
+    """A fixed script. The moment is a parameter, never part of the code."""
+    return {
+        "lang": "painless",
+        "source": "ctx._source.superseded_at = params.at",
+        "params": {"at": _micros(withdrawal.at)},
+    }
 
 
 def to_document(chunk: EmbeddedChunk) -> Json:
