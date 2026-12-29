@@ -17,6 +17,8 @@
 - **T4 (owner, 2026-12-29):** the download of OpenSearch 2.19.9 was approved: free, pinned by digest, outside the repository, on 127.0.0.1 only and with a memory limit. The container runs only when nothing else heavy does, and is removed at the end.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
+- **T3 label reader (2026-12-29):** `feat/h3-bench-labels` is stacked on `feat/h2-bench-generator` (pull request 97, `fc0aac8`), because it needs the label types of that branch. This is an exception to starting from `main`. When 97 is merged, this lane merges `main` into the branch. Until then, this file is older here than on `main`.
+- **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. It is recorded in the ADR (pull request 104). Nobody uses these values before Jaian decides.
 
 ## Requests to the Orchestrator
 
@@ -43,6 +45,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
+11. **Backend generator, before B6 writes the splits:** the position of every table cell in the decoded source text, as `[start, end)` in Unicode characters, together with its row and column. Needed by T3. A chunk with table rows names rows and not characters, so without these positions the passage scorer gives an error for every query that retrieves one. The orchestrator passed it on 2026-12-29.
 
 ## T6 Result (2026-12-29)
 - **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
