@@ -97,6 +97,11 @@ def recall(**values: float | None) -> list[MetricResult]:
 
 
 SCOPE_OK = [scored("scope.validity", case_id, None, 1.0) for case_id in QUERIES]
+# A plan with queries needs the scope of each one too.
+SCOPE_ALL = [
+    *SCOPE_OK,
+    *(scored("scope.validity", c, query, 1.0) for c, found in QUERIES.items() for query in found),
+]
 RECALL_OK = recall(q_1=1.0, q_2=1.0, q_3=1.0, q_4=1.0)
 
 
@@ -105,7 +110,7 @@ def retrieval(decision: Decision) -> CheckDecision:
 
 
 def test_queries_and_whole_cases_are_judged_in_one_decision() -> None:
-    decision = decide(POLICY, PLAN, [*SCOPE_OK, *RECALL_OK])
+    decision = decide(POLICY, PLAN, [*SCOPE_ALL, *RECALL_OK])
     assert decision.status is GateStatus.PASS
     assert (retrieval(decision).planned, retrieval(decision).missing) == (4, 0)
 
@@ -113,7 +118,7 @@ def test_queries_and_whole_cases_are_judged_in_one_decision() -> None:
 @pytest.mark.parametrize("absent", range(4))
 def test_one_missing_query_leaves_the_gate_inconclusive(absent: int) -> None:
     kept = [found for index, found in enumerate(RECALL_OK) if index != absent]
-    decision = decide(POLICY, PLAN, [*SCOPE_OK, *kept])
+    decision = decide(POLICY, PLAN, [*SCOPE_ALL, *kept])
     assert (decision.status, decision.undecided) == (GateStatus.INCONCLUSIVE, ("G-RETRIEVAL",))
     assert retrieval(decision).reason is Reason.MISSING_RESULTS
     assert retrieval(decision).missing == 1
@@ -126,18 +131,18 @@ def test_one_missing_query_leaves_the_gate_inconclusive(absent: int) -> None:
         scored(RECALL, "case_2", "q_1", 1.0),  # a planned query under another case
         scored(RECALL, "case_1", None, 1.0),  # a whole case where queries are planned
         scored(RECALL, "case_3", None, 1.0),  # a whole case that has no query
-        scored("scope.validity", "case_1", "q_1", 1.0),  # a draft metric for one query
+        scored("citation.validity", "case_1", "q_1", 1.0),  # a draft metric for one query
     ],
 )
 def test_a_result_that_answers_something_else_is_refused(foreign: MetricResult) -> None:
     with pytest.raises(ValidationError, match="do not belong"):
-        decide(POLICY, PLAN, [*SCOPE_OK, *RECALL_OK, foreign])
+        decide(POLICY, PLAN, [*SCOPE_ALL, *RECALL_OK, foreign])
 
 
 def test_a_case_with_many_queries_weighs_the_same_as_another() -> None:
     # Case 1 has 1, 1 and 1, and case 2 has 0. By case it is (1 + 0) / 2, and by query 3 / 4,
     # which would pass the threshold of 0.6.
-    decision = decide(POLICY, PLAN, [*SCOPE_OK, *recall(q_1=1.0, q_2=1.0, q_3=1.0, q_4=0.0)])
+    decision = decide(POLICY, PLAN, [*SCOPE_ALL, *recall(q_1=1.0, q_2=1.0, q_3=1.0, q_4=0.0)])
     assert retrieval(decision).value == 0.5
     assert retrieval(decision).reason is Reason.TARGET_MISSED
 
@@ -186,7 +191,7 @@ def test_a_set_score_is_still_tied_to_the_outputs_of_whole_cases() -> None:
         return scored("requirements.f1_macro", "unused", None, 1.0, **change)
 
     outputs = canonical_sha256([[case_id, OUTPUT_OF_CASE] for case_id in QUERIES])
-    found = [*SCOPE_OK, *RECALL_OK]
+    found = [*SCOPE_ALL, *RECALL_OK]
     assert decide(POLICY, PLAN, [*found, set_score(outputs)]).status is GateStatus.PASS
     with pytest.raises(ValidationError, match="other outputs"):
         decide(POLICY, PLAN, [*found, set_score(SHA_B)])
