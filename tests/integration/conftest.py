@@ -23,19 +23,21 @@ LOCAL_URL = "postgresql+psycopg://careevidence:careevidence_local_dev_only@127.0
 
 @dataclass(frozen=True)
 class PostgresDatabase:
-    """The same database seen by three logins."""
+    """The same database seen by four logins."""
 
     admin: Engine  # superuser: ignores row-level security, only for setup and inspection
     owner: Engine  # ran the migrations and owns the tables
     app: Engine  # member of careevidence_app, like the application
+    dispatcher: Engine  # member of careevidence_dispatcher, like the outbox dispatcher
 
 
 @pytest.fixture(scope="module")
 def postgres() -> Iterator[PostgresDatabase]:
-    """Create a database and two logins with random names, and remove only those at the end."""
+    """Create a database and three logins with random names, and remove only those at the end."""
     server_url = make_url(os.environ.get("CAREEVIDENCE_DATABASE_URL", LOCAL_URL))
     suffix, password = secrets.token_hex(6), secrets.token_hex(16)
     name, owner, app = f"test_{suffix}", f"test_owner_{suffix}", f"test_app_{suffix}"
+    dispatcher = f"test_dispatcher_{suffix}"
     server = create_engine(server_url, isolation_level="AUTOCOMMIT")
     engines: list[Engine] = []
 
@@ -46,14 +48,22 @@ def postgres() -> Iterator[PostgresDatabase]:
     with server.connect() as connection:
         connection.execute(
             text(
-                "DO $$ BEGIN IF NOT EXISTS"
-                " (SELECT 1 FROM pg_roles WHERE rolname = 'careevidence_app')"
-                " THEN CREATE ROLE careevidence_app NOLOGIN; END IF; END $$"
+                "DO $$ BEGIN"
+                " IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'careevidence_app')"
+                " THEN CREATE ROLE careevidence_app NOLOGIN; END IF;"
+                " IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'careevidence_dispatcher')"
+                " THEN CREATE ROLE careevidence_dispatcher NOLOGIN; END IF; END $$"
             )
         )
         connection.execute(text(f"CREATE ROLE {owner} LOGIN PASSWORD '{password}'"))
         connection.execute(
             text(f"CREATE ROLE {app} LOGIN PASSWORD '{password}' IN ROLE careevidence_app")
+        )
+        connection.execute(
+            text(
+                f"CREATE ROLE {dispatcher} LOGIN PASSWORD '{password}'"
+                " IN ROLE careevidence_dispatcher"
+            )
         )
         connection.execute(text(f"CREATE DATABASE {name} OWNER {owner}"))
     try:
@@ -67,6 +77,7 @@ def postgres() -> Iterator[PostgresDatabase]:
             admin=connect(server_url.set(database=name)),
             owner=connect(owner_url),
             app=connect(owner_url.set(username=app)),
+            dispatcher=connect(owner_url.set(username=dispatcher)),
         )
         seed_tenants(database.owner)
         yield database
@@ -76,5 +87,6 @@ def postgres() -> Iterator[PostgresDatabase]:
         with server.connect() as connection:
             connection.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
             connection.execute(text(f"DROP ROLE {app}"))
+            connection.execute(text(f"DROP ROLE {dispatcher}"))
             connection.execute(text(f"DROP ROLE {owner}"))
         server.dispose()
