@@ -12,9 +12,24 @@ Written by `poe extraction-report` from the answers in `answers/`. Do not edit i
 - The rule for the OCR engine was fixed before the run: the most right fields and cells on the scans of `selection`, and a tie keeps RapidOCR.
 - `train` is for tuning, `selection` for the OCR engine, `confirmation` runs once. The `test` split was not read.
 
+## What the numbers say
+
+- The target is reached, but on little evidence. `confirmation` has 11 digital pages and 2 clean scans, and the scans alone give 0.900 with one error in 10 fields. It has no table, so cells and units are measured only on `train` and `selection`.
+- On digital pages every field, cell and unit is right, in the three splits.
+- On clean scans the only errors are lost spaces, such as `08 091963`. No digit, unit or letter was wrong.
+- Poor scans are not usable without a person. There is one in each split, so this is a warning and not a rate. No value kept its unit in the two poor tables. In one of them two rows became one, and the parser returned `0.67 9.56` as the value of both.
+- Every table cell already asks for review, because Docling gives no score for it (ADR-025). These results support keeping that rule.
+- RapidOCR stays. EasyOCR read `mg/dL` as `mgldL` in every row of the clean scan, and found almost nothing in the poor one. The comparison covers 4 scans of one writing style.
+- One EasyOCR date, `2026.05.18_`, counts as wrong only because of a stray underscore. The rule was not changed after the run, and the choice would be the same.
+- Time covers the whole container, with the loading of the models. Peak memory includes the cache of the model files. Both come from a shared runner, so they are not a performance benchmark.
+
+## How to repeat it
+
+`uv run poe extraction-report` writes this report again from the committed answers. The parser runs only by hand, in the workflow `Document Parser`, with the inputs `extraction_split` and `extraction_engine`. A split that already has answers is refused.
+
 ## Target
 
-Not measured yet: `confirmation` did not run.
+Provisional G-EXTRACTION, macro F1 of at least 0.90 on clean pages and clean scans of `confirmation`: **reached**, with 0.975.
 
 OCR engine chosen on the scans of `selection`: **rapidocr**. Right fields and cells: rapidocr 43 of 53, easyocr 24 of 53.
 
@@ -115,3 +130,21 @@ Not right: 29. `null` means that nothing close was there.
 - `labdoc_syn_10.v1.r3`, cell p1 r4 c1: "8.6" read as null
 - `labdoc_syn_10.v1.r3`, cell p1 r4 c2: "mg/dL" read as null
 - `labdoc_syn_10.v1.r3`, cell p1 r4 c3: "2026.04.11" read as null
+
+## `confirmation` with rapidocr
+
+GitHub run 52634061097, commit `aede43b01070`, image `sha256:163d34f1ce6b`, 4 CPUs.
+
+| Slice | Files | Failed | Field macro F1 | Fields right | Right without spaces | Cells right | Value with unit | Seconds, median and max | Peak memory |
+|---|---|---|---|---|---|---|---|---|---|
+| clean + scan | 13 | 0 | 0.975 | 0.980 (50/51) | 1.000 (51/51) | not present | not present | 7.1 and 12.6 | 1153 MB |
+| digital | 11 | 0 | 1.000 | 1.000 (41/41) | 1.000 (41/41) | not present | not present | 7.1 and 12.6 | 849 MB |
+| clean_scan | 2 | 0 | 0.900 | 0.900 (9/10) | 1.000 (10/10) | not present | not present | 8.8 and 9.1 | 1153 MB |
+| poor_scan | 1 | 0 | 0.400 | 0.400 (2/5) | 0.400 (2/5) | not present | not present | 8.9 and 8.9 | 1276 MB |
+
+Not right: 4. `null` means that nothing close was there.
+
+- `doc_syn_009_01.v1.r3`, patient: "Cathy455 Smitham825" read as "Cathy455 5m|tham825"
+- `doc_syn_009_01.v1.r3`, service: "Fictional specialist consultation Alder" read as "Fictional specialist consultabion Alder"
+- `doc_syn_009_01.v1.r3`, practitioner: "Dr. Sasha Example-Quill" read as "Dr. Sasha Example-Qu"
+- `doc_syn_021_01.v1.r2`, service: "Fictional home device Elm" read as "Fictional homedevice Elm"

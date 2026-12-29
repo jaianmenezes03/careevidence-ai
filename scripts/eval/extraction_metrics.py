@@ -174,7 +174,7 @@ def _text_at(blocks: Iterable[DocumentBlock], page: int, place: Sequence[float])
     """The text of the smallest block or cell at a place."""
     found: list[tuple[float, str]] = []
     for block in blocks:
-        if block.page != page or not _covers(block.box, place):
+        if block.page != page:
             continue
         parts = block.cells if block.kind is BlockKind.TABLE else (block,)
         found += [(_area(p.box), p.text) for p in parts if _covers(p.box, place) and p.text]

@@ -285,6 +285,23 @@ def test_a_run_with_a_missing_file_is_refused(report: ModuleType, tmp_path: Path
         report.score_all(tmp_path)
 
 
+def test_a_file_that_changed_after_the_run_is_refused(report: ModuleType, tmp_path: Path) -> None:
+    path = write_run(report, tmp_path, "confirmation", "rapidocr")
+    header, first, *others = path.read_text("utf-8").splitlines()
+    changed = json.dumps({**json.loads(first), "sha256": "0" * 64})
+    path.write_text("\n".join([header, changed, *others]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="changed after the run"):
+        report.score_all(tmp_path)
+
+
+def test_a_value_on_another_page_does_not_count(metrics: ModuleType) -> None:
+    truth = field("date", "08 09 1963")
+    truth["boxes"][0]["page"] = 2
+    page = parsed(paragraph("08 09 1963"))
+    (reading,) = metrics.score_document({"fields": [truth], "cells": []}, page).fields
+    assert reading.outcome == "lost"
+
+
 def test_the_committed_report_comes_from_the_committed_answers(report: ModuleType) -> None:
     results = report.score_all(report.REPORTS / "answers")
     notes = (report.REPORTS / "notes.md").read_text("utf-8")
