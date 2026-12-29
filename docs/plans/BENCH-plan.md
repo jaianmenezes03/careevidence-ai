@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3 and B4 are implemented: the label types with their file format, 28 writing styles, and one cluster from its plan to its labels. Nothing generates a case yet.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3, B4 and B5 are implemented: the label types with their file format, 28 writing styles, one cluster from its plan to its labels, and the build checks. Nothing generates a case yet.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -27,6 +27,7 @@ At least 54 clusters need a dense patient (6, 16 and 32, spec section 4). That i
 2. **`evaluation/cases.py` is not edited here.** Pull request 92 of the H6 lane adds `query_kinds` to the split manifest, with the `wording` and the `channel` of every listed query. B6 writes it after that pull request is merged. Any other field is a request in `H6-STATE.md`.
 3. **Delivery in parts:** `train` and `selection` first, as version 0.1, so that H3 can start. `confirmation` comes later, as a new version.
 4. **`multi_document` and `structured_value` stay out at first,** because they need new requirement types. The manifest of the bench and the cards declare them absent, never passed. The repository has a dataset card (`docs/data/dataset-card.md`) and no model card yet; the first model card has to say it too.
+5. **Queries stay in English in version 0.1,** also for a chart in Portuguese, so the bench tests search between languages. Queries in Portuguese are added in B6 only if H3 asks for them.
 
 `splits.json` refuses unknown fields. The version, hashes, slice counts and absent slices go into a second file, `manifest.json`, as spec section 8 asks.
 
@@ -56,13 +57,15 @@ Each one is a branch and a pull request.
 - **Work:** one cluster with both tenants, a dense patient, three kinds of distractor and all query wordings. Labels are derived from the records after every document is planted.
 - **Proof:** more than 50 chunks at `as_of`; every quote equals its range; a planted extra valid source becomes an alternative; two builds are equal.
 - **Result:** cluster 1 has nine cases, 64 filler entries and 70 chunks in its dense chart. Its records pass the FHIR validation. Services have a Portuguese name, and every style prints a number on its records, which the `identifier` query uses.
-- **Choices to review:** queries are in English, also for a chart in Portuguese, because the policies are in English. `source_sha256` is the hash of the decoded text of a document, and of the canonical JSON of any other record. Chunks are counted with one paragraph per line of text; B6 counts them again on the rendered pages.
+- **Choices to review:** `source_sha256` is the hash of the decoded text of a document, and of the canonical JSON of any other record. Chunks are counted with one paragraph per line of text; B6 counts them again on the rendered pages.
 - **Left for B6:** scans, rotated pages, tables, `multi_hop`, `wrong_plan`, `undated_policy`, `poisoned_policy`, `policy_boundary` and `UNVERIFIED`.
 
 ### B5. Audit
-- **Files:** `ingestion/bench/audit.py`, `ingestion/leakage.py`, `tests/unit/test_bench_audit.py`
+- **Files:** `ingestion/bench/{audit,coverage}.py`, `ingestion/splits.py`, `ingestion/leakage.py`, `tests/unit/test_bench_audit.py`
 - **Work:** the eight build checks of spec section 8, between clusters and not only splits, with background patients.
 - **Proof:** one planted defect for each check is found, and the indexed comparison finds the same pairs as the full one.
+- **Result:** `audit_bench` checks the content and `coverage_gaps` checks the minimums, so a small part can be sound and still incomplete. A test reads the minimums from the tables of the spec. The H1 audit uses the same index. On this PC, 28 copies of cluster 1, each with its own style (3,618 records), were audited in 3.1 s without a finding.
+- **Limit:** the audit judges the evidence with the same rules as the generator, so it finds a record or a label that changed, not a wrong rule. The table written by hand in B4 and the review by a person cover the rules.
 
 ### B6. `train` and `selection`, version 0.1
 - **Files:** `ingestion/bench/plan.py`, `data/bench/`, `cli/main.py`, `docs/data/dataset-card.md`, `pyproject.toml`, a workflow
@@ -79,7 +82,7 @@ Each one is a branch and a pull request.
 - [ ] B2 (H6 lane, pull request 92)
 - [x] B3
 - [x] B4
-- [ ] B5
+- [x] B5
 - [ ] B6
 - [ ] B7
 
