@@ -232,6 +232,6 @@ Local (Windows 11), only light checks:
 - ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
 - Vitest, 2 workers, on `src/api`, `src/features` and `src/fixtures`: 235 tests passed. Against a real local HTTP server: an event cut in the middle, a letter cut in the middle, resume with `Last-Event-ID`, 401, 404, 500 and 503, an answer that is not a stream, an event with no end, silence, and the connection closed when the person leaves. For the screen: no duplicate, a hole, another version, back to polling and live again, access that ended, and no connection during the review
 
-Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The stream has not run in a browser yet.
+In GitHub Actions, pull request 101 at `bae9f50`: 315 unit tests and 116 browser tests passed, with both builds, and axe at the four widths. The stream ran in Chromium, served by the fixtures: the running run said that its updates arrive live, and a cancelled run changed its status before the next check of the page. Screenshots reviewed: the live run at 360 and 1440 px, the run with polling only at 1440 px, and the cancelled run at 360 px.
 
 Not covered: a proxy that holds the events, many tabs open at once over HTTP/1.1, and a real server.
