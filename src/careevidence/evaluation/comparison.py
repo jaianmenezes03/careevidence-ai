@@ -18,6 +18,7 @@ from careevidence.evaluation.results import (
     MEASUREMENT_FIELDS,
     ResultSet,
     case_scores,
+    mean_by_case,
 )
 from careevidence.evaluation.statistics import (
     bootstrap_means,
@@ -196,21 +197,15 @@ def _applies_to_neither(pair: tuple[MetricResult, MetricResult]) -> bool:
 
 
 def _cluster_means(gains: Mapping[_RunKey, float], clusters: Mapping[str, str]) -> list[float]:
-    """Average runs into queries, those into cases and these into clusters.
-
-    No size gives extra weight. Without queries, the runs go straight into their case.
-    """
+    """Average runs into queries, those into cases and these into clusters."""
     unknown = {case_id for case_id, _, _, _ in gains} - clusters.keys()
     require(not unknown, f"{len(unknown)} case(s) have no cluster.")
-    by_query: dict[tuple[str, str | None], list[float]] = defaultdict(list)
-    for (case_id, query_id, _, _), gain in gains.items():
-        by_query[case_id, query_id].append(gain)
-    by_case: dict[str, list[float]] = defaultdict(list)
-    for (case_id, _), values in by_query.items():
-        by_case[case_id].append(fmean(values))
+    by_case = mean_by_case(
+        (case_id, query_id, gain) for (case_id, query_id, _, _), gain in gains.items()
+    )
     by_cluster: dict[str, list[float]] = defaultdict(list)
-    for case_id, values in by_case.items():
-        by_cluster[clusters[case_id]].append(fmean(values))
+    for case_id, gain in by_case.items():
+        by_cluster[clusters[case_id]].append(gain)
     # The order is fixed, so the same seed gives the same interval for any order of input.
     return [fmean(by_cluster[cluster]) for cluster in sorted(by_cluster)]
 
