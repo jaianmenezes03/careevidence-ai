@@ -64,8 +64,12 @@ test("a run starts only after the confirmation, with the keyboard", async ({ pag
 
   await start.press("Enter");
   await dialog.getByRole("button", { name: "Start run" }).press("Enter");
+  await expect(page).toHaveURL("/ai-lab/runs/run_syn_fixture_1");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("Queued");
+
+  await page.goBack();
   const run = details(page).getByRole("region", { name: "Run accepted" });
-  await expect(run).toBeFocused();
   await expect(run.getByText("QUEUED")).toBeVisible();
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("run-accepted.png") });

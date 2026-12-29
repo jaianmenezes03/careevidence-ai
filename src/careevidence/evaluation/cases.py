@@ -15,6 +15,7 @@ from pydantic import ValidationError as PydanticValidationError
 from careevidence.domain.dataset import DatasetSplit, OracleCase
 from careevidence.domain.errors import ValidationError
 from careevidence.evaluation.contracts import Name, Record, Sha256
+from careevidence.evaluation.queries import QueryKind
 from careevidence.ingestion.oracle import load_oracle
 
 HELD_OUT = DatasetSplit.TEST
@@ -26,7 +27,8 @@ type _Members = Annotated[tuple[Name, ...], Field(min_length=1)]
 class SplitMembers(Record):
     """Who is in one split. It holds identifiers, never labels.
 
-    ``queries`` lists the queries of each case that has any.
+    ``queries`` lists the queries of each case that has any. ``query_kinds`` gives the wording
+    and the channel of every one of them, or of none.
     """
 
     groups: _Members
@@ -35,11 +37,15 @@ class SplitMembers(Record):
     cases: _Members
     oracle_sha256: Sha256
     queries: dict[Name, _Members] = Field(default_factory=dict)
+    query_kinds: dict[Name, QueryKind] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         if not self.queries.keys() <= set(self.cases):
             raise ValueError("a query belongs to a case of another split")
+        listed = {query_id for found in self.queries.values() for query_id in found}
+        if self.query_kinds and self.query_kinds.keys() != listed:
+            raise ValueError("the kinds name every query of the split, and no other")
         return self
 
     def planned_queries(self) -> dict[str, tuple[str, ...]]:

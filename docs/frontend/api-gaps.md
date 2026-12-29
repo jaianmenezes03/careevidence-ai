@@ -55,6 +55,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 - The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
 
 - For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
+- For the link from a case to its run (the rest of GAP-16), a case also has `latest_run_id`: the run that `run_status` is about, or null when it has none
 
 Sorting by the user and keyset pagination are not part of the proposal yet.
 
@@ -87,6 +88,15 @@ Same file, for the backend to accept or change. The fixture rules are in `fronte
 - The UI reads the state first and asks for events only when `last_sequence` grew, so a round without news is one request. It checks every 5 seconds while the run works and every 30 seconds while a person decides. It stops when the run ends
 
 Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part of the proposal.
+
+## Proposal for the cancellation of a run (GAP-41)
+
+`cancel` in `frontend/src/api/proposed/runs.ts`, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/runs.ts`.
+
+- `POST /v1/runs/{run_id}/cancel` takes an `Idempotency-Key` and no body. It answers 202 with `run_id`, `status` and `cancel_requested`. It only records the request: the run stops at its next safe point, and only the status `CANCELLED` means that it stopped
+- A run that already has a request gets the same 202, whatever the key, and no second event
+- A run that is neither queued nor running gets 409. While a person reviews the draft, rejecting it is the way to end the run, because that decision has a reason
+- When the run stops, its open attempts end as `CANCELLED` and its queued tasks are skipped, both with a reason code. Then the status changes. Nobody can review or export its draft after that
 
 ## Names that differ from the handoff
 

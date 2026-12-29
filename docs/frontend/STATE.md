@@ -3,15 +3,17 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"). F2 is complete, except for the live part
-- **In review:** F3.3 tasks and timeline, branch `feat/fe-run-timeline`. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"), F3.3 tasks and timeline (87; status "fixture"). F2 is complete, except for the live part
+- **In review:** F3.4 cancel and the path to and from the run, branch `feat/fe-run-cancel`. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
-- **Next:** F3.4, cancel and the path to and from the run (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
+- **Next:** F3.5, SSE (`docs/plans/FE-F3-plan.md`, approved). It needs the agreement of the owner on `eventsource-parser` first. F4 to F7 need a short plan before code
 
 Notes for F3:
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording
 - `loadRun.ts` is one round of polling and `runQueries.ts` says when the next one is. The state of the server is applied last, so a bad or lost event never causes a loop
-- In the fixture build, open `/ai-lab/runs/run_syn_fixture_case_03` (running) or `run_syn_fixture_review`. A run accepted there stays queued. The other cases have no run events, and no case links to its run before F3.4
+- In the fixture build, open `/ai-lab/runs/run_syn_fixture_case_03` (running) or `run_syn_fixture_review`. A run accepted there stays queued. Every other case with a run has its own events (`src/fixtures/caseRuns.ts`), and `journey.test.ts` keeps them in agreement with the inbox
+- A cancel in the fixture build takes 4 seconds to take effect (`src/fixtures/start.ts`), so a requested cancel and a cancelled run can be told apart
+- `CancelRun.tsx` stays outside the query view of the run, so a failed update never loses the key of an unanswered request
 - `timeline.ts` uses only times of the server. An open bar grows with `observed_at` at each round of polling, so it stops by itself when the data is old. An attempt left open by a run that ended has an unknown end
 - The bars are hidden from screen readers. The table of attempts has the same times
 - `recordedEvents` in `src/fixtures/runEvents.ts` is the run of the draft of case 01, and a test keeps both in agreement
@@ -27,7 +29,7 @@ Notes for F2:
 Notes for the next task:
 - Data the API does not have goes in a client under `src/api/proposed/`, given to the screens as an optional part of `Api` that only the fixture build fills (`src/main.tsx`). See `worklist.ts` and its contract test
 - `src/fixtures/worklist.ts` holds the proposed queue rule. The browser never decides the queue of a case
-- An accepted run is shown in the case details, with a link to its run screen. The design contract asks to navigate there; do that when F3 gives that screen content
+- An accepted run opens its run screen, unless the person closed the dialog first. The case then shows it with a link, as the live build always does. When it ends, the case offers a new run
 - The start of a run is read from the mutation cache (`src/features/cases/StartRun.tsx`), so its key survives closing the case. A page reload loses it
 - `src/app/screens.ts` is the one source of screens, paths and navigation. When a screen is built, add it to `builtScreens` in `src/app/routes.tsx` and remove its `unavailable` text
 - On the owner's computer run only lint, types and the unit tests of changed files, with 2 workers at most. The full gate and Playwright run in CI, which keeps the screenshots as an artifact
