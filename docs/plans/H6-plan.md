@@ -179,6 +179,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** hand-made rankings with late, superseded, not yet effective and unknown versions, each with its reason. An empty ranking is `not_applicable` and a failed search is not a pass. The other two temporal metrics and the decision of `release.yaml` stay the same.
 - **Label:** none expected, because `evals/gates/` does not change.
 
+### T21. The ranking dates enter G-TEMPORAL (approved by the orchestrator on 2026-12-29)
+- **Files:** `evals/gates/release.yaml`, `evals/fixtures/candidates/`, `tests/evaluation/{candidates,test_gates}.py`, ADR-036 and ADR-038
+- **Work:** version 3 of the release policy adds `temporal.ranking_validity` to G-TEMPORAL, with the rule `perfect`. A new controlled candidate, `late_ranking`, ranks a late document and drops it before the context. `late_context` no longer ranks its late document, so each candidate keeps one error.
+- **Proof:** version 2 accepts `late_ranking` in G-TEMPORAL and version 3 refuses it, by that check alone. Without the ranking scores the gate is `inconclusive`. The other gates and every threshold stay the same.
+- **Label:** `gate-change`, applied by the orchestrator after reading the diff.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
