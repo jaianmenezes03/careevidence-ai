@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T8 (Neo4j) is measured. Neo4j stays out, and the result is in ADR-032, on `docs/h4-t8-neo4j`.
-- **Next:** H4 T9, which compares the flat context with the graph and closes the phase. The H5 plan is in review in pull request 59.
+- **Now:** H4 T9 is done on `feat/h4-graph-evaluation`, which includes T8 (pull request 83). The result is in `H4-plan.md`: the graph helps only in questions with more than one hop.
+- **Next:** H4 closes when both pull requests are merged and request R13 is done. H5 starts when its plan is approved (pull request 59).
 - **Mutation tests:** done for T3 to T7 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -18,8 +18,8 @@
 | H4 T5 | Merged (pull request 53) |
 | H4 T6 | Merged (pull request 61) |
 | H4 T7 | Merged (pull request 76) |
-| H4 T8 | Measured, waits for its pull request |
-| H4 T9 | Not started |
+| H4 T8 | In review (pull request 83) |
+| H4 T9 | In review |
 | H5 plan | In review (pull request 59) |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -48,6 +48,14 @@ None blocks T6 or T7.
 | R12 | Done in pull request 57: `pyjwt[crypto]` and `cryptography` are runtime dependencies, and `httpx2` is a development one | T6 |
 | R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
 | R10 | FHIR adapter: expose the `issued` date of a `DiagnosticReport`. Policies speak of the issue date and `ResourceView` has only the effective date. They are equal in the imaging reports of H1, so no answer changes today | Records where the two dates differ |
+| R13 | Close H4 in the shared documents, with the text below | T9 |
+
+### R13: text for the shared documents
+
+- **`docs/VERIFICATION.md`, new row:** H4 T9, PASS. `uv run python -m tests.agents.graph_comparison` with exit 0 on `train` and `selection`, and once on `confirmation`, at `e3270ac`. Forms: graph 18 of 19 exact, equal to the direct link, against 16 of 19 with fields only. Questions of T2: graph 6 of 6, one direct link 3 of 6. No record of a wrong patient or date in any method.
+- **`docs/VERIFICATION.md`, REQ-06 and REQ-07:** the H4 parts are implemented: bounded multi-hop, three read tools and named aggregates, on the gateway and MCP. Missing: retrieval (H3), `search_evidence`, `get_evidence_source`, a durable audit and an identity provider.
+- **`docs/ROADMAP.md`, H4:** completed, with Neo4j measured and left out (ADR-032). The bounded corrective search moved to H5.
+- **`docs/LESSONS.md`:** compare a new structure with the simplest use of the data you already have. The graph beat a field filter, but for one hop it only tied with reading a link that was already in the record.
 
 ### R9: coverage fails in CI depending on process numbers
 
@@ -77,3 +85,4 @@ None blocks T6 or T7.
 - H4 T6, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. The authentication tests use a real server on a loopback port, with a key created for the test. `python -m careevidence.mcp` was also run as a real process: a valid token got the answer of the three tools, a call without a token got 401 and a foreign `Host` got 421. Nothing sent by the caller appeared in its log or audit file. Mutation tests, 2026-12-29: 55 changes, 35 caught at once and 17 more with new tests, one of which runs the server that `python -m careevidence.mcp` builds. The last 3 change no answer: a second check of the token audience, empty arguments, and an environment that does not exist.
 - H4 T7, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally, on SQLite. PostgreSQL is not verified. Eighteen changes that remove or break a safeguard were tried one at a time: 11 made a test fail and 7 did not. The code was right, but no test covered the interval and the metric through the tool, dates east of UTC, an end date without offset and the order of the groups. With the tests added for them, all 18 make a test fail.
 - H4 T8, 2026-12-29: `T8_WINDOW=open bash run_window.sh trial` and then `measure`, both with exit 0, in `C:/Users/User/Documents/careevidence-lab/h4-t8-neo4j`, outside the repository. The T2 suite passes on Neo4j (27 tests, with 3 that need no server). No wrong answer in 2,808 questions on either database. Other work was running on the PC, and `results/load.txt` shows how much. The numbers and their limits are in ADR-032.
+- H4 T9, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Eight changes that break a rule of the comparison were tried one at a time, and all made a test fail. `confirmation` was read once with the fixed methods. After that, its one wrong answer was opened to explain it, and no rule changed.
