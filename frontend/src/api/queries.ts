@@ -19,6 +19,7 @@ export function createQueryClient(): QueryClient {
 export const caseKeys = {
   list: (workspaceId: string) => [workspaceId, "cases"] as const,
   detail: (workspaceId: string, caseId: string) => [workspaceId, "case", caseId] as const,
+  startRun: (workspaceId: string, caseId: string) => [workspaceId, "start-run", caseId] as const,
 };
 
 export const caseQueries = {
@@ -45,8 +46,13 @@ export function newRunCommand(caseId: string, request: RunRequest): CreateRunCom
   return { caseId, request, idempotencyKey: crypto.randomUUID() };
 }
 
-export const createRunMutation = (api: CasesApi) =>
+export const createRunMutation = (api: CasesApi, workspaceId: string, caseId: string) =>
   mutationOptions({
+    mutationKey: caseKeys.startRun(workspaceId, caseId),
+    // Kept until the page is reloaded: the key of an unanswered command, and the accepted run.
+    gcTime: Infinity,
+    // Offline, it fails at once instead of starting a run by itself later.
+    networkMode: "always",
     mutationFn: ({ caseId, request, idempotencyKey }: CreateRunCommand) =>
       api.createRun(caseId, request, idempotencyKey),
   });

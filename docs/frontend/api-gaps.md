@@ -24,6 +24,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-12 | S01 | Request title or type, document count, requirement counts with denominator | New fields | To be agreed |
 | GAP-13 | S01 | Totals per queue for the authorized scope | New | To be agreed |
 | GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
+| GAP-15 | S01 | Policies and configurations allowed for a case. Today the UI sends the policy family as the policy ID, `baseline-hybrid-v1`, and the browser's time as `as_of`; the API does not check the first two | New | To be agreed |
+| GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | To be agreed |
 | GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | H2 (T11) |
 | GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content`, with range requests | Spec | H2 (T11); range not in that task |
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |

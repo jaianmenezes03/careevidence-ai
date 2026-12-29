@@ -82,3 +82,16 @@ GitHub Actions, run 52419449888 on `8105ddd`:
 After a failed refresh the old data stays, marked as outdated. After a 401 or 404 it is removed, because access may have ended.
 
 Not covered: screen readers, and the live build in a real browser.
+
+## F1.2 Start run (2026-12-28)
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/cases`, 2 workers: 22 tests passed. They cover the confirmation, cancel, a second click while pending, retry with the same key after a network failure, 500 and 503, a new key after 409 and 422, and 401
+- Chromium on the live development build, against the local FastAPI, at 1280 and 360 px. The API created the run and the answer was dropped 3 times. "Try again" then sent the same key, and all 4 calls returned the same run ID
+- Screenshots of the error and of the accepted run reviewed at both widths, with no page-level horizontal scroll
+
+Pending: the full gate, and Playwright with axe on the fixture build, run in GitHub Actions after the push.
+
+Not covered: screen readers, and the `Retry-After` header of a 429, which the API does not send today.

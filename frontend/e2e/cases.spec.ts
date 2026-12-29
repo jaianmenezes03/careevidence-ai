@@ -47,3 +47,26 @@ test("a link opens a case, and explains one that is not accessible", async ({ pa
   await expect(details(page).getByRole("alert")).toContainText("you do not have access");
   await expectAccessible(page);
 });
+
+test("a run starts only after the confirmation, with the keyboard", async ({ page }, testInfo) => {
+  await page.goto(`/cases?case=${caseId}`);
+  const start = details(page).getByRole("button", { name: "Start run" });
+  await start.press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Start a run?" });
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await expect(dialog.getByText("baseline-hybrid-v1")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("start-run.png") });
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(start).toBeFocused();
+
+  await start.press("Enter");
+  await dialog.getByRole("button", { name: "Start run" }).press("Enter");
+  const run = details(page).getByRole("region", { name: "Run accepted" });
+  await expect(run).toBeFocused();
+  await expect(run.getByText("QUEUED")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("run-accepted.png") });
+});
