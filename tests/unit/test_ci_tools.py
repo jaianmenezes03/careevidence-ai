@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from types import ModuleType
 
@@ -500,3 +501,10 @@ def test_package_json_in_a_diff_file_fails_closed(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert run_script("check_test_integrity", "--diff-file", str(diff)).returncode == 1
+
+
+def test_coverage_config_reaches_tools_started_outside_the_repository() -> None:
+    """Without the option, such a tool records no branches and combining can fail."""
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "--cov-config=pyproject.toml" in project["tool"]["poe"]["tasks"]["test-unit"].split()
+    assert project["tool"]["coverage"]["run"]["branch"] is True
