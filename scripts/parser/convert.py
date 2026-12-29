@@ -13,6 +13,7 @@ import os
 import sys
 from collections.abc import Iterable
 from importlib.metadata import version
+from pathlib import Path
 from typing import Any
 
 CONTRACT_VERSION = 1
@@ -93,9 +94,12 @@ def _convert(content: bytes) -> dict[str, Any]:
 
 
 def main() -> None:
+    from model_files import check_models, load_pins
+
     # Libraries may print to standard output, so it is moved to standard error for them.
     answer = os.dup(1)
     os.dup2(2, 1)
+    check_models(Path(MODELS), load_pins())
     output = json.dumps(_convert(sys.stdin.buffer.read()))
     with os.fdopen(answer, "w", encoding="utf-8") as stream:
         stream.write(output)
