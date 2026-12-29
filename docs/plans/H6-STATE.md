@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T14, waiting for review. T1 to T13 and T15 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T17, waiting for review. T1 to T15 are merged. **Next:** no open task in the plan. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -24,7 +24,7 @@
 - [x] T14 release gates that read results by query
 - [x] T15 source catalog from the corpus
 
-- [ ] T17 wording and channel of each query. Blocked until pull request 84 (T14) is merged; Jaian says when
+- [x] T17 wording and channel of each query
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -42,6 +42,7 @@
 
 ## Notes for Other Lanes
 
+- **Backend, for the generator (T17):** when a split lists `queries`, also write `query_kinds` with the wording and the channel of every query. All of them or none.
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
@@ -67,7 +68,7 @@
 
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
-- The split manifest does not say the wording or the channel of a query. Until it does, G-RETRIEVAL averages `description`, `identifier` and `paraphrase` queries, and text and structured fields, together. Decide this before the thresholds are frozen (D5).
+- `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
 - The gates refuse a scope or date score of a single query, so a search that leaks outside a draft run is not judged by them.
 
 ## Requests to the Orchestrator
