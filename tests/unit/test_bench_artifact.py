@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -17,7 +16,7 @@ import pytest
 from careevidence.domain.bench import ABSENT_SLICES, BenchCase
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
-from careevidence.evaluation.cases import SplitManifest, load_cases
+from careevidence.evaluation.cases import load_cases, load_split_manifest
 from careevidence.ingestion.bench import artifact
 from careevidence.ingestion.bench.artifact import (
     SPLITS,
@@ -78,22 +77,6 @@ def _sampled() -> dict[str, bytes]:
     return {p.relative_to(SAMPLE).as_posix(): p.read_bytes() for p in files}
 
 
-def _with_confirmation() -> dict[str, Any]:
-    """Version 0.1 has no ``confirmation``, and the reader asks for it. This one is invented."""
-    payload = _manifest("splits.json")
-    payload["splits"].setdefault(
-        "confirmation",
-        {
-            "groups": ["stand-in group"],
-            "patients": ["stand-in patient"],
-            "template_families": ["stand-in style"],
-            "cases": ["stand-in case"],
-            "oracle_sha256": "0" * 64,
-        },
-    )
-    return payload
-
-
 def test_a_fresh_build_gives_the_committed_labels_records_and_sample(bench: Bench) -> None:
     listed = _listed()
     records = {f"fhir/{path}": data for path, data in render_corpus(bench.corpus).items()}
@@ -121,11 +104,8 @@ def test_a_fresh_build_gives_the_committed_labels_records_and_sample(bench: Benc
     assert summary == committed
 
 
-def test_the_evaluation_reader_accepts_the_splits(
-    cases: tuple[BenchCase, ...], tmp_path: Path
-) -> None:
-    payload = _with_confirmation()
-    manifest = SplitManifest.model_validate_json(json.dumps(payload))
+def test_the_evaluation_reader_accepts_the_splits(cases: tuple[BenchCase, ...]) -> None:
+    manifest = load_split_manifest(COMMITTED)
     for split in SPLITS:
         members = manifest.splits[split]
         held = [bench for bench in cases if bench.case.split is split]
@@ -140,10 +120,7 @@ def test_the_evaluation_reader_accepts_the_splits(
             for bench in held
             for query in bench.queries
         }
-    shutil.copytree(COMMITTED / "oracle", tmp_path / "oracle")
-    (tmp_path / "manifests").mkdir()
-    (tmp_path / "manifests" / "splits.json").write_text(json.dumps(payload), encoding="utf-8")
-    read = load_cases(tmp_path, SPLITS)
+    read = load_cases(COMMITTED, SPLITS)
     assert read == tuple(sorted((b.case for b in cases), key=lambda case: case.case_id))
 
 
@@ -151,11 +128,11 @@ def test_the_manifest_describes_the_labels(cases: tuple[BenchCase, ...]) -> None
     manifest = _manifest("manifest.json")
     assert manifest["version"] == VERSION
     assert manifest["reviewed_by_a_person"] is False
-    assert manifest["absent_splits"] == ["confirmation", "test"]
+    assert manifest["absent_splits"] == ["test"]
     assert (
         manifest["absent_slices"] == sorted(ABSENT_SLICES) == ["multi_document", "structured_value"]
     )
-    assert manifest["splits"].keys() == {"train", "selection"}
+    assert manifest["splits"].keys() == {"train", "selection", "confirmation"}
     for split in SPLITS:
         summary = manifest["splits"][split.value]
         held = [bench for bench in cases if bench.case.split is split]
