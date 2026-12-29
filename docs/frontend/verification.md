@@ -205,6 +205,17 @@ Status: **fixture**. The API has no tasks yet (GAP-42). Local (Windows 11), only
 - ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
 - Vitest, 2 workers, on `src/features/runs`: 67 tests passed. They cover overlap, both attempts of a retry, an interrupted attempt, an open one before and after the end of the run, a wrong clock, a missing parent and a cycle in the tree, the table, and the events of one task with the keyboard
 
-In GitHub Actions, pull request 87 at `1fba24d`: 266 unit tests and 108 browser tests passed, with axe at the four widths. The screenshots at 1440, 1280 and 360 px showed two problems that no test had found: tall rows in the table on a phone, with the duration out of sight, and no explanation of the colors of the bars. Both were fixed after that, and the fix waits for its own run and screenshots.
+In GitHub Actions, pull request 87 at `1fba24d`: 266 unit tests and 108 browser tests passed, with axe at the four widths. The screenshots at 1440, 1280 and 360 px showed two problems that no test had found: tall rows in the table on a phone, with the duration out of sight, and no explanation of the colors of the bars. Both were fixed in `14cc41c`, where 266 unit tests and 108 browser tests passed. Its screenshots at 1440 and 360 px show short rows and a legend. On a phone, the duration and the times still need a sideways scroll inside the table.
 
 Not covered: screen readers, and a run with many tasks.
+
+## F3.4 Cancel, and the path to and from the run (2026-12-29)
+
+Status: **fixture**. The API cannot cancel a run (GAP-41) or say which run is the latest of a case (GAP-16). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/app`, `src/features` and `src/fixtures`: 224 tests passed. They cover the confirmation, requested and cancelled shown apart, the same key after a network failure and a 503, a lost answer that had worked, 409, 401, a failed update with the dialog open, the navigation after a run is accepted with and without the drawer, a dialog closed before the answer, and a second run after a cancelled one
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. Nobody has seen the dialog in a browser yet.
+
+Not covered: screen readers, and a cancel request that arrives at the same time as a review.
