@@ -53,10 +53,7 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
                 <RequirementChecklist api={api} requirements={draft.requirements} />
                 <ReviewPanel api={api} draft={draft} review={review} />
               </div>
-              <SourceArea
-                api={api}
-                citedIds={draft.requirements.flatMap((item) => item.evidence_ids)}
-              />
+              <SourceArea api={api} requirements={draft.requirements} />
             </div>
           </>
         )}
