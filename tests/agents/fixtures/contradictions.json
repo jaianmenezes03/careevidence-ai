@@ -1,0 +1,871 @@
+{
+  "about": "Contradictions and near misses written by hand for H5, from the fictional policies and ADR-012. They come from no H1 split, and the labels were not produced by any code of the project. A near miss names its base and every field that differs from it. They test rules. They are not a sample, so no rate can be measured on them.",
+  "cases": [
+    {
+      "id": "two-signed-referrals",
+      "why": "Two valid forms of the same request name different services.",
+      "base": null,
+      "changes": [],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "CONTRADICTORY",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b"
+        ]
+      }
+    },
+    {
+      "id": "second-form-recorded-at-the-review-time",
+      "why": "A record known exactly at as_of counts.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.recorded_at"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-14T14:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "CONTRADICTORY",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b"
+        ]
+      }
+    },
+    {
+      "id": "second-form-recorded-after-the-review",
+      "why": "Nobody could know the second form at as_of.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.recorded_at"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-14T14:00:01+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "second-form-without-signature",
+      "why": "The policy asks for a signature, so the unsigned form is not evidence.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.signed",
+        "sources.1.text"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": false,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nPractitioner signature: none\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "second-form-withdrawn",
+      "why": "The second form is no longer current.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.status"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "superseded",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "second-form-of-another-request",
+      "why": "The second form belongs to another request of the same person.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.request"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.02",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "second-form-of-another-patient",
+      "why": "The second form belongs to another person and must not be read at all.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.patient"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_02",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "second-document-of-another-type",
+      "why": "A letter that names a service is not a referral form.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.code"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-letter",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a"
+        ]
+      }
+    },
+    {
+      "id": "two-forms-that-agree",
+      "why": "Two sources that say the same are alternatives, not a conflict.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.1.statements.0.quote",
+        "sources.1.statements.0.service",
+        "sources.1.text"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Alder. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b"
+        ]
+      }
+    },
+    {
+      "id": "second-form-corrected",
+      "why": "The clinic corrected the second form before as_of. Only its last version counts.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.2"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/2",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-13T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Alder. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b2",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "PRESENT",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b2"
+        ]
+      }
+    },
+    {
+      "id": "two-forms-that-agree-on-another-service",
+      "why": "Both forms agree with each other, but no form names the requested service.",
+      "base": "two-signed-referrals",
+      "changes": [
+        "sources.0.statements.0.quote",
+        "sources.0.statements.0.service",
+        "sources.0.text"
+      ],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Birch\nDate completed: 2026-05-12\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "To the receiving department:\nKindly accept this person for Fictional specialist consultation Birch. The clinic issued this referral on 12 May 2026.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "MISSING",
+        "evidence": []
+      }
+    },
+    {
+      "id": "one-form-that-disagrees-with-itself",
+      "why": "Two evidence IDs from one source are not enough (ADR-012). A person has to look at it.",
+      "base": null,
+      "changes": [],
+      "policy": "fictional-policy-referral",
+      "revision": "v2",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-05-12T14:00:00+00:00",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-05-12T09:00:00+00:00",
+          "recorded_at": "2026-05-12T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nReason: scheduled appointment for Fictional specialist consultation Birch.\nSigned by the referring practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a1",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            },
+            {
+              "evidence_id": "ev_fix_a2",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "UNVERIFIED",
+        "evidence": [
+          "ev_fix_a1",
+          "ev_fix_a2"
+        ]
+      }
+    },
+    {
+      "id": "two-unsigned-referrals-under-the-old-policy",
+      "why": "Revision v1 does not ask for a signature, so both unsigned forms count.",
+      "base": null,
+      "changes": [],
+      "policy": "fictional-policy-referral",
+      "revision": "v1",
+      "requirement": "signed-referral",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional specialist consultation Alder",
+      "requested_at": "2026-02-17T14:00:00+00:00",
+      "as_of": "2026-02-19T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/form.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": false,
+          "effective_at": "2026-02-17T09:00:00+00:00",
+          "recorded_at": "2026-02-17T10:00:00+00:00",
+          "text": "REFERRAL FORM\nRequested service: Fictional specialist consultation Alder\nDate completed: 2026-02-17\nSignature:\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional specialist consultation Alder",
+              "service": "Fictional specialist consultation Alder"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/form.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-referral",
+          "status": "current",
+          "signed": false,
+          "effective_at": "2026-02-17T09:00:00+00:00",
+          "recorded_at": "2026-02-17T10:00:00+00:00",
+          "text": "FORM R | REFERRAL\n1. Destination . Fictional specialist consultation Birch\n2. Filled in ... 2026/02/17\n3. [ ] Reviewed and signed\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional specialist consultation Birch",
+              "service": "Fictional specialist consultation Birch"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "CONTRADICTORY",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b"
+        ]
+      }
+    },
+    {
+      "id": "three-orders-with-one-that-disagrees",
+      "why": "The majority does not win. All three orders are cited.",
+      "base": null,
+      "changes": [],
+      "policy": "fictional-policy-imaging",
+      "revision": "v2",
+      "requirement": "imaging-order",
+      "patient": "patient_fix_01",
+      "request": "ServiceRequest/req.fix.01",
+      "service": "Fictional imaging study Cedar",
+      "requested_at": "2026-06-09T14:00:00+00:00",
+      "as_of": "2026-06-11T14:00:00+00:00",
+      "sources": [
+        {
+          "reference": "DocumentReference/order.fix.a/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-order",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-06-09T09:00:00+00:00",
+          "recorded_at": "2026-06-09T10:00:00+00:00",
+          "text": "ORDER FORM\nOrdered service: Fictional imaging study Cedar\nOrder date: 2026-06-09\nSigned by the ordering practitioner.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_a",
+              "quote": "Fictional imaging study Cedar",
+              "service": "Fictional imaging study Cedar"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/order.fix.b/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-order",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-06-09T09:00:00+00:00",
+          "recorded_at": "2026-06-09T10:00:00+00:00",
+          "text": "Service order summary\n\nPlease arrange Fictional imaging study Cedar. Entered into the order book on 09 06 2026.\n\nElectronically authenticated.\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_b",
+              "quote": "Fictional imaging study Cedar",
+              "service": "Fictional imaging study Cedar"
+            }
+          ]
+        },
+        {
+          "reference": "DocumentReference/order.fix.c/_history/1",
+          "patient": "patient_fix_01",
+          "request": "ServiceRequest/req.fix.01",
+          "code": "fict-doc-order",
+          "status": "current",
+          "signed": true,
+          "effective_at": "2026-06-09T09:00:00+00:00",
+          "recorded_at": "2026-06-09T10:00:00+00:00",
+          "text": "FORM O | ORDER\n1. Item ........ Fictional imaging study Dogwood\n2. Filled in ... 2026/06/09\n3. [x] Reviewed and signed\n",
+          "statements": [
+            {
+              "evidence_id": "ev_fix_c",
+              "quote": "Fictional imaging study Dogwood",
+              "service": "Fictional imaging study Dogwood"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "status": "CONTRADICTORY",
+        "evidence": [
+          "ev_fix_a",
+          "ev_fix_b",
+          "ev_fix_c"
+        ]
+      }
+    }
+  ]
+}

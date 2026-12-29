@@ -62,6 +62,30 @@ def indexed(name: str, source: Source, text: str = "signed referral form") -> In
     return IndexedChunk(chunk, source)
 
 
+def text_blocks(text: str) -> list[tuple[str, int, str]]:
+    """Name each paragraph and say where it starts in the whole text."""
+    found: list[tuple[int, str]] = []
+    start = 0
+    for paragraph in text.split("\n\n"):
+        if paragraph.strip():
+            found.append((start, paragraph))
+        start += len(paragraph) + 2
+    return [(f"block_{i}", place, paragraph) for i, (place, paragraph) in enumerate(found)]
+
+
+def fixture_texts(corpus: Corpus) -> dict[FhirReference, str]:
+    """Give the decoded text of every document version of the H1 corpus."""
+    return {
+        project(resource).pointer.reference: base64.b64decode(
+            resource["content"][0]["attachment"]["data"]
+        ).decode("utf-8")
+        for bundle in corpus.bundles
+        if bundle.patient_id is not None
+        for resource in bundle.resources
+        if resource["resourceType"] == ResourceType.DOCUMENT_REFERENCE
+    }
+
+
 def fixture_chunks(corpus: Corpus) -> list[IndexedChunk]:
     """Chunk every document version of the H1 corpus with the real splitter."""
     items: list[IndexedChunk] = []
@@ -104,10 +128,9 @@ def fixture_chunks(corpus: Corpus) -> list[IndexedChunk]:
                     recorded_at=found.recorded_at,
                     effective_at=found.effective_at,
                 )
-                paragraphs = [p for p in text.split("\n\n") if p.strip()]
                 blocks = tuple(
-                    DocumentBlock(f"block_{i}", BlockKind.PARAGRAPH, 1, _NO_LAYOUT, p)
-                    for i, p in enumerate(paragraphs)
+                    DocumentBlock(name, BlockKind.PARAGRAPH, 1, _NO_LAYOUT, paragraph)
+                    for name, _, paragraph in text_blocks(text)
                 )
                 parsed = ParsedDocument("fixture-text", (PageFrame(1, 1, 1),), blocks)
                 items += [

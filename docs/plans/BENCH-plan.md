@@ -1,0 +1,84 @@
+# CareEvidenceBench Generator Plan
+
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1 and B3 are implemented: the label types with their file format, and 28 writing styles. Nothing generates a case yet.
+**Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
+**Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
+
+## Objective
+
+One deterministic generator in `ingestion/` that builds the `train`, `selection` and `confirmation` splits: 60 clusters and 236 cases. The `test` split is not built and nothing about its content is written, until the H6-F protocol exists.
+
+## What the Current Code Gives
+
+- **Reused:** the FHIR builder, the policy registry, `split_document`, the PDF renderer with its truth, the scans, the similarity functions and the reader of oracle version 2.
+- **Not reusable as it is:** `corpus.py`, `oracle.py` and `document_set.py` read the 24 H1 scenarios and six styles from module constants. The bench gets its own modules, and H1 stays byte for byte the same.
+- **`leakage.py`** compares only across splits, in pairs, and reports a patient without a case.
+
+Measured on this PC on 2026-12-29:
+
+- A document of up to 8 paragraphs of 60 words gives one chunk. A dense chart therefore needs about 60 short documents, or fewer long ones.
+- Comparing 1,500 texts in pairs took 7.7 s. For 4,000 texts that is about 55 s by extrapolation, so the audit needs an index of shared word groups.
+
+At least 54 clusters need a dense patient (6, 16 and 32, spec section 4). That is about 3,200 filler documents, all below the similarity limit between clusters. This is the largest risk of the work.
+
+## Decisions in Force (orchestrator, 2026-12-29)
+
+1. **What is committed:** labels, manifests, content hashes and a sample of the corpus. One deterministic command with a fixed seed builds the rest, and CI builds it and checks the hashes.
+2. **`evaluation/cases.py` is not edited here.** Pull request 92 of the H6 lane adds `query_kinds` to the split manifest, with the `wording` and the `channel` of every listed query. B6 writes it after that pull request is merged. Any other field is a request in `H6-STATE.md`.
+3. **Delivery in parts:** `train` and `selection` first, as version 0.1, so that H3 can start. `confirmation` comes later, as a new version.
+4. **`multi_document` and `structured_value` stay out at first,** because they need new requirement types. The manifest of the bench and the cards declare them absent, never passed. The repository has a dataset card (`docs/data/dataset-card.md`) and no model card yet; the first model card has to say it too.
+
+`splits.json` refuses unknown fields. The version, hashes, slice counts and absent slices go into a second file, `manifest.json`, as spec section 8 asks.
+
+The minimum effect (D4) and the person who reviews the labels stay with Jaian. Neither blocks B1 to B6.
+
+## Tasks
+
+Each one is a branch and a pull request.
+
+### B1. Types and format
+- **Files:** `domain/bench.py`, `ingestion/bench/{__init__,labels}.py`, `ingestion/oracle.py`, `tests/unit/test_bench_labels.py`
+- **Work:** queries, quotes with ranges and places, distractors, causes, cluster and abstention reason. Write version 2 and read it back whole.
+- **Proof:** a round trip gives the same bytes; a wrong range, an unknown wording or channel and an answerable query without gold are refused; the H1 files do not change.
+- **Shapes the spec leaves open:** a quote has `start` and `end` for its first range and `repeats` for the others; `chart_chunks` has `count` and `splitter_version`; a box is `[x0, y0, x1, y1]` and a cell is `[row, column]`. `parse_oracle` still reads the same file, but refuses a `PRESENT` requirement whose alternative needs two sources, which only `multi_document` would have.
+
+### B2. Query wording and channel in the split manifest
+- **Done by the H6 lane** in pull request 92. Nothing to write here; B6 waits for its merge.
+
+### B3. Styles
+- **Files:** `data/bench/styles/`, `ingestion/bench/styles.py`, `tests/unit/test_bench_styles.py`
+- **Work:** 28 styles for `train` and `selection`, with their forms, notes, letters and filler documents. The 32 of `confirmation` come in B7.
+- **Proof:** no two styles are near duplicates, inside a split too; none is close to an H1 style.
+- **Result:** each style has two forms, a visit note, a letter, a notice that names the service and is not signed, an injection, a report conclusion and 10 remarks for the daily entries. Three styles are in Portuguese (`cbs_09`, `cbs_18`, `cbs_24`). The closest pair of texts has a similarity of 0.10, and the limit is 0.5.
+- **Left for B4:** the service names are in English only, so a Portuguese style needs its own name for each service.
+
+### B4. One cluster from end to end
+- **Files:** `ingestion/bench/{plan,corpus,derive}.py`, `tests/unit/test_bench_corpus.py`
+- **Work:** one cluster with both tenants, a dense patient, three kinds of distractor and all query wordings. Labels are derived from the records after every document is planted.
+- **Proof:** more than 50 chunks at `as_of`; every quote equals its range; a planted extra valid source becomes an alternative; two builds are equal.
+
+### B5. Audit
+- **Files:** `ingestion/bench/audit.py`, `ingestion/leakage.py`, `tests/unit/test_bench_audit.py`
+- **Work:** the eight build checks of spec section 8, between clusters and not only splits, with background patients.
+- **Proof:** one planted defect for each check is found, and the indexed comparison finds the same pairs as the full one.
+
+### B6. `train` and `selection`, version 0.1
+- **Files:** `ingestion/bench/plan.py`, `data/bench/`, `cli/main.py`, `docs/data/dataset-card.md`, `pyproject.toml`, a workflow
+- **Work:** 28 clusters, 172 cases, slices at their minimums, page places for the gold, `splits.json` with `query_kinds`, `manifest.json` with the absent slices, the dataset card and one command with a fixed seed. CI builds the corpus and checks the hashes. It needs `gate-change` for the new task in `pyproject.toml` and the CI step.
+- **Proof:** counts per slice reach the table of spec section 6; the build passes its own checks in GitHub Actions; H3 can read the artifact. A slice that falls short is reported as such.
+
+### B7. `confirmation`, version 0.2
+- **Work:** 32 more styles, 64 cases. No test in the repository asserts its labels.
+- **Proof:** the same checks, over all three splits.
+
+## Order
+
+- [x] B1
+- [ ] B2 (H6 lane, pull request 92)
+- [x] B3
+- [ ] B4
+- [ ] B5
+- [ ] B6
+- [ ] B7
+
+B3 can run beside B1. B4 needs B1 and B3; B5 needs B4; B6 needs B5 and pull request 92. Later, outside this plan: the two missing requirement types, the review by a person, and `test`.
