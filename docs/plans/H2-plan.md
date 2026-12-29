@@ -168,7 +168,7 @@ Tick a task in the pull request that finishes it. The session start hook shows t
 - [x] T4
 - [x] T17
 - [x] T18
-- [ ] T6
+- [x] T6
 - [ ] T7
 - [ ] T8
 - [ ] T19
