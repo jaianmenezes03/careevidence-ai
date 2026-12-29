@@ -7,6 +7,7 @@ An unreachable engine is a failure, never a skip. Run it with ``uv run poe searc
 from __future__ import annotations
 
 import os
+import subprocess
 from typing import Any
 
 import httpx
@@ -36,5 +37,8 @@ def test_the_engine_is_the_measured_version_with_vector_search() -> None:
 
 def test_heap_and_container_memory_are_limited() -> None:
     assert _node("_nodes/jvm")["jvm"]["mem"]["heap_max_in_bytes"] == 512 * MIB
-    limit = _node("_nodes/stats/os")["os"]["cgroup"]["memory"]["limit_in_bytes"]
+    # Read from the kernel, because the engine does not report the limit on every host.
+    command = ["docker", "compose", "--profile", "search", "exec", "-T", "opensearch"]
+    command += ["cat", "/sys/fs/cgroup/memory.max"]
+    limit = subprocess.run(command, capture_output=True, text=True, check=True).stdout  # noqa: S603
     assert int(limit) == 1536 * MIB
