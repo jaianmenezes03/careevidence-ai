@@ -30,7 +30,7 @@
 
 ## Requests to the Orchestrator
 
-R12 should be answered before T6 is merged. The others block nothing now.
+R12 is with the backend and must land before T6 is merged. The others block nothing now.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -42,7 +42,7 @@ R12 should be answered before T6 is merged. The others block nothing now.
 | R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: the row for ADR-033 is still missing | T5 |
-| R12 | `pyproject.toml`: declare `pyjwt[crypto]` and `cryptography`, which `careevidence.mcp` imports and which come today only through `mcp`. The tests also import `httpx2` | T6 |
+| R12 | Sent to the backend by the orchestrator on 2026-12-29. `pyproject.toml`: declare `pyjwt[crypto]` and `cryptography`, which `careevidence.mcp` imports and which come today only through `mcp`. The tests also import `httpx2` | T6 |
 | R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
 | R10 | FHIR adapter: expose the `issued` date of a `DiagnosticReport`. Policies speak of the issue date and `ResourceView` has only the effective date. They are equal in the imaging reports of H1, so no answer changes today | Records where the two dates differ |
 
