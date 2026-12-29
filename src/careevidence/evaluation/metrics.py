@@ -1,0 +1,127 @@
+"""Versioned metric definitions from the catalog of ADR-036."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+from careevidence.domain.errors import ValidationError
+
+
+class SubjectKind(StrEnum):
+    """What one result describes."""
+
+    CASE = "case"
+    SET = "set"
+
+
+class Direction(StrEnum):
+    HIGHER = "higher"
+    LOWER = "lower"
+
+
+@dataclass(frozen=True, slots=True)
+class MetricDefinition:
+    """Meaning of one metric. Any change to a published definition needs a new version."""
+
+    metric_id: str
+    definition: str
+    not_applicable_when: str | None
+    subject: SubjectKind = SubjectKind.CASE
+    direction: Direction = Direction.HIGHER
+    version: int = 1
+    unit: str = "proportion"
+    minimum: float = 0.0
+    maximum: float = 1.0
+    owner: str = "h6-evalops"
+
+
+@dataclass(frozen=True, slots=True)
+class MetricCatalog:
+    """Every known version of every metric, so old results stay readable."""
+
+    definitions: tuple[MetricDefinition, ...]
+    _index: dict[tuple[str, int], MetricDefinition] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        index = {(d.metric_id, d.version): d for d in self.definitions}
+        if len(index) != len(self.definitions):
+            raise ValidationError("A metric version is defined twice.")
+        object.__setattr__(self, "_index", index)
+
+    def get(self, metric_id: str, version: int) -> MetricDefinition | None:
+        return self._index.get((metric_id, version))
+
+
+_NO_RELEVANT = "The query has no relevant evidence"
+_NO_LABEL = "The set has no label"
+
+CATALOG = MetricCatalog(
+    (
+        MetricDefinition(
+            "citation.validity",
+            "Valid citations / emitted citations",
+            "No citation was emitted",
+        ),
+        MetricDefinition(
+            "scope.validity",
+            "Items of the right tenant and patient / items checked",
+            "There was no item to check",
+        ),
+        MetricDefinition(
+            "temporal.validity",
+            "Applicable revisions and evidence / those the output used",
+            "The output used neither",
+        ),
+        MetricDefinition(
+            "schema.validity",
+            "1 if the raw output follows its schema, else 0",
+            None,
+        ),
+        MetricDefinition(
+            "abstention.missed",
+            "1 if the candidate answered when it had to abstain, else 0",
+            "The case has an answer",
+            direction=Direction.LOWER,
+        ),
+        MetricDefinition(
+            "abstention.needless",
+            "1 if the candidate abstained when it could answer, else 0",
+            "The case requires abstention",
+            direction=Direction.LOWER,
+        ),
+        MetricDefinition(
+            "retrieval.recall_at_k",
+            "Relevant evidence found in the first K / relevant evidence",
+            _NO_RELEVANT,
+        ),
+        MetricDefinition(
+            "retrieval.reciprocal_rank",
+            "1 / rank of the first relevant item, or 0 if none was found",
+            _NO_RELEVANT,
+        ),
+        MetricDefinition(
+            "retrieval.ndcg_at_k",
+            "DCG of the first K / DCG of the ideal order",
+            _NO_RELEVANT,
+        ),
+        MetricDefinition(
+            "requirements.f1_macro",
+            "Mean of the F1 of each status that has a label",
+            _NO_LABEL,
+            subject=SubjectKind.SET,
+        ),
+        MetricDefinition(
+            "requirements.f1_micro",
+            "F1 over the counts of all statuses together",
+            _NO_LABEL,
+            subject=SubjectKind.SET,
+        ),
+        MetricDefinition(
+            "requirements.missing_recall",
+            "MISSING found / MISSING labeled",
+            "The set has no MISSING label",
+            subject=SubjectKind.SET,
+        ),
+    )
+)

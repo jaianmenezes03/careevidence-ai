@@ -1,0 +1,102 @@
+"""Deduplicated results of one origin, and strict JSON Lines files."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from collections.abc import Iterable, Iterator
+from pathlib import Path
+from typing import NoReturn
+
+from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
+
+from careevidence.domain.errors import ValidationError
+from careevidence.evaluation.contracts import MetricResult, ResultStatus
+from careevidence.evaluation.identity import result_key
+
+_RETRIABLE = frozenset({ResultStatus.ERROR, ResultStatus.SKIPPED})
+_OUTCOME_FIELDS = (
+    "split",
+    "status",
+    "value",
+    "reason_code",
+    "numerator",
+    "denominator",
+    "findings",
+)
+
+
+class ResultSet:
+    """Scores without duplicates. Simulated and measured results never share a set."""
+
+    def __init__(self, results: Iterable[MetricResult] = ()) -> None:
+        self._by_key: dict[str, MetricResult] = {}
+        for result in results:
+            self.add(result)
+
+    def __iter__(self) -> Iterator[MetricResult]:
+        return iter(self._by_key.values())
+
+    def __len__(self) -> int:
+        return len(self._by_key)
+
+    def add(self, result: MetricResult) -> bool:
+        """Store a result and say whether the set changed.
+
+        An error or a skip is not a score, so a retry can complete it, in any order of
+        arrival. Two different scores under one key are a conflict and never an overwrite.
+        """
+        first = next(iter(self), None)
+        if first is not None and first.origin is not result.origin:
+            raise ValidationError("A result set cannot mix records of different origin.")
+        key = result_key(result)
+        known = self._by_key.get(key)
+        if known is None or (known.status in _RETRIABLE and result.status not in _RETRIABLE):
+            self._by_key[key] = result
+            return True
+        if result.status in _RETRIABLE or _outcome(known) == _outcome(result):
+            return False
+        raise ValidationError(f"Results conflict for metric {result.metric_id}, key {key[:12]}.")
+
+    def status_counts(self) -> dict[ResultStatus, int]:
+        """Count every status, including the ones that did not happen."""
+        found = Counter(result.status for result in self)
+        return {status: found[status] for status in ResultStatus}
+
+
+def _outcome(result: MetricResult) -> tuple[object, ...]:
+    return tuple(getattr(result, name) for name in _OUTCOME_FIELDS)
+
+
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("duplicate key")
+    return record
+
+
+def _refuse_constant(_name: str) -> NoReturn:
+    raise ValueError("numbers must be finite")
+
+
+def write_jsonl(path: Path, records: Iterable[BaseModel]) -> None:
+    """Write one record per line."""
+    path.write_bytes(b"".join(r.model_dump_json().encode() + b"\n" for r in records))
+
+
+def read_jsonl[R: BaseModel](path: Path, record: type[R]) -> tuple[R, ...]:
+    """Read every record, or fail with the number of the first bad line."""
+    *lines, rest = path.read_bytes().split(b"\n")
+    if rest:
+        raise ValidationError("The last line of the file is truncated.")
+    return tuple(_parse(line, number, record) for number, line in enumerate(lines, start=1))
+
+
+def _parse[R: BaseModel](line: bytes, number: int, record: type[R]) -> R:
+    try:
+        # Pydantic keeps the last of two equal keys, so the text is checked first.
+        json.loads(line, object_pairs_hook=_unique_keys, parse_constant=_refuse_constant)
+        return record.model_validate_json(line)
+    except (PydanticValidationError, ValueError, RecursionError):
+        raise ValidationError(f"Invalid {record.__name__} on line {number}.") from None
