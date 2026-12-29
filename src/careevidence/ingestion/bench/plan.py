@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
+from enum import StrEnum
 
 from careevidence.domain.bench import QuestionKind, SliceTag
 from careevidence.domain.dataset import DatasetSplit
@@ -20,6 +21,20 @@ from careevidence.ingestion.scenarios import TENANTS, ServiceFamily
 ALPHA, BETA = TENANTS
 DENSE_ENTRIES = 64
 _REQUEST_TIME = time(14, 0, tzinfo=UTC)
+
+
+class PageLayout(StrEnum):
+    """How the page of a document looks. The text of the record is the same in all of them.
+
+    Only ``UNREADABLE`` changes the text: nobody can read the signature line.
+    """
+
+    PLAIN = "plain"
+    TABLE = "table"
+    ROTATED = "rotated"
+    POOR_SCAN = "poor_scan"
+    PARTIAL_SCAN = "partial_scan"
+    UNREADABLE = "unreadable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,9 +63,19 @@ class DocumentPlan:
     same_as: str | None = None
     by_encounter: bool = False
     imitates: tuple[Imitation, ...] = ()
+    layout: PageLayout = PageLayout.PLAIN
 
     def __post_init__(self) -> None:
         require(self.copies >= 1, "A document has at least one copy.")
+        require(
+            self.layout is PageLayout.PLAIN
+            or self.kind in (TextKind.REFERRAL_FORM, TextKind.ORDER_FORM),
+            "Only a form has a page of its own kind.",
+        )
+        require(
+            self.layout is not PageLayout.UNREADABLE or not (self.signed or self.signed_after),
+            "Nobody can tell whether an unreadable form is signed.",
+        )
         require(not (self.signed and self.signed_after), "A document is signed only once.")
 
 

@@ -17,7 +17,7 @@ from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import from_fhir_id
 from careevidence.domain.policy import EvidenceKind
 from careevidence.ingestion.bench.corpus import BuiltCluster, assemble, build_cluster
-from careevidence.ingestion.bench.derive import DENSE_CHART_CHUNKS, derive_cluster, document_text
+from careevidence.ingestion.bench.derive import DENSE_CHART_CHUNKS, derive_cluster
 from careevidence.ingestion.bench.identity import person_name
 from careevidence.ingestion.bench.labels import parse_labels, render_labels
 from careevidence.ingestion.bench.plan import (
@@ -30,6 +30,7 @@ from careevidence.ingestion.bench.plan import (
 )
 from careevidence.ingestion.bench.policies import load_bench_policies
 from careevidence.ingestion.bench.queries import paraphrase
+from careevidence.ingestion.bench.records import document_text
 from careevidence.ingestion.bench.styles import TextKind, load_styles
 from careevidence.ingestion.corpus import CorpusBundle, recorded_at, render_corpus
 from careevidence.ingestion.oracle import resolve_json_path

@@ -20,6 +20,7 @@ from careevidence.ingestion.bench.plan import (
     ClusterPlan,
     DocumentPlan,
     Imitation,
+    PageLayout,
     PatientPlan,
     QuestionnairePlan,
     RequestPlan,
@@ -47,6 +48,24 @@ _DISTRACTOR_PAIRS = (
     (_TAG.SAME_NAME_PATIENT, _TAG.CROSS_TENANT_DUPLICATE),
 )
 _MAIN = "main"
+_CONTRADICTION = "contradiction"
+_TABLE, _ROTATED = PageLayout.TABLE, PageLayout.ROTATED
+_POOR, _PARTIAL = PageLayout.POOR_SCAN, PageLayout.PARTIAL_SCAN
+# The page of the main form, by cluster. Each layout has both tenants and several policies, and a
+# table needs a style that writes one value per line.
+_MAIN_LAYOUTS = {
+    **{4: _TABLE, 6: _TABLE, 2: _ROTATED, 11: _ROTATED},
+    **{5: _POOR, 9: _POOR, 8: _PARTIAL, 12: _PARTIAL},
+    **{13: _TABLE, 27: _TABLE, 15: _ROTATED, 19: _ROTATED},
+    **{17: _POOR, 21: _POOR, 23: _PARTIAL, 25: _PARTIAL},
+}
+# The page of the first of two forms that contradict each other, so a layout has two statuses.
+_CONTRADICTION_LAYOUTS = {
+    **{8: _TABLE, 9: _TABLE, 5: _ROTATED, 7: _ROTATED},
+    **{3: _POOR, 12: _POOR, 6: _PARTIAL, 10: _PARTIAL},
+    **{24: _TABLE, 28: _TABLE, 14: _ROTATED, 16: _ROTATED},
+    **{18: _POOR, 22: _POOR, 20: _PARTIAL, 26: _PARTIAL},
+}
 
 
 def _evidence(family: ServiceFamily) -> EvidenceKind:
@@ -110,6 +129,20 @@ def _unsigned(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
     )
 
 
+def _unreadable_form(key: str, family: ServiceFamily) -> DocumentPlan:
+    imitation = Imitation(key, _TAG.UNREADABLE_FIELD, _evidence(family))
+    return replace(_form(family), layout=PageLayout.UNREADABLE, imitates=(imitation,))
+
+
+def _unreadable(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
+    """Nobody can read the signature line. The older revision did not ask for it."""
+    return replace(
+        _request(key, family, _current(turn), _unreadable_form(key, family)),
+        causes={_evidence(family): _TAG.UNREADABLE_FIELD},
+        tags=(_TAG.SUPERSEDED_POLICY,),
+    )
+
+
 def _contradiction(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
     form = _form(family, signed=True)
     request = _request(key, family, _current(turn), form, replace(form, other_service=True))
@@ -158,6 +191,18 @@ def _age(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
     return replace(request, causes=causes, tags=(_TAG.AGE_BOUNDARY,))
 
 
+def _aged_unreadable(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
+    """The age limit of one requirement, and an unreadable signature in another one."""
+    # ``selection`` only gives it even turns, and half of the cases must be past the limit.
+    request = _age(key, family, turn // 2)
+    _, *others = request.documents
+    return replace(
+        request,
+        documents=(_unreadable_form(key, family), *others),
+        causes={**request.causes, _evidence(family): _TAG.UNREADABLE_FIELD},
+    )
+
+
 def _future(key: str, family: ServiceFamily, turn: int) -> RequestPlan:
     """The form has no signature, and only the next revision will ask for one."""
     request = _request(key, family, _early(turn), _form(family))
@@ -195,8 +240,15 @@ _ROTATING: tuple[tuple[str, _Recipe], ...] = (
 )
 
 
+# Every other case of ``selection`` is needed for its own slice, so these two share one.
+_SELECTION_ROTATING = tuple(
+    ("aged unreadable", _aged_unreadable) if key == "age" else (key, recipe)
+    for key, recipe in _ROTATING
+)
+
+
 def _main_requests(
-    turn: int, family: ServiceFamily, *, second_plan: bool
+    turn: int, family: ServiceFamily, *, second_plan: bool, layout: PageLayout
 ) -> tuple[RequestPlan, ...]:
     """The complete case of the dense patient, and the requests that only hold distractors."""
     evidence = _evidence(family)
@@ -208,6 +260,7 @@ def _main_requests(
         same_as="main form",
         copies=2 if turn % 4 == 0 else 1,
         by_encounter=turn % 4 == 1,
+        layout=layout,
     )
     notice = DocumentPlan(
         TextKind.PENDING_NOTICE,
@@ -265,13 +318,19 @@ def _cluster(
     """Build one cluster. Its dense patient changes tenant from one group of turns to the next."""
     here, there = TENANTS if (turn // 4 + turn) % 2 == 0 else TENANTS[::-1]
     second_plan = turn % 4 == 2
-    main = _main_requests(turn, _FAMILIES[turn % 3], second_plan=second_plan)
+    layout = _MAIN_LAYOUTS.get(number, PageLayout.PLAIN)
+    main = _main_requests(turn, _FAMILIES[turn % 3], second_plan=second_plan, layout=layout)
     patients = [PatientPlan(_MAIN, here, entries=DENSE_ENTRIES, second_plan=second_plan)]
     requests = []
     for slot, (key, recipe) in enumerate(others):
         tenant = there if slot % 2 == 0 else here
         patients.append(PatientPlan(key, tenant, second_plan=recipe is _undated))
-        requests.append(recipe(key, _FAMILIES[(turn + slot + 1) % 3], turn // 2 + slot))
+        request = recipe(key, _FAMILIES[(turn + slot + 1) % 3], turn // 2 + slot)
+        if key == _CONTRADICTION and number in _CONTRADICTION_LAYOUTS:
+            first, *rest = request.documents
+            first = replace(first, layout=_CONTRADICTION_LAYOUTS[number])
+            request = replace(request, documents=(first, *rest))
+        requests.append(request)
     held = {request.patient for request in main}
     if "namesake" in held:
         patients.append(PatientPlan("namesake", here, same_name=_MAIN))
@@ -289,14 +348,16 @@ def _cluster(
 def _train(number: int) -> ClusterPlan:
     turn = number - 2
     rotated = tuple(_ROTATING[(turn + step) % len(_ROTATING)] for step in range(6))
-    others = (("unsigned", _unsigned), ("contradiction", _contradiction), *rotated)
+    # Three of the eleven clusters have an unreadable form instead of an unsigned one.
+    form = ("unreadable", _unreadable) if turn % 4 == 1 else ("unsigned", _unsigned)
+    others = (form, (_CONTRADICTION, _contradiction), *rotated)
     return _cluster(number, DatasetSplit.TRAIN, turn, others)
 
 
 def _selection(number: int) -> ClusterPlan:
     turn = number - 13
-    first = ("unsigned", _unsigned) if turn % 2 == 0 else ("contradiction", _contradiction)
-    pair = tuple(_ROTATING[(2 * turn + step) % len(_ROTATING)] for step in range(2))
+    first = ("unsigned", _unsigned) if turn % 2 == 0 else (_CONTRADICTION, _contradiction)
+    pair = tuple(_SELECTION_ROTATING[(2 * turn + step) % len(_ROTATING)] for step in range(2))
     return _cluster(number, DatasetSplit.SELECTION, turn, (first, *pair))
 
 

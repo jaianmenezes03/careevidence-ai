@@ -32,10 +32,12 @@ from careevidence.ingestion.bench.coverage import (
     coverage_gaps,
     slice_counts,
 )
-from careevidence.ingestion.bench.derive import derive_cluster, document_text
+from careevidence.ingestion.bench.derive import derive_cluster
 from careevidence.ingestion.bench.identity import digest
-from careevidence.ingestion.bench.plan import CLUSTER_1
+from careevidence.ingestion.bench.pages import DocumentPage, Pages
+from careevidence.ingestion.bench.plan import CLUSTER_1, PageLayout
 from careevidence.ingestion.bench.policies import load_bench_policies
+from careevidence.ingestion.bench.records import document_text
 from careevidence.ingestion.bench.styles import load_styles
 from careevidence.ingestion.corpus import Corpus, render_corpus
 from careevidence.ingestion.splits import jaccard, shingles, similar_pairs
@@ -59,9 +61,10 @@ class Bench:
     corpus: Corpus
     cases: tuple[BenchCase, ...]
     background: dict[str, BackgroundPatient]
+    pages: Pages
 
     def audit(self) -> BenchAudit:
-        return audit_bench(self.corpus, self.cases, self.background, POLICIES.registry)
+        return audit_bench(self.corpus, self.cases, self.background, POLICIES.registry, self.pages)
 
 
 def _build() -> Bench:
@@ -72,7 +75,9 @@ def _build() -> Bench:
         for cluster, cases in zip(built, labelled, strict=True)
         for patient in cluster.plan.background
     }
-    return Bench(assemble(built), tuple(c for cases in labelled for c in cases), background)
+    pages = {reference: page for cluster in built for reference, page in cluster.pages.items()}
+    cases = tuple(c for cases in labelled for c in cases)
+    return Bench(assemble(built), cases, background, pages)
 
 
 BENCH = _build()
@@ -129,6 +134,12 @@ def test_a_sound_bench_has_no_finding() -> None:
     assert audit.findings == ()
     assert 0 < audit.max_cluster_similarity < 0.5
     require_sound(audit)
+
+
+def test_a_quote_at_another_place_is_found() -> None:
+    page = DocumentPage(PageLayout.POOR_SCAN)
+    moved = replace(BENCH, pages={FIRST.evidence[0].gold.reference: page})
+    assert _checks(moved) == {BenchCheck.QUOTES}
 
 
 def test_a_finding_stops_the_build() -> None:

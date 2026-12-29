@@ -41,6 +41,8 @@ CORPUS = assemble(BUILT)
 FORM_FIRST = {
     "main": {"PP", "PPP"},
     "unsigned": {"MPP"},
+    "unreadable": {"UPP"},
+    "aged unreadable": {"UPP", "UPM", "UMP"},
     "contradiction": {"CPP"},
     "late": {"MPP"},
     "amended": {"PPP"},
@@ -74,15 +76,9 @@ def test_the_open_splits_have_their_clusters_and_cases() -> None:
     assert len({plan.style_id for plan in CLUSTERS}) == len(STYLES) == 28
 
 
-def test_only_the_slices_of_a_rendered_page_are_missing() -> None:
-    """They need scans and tables, which the records alone do not have."""
-    pages = ("low_quality_scan", "form_or_table", "rotated_page", "partial_scan")
-    for split, minimum in ((TRAIN, 3), (SELECTION, 4)):
-        gaps = coverage_gaps(split, tuple(b for b in CASES if b.case.split is split))
-        assert set(gaps) == {
-            *(f"{name}: 0 of {minimum}" for name in (*pages, "unreadable_field")),
-            "no UNVERIFIED requirement",
-        }
+def test_both_splits_reach_every_minimum() -> None:
+    for split in (TRAIN, SELECTION):
+        assert coverage_gaps(split, tuple(b for b in CASES if b.case.split is split)) == ()
 
 
 def test_the_whole_set_passes_the_audit_and_the_fhir_validation() -> None:
@@ -91,7 +87,8 @@ def test_the_whole_set_passes_the_audit_and_the_fhir_validation() -> None:
         for cluster, cases in zip(BUILT, LABELLED, strict=True)
         for patient in cluster.plan.background
     }
-    audit = audit_bench(CORPUS, CASES, background, POLICIES.registry)
+    pages = {reference: page for built in BUILT for reference, page in built.pages.items()}
+    audit = audit_bench(CORPUS, CASES, background, POLICIES.registry, pages)
     assert audit.findings == ()
     assert audit.max_cluster_similarity < 0.5
     assert validate_corpus(CORPUS, DATA) == ()
