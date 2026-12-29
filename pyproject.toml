@@ -49,6 +49,7 @@ dev = [
 [project.scripts]
 careevidence = "careevidence.cli.main:app"
 careevidence-worker = "careevidence.workers.skeleton:main"
+careevidence-temporal-worker = "careevidence.workers.temporal:main"
 
 [build-system]
 requires = ["hatchling>=1.27.0"]
@@ -237,6 +238,10 @@ fhir-import = "careevidence import-fhir"
 fhir-down = "docker compose --profile fhir down"
 temporal-up = "docker compose --profile temporal up -d --wait temporal-ui"
 temporal-down = "docker compose --profile temporal down"
+temporal-worker = "careevidence-temporal-worker"
+temporal-record-history = "python scripts/temporal/record_history.py"
+# The test that restarts the server runs alone, after the others
+test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"

@@ -1,0 +1,146 @@
+{
+  "about": "Gold paths written by hand from the raw FHIR records of the H1 train split. Never regenerate them with the code under test. The arrow points from the record that states the reference to its target; @1 is the exact version held by the case, and no version means that the case does not hold the record.",
+  "questions": [
+    {
+      "id": "documents-of-the-request-encounter",
+      "question": "Which documents belong to the encounter of this request?",
+      "tenant": "tenant_alpha",
+      "patient": "patient_syn_01",
+      "request": "req_syn_002",
+      "as_of": "2026-05-14T14:00:00+00:00",
+      "root": "ServiceRequest/req.syn.002",
+      "kinds": ["encounter"],
+      "direction": "both",
+      "max_depth": 2,
+      "paths": [
+        ["ServiceRequest/req.syn.002@1 -encounter-> Encounter/enc.req.002@1"],
+        [
+          "ServiceRequest/req.syn.002@1 -encounter-> Encounter/enc.req.002@1",
+          "Encounter/enc.req.002@1 <-encounter- DocumentReference/doc.syn.002.01@1"
+        ]
+      ]
+    },
+    {
+      "id": "results-from-the-visit-of-a-condition",
+      "question": "What else was recorded in the visit where this condition was recorded?",
+      "tenant": "tenant_alpha",
+      "patient": "patient_syn_02",
+      "request": "req_syn_004",
+      "as_of": "2026-06-17T14:00:00+00:00",
+      "root": "Condition/cond.syn.02.02",
+      "kinds": ["encounter", "result"],
+      "direction": "both",
+      "max_depth": 2,
+      "paths": [
+        ["Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1"],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Condition/cond.syn.02.03@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- DiagnosticReport/report.syn.02.01@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- DiagnosticReport/report.syn.02.02@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Observation/obs.syn.02.01@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Observation/obs.syn.02.02@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Observation/obs.syn.02.03@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Observation/obs.syn.02.04@1"
+        ],
+        [
+          "Condition/cond.syn.02.02@1 -encounter-> Encounter/enc.syn.02.02@1",
+          "Encounter/enc.syn.02.02@1 <-encounter- Observation/obs.syn.02.05@1"
+        ]
+      ]
+    },
+    {
+      "id": "people-behind-the-request-documents",
+      "question": "Who is linked to the documents that name this request?",
+      "tenant": "tenant_alpha",
+      "patient": "patient_syn_03",
+      "request": "req_syn_006",
+      "as_of": "2026-06-12T14:00:00+00:00",
+      "root": "ServiceRequest/req.syn.006",
+      "kinds": ["related_request", "document_practitioner", "custodian"],
+      "direction": "both",
+      "max_depth": 2,
+      "paths": [
+        ["ServiceRequest/req.syn.006@1 <-related_request- DocumentReference/doc.syn.006.01@1"],
+        [
+          "ServiceRequest/req.syn.006@1 <-related_request- DocumentReference/doc.syn.006.01@1",
+          "DocumentReference/doc.syn.006.01@1 -document_practitioner-> Practitioner/prac.alpha.01"
+        ],
+        [
+          "ServiceRequest/req.syn.006@1 <-related_request- DocumentReference/doc.syn.006.01@1",
+          "DocumentReference/doc.syn.006.01@1 -custodian-> Organization/org.alpha.clinic"
+        ]
+      ]
+    },
+    {
+      "id": "payer-behind-a-document",
+      "question": "Who pays for the request named by this document?",
+      "tenant": "tenant_beta",
+      "patient": "patient_syn_07",
+      "request": "req_syn_014",
+      "as_of": "2026-06-04T14:00:00+00:00",
+      "root": "DocumentReference/doc.syn.014.01",
+      "kinds": ["related_request", "insurance", "payor"],
+      "direction": "outgoing",
+      "max_depth": 3,
+      "paths": [
+        ["DocumentReference/doc.syn.014.01@1 -related_request-> ServiceRequest/req.syn.014@1"],
+        [
+          "DocumentReference/doc.syn.014.01@1 -related_request-> ServiceRequest/req.syn.014@1",
+          "ServiceRequest/req.syn.014@1 -insurance-> Coverage/cov.syn.07@1"
+        ],
+        [
+          "DocumentReference/doc.syn.014.01@1 -related_request-> ServiceRequest/req.syn.014@1",
+          "ServiceRequest/req.syn.014@1 -insurance-> Coverage/cov.syn.07@1",
+          "Coverage/cov.syn.07@1 -payor-> Organization/org.beta.payer"
+        ]
+      ]
+    },
+    {
+      "id": "report-that-holds-a-value",
+      "question": "Which report holds this value?",
+      "tenant": "tenant_beta",
+      "patient": "patient_syn_07",
+      "request": "req_syn_014",
+      "as_of": "2026-06-04T14:00:00+00:00",
+      "root": "Observation/obs.syn.07.02",
+      "kinds": ["result"],
+      "direction": "incoming",
+      "max_depth": 1,
+      "paths": [
+        ["Observation/obs.syn.07.02@1 <-result- DiagnosticReport/report.syn.07.02@1"]
+      ]
+    },
+    {
+      "id": "report-without-an-encounter",
+      "question": "Which encounter does this report state? It states none.",
+      "tenant": "tenant_beta",
+      "patient": "patient_syn_07",
+      "request": "req_syn_014",
+      "as_of": "2026-06-04T14:00:00+00:00",
+      "root": "DiagnosticReport/report.req.014",
+      "kinds": ["encounter"],
+      "direction": "outgoing",
+      "max_depth": 1,
+      "paths": []
+    }
+  ]
+}

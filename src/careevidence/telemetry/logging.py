@@ -46,6 +46,27 @@ def silence_http_client_logs() -> None:
         logging.getLogger(name).setLevel(logging.CRITICAL + 1)
 
 
+class _RedactedForwarder(logging.Handler):
+    """Send standard log records through structlog, with the error type and no traceback."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        error = record.exc_info[1] if record.exc_info else None
+        get_logger(record.name).log(
+            record.levelno,
+            "library_log",
+            source=record.name,
+            message=record.getMessage(),
+            error_type=type(error).__name__ if error else None,
+        )
+
+
+def route_temporal_logs() -> None:
+    """Redact the Temporal SDK logs, which print whole exceptions through standard logging."""
+    logger = logging.getLogger("temporalio")
+    logger.handlers = [_RedactedForwarder()]
+    logger.propagate = False
+
+
 def configure_logging(*, level: str = "INFO", json_logs: bool = True) -> None:
     """Configure stdlib + structlog with automatic PII/secret redaction."""
     numeric_level = getattr(logging, level.upper(), logging.INFO)

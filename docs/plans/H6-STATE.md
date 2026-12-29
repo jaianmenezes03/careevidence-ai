@@ -1,8 +1,8 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T3, waiting for review. **Next:** T10, retrieval and requirement metrics
-- **Implemented:** the evaluation contract, the split reader and the audits in `careevidence.evaluation`. No scorer, gate or evaluation result exists yet
+- **Now:** T10, waiting for review. **Next:** T4, citation and scope scorers
+- **Implemented:** the evaluation contract, the split reader, the audits, and the retrieval and requirement metrics in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
@@ -10,7 +10,7 @@
 - [x] T1 inventory and ADR-036 (`docs/evaluation/inventory.md`)
 - [x] T2 evaluation contract
 - [x] T3 split access and audits
-- [ ] T10 retrieval and requirement metrics
+- [x] T10 retrieval and requirement metrics
 - [ ] T4 citation and scope scorers
 - [ ] T5 temporal, schema and abstention scorers
 - [ ] T6 statistics and ADR-037
@@ -29,11 +29,19 @@
 - **One corpus generator:** the CareEvidenceBench generator, owned by the backend lane. The corpus of H3 T3 is a versioned artifact of it, and no second generator is written.
 - Thresholds stay provisional until Jaian decides D5.
 
+## Notes for Other Lanes
+
+- **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. Relevance is by source version, so chunks of one document are not told apart until T11 defines quote-level gold.
+
+## Before T11
+
+- **Read request 10 of `docs/plans/H3-STATE.md` first.** The case specification must require some patients with more than 50 visible chunks at `as_of` in the CareEvidenceBench generator. With fewer, the candidate pool holds everything and the retrieval variants cannot be told apart. The other needs of that request (one query per requirement, passage labels, distractors, no-answer queries, dates and splits) go into the specification too.
+
 ## Requests to the Orchestrator
 
 These touch files this lane does not own.
 
-- **R1, accepted:** the backend lane opens a small pull request after the harness one. T2 merged first, because no production code imports the package yet. It adds import-linter contracts in `pyproject.toml`. `careevidence.evaluation` must not import `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package may import `evaluation`.
+- **R1, done (pull request 33):** import-linter contracts in `pyproject.toml`. `careevidence.evaluation` must not import `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package may import `evaluation`.
 - **R2, before T7:** declare `pyyaml` outside the `dev` group. Today the runtime only gets it through `uvicorn[standard]`.
 - **R3, with T7:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
 - **R4, with T7:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
@@ -45,5 +53,4 @@ These touch files this lane does not own.
 
 ## Waiting For
 
-- **Orchestrator:** R1, before any production package could import `careevidence.evaluation`
 - **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)
