@@ -166,3 +166,12 @@ Status: **fixture**. The API has no evidence yet (GAP-20). Local (Windows 11), o
 Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
 
 Not covered: screen readers, and a highlight of the words that differ.
+
+## F2.5 From the case to its review (2026-12-29)
+
+Status: **fixture**. The API does not say which runs a case has (GAP-16). Local (Windows 11), only light checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest, 1 worker, on `src/fixtures`, `src/features`, `src/app` and `src/api/proposed`: 113 tests passed. They cover the link with the exact run, a case without a draft, a reviewed case that changes queue, and the agreement between the inbox and the drafts
+
+Pending: the browser. The new test, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at this link on a screen yet.
