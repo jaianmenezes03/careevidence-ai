@@ -3,9 +3,15 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture")
-- **In review:** F2.5 from the case to its review, branch `feat/fe-review-link`. Status "fixture"
-- **Next:** F2 ends with F2.5, except for the live part. F3 to F7 need a short plan before code
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"). F2 is complete, except for the live part
+- **In progress:** F3.1 events and state of a run, branch `feat/fe-run-events`. Not pushed. No screen uses it yet
+- **Next:** F3.2, after the owner approves `docs/plans/FE-F3-plan.md`. F4 to F7 need a short plan before code
+
+Notes for F3:
+- `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording
+- When `needsSnapshot` is set, the reducer ignores events until `receiveSnapshot`. If the next event cannot be read either, it is set again, so the screen must wait between snapshots
+- An open attempt has no end, even after the run has ended. Its bar must stop at `observed_at`
+- `recordedEvents` in `src/fixtures/runEvents.ts` is the run of the draft of case 01, and a test keeps both in agreement
 
 Notes for F2:
 - The source area shows one citation (`citation`) or two (`compare`, twice) from the address. `selection.ts` is the only file that reads and writes them, except for `CITATION_PARAM`
