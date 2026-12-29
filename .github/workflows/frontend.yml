@@ -64,6 +64,16 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: npm run check
 
+      - name: Install uv
+        if: steps.changes.outputs.run == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Compare the client types with the backend OpenAPI
+        if: steps.changes.outputs.run == 'true'
+        run: npm run api:drift
+
       - name: Audit dependencies for known vulnerabilities
         if: steps.changes.outputs.run == 'true'
         run: npm audit --audit-level=high

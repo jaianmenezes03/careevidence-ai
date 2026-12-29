@@ -1,6 +1,6 @@
 # Frontend API Gaps
 
-What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `ae0aed7` on 2026-12-28.
+What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `ed44499` on 2026-12-28, kept in `frontend/openapi/openapi.json`.
 
 **Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`.
 
@@ -10,9 +10,9 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 
 | ID | Screen | Gap | Phase |
 |---|---|---|---|
-| GAP-01 | All | OpenAPI does not declare the 401, 404 and 409 `application/problem+json` responses | Requested now |
-| GAP-02 | All | OpenAPI declares no security scheme | Requested now |
-| GAP-03 | S01 | 422 has two shapes: FastAPI's `HTTPValidationError` and `problem+json` from domain errors. Only the first is declared | To be agreed |
+| GAP-01 | All | OpenAPI does not declare the 401, 404 and 409 `application/problem+json` responses | Closed by pull request 12 |
+| GAP-02 | All | OpenAPI declares no security scheme | Closed by pull request 12, for the dev identity headers |
+| GAP-03 | S01 | 422 has two shapes: FastAPI's `HTTPValidationError` and `problem+json` from domain errors. Only the first is declared | Closed by pull request 12: both are declared and the client accepts both |
 | GAP-04 | All | No session endpoint or real login; only dev identity headers, for local use | To be agreed |
 
 ## Missing data and endpoints
