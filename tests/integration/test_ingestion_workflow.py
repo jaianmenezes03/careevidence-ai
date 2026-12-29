@@ -35,7 +35,7 @@ from tests.integration.ingestion_support import (
     result_of,
     wait_for,
 )
-from tests.integration.processes import WorkerProcess, restart_temporal
+from tests.integration.processes import WorkerProcess, restart_temporal, until
 from tests.integration.test_object_store import SECRET_KEY
 
 pytestmark = pytest.mark.integration
@@ -77,6 +77,12 @@ async def _completed_steps(handle: Handle) -> int:
     history = await handle.fetch_history()
     completed = EventType.EVENT_TYPE_ACTIVITY_TASK_COMPLETED
     return sum(event.event_type == completed for event in history.events)
+
+
+async def _cancellation_reached_the_step(handle: Handle) -> bool:
+    history = await handle.fetch_history()
+    requested = EventType.EVENT_TYPE_ACTIVITY_TASK_CANCEL_REQUESTED
+    return any(event.event_type == requested for event in history.events)
 
 
 async def _attempts(handle: Handle) -> list[int]:
@@ -215,6 +221,36 @@ def test_a_cancelled_run_stops_the_parser_and_keeps_its_records(platform: Script
         assert effects["version"] == [("INCOMPLETE", None)]
         assert effects["events"] == ["document.version_added"]
         assert effects["objects"] == 1
+        assert effects["runs"] == [("CANCELED",)]
+
+    asyncio.run(scenario())
+
+
+def test_a_parser_that_finishes_before_the_cancellation_ends_the_run(platform: Scripted) -> None:
+    """The worker learns of a cancellation with a heartbeat, up to 20 seconds later."""
+
+    async def scenario() -> None:
+        client = await open_client()
+        request = platform.receive(DOCUMENT)
+        platform.hold()
+        with platform.worker():
+            handle = await platform.dispatch(client, request)
+            await wait_for(lambda: platform.parser_log == ["started"], "the parser starts")
+            await handle.cancel()
+            await until(
+                lambda: _cancellation_reached_the_step(handle), "the workflow asks the step to stop"
+            )
+            platform.release()
+            with pytest.raises(WorkflowFailureError) as caught:
+                await result_of(handle)
+        assert isinstance(caught.value.cause, CancelledError)
+        assert platform.parser_log == ["started"]
+        assert await _completed_steps(handle) == 1
+        await platform.reconcile(client)
+        effects = platform.effects(request)
+        assert effects["version"] == [("INCOMPLETE", None)]
+        assert effects["events"] == ["document.version_added", "document.parsed"]
+        assert effects["blocks"] and not effects["chunks"]
         assert effects["runs"] == [("CANCELED",)]
 
     asyncio.run(scenario())

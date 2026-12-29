@@ -7,6 +7,7 @@ stores them in the workflow history.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -59,6 +60,10 @@ class DocumentIngestionWorkflow:
         outcome = await self.parse(request)
         if outcome.state is not DocumentState.INCOMPLETE:
             return outcome
+        # A step that ends before the cancellation reaches it returns its result as usual, and
+        # the SDK then forgets the cancellation. It must still stop the next step.
+        if workflow.cancellation_reason() is not None:
+            raise asyncio.CancelledError
         return await self.chunk(request)
 
     async def parse(self, request: IngestionRequest) -> IngestionOutcome:
