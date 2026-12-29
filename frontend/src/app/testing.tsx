@@ -7,6 +7,7 @@ import { vi } from "vitest";
 import { ApiContext } from "../api/ApiContext";
 import type { CasesApi } from "../api/cases";
 import type { DraftsApi } from "../api/proposed/drafts";
+import type { RunsApi } from "../api/proposed/runs";
 import type { WorklistApi } from "../api/proposed/worklist";
 import { createQueryClient } from "../api/queries";
 import { createRoutes } from "./routes";
@@ -21,13 +22,22 @@ interface OpenOptions {
   cases?: CasesApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
   drafts?: DraftsApi;
+  runs?: RunsApi;
   worklist?: WorklistApi;
   desktop?: boolean;
 }
 
 /** Renders the whole application at an address, for tests. */
 export function openApp(path: string, options: OpenOptions = {}) {
-  const { fixture = false, screens, cases = silentApi, drafts, worklist, desktop = true } = options;
+  const {
+    fixture = false,
+    screens,
+    cases = silentApi,
+    drafts,
+    runs,
+    worklist,
+    desktop = true,
+  } = options;
   // jsdom has no media queries.
   window.matchMedia = vi.fn(() => Object.assign(new EventTarget(), { matches: desktop }) as never);
   const router = createMemoryRouter(createRoutes(fixture, screens), { initialEntries: [path] });
@@ -41,6 +51,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           cases,
           workspaceId: "test",
           ...(drafts && { drafts }),
+          ...(runs && { runs }),
           ...(worklist && { worklist }),
         }}
       >

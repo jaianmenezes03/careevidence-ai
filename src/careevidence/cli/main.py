@@ -10,6 +10,8 @@ from typing import Annotated
 import typer
 
 from careevidence.adapters.config import Settings
+from careevidence.adapters.db import UnsafeDatabaseRoleError
+from careevidence.cli.documents import ingest_fixture_documents
 from careevidence.domain.errors import CareEvidenceError, ValidationError
 from careevidence.ingestion.corpus import load_corpus
 from careevidence.ingestion.dataset import build_dataset, render_dataset
@@ -18,6 +20,7 @@ from careevidence.ingestion.files import check_files, write_files
 from careevidence.ingestion.fixtures import generate_h0_fixture
 from careevidence.ingestion.manifest import MANIFEST_NAME, render_manifest
 from careevidence.ingestion.validation import validate_dataset
+from careevidence.telemetry.logging import configure_logging
 
 app = typer.Typer(help="CareEvidence AI operational CLI.")
 
@@ -134,6 +137,29 @@ def import_fhir(
         typer.echo(json.dumps({"error": str(exc)}), err=True)
         raise typer.Exit(code=1) from None
     typer.echo(json.dumps({"created": report.created, "unchanged": report.unchanged}))
+
+
+@app.command("ingest-documents")
+def ingest_documents(
+    data_dir: Annotated[Path, typer.Option(help="Repository data directory.")] = Path("data"),
+    patient: Annotated[
+        list[str] | None, typer.Option(help="Only this patient. Repeat it for more than one.")
+    ] = None,
+) -> None:
+    """Ingest the H2 documents; exit with 1 when any of them needs attention.
+
+    It can be repeated: what is already done is not done again. The tenants must exist.
+    """
+    settings = Settings()
+    configure_logging(level=settings.log_level, json_logs=settings.log_json)
+    try:
+        summary = ingest_fixture_documents(settings, data_dir, patient or [])
+    except (CareEvidenceError, UnsafeDatabaseRoleError) as exc:
+        typer.echo(json.dumps({"error": str(exc)}), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(json.dumps(summary, sort_keys=True))
+    if summary["attention"] or summary["refused_listings"]:
+        raise typer.Exit(code=1)
 
 
 @app.command("check-config")
