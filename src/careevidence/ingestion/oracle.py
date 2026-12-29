@@ -281,8 +281,42 @@ def _to_json(case: OracleCase) -> dict[str, Any]:
     }
 
 
+def _must_abstain(payload: dict[str, Any]) -> bool | None:
+    """Return the label of version 2, or None for version 1, which does not have it."""
+    version = payload["schema_version"]
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("unknown schema version")
+    if version == 1:
+        if "must_abstain" in payload:
+            raise ValueError("a field of version 2 in version 1")
+        return None
+    value = payload["must_abstain"]
+    if type(value) is not bool:
+        raise ValueError("must_abstain is not a boolean")
+    for requirement in payload["expected_requirements"]:
+        _require_same_meaning(requirement)
+    return value
+
+
+def _require_same_meaning(requirement: dict[str, Any]) -> None:
+    """Refuse alternatives that ``ExpectedRequirement`` would read with another meaning.
+
+    It holds a flat list: any item is enough when PRESENT, and all of them count when
+    CONTRADICTORY. Evidence that needs two sources together does not fit, and without this check
+    one of them would pass as enough.
+    """
+    ids = sorted(item["evidence_id"] for item in requirement["gold_evidence"])
+    if requirement["status"] == RequirementStatus.PRESENT:
+        expected = [[evidence_id] for evidence_id in ids]
+    else:
+        expected = [ids] if ids else []
+    if sorted(sorted(group) for group in requirement["alternatives"]) != expected:
+        raise ValidationError("The oracle has alternatives that cannot be represented yet.")
+
+
 def _from_json(payload: dict[str, Any]) -> OracleCase:
     return OracleCase(
+        must_abstain=_must_abstain(payload),
         case_id=payload["case_id"],
         tenant_id=payload["tenant_id"],
         patient_id=payload["patient_id"],
@@ -324,6 +358,8 @@ def parse_oracle(content: bytes) -> tuple[OracleCase, ...]:
     """Parse the bytes of one split file, in the order of its lines.
 
     A caller that checked a hash parses the bytes it checked, without reading the file again.
+    It reads versions 1 and 2. The fields of version 2 that ``OracleCase`` cannot hold yet, such
+    as the queries and the quotes, are not returned.
     """
     try:
         return tuple(_from_json(json.loads(line)) for line in content.decode("utf-8").splitlines())

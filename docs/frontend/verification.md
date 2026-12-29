@@ -184,3 +184,16 @@ Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40, GAP
 - Vitest, 2 workers, on `src/features/runs` and `src/api/proposed/runEvents.test.ts`: 32 tests passed. They cover 50 orders of arrival with every event repeated, a gap, a retry, a dead worker, an unknown event, another version, an event of another run, and a snapshot in the middle of the run
 
 Pending: the full gate, both builds and Playwright, in GitHub Actions after a push.
+
+## F3.2 Run screen by polling (2026-12-29)
+
+Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers: 46 tests passed on `src/features/runs`. They cover pages of events, a lost or unreadable event without a loop, a late answer, each status and failure with its next check, a failed update and an offline page that keep the last state, access that ended, and links to the draft. The tests of the other areas touched by the change also passed
+- A script in Chromium on the fixture development server, at 1280 and 360 px: axe found no problem, no page-level horizontal scroll, the page asked again after about 4 seconds, and a citation opened in its document from the list of events. Axe found one invalid role first, which was fixed
+- Screenshots reviewed: the running run at 1280 px and the reviewed one at 360 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push. `e2e/runs.spec.ts` has never run.
+
+Not covered: screen readers, and a run with thousands of events.

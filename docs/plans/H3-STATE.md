@@ -3,7 +3,8 @@
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T4, in `feat/h3-opensearch`. **Next:** T6.
+- **Now:** T6, in `feat/h3-index-lifecycle` (pull request 82). T4 is merged (78).
+- **Next:** T3 and T9 wait for request 10. The PostgreSQL adapter (T10) waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -29,6 +30,8 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Done in pull request 69.
 6. **Path `reports/h3/`:** add it to this lane. Needed by T9.
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
+   - The `index-build` command also belongs here. It needs a reader of stored chunks from H2, with `superseded_at` set to the withdrawal time for withdrawn documents.
+   - Whoever calls `IndexPublisher` (H2 or H5) must run one operation per alias at a time, and send each withdrawal to it (ADR-030).
 8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8).
 9. **Done in pull request 30:** the random coverage failure of `poe check`. `test-unit` now names `pyproject.toml` as its coverage configuration.
 10. **H6 T11, then the backend generator:** what retrieval needs from CareEvidenceBench. Needed by T3 and T9.
@@ -41,10 +44,15 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 
+## T6 Result (2026-12-29)
+- **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
+- **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part passed there on 2026-12-29 (commit `12cca3a`), and has not run on this PC. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
+- **Not done here:** no document is set to `READY` (request 1), and no command builds an index from stored documents (request 7).
+
 ## T4 Result (2026-12-29)
 - **Adapter:** `adapters/search/opensearch.py` and `opensearch_documents.py`, with one index for patients and another for policies. It also gives the neighbours of a chunk (`SiblingPort`).
 - **Proof:** the same contract suite passes in memory and on OpenSearch 2.19.9. Each of 43 safeguards was removed once, 17 of them against the live engine, and a test failed every time.
-- **Pending:** memory and time with 40,000 chunks. The run was stopped on 2026-12-29 before any result, because another lane needed the PC.
+- **40,000 chunks (2026-12-29):** one patient keeps 100% of the exact results, with p95 near 22 ms, but the container reaches its limit of 1.5 GB. Over a whole tenant, which no scope allows, vector search keeps only 87%. ADR-028 says when to measure again.
 - **For T6:** `OpenSearchIndex` creates and fills an index, and does not publish it. `OpenSearchRetriever.open` resolves an alias once and then stays on that index.
 
 ## T5 Result (2026-12-29)

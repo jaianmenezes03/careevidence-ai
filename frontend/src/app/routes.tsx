@@ -3,6 +3,7 @@ import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
+import { RunScreen } from "../features/runs/RunScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
 import { ScreenMessage } from "./ScreenMessage";
@@ -12,6 +13,7 @@ import {
   CHOOSE_RUN_PATH,
   EVIDENCE_PATH,
   navigation,
+  RUN_PATH,
   type Screen,
 } from "./screens";
 import { UnavailableScreen } from "./UnavailableScreen";
@@ -19,8 +21,9 @@ import { UnavailableScreen } from "./UnavailableScreen";
 /** Screens with real content. Every other one says why it is unavailable. */
 const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
-  // Keeps its "unavailable" text, because it has data only in the fixture build.
+  // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
+  [RUN_PATH]: RunScreen,
 };
 
 const goToCases = (

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from statistics import fmean
 
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
@@ -123,6 +124,21 @@ def case_mean(results: Iterable[MetricResult]) -> CaseMean:
     unique = case_scores(results)
     values = [r.value for r in unique if r.value is not None]
     return CaseMean(sum(values) / len(values) if values else None, unique.status_counts())
+
+
+def mean_by_case(values: Iterable[tuple[str, str | None, float]]) -> dict[str, float]:
+    """Average ``(case, query, value)`` of many runs into queries, and those into cases.
+
+    No number of runs or queries gives extra weight. Without queries, the runs go straight
+    into their case.
+    """
+    by_query: dict[tuple[str, str | None], list[float]] = defaultdict(list)
+    for case_id, query_id, value in values:
+        by_query[case_id, query_id].append(value)
+    by_case: dict[str, list[float]] = defaultdict(list)
+    for (case_id, _), found in by_query.items():
+        by_case[case_id].append(fmean(found))
+    return {case_id: fmean(found) for case_id, found in by_case.items()}
 
 
 def _outcome(result: MetricResult) -> tuple[object, ...]:
