@@ -1,0 +1,80 @@
+{
+  "about": "Confusion tables counted by hand. F1 = 2 TP / (2 TP + FP + FN). Claims are null when the output could not be parsed.",
+  "sets": [
+    {
+      "name": "two wrong statuses",
+      "why": "PRESENT: TP 2, FP 1, FN 1, F1 4/6. MISSING: TP 1, FP 1, FN 1, F1 2/4. Macro (4/6 + 2/4) / 2. Micro 6 / (6 + 2 + 2).",
+      "cases": [
+        {"labels": {"a": "PRESENT", "b": "MISSING", "c": "PRESENT"}, "claims": [["a", "PRESENT"], ["b", "PRESENT"], ["c", "PRESENT"]]},
+        {"labels": {"a": "PRESENT", "b": "MISSING"}, "claims": [["a", "MISSING"], ["b", "MISSING"]]}
+      ],
+      "macro": [1.166667, 2],
+      "micro": [6, 10],
+      "missing_recall": [1, 2],
+      "uncovered": ["CONTRADICTORY", "UNVERIFIED"],
+      "wrong": [["case_fixture_0/b", "wrong_status"], ["case_fixture_1/a", "wrong_status"]],
+      "missed_missing": [["case_fixture_0/b", "wrong_status"]]
+    },
+    {
+      "name": "omitted, contradictory and invented claims",
+      "why": "a is omitted: PRESENT FN 1. b is right: MISSING TP 1. c has two statuses, so none counts as right: MISSING FN 1 and FP 1, PRESENT FP 1. z has no label: CONTRADICTORY FP 1. PRESENT F1 0, MISSING F1 2/4. Micro 2 / (2 + 3 + 2).",
+      "cases": [
+        {"labels": {"a": "PRESENT", "b": "MISSING", "c": "MISSING"}, "claims": [["b", "MISSING"], ["c", "MISSING"], ["c", "PRESENT"], ["z", "CONTRADICTORY"]]}
+      ],
+      "macro": [0.5, 2],
+      "micro": [2, 7],
+      "missing_recall": [1, 2],
+      "uncovered": ["CONTRADICTORY", "UNVERIFIED"],
+      "wrong": [["case_fixture_0/a", "omitted"], ["case_fixture_0/c", "conflicting_claims"], ["case_fixture_0/z", "unknown_requirement"]],
+      "missed_missing": [["case_fixture_0/c", "conflicting_claims"]]
+    },
+    {
+      "name": "every status, all right, one claim repeated",
+      "cases": [
+        {"labels": {"a": "PRESENT", "b": "MISSING", "c": "CONTRADICTORY", "d": "UNVERIFIED"}, "claims": [["a", "PRESENT"], ["a", "PRESENT"], ["b", "MISSING"], ["c", "CONTRADICTORY"], ["d", "UNVERIFIED"]]}
+      ],
+      "macro": [4, 4],
+      "micro": [8, 8],
+      "missing_recall": [1, 1],
+      "uncovered": [],
+      "wrong": [],
+      "missed_missing": []
+    },
+    {
+      "name": "no MISSING label",
+      "why": "The case without a label adds nothing, and the missing recall has no denominator.",
+      "cases": [
+        {"labels": {"a": "PRESENT"}, "claims": [["a", "PRESENT"]]},
+        {"labels": {}, "claims": []}
+      ],
+      "macro": [1, 1],
+      "micro": [2, 2],
+      "missing_recall": null,
+      "uncovered": ["MISSING", "CONTRADICTORY", "UNVERIFIED"],
+      "wrong": [],
+      "missed_missing": []
+    },
+    {
+      "name": "output that could not be parsed",
+      "why": "The candidate answered and its answer is useless, so each label is omitted.",
+      "cases": [
+        {"labels": {"a": "MISSING", "b": "PRESENT"}, "claims": null}
+      ],
+      "macro": [0, 2],
+      "micro": [0, 2],
+      "missing_recall": [0, 1],
+      "uncovered": ["CONTRADICTORY", "UNVERIFIED"],
+      "wrong": [["case_fixture_0/a", "omitted"], ["case_fixture_0/b", "omitted"]],
+      "missed_missing": [["case_fixture_0/a", "omitted"]]
+    },
+    {
+      "name": "no label at all",
+      "cases": [
+        {"labels": {}, "claims": [["a", "PRESENT"]]}
+      ],
+      "macro": null,
+      "micro": null,
+      "missing_recall": null
+    }
+  ]
+}

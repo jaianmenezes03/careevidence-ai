@@ -1,0 +1,124 @@
+{
+  "about": "Rankings scored by hand. Each letter is one source. A need lists its alternative sets. Discounts 1/log2(rank + 1): 1, 0.63093, 0.5, 0.43068.",
+  "cases": [
+    {
+      "name": "perfect order",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [["A"], ["B"], ["X"]],
+      "recall": [2, 2],
+      "reciprocal_rank": 1.0,
+      "ndcg": [1.63093, 1.63093],
+      "findings": {}
+    },
+    {
+      "name": "one need ranked after K",
+      "why": "A at rank 2 gives 0.63093. B at rank 4 is out. Ideal: 1 + 0.63093.",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [["X"], ["A"], ["Y"], ["B"]],
+      "recall": [1, 2],
+      "reciprocal_rank": 0.5,
+      "ndcg": [0.63093, 1.63093],
+      "findings": {"need_b": "ranked_after_k"}
+    },
+    {
+      "name": "empty result",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [],
+      "recall": [0, 2],
+      "reciprocal_rank": 0.0,
+      "ndcg": [0.0, 1.63093],
+      "findings": {"need_a": "not_retrieved", "need_b": "not_retrieved"}
+    },
+    {
+      "name": "fewer items than K",
+      "why": "The empty places add nothing and the denominators do not shrink.",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [["X"], ["A"]],
+      "recall": [1, 2],
+      "reciprocal_rank": 0.5,
+      "ndcg": [0.63093, 1.63093],
+      "findings": {"need_b": "not_retrieved"}
+    },
+    {
+      "name": "either source is enough",
+      "why": "One need, met by B at rank 2. A at rank 3 adds nothing.",
+      "k": 3,
+      "needs": {"need_a": [["A"], ["B"]]},
+      "ranking": [["X"], ["B"], ["A"]],
+      "recall": [1, 1],
+      "reciprocal_rank": 0.5,
+      "ndcg": [0.63093, 1.0],
+      "findings": {}
+    },
+    {
+      "name": "two sources together, or a third one, before K",
+      "why": "A alone does not meet the need, so recall is 0. A is still a relevant item, so the reciprocal rank is 1.",
+      "k": 2,
+      "needs": {"need_a": [["A", "B"], ["C"]]},
+      "ranking": [["A"], ["X"], ["C"], ["B"]],
+      "recall": [0, 1],
+      "reciprocal_rank": 1.0,
+      "ndcg": [0.0, 1.0],
+      "findings": {"need_a": "ranked_after_k"}
+    },
+    {
+      "name": "two sources together, met at the last one",
+      "why": "The set is complete at rank 3, when B arrives.",
+      "k": 3,
+      "needs": {"need_a": [["A", "B"]]},
+      "ranking": [["A"], ["X"], ["B"]],
+      "recall": [1, 1],
+      "reciprocal_rank": 1.0,
+      "ndcg": [0.5, 1.0],
+      "findings": {}
+    },
+    {
+      "name": "duplicate takes a place and adds nothing",
+      "why": "A at rank 1, its duplicate at 2, B at 3: 1 + 0.5.",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [["A"], ["A"], ["B"]],
+      "recall": [2, 2],
+      "reciprocal_rank": 1.0,
+      "ndcg": [1.5, 1.63093],
+      "findings": {}
+    },
+    {
+      "name": "one item meets two needs",
+      "why": "The needs take places 1 and 2, so the score is 1 and never above it.",
+      "k": 3,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]]},
+      "ranking": [["A", "B"], ["X"]],
+      "recall": [2, 2],
+      "reciprocal_rank": 1.0,
+      "ndcg": [1.63093, 1.63093],
+      "findings": {}
+    },
+    {
+      "name": "one item meets more needs than places left",
+      "why": "The needs take places 2, 3 and 4, and only place 2 is inside K.",
+      "k": 2,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]], "need_c": [["C"]]},
+      "ranking": [["X"], ["A", "B", "C"]],
+      "recall": [3, 3],
+      "reciprocal_rank": 0.5,
+      "ndcg": [0.63093, 1.63093],
+      "findings": {}
+    },
+    {
+      "name": "more needs than K",
+      "why": "Recall cannot reach 1 here. The ideal order of nDCG stops at K, so it can.",
+      "k": 2,
+      "needs": {"need_a": [["A"]], "need_b": [["B"]], "need_c": [["C"]]},
+      "ranking": [["A"], ["B"]],
+      "recall": [2, 3],
+      "reciprocal_rank": 1.0,
+      "ndcg": [1.63093, 1.63093],
+      "findings": {"need_c": "not_retrieved"}
+    }
+  ]
+}
