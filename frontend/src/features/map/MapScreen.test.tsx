@@ -41,6 +41,8 @@ it("shows every relation, also of a requirement that cites nothing", async () =>
   );
   await userEvent.click((await table()).getByRole("button", { name: "Requirement dated-report" }));
   expect(details().getByText("No citation in this draft.")).toBeInTheDocument();
+  // Two regions with one name could not be told apart.
+  expect(screen.getAllByRole("region", { name: "Relations" })).toHaveLength(1);
   expect(document.title).toBe("Evidence map | CareEvidence AI");
 });
 

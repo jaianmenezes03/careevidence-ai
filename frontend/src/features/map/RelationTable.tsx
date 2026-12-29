@@ -12,7 +12,7 @@ interface RelationTableProps {
 /** Every link as text, read from left to right. */
 export function RelationTable({ relations, selectedId, onSelect }: RelationTableProps) {
   return (
-    <Table label="Relations" className="min-w-[560px] table-fixed">
+    <Table label="Relations between records" className="min-w-[560px] table-fixed">
       <thead>
         <TableRow>
           <TableHeader>Record</TableHeader>
