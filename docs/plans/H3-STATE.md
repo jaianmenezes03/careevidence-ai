@@ -4,7 +4,7 @@
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
 - **Now:** T4, in `feat/h3-opensearch` (pull request 78), and T6 on top of it, in `feat/h3-index-lifecycle`.
-- **Next:** the 40,000 chunk measurement of T4, when the owner says that the PC is free. T3 and T9 wait for request 10.
+- **Next:** T3 and T9 wait for request 10. The PostgreSQL adapter (T10) waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -52,7 +52,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 ## T4 Result (2026-12-29)
 - **Adapter:** `adapters/search/opensearch.py` and `opensearch_documents.py`, with one index for patients and another for policies. It also gives the neighbours of a chunk (`SiblingPort`).
 - **Proof:** the same contract suite passes in memory and on OpenSearch 2.19.9. Each of 43 safeguards was removed once, 17 of them against the live engine, and a test failed every time.
-- **Pending:** memory and time with 40,000 chunks. The run was stopped on 2026-12-29 before any result, because another lane needed the PC.
+- **40,000 chunks (2026-12-29):** one patient keeps 100% of the exact results, with p95 near 22 ms, but the container reaches its limit of 1.5 GB. Over a whole tenant, which no scope allows, vector search keeps only 87%. ADR-028 says when to measure again.
 - **For T6:** `OpenSearchIndex` creates and fills an index, and does not publish it. `OpenSearchRetriever.open` resolves an alias once and then stays on that index.
 
 ## T5 Result (2026-12-29)
