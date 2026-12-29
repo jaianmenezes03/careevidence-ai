@@ -11,13 +11,18 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from sqlalchemy import Engine, event, func, select, text, update
+from sqlalchemy import Engine, event, func, insert, select, text, update
 
-from careevidence.adapters.db import build_engine
+from careevidence.adapters.db import (
+    build_engine,
+    case_graph_table,
+    graph_edge_table,
+    metadata,
+    tenant_table,
+)
 from careevidence.adapters.graph import SqlCaseGraphStore, SqlCaseGraphWriter
 from careevidence.adapters.graph.rows import scope_key
 from careevidence.adapters.graph.sql import _within_reach
-from careevidence.adapters.graph.tables import case_graph_table, graph_edge_table, graph_metadata
 from careevidence.agents.graph.derive import derive_case_graph
 from careevidence.agents.graph.memory import InMemoryCaseGraphStore
 from careevidence.agents.graph.model import CaseGraph, EdgeKind
@@ -46,6 +51,7 @@ from tests.agents.graph_store_contract import (
     reached,
 )
 from tests.agents.test_graph_derivation import (
+    AS_OF,
     FORM,
     PATIENT,
     REPORT,
@@ -53,6 +59,7 @@ from tests.agents.test_graph_derivation import (
     corpus_contexts,
     view,
 )
+from tests.contract.document_repository_contract import seed_tenants
 
 HOSTILE = [
     "' OR '1'='1",
@@ -64,9 +71,21 @@ HOSTILE = [
 ]
 
 
+def create_tables(engine: Engine) -> None:
+    metadata.create_all(engine)
+    seed_tenants(engine)
+    add_tenant(engine, SCOPE.patient.tenant_id)
+
+
+def add_tenant(engine: Engine, tenant_id: str) -> None:
+    row = {"tenant_id": tenant_id, "name": tenant_id, "created_at": AS_OF}
+    with engine.begin() as connection:
+        connection.execute(insert(tenant_table).values(row))
+
+
 def open_database(folder: Path) -> Engine:
     engine = build_engine(f"sqlite+pysqlite:///{folder / 'graph.sqlite3'}")
-    graph_metadata.create_all(engine)
+    create_tables(engine)
     return engine
 
 
@@ -122,6 +141,10 @@ class TestSqliteStore(GraphStoreContract):
 
 @pytest.mark.parametrize("split", ["train", "selection"])
 def test_corpus_answers_equal_the_reference_store(engine: Engine, split: str) -> None:
+    check_corpus_answers(engine, split)
+
+
+def check_corpus_answers(engine: Engine, split: str) -> None:
     contexts = list(corpus_contexts(split))
     graphs = [derive_case_graph(context) for context in contexts]
     save(engine, *graphs)
@@ -163,7 +186,7 @@ def test_any_document_graph_gives_the_answer_of_the_reference_store(
     )
     graph = graph_of(documents=documents)
     engine = build_engine("sqlite+pysqlite:///:memory:")
-    graph_metadata.create_all(engine)
+    create_tables(engine)
     save(engine, graph)
     query = ask("DocumentReference/d.0", direction=direction, depth=depth, nodes=nodes)
     expected = outcome(InMemoryCaseGraphStore([graph]), SCOPE, query)
