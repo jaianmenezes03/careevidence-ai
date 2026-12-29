@@ -7,7 +7,7 @@ import { QueryView } from "../../shared/QueryView";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RequirementChecklist } from "./RequirementChecklist";
 import { ReviewPanel } from "./ReviewPanel";
-import { countByStatus } from "./requirementStatus";
+import { countByStatus } from "./requirementCounts";
 import { SourceArea } from "./SourceArea";
 import { useReview } from "./useReview";
 
