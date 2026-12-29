@@ -7,11 +7,13 @@ from typing import Protocol
 
 from careevidence.domain.documents import (
     DocumentState,
+    DocumentSummary,
     DocumentVersion,
     ParentChunk,
     ParsedDocument,
 )
 from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.domain.errors import QuarantineReason
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import (
     DocumentFilters,
@@ -127,8 +129,34 @@ class DocumentRepository(Protocol):
     def get_state(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentState: ...
 
     def set_state(
-        self, scope: FhirScope, document_id: str, version_id: str, target: DocumentState
-    ) -> None: ...
+        self,
+        scope: FhirScope,
+        document_id: str,
+        version_id: str,
+        target: DocumentState,
+        reason: QuarantineReason | None = None,
+    ) -> None:
+        """Change the state. ``FAILED``, and only it, needs a reason."""
+        ...
+
+    def get_failure_reason(
+        self, scope: FhirScope, document_id: str, version_id: str
+    ) -> QuarantineReason | None:
+        """Return why the version is ``FAILED``. Failures older than this record have none."""
+        ...
+
+    def list_documents(self, scope: FhirScope) -> tuple[DocumentSummary, ...]:
+        """Return every document of the patient, withdrawn ones too, ordered by ID."""
+        ...
+
+    def tombstone(self, scope: FhirScope, document_id: str, at: datetime) -> None:
+        """Withdraw a document for good, keeping all its content.
+
+        It takes no new version after that. Repeating it does nothing and keeps the first date.
+        """
+        ...
+
+    def get_tombstone(self, scope: FhirScope, document_id: str) -> datetime | None: ...
 
     def save_parsed(
         self, scope: FhirScope, document_id: str, version_id: str, parsed: ParsedDocument

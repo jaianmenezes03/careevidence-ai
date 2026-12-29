@@ -5,9 +5,20 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Connection, Engine, Table, and_, insert, select, update
+from sqlalchemy import (
+    ColumnElement,
+    Connection,
+    Engine,
+    Table,
+    and_,
+    func,
+    insert,
+    select,
+    update,
+)
 
 from careevidence.adapters.db import (
     build_engine,
@@ -38,13 +49,16 @@ from careevidence.adapters.document_rows import (
 )
 from careevidence.domain.documents import (
     DocumentState,
+    DocumentSummary,
     DocumentVersion,
     ParentChunk,
     ParsedDocument,
     advance_state,
+    version_as_of,
 )
 from careevidence.domain.errors import (
     NotFoundError,
+    QuarantineReason,
     UpstreamDataError,
     ValidationError,
 )
@@ -52,7 +66,7 @@ from careevidence.domain.events import SCHEMA_VERSION, DocumentEvent, DocumentEv
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.ports import ClockPort
-from careevidence.domain.validation import require
+from careevidence.domain.validation import require, require_aware
 
 
 def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocumentRepository:
@@ -88,21 +102,23 @@ class SqlDocumentRepository:
 
     def _insert_version(self, scope: FhirScope, version: DocumentVersion) -> None:
         with self._transaction(scope) as connection:
-            is_new = _lock_document(connection, scope, version.document_id) is None
+            document = _lock_document(connection, scope, version.document_id)
             stored = _find_version(connection, scope, version.document_id, version.version_id)
             if stored is not None:
                 _require_same(version_from_row(stored), version)
                 return
             now = self._clock.now_utc()
-            if is_new:
-                document = {
+            if document is None:
+                new_document = {
                     "tenant_id": scope.tenant_id,
                     "patient_id": scope.patient_id,
                     "document_id": version.document_id,
                     "projection_version": 0,
                     "created_at": now,
                 }
-                connection.execute(insert(document_table).values(document))
+                connection.execute(insert(document_table).values(new_document))
+            else:
+                require(document["tombstoned_at"] is None, "The document was withdrawn.")
             row = {
                 **version_to_row(version),
                 "state": DocumentState.INCOMPLETE.value,
@@ -145,17 +161,92 @@ class SqlDocumentRepository:
             return DocumentState(_get_version(connection, scope, document_id, version_id)["state"])
 
     def set_state(
-        self, scope: FhirScope, document_id: str, version_id: str, target: DocumentState
+        self,
+        scope: FhirScope,
+        document_id: str,
+        version_id: str,
+        target: DocumentState,
+        reason: QuarantineReason | None = None,
     ) -> None:
+        require(
+            (reason is not None) == (target is DocumentState.FAILED),
+            "A failed state, and only a failed state, needs a reason.",
+        )
         with self._transaction(scope) as connection:
             _lock_document(connection, scope, document_id)
             row = _get_version(connection, scope, document_id, version_id)
             current = DocumentState(row["state"])
             if current is target:
                 return
-            changes = {"state": advance_state(current, target).value}
+            changes = {
+                "state": advance_state(current, target).value,
+                "failure_reason": None if reason is None else reason.value,
+            }
             _update_version(connection, scope, row, changes)
             self._publish(connection, scope, DocumentEventType.STATE_CHANGED, {**row, **changes})
+
+    def get_failure_reason(
+        self, scope: FhirScope, document_id: str, version_id: str
+    ) -> QuarantineReason | None:
+        with self._transaction(scope) as connection:
+            stored = _get_version(connection, scope, document_id, version_id)["failure_reason"]
+            return None if stored is None else QuarantineReason(stored)
+
+    def list_documents(self, scope: FhirScope) -> tuple[DocumentSummary, ...]:
+        document, version = document_table, document_version_table
+        key = ("tenant_id", "patient_id", "document_id")
+        query = (
+            select(
+                document.c.document_id,
+                func.max(version.c.recorded_at).label("last_recorded_at"),
+                document.c.tombstoned_at,
+            )
+            .join(version, and_(*(version.c[name] == document.c[name] for name in key)))
+            .where(_owned(document, scope))
+            .group_by(document.c.document_id, document.c.tombstoned_at)
+            .order_by(document.c.document_id)
+        )
+        with self._transaction(scope) as connection:
+            return tuple(DocumentSummary(**row) for row in connection.execute(query).mappings())
+
+    def tombstone(self, scope: FhirScope, document_id: str, at: datetime) -> None:
+        require_aware(at, "at")
+        require(at <= self._clock.now_utc(), "A document cannot be withdrawn in the future.")
+        table = document_version_table
+        query = select(table).where(_owned(table, scope, document_id=document_id))
+        with self._transaction(scope) as connection:
+            document = _lock_document(connection, scope, document_id)
+            if document is None:
+                raise NotFoundError
+            if document["tombstoned_at"] is not None:
+                return
+            rows = {row["version_id"]: row for row in connection.execute(query).mappings()}
+            require(
+                all(row["recorded_at"] <= at for row in rows.values()),
+                "The document has a version newer than that.",
+            )
+            in_force = version_as_of(map(version_from_row, rows.values()), at, tombstoned_at=None)
+            if in_force is None:
+                raise UpstreamDataError
+            connection.execute(
+                update(document_table)
+                .where(_owned(document_table, scope, document_id=document_id))
+                .values(tombstoned_at=at)
+            )
+            self._publish(
+                connection, scope, DocumentEventType.TOMBSTONED, rows[in_force.version_id]
+            )
+
+    def get_tombstone(self, scope: FhirScope, document_id: str) -> datetime | None:
+        query = select(document_table.c.tombstoned_at).where(
+            _owned(document_table, scope, document_id=document_id)
+        )
+        with self._transaction(scope) as connection:
+            row = connection.execute(query).one_or_none()
+        if row is None:
+            raise NotFoundError
+        tombstoned_at: datetime | None = row.tombstoned_at
+        return tombstoned_at
 
     def save_parsed(
         self, scope: FhirScope, document_id: str, version_id: str, parsed: ParsedDocument
@@ -298,12 +389,10 @@ def _owned(table: Table, scope: FhirScope, **keys: str) -> ColumnElement[bool]:
     )
 
 
-def _lock_document(connection: Connection, scope: FhirScope, document_id: str) -> int | None:
-    """Serialize the writers of one document. Return its projection version."""
-    query = select(document_table.c.projection_version).where(
-        _owned(document_table, scope, document_id=document_id)
-    )
-    return connection.execute(query.with_for_update()).scalar_one_or_none()
+def _lock_document(connection: Connection, scope: FhirScope, document_id: str) -> RowView | None:
+    """Serialize the writers of one document. Return its row."""
+    query = select(document_table).where(_owned(document_table, scope, document_id=document_id))
+    return connection.execute(query.with_for_update()).mappings().one_or_none()
 
 
 def _find_version(
