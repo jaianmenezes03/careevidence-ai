@@ -1,0 +1,162 @@
+import { act, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { type CasesApi, createCasesApi } from "../../api/cases";
+import { createWorklistApi, type WorklistApi } from "../../api/proposed/worklist";
+import { openApp } from "../../app/testing";
+import { problem } from "../../fixtures/handlers";
+import { createWorklistHandlers } from "../../fixtures/worklist";
+
+const server = setupServer();
+let cases: CasesApi;
+let worklist: WorklistApi;
+const id = (number: string) => `case_syn_fixture_${number}`;
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: "error" });
+  cases = createCasesApi("http://api.test");
+  worklist = createWorklistApi("http://api.test");
+});
+beforeEach(() => {
+  // A started run changes the fixtures, so each test gets new ones.
+  server.resetHandlers(...createWorklistHandlers());
+  // jsdom has no scrolling.
+  vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+afterAll(() => {
+  server.close();
+});
+
+const open = (path: string) => openApp(path, { cases, worklist, fixture: true });
+const shownCases = async () =>
+  within(await screen.findByRole("table"))
+    .getAllByRole("link")
+    .map((link) => link.textContent);
+const queueNames = () =>
+  within(screen.getByRole("navigation", { name: "Queues" }))
+    .getAllByRole("link")
+    .map((link) => link.textContent);
+const queue = (name: RegExp) =>
+  within(screen.getByRole("navigation", { name: "Queues" })).getByRole("link", { name });
+const row = (number: string) => {
+  const found = screen.getByRole("link", { name: id(number) }).closest("tr");
+  if (!found) throw new Error("Expected a table row");
+  return found;
+};
+
+describe("worklist", () => {
+  it("shows every case, the last updated first, with the total of each queue", async () => {
+    open("/cases");
+    expect(await shownCases()).toEqual(["07", "03", "01", "04", "06", "05", "08", "02"].map(id));
+    expect(queueNames()).toEqual([
+      "All cases 8",
+      "Needs a run 2",
+      "Running 2",
+      "Needs evidence 1",
+      "Awaiting review 2",
+      "Closed 1",
+    ]);
+    expect(screen.getByText("8 cases shown")).toBeInTheDocument();
+    expect(screen.getByText(/illustrative queues/i)).toBeInTheDocument();
+  });
+
+  it("shows counts with their total, and never a zero for what is unknown", async () => {
+    open("/cases");
+    await screen.findByRole("table");
+    expect(row("01")).toHaveTextContent("Awaiting review4 of 6 present1 missing, 1 contradictory");
+    expect(row("04")).toHaveTextContent("5 of 5 present");
+    expect(row("02")).toHaveTextContent("No run yetNot checked yet");
+  });
+
+  it("filters by queue and policy, in the address, and keeps the open case", async () => {
+    const router = open(`/cases?case=${id("05")}`);
+    await screen.findByRole("table");
+    await userEvent.click(queue(/^Awaiting review/));
+    await screen.findByText("2 cases shown");
+    expect(await shownCases()).toEqual([id("04"), id("08")]);
+    expect(queue(/^Awaiting review/)).toHaveAttribute("aria-current", "true");
+    expect(queue(/^All cases/)).not.toHaveAttribute("aria-current");
+
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Policy family" }),
+      "fictional-policy-imaging",
+    );
+    await screen.findByText("1 case shown");
+    expect(await shownCases()).toEqual([id("08")]);
+    // The totals follow the policy, so each one is what its queue would show.
+    expect(queueNames()).toContain("All cases 3");
+    expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({
+      case: id("05"),
+      queue: "awaiting_review",
+      policy: "fictional-policy-imaging",
+    });
+
+    await userEvent.click(screen.getByRole("link", { name: id("08") }));
+    expect(router.state.location.search).toContain("queue=awaiting_review");
+    expect(await shownCases()).toEqual([id("08")]);
+  });
+
+  it("explains an empty result and clears the filters", async () => {
+    open("/cases?queue=closed&policy=fictional-policy-device");
+    expect(await screen.findByText("No case matches these filters.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveValue("fictional-policy-device");
+    await userEvent.click(screen.getByRole("link", { name: "Clear filters" }));
+    expect(await shownCases()).toHaveLength(8);
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
+  it("ignores an unknown queue and keeps an unknown policy visible", async () => {
+    open("/cases?queue=urgent&policy=other");
+    expect(await screen.findByText("No case matches these filters.")).toBeInTheDocument();
+    expect(queue(/^All cases/)).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("combobox")).toHaveValue("other");
+  });
+
+  it.each([
+    [503, 1],
+    [401, 0],
+  ])("after a refresh answered with %i, shows no count and %i table(s)", async (status, tables) => {
+    const { client } = open("/cases");
+    await screen.findByRole("table");
+    server.use(http.get("*/v1/cases", () => problem(status, "Title", "Detail")));
+    await act(() => client.invalidateQueries());
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryAllByRole("table")).toHaveLength(tables);
+    expect(queue(/^All cases/)).toHaveTextContent(/^All cases\s*$/);
+    expect(screen.queryByText("8 cases shown")).not.toBeInTheDocument();
+  });
+});
+
+describe("case progress", () => {
+  it("shows status and requirements in the details", async () => {
+    open(`/cases?case=${id("01")}`);
+    const progress = await screen.findByRole("region", { name: "Progress" });
+    expect(await within(progress).findByText("Awaiting review")).toBeInTheDocument();
+    expect(progress).toHaveTextContent("4 of 6 present1 missing, 1 contradictoryDocuments3");
+    expect(screen.queryByText(/does not provide the status/)).not.toBeInTheDocument();
+  });
+
+  it("moves the case to another queue when its run is accepted", async () => {
+    open(`/cases?case=${id("02")}`);
+    await screen.findByRole("table");
+    expect(row("02")).toHaveTextContent("No run yet");
+    await userEvent.click(await screen.findByRole("button", { name: "Start run" }));
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Start run" }),
+    );
+    await screen.findByRole("region", { name: "Run accepted" });
+    await vi.waitFor(() => {
+      expect(row("02")).toHaveTextContent("Queued");
+      expect(queueNames()).toEqual(expect.arrayContaining(["Needs a run 1", "Running 3"]));
+    });
+    expect(
+      within(screen.getByRole("region", { name: "Progress" })).getByText("Queued"),
+    ).toBeInTheDocument();
+  });
+});

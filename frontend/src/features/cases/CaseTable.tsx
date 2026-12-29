@@ -1,10 +1,8 @@
-import { Link } from "react-router";
-
 import type { Case } from "../../api/cases";
 import { cn } from "../../shared/ui/cn";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
-import { CASE_PARAM, caseLinkId } from "./selection";
+import { CaseLink } from "./CaseLink";
 
 // Narrow screens keep only what identifies the case; the details show the rest.
 const WIDE_ONLY = "hidden compact:table-cell";
@@ -31,15 +29,7 @@ export function CaseTable({ cases, selectedId }: CaseTableProps) {
           return (
             <TableRow key={item.case_id} className={cn(selected && "bg-sage")}>
               <TableCell className="py-1">
-                <Link
-                  id={caseLinkId(item.case_id)}
-                  to={{ search: new URLSearchParams({ [CASE_PARAM]: item.case_id }).toString() }}
-                  preventScrollReset
-                  {...(selected && { "aria-current": "true" as const })}
-                  className="inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4"
-                >
-                  {item.case_id}
-                </Link>
+                <CaseLink caseId={item.case_id} selected={selected} />
               </TableCell>
               <TableCell>
                 {item.service_request_ref}

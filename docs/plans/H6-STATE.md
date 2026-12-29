@@ -1,8 +1,8 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T10, waiting for review. **Next:** T4, citation and scope scorers
-- **Implemented:** the evaluation contract, the split reader, the audits, and the retrieval and requirement metrics in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
+- **Now:** T5, waiting for review. **Next:** T6, statistics and ADR-037
+- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
@@ -11,8 +11,8 @@
 - [x] T2 evaluation contract
 - [x] T3 split access and audits
 - [x] T10 retrieval and requirement metrics
-- [ ] T4 citation and scope scorers
-- [ ] T5 temporal, schema and abstention scorers
+- [x] T4 citation and scope scorers
+- [x] T5 temporal, schema and abstention scorers
 - [ ] T6 statistics and ADR-037
 - [ ] T11 CareEvidenceBench case specification
 - [ ] T7 gate engine, failing candidate and ADR-038
@@ -32,6 +32,15 @@
 ## Notes for Other Lanes
 
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. Relevance is by source version, so chunks of one document are not told apart until T11 defines quote-level gold.
+
+- **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
+- **H3 and H5:** the citation, scope and temporal scorers need a `SourceCatalog` with every source of the dataset, other tenants included, and every version with its `recorded_at`. A version without that date fails `temporal.validity`. No loader from the corpus exists yet; the first lane with real output needs one.
+
+- **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
+
+## Before T7
+
+- No metric says whether the claimed policy is the right one for the case, or whether late evidence was delivered but not cited. Decide if a gate needs either.
 
 ## Before T11
 

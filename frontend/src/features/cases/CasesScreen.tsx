@@ -1,21 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
-import { caseQueries } from "../../api/queries";
-import { QueryView } from "../../shared/QueryView";
 import { Drawer } from "../../shared/ui/Drawer";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { CaseDetails } from "./CaseDetails";
-import { CaseTable } from "./CaseTable";
+import { CaseList } from "./CaseList";
+import { CaseWorklist } from "./CaseWorklist";
 import { CASE_PARAM, caseLinkId } from "./selection";
 
 export function CasesScreen({ title }: { title: string }) {
   useDocumentTitle(title);
-  const { cases, workspaceId } = useApi();
-  const list = useQuery(caseQueries.list(cases, workspaceId));
+  const { worklist } = useApi();
   const [params, setParams] = useSearchParams();
   const selectedId = params.get(CASE_PARAM) ?? undefined;
   // Same width as the "desktop" breakpoint in tokens.css.
@@ -43,20 +40,11 @@ export function CasesScreen({ title }: { title: string }) {
         <h1 ref={heading} tabIndex={-1} className="mb-4 outline-none">
           {title}
         </h1>
-        <QueryView query={list} subject="case list">
-          {({ items, count }) =>
-            items.length === 0 ? (
-              <p>No cases are assigned to you in this workspace.</p>
-            ) : (
-              <>
-                <p className="mb-2 text-secondary">
-                  {count} {count === 1 ? "case" : "cases"} assigned to you
-                </p>
-                <CaseTable cases={items} selectedId={selectedId} />
-              </>
-            )
-          }
-        </QueryView>
+        {worklist ? (
+          <CaseWorklist api={worklist} selectedId={selectedId} />
+        ) : (
+          <CaseList selectedId={selectedId} />
+        )}
       </div>
       {sideBySide ? (
         <section aria-labelledby="case-details" className="border-l border-line pl-8">

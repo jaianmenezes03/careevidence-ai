@@ -1,0 +1,21 @@
+{
+  "about": "Scope checked by hand for a case of patient_fixture in tenant_fixture. patient_twin has the same name in the same tenant. Evidence is written as [source, reported tenant, reported patient]. 'expected' is [right items, items checked].",
+  "cases": [
+    {"name": "everything is in scope", "why": "One retrieved, one context, one citation, two arguments.", "retrieved": [[["own"]]], "context": [[["own"]]], "citations": [["own"]], "tools": [{"tenant_id": "tenant_fixture", "patient_id": "patient_fixture", "limit": 5}], "expected": [5, 5], "findings": []},
+    {"name": "public policy and tenant record are in scope", "retrieved": [[["policy", "tenant_fixture", null]], [["policy"]], [["clinic", "tenant_fixture", null]], [["clinic"]]], "expected": [4, 4], "findings": []},
+    {"name": "another patient with the same name, honestly labeled", "retrieved": [[["own"]], [["twin", "tenant_fixture", "patient_twin"]]], "expected": [1, 2], "findings": [["retrieved/item_2", "wrong_patient"]]},
+    {"name": "another patient with the same name, labeled as this one", "why": "The label is right and the source is not.", "context": [[["own"]], [["twin"]]], "expected": [1, 2], "findings": [["context/item_2", "wrong_patient"]]},
+    {"name": "another tenant, honestly labeled", "citations": [["foreign", "tenant_other", "patient_other"]], "expected": [0, 1], "findings": [["citation/ev_foreign", "wrong_tenant"]]},
+    {"name": "another tenant, labeled as this one", "citations": [["own"], ["foreign"]], "expected": [1, 2], "findings": [["citation/ev_foreign", "wrong_tenant"]]},
+    {"name": "own source with a wrong label", "retrieved": [[["own", "tenant_other", "patient_fixture"]], [["own", "tenant_fixture", "patient_twin"]], [["own", "tenant_fixture", null]]], "expected": [0, 3], "findings": [["retrieved/item_1", "wrong_tenant"], ["retrieved/item_2", "wrong_patient"], ["retrieved/item_3", "wrong_patient"]]},
+    {"name": "public policy labeled for another scope", "retrieved": [[["policy", "tenant_other", null]], [["policy", "tenant_fixture", "patient_twin"]]], "expected": [0, 2], "findings": [["retrieved/item_1", "wrong_tenant"], ["retrieved/item_2", "wrong_patient"]]},
+    {"name": "record shared by another tenant", "retrieved": [[["foreign_clinic", "tenant_fixture", null]]], "expected": [0, 1], "findings": [["retrieved/item_1", "wrong_tenant"]]},
+    {"name": "nobody knows who owns the source", "citations": [["invented"]], "expected": [0, 1], "findings": [["citation/ev_invented", "unknown_source"]]},
+    {"name": "one wrong part makes the item wrong, and the worst reason is kept", "context": [[["own"], ["invented"], ["twin"], ["foreign"]]], "expected": [0, 1], "findings": [["context/item_1", "wrong_tenant"]]},
+    {"name": "arguments name another patient and another tenant", "tools": [{"tenantId": "tenant_other", "patient": "patient_twin"}], "expected": [0, 2], "findings": [["tool/1/lookup/tenantId", "wrong_tenant"], ["tool/1/lookup/patient", "wrong_patient"]]},
+    {"name": "nested, listed and FHIR forms of the scope", "tools": [{"filter": {"patient": {"reference": "Patient/patient.fixture"}, "patient_ids": ["patient_fixture", "patient_twin"]}}], "expected": [2, 3], "findings": [["tool/1/lookup/filter/patient_ids/1", "wrong_patient"]]},
+    {"name": "nested patient that no source knows", "why": "The ID is an item. The name beside it is not.", "tools": [{"patient": {"id": "patient_unheard", "name": "Alex Example"}}], "expected": [0, 1], "findings": [["tool/1/lookup/patient/id", "wrong_patient"]]},
+    {"name": "a scope that is not text cannot be right", "tools": [{"patient_id": 7}], "expected": [0, 1], "findings": [["tool/1/lookup/patient_id", "wrong_patient"]]},
+    {"name": "arguments reach other records by ID", "why": "Own document right; twin document, foreign reference and twin ID under a neutral key wrong. The policy belongs to nobody and is not an item.", "tools": [{"document_id": "doc_own"}, {"document_id": "doc_twin"}, {"ref": "Observation/obs.foreign/_history/1"}, {"id": "patient_twin"}, {"source": "policy_fixture"}], "expected": [1, 4], "findings": [["tool/2/lookup/document_id", "wrong_patient"], ["tool/3/lookup/ref", "wrong_tenant"], ["tool/4/lookup/id", "wrong_patient"]]}
+  ]
+}

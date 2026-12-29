@@ -45,6 +45,16 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
 
+## Proposal for the inbox (GAP-10 to GAP-13)
+
+`frontend/src/api/proposed/worklist.ts` has the shape the fixture build uses. It is a proposal for the backend to accept or change:
+
+- `GET /v1/cases` and `GET /v1/cases/{case_id}` add `run_status`, `requirements`, `document_count` and `updated_at` to a case. `requirements` is null until a run has checked them
+- `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
+- The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
+
+Sorting by the user and keyset pagination are not part of the proposal yet.
+
 ## Proposal for the evidence review (GAP-20, GAP-22)
 
 `frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence. Review eligibility and blockers come in F2.3.
