@@ -12,6 +12,8 @@
 - **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
 - **T7, adapter (owner, 2026-12-29):** build the adapter of the local rerankers before T9, for all the cross-encoder candidates and Qwen3, without choosing one. Only quick checks for now.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
+- **ADR-031 early (owner, 2026-12-29):** approved before T3, on a new branch from `origin/main`. It fixes the primary metric, the pool sizes and the reranker selection rule before any result is seen. The minimum gain stays open, as a decision of the owner.
+- **Order of request 8 (owner, 2026-12-29):** `pgvector` enters the backend queue after the bench generator.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
 - **D3, OpenSearch version:** settled. 2.19.9 passed the T2 probe on 2026-12-29 and replaced 2.18.0 in Compose, in CI and in the version test (ADR-028).
