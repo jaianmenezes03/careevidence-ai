@@ -1,15 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T17 (pull request 92) waits for the merge. T1 to T16, T18 (95) and T19 (98) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T20, waiting for review. T1 to T19 are merged. **Next:** no open task in the plan. Everything else waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-Merge order of the orchestrator: 95 and 98 (both merged), then 92.
-
-1. **When 92 is on `main`, and not before, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from the updated `main`, because both touch ADR-038 and this file.
+No open task in the plan after T20. Whether G-TEMPORAL should also read `temporal.ranking_validity` is a choice for the orchestrator: it changes `evals/gates/release.yaml`, so it needs a new policy version and `gate-change`.
 
 ## Tasks
 
@@ -28,7 +26,7 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T18 scope and date gates that read the score of a single query
 - [x] T19 security scenarios that need only the MCP server of H4 (section 8 of `docs/evaluation/security-gates.md`)
-- [ ] T20 dates of the ranking of a search
+- [x] T20 dates of the ranking of a search
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
@@ -59,6 +57,7 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 - **Backend, for the generator (T17):** when a split lists `queries`, also write `query_kinds` with the wording and the channel of every query. All of them or none.
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
 - **H3 and H5, from T18:** when a plan lists queries, G-SCOPE and G-TEMPORAL need `score_scope` and `score_context_dates` for every query, beside the ones of the draft. Without them the gates are `inconclusive`. Fill `context` in the execution of a query when the search delivers one, or its dates are `not_applicable`.
+- **H3 and H5, from T20:** `score_ranking_dates` judges the dates of everything in `retrieved`, with or without context. No gate reads it yet. Score every query and every draft with it, so the check can be added later without new runs.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
@@ -87,7 +86,7 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
 - `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
-- The gates now need the scope and context date scores of every query (T18). The dates of a ranking that is not delivered as context are still not judged, because no metric reads them. T20 adds the metric.
+- The gates now need the scope and context date scores of every query (T18). T20 added `temporal.ranking_validity` for the dates of a ranking that is not delivered as context, but no gate reads it. Decide this before the policy is frozen.
 
 ## Requests to the Orchestrator
 
