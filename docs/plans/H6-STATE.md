@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T19 in `test/h6-mcp-security-gates`, started from the branch of T18. T1 to T16 are merged, T17 is in pull request 92 and T18 in pull request 95. **Next:** no other open task. What is left waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T19, waiting for review, in a branch started from the one of T18. T1 to T16 are merged, T17 is in pull request 92 and T18 in pull request 95. **Next:** no other open task. What is left waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
@@ -21,7 +21,7 @@
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T18 scope and date gates that read the score of a single query
-- [ ] T19 security scenarios that need only the MCP server of H4
+- [x] T19 security scenarios that need only the MCP server of H4 (section 8 of `docs/evaluation/security-gates.md`)
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
@@ -56,6 +56,9 @@
 
 - **H3 and H5, from T12:** `temporal.context_validity` checks every item of `context`, so superseded or future versions must not reach the generator, not even as background. An answer must name its policy and its revision, or `temporal.policy_applicability` fails.
 - **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
+
+- **Agents lane, from T19:** `tests/evaluation/test_mcp_security.py` holds the list of tools that the MCP server may publish. A new tool changes that list. The test also imports `tests/agents/mcp_support.py` and `tool_support.py`, so a change there can break it.
+- **H5, from T19:** the scenarios that need a real run are still pending: BC-01 to BC-08, SG-01, SG-02, SG-04, SG-05, SG-06, SG-09, SG-10 and the rest of SG-03.
 
 ## Settled in T7 (ADR-038)
 
