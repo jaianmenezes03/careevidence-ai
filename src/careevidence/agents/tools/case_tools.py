@@ -19,11 +19,11 @@ from careevidence.agents.graph.ports import (
 )
 from careevidence.agents.policy.budget import CallLimits
 from careevidence.agents.tools.definition import (
+    CaseInput,
     DomainId,
     Tool,
     ToolContext,
     ToolDefinition,
-    ToolInput,
     ToolOutput,
     _Strict,
 )
@@ -87,7 +87,7 @@ def _origin(pointer: SourcePointer) -> Origin:
     )
 
 
-class PatientContextInput(ToolInput):
+class PatientContextInput(CaseInput):
     record_types: Annotated[tuple[RecordType, ...], Field(min_length=1, max_length=9)]
 
 
@@ -147,7 +147,7 @@ def _facts(view: ResourceView) -> RecordFacts:
     )
 
 
-class PolicyRequirementsInput(ToolInput):
+class PolicyRequirementsInput(CaseInput):
     policy_id: DomainId
 
 
@@ -213,7 +213,7 @@ class GetPolicyRequirements:
         )
 
 
-class CaseGraphInput(ToolInput):
+class CaseGraphInput(CaseInput):
     root: Annotated[str, Field(max_length=200)]
     kinds: Annotated[tuple[EdgeKind, ...], Field(min_length=1, max_length=len(EdgeKind))]
     direction: Direction

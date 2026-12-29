@@ -7,7 +7,8 @@ import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
-from threading import Barrier
+from pathlib import Path
+from threading import Barrier, Thread
 from typing import Any
 
 import pytest
@@ -16,6 +17,7 @@ from careevidence.agents.policy.budget import Budget, CallLimits, Usage
 from careevidence.agents.policy.ports import DenialReason, ToolDeniedError
 from careevidence.agents.tools.case_tools import _FACTS, RecordType
 from careevidence.agents.tools.definition import (
+    CaseInput,
     ToolContext,
     ToolDefinition,
     ToolInput,
@@ -23,6 +25,7 @@ from careevidence.agents.tools.definition import (
 )
 from careevidence.domain.entities import PATIENT_READING_ROLES
 from careevidence.domain.errors import ValidationError
+from careevidence.ingestion.policies import load_policy_registry
 from tests.agents.tool_support import (
     ARGUMENTS,
     CASE,
@@ -33,6 +36,8 @@ from tests.agents.tool_support import (
     Setup,
     real_tools,
 )
+
+POLICIES = Path(__file__).parents[2] / "data" / "policies"
 
 # Change a version together with its hash. The hash alone means that a published contract changed.
 PINNED = {
@@ -69,7 +74,7 @@ class FakeTool:
     @property
     def definition(self) -> ToolDefinition:
         return ToolDefinition(
-            "fake", "1", "Fake.", PATIENT_READING_ROLES, self.limits, ToolInput, EchoOutput
+            "fake", "1", "Fake.", PATIENT_READING_ROLES, self.limits, CaseInput, EchoOutput
         )
 
     def run(self, context: ToolContext, arguments: Any) -> Any:
@@ -102,10 +107,18 @@ def test_patient_context_gives_only_the_types_asked_for_and_the_listed_facts() -
         view = views[record["origin"]["reference"]]
         assert record["origin"]["content_sha256"] == view.pointer.content_sha256
         assert record["facts"].items() <= dict(view.attributes).items()
+        assert record["status"] == view.status
+    assert any(record["status"] for record in content["records"])
     (patient,) = (r for r in content["records"] if r["origin"]["reference"].startswith("Patient/"))
     assert patient["facts"] == {}
     form = next(r for r in content["records"] if "signed" in r["facts"])
     assert set(form["facts"]) == {"code", "name", "description", "document_status", "signed"}
+
+
+def test_patient_context_includes_the_request_itself() -> None:
+    result = Setup().call("get_patient_context", record_types=["ServiceRequest"])
+    found = {r["origin"]["reference"] for r in json.loads(result.content)["records"]}
+    assert str(CASE.request.pointer.reference) in found
 
 
 def test_every_record_type_that_can_be_asked_for_has_a_list_of_facts() -> None:
@@ -122,6 +135,25 @@ def test_policy_requirements_are_those_in_force_at_the_review() -> None:
         "active-coverage",
         "recent-visit-note",
     ]
+
+
+def test_policy_requirements_keep_their_conditions_and_the_drafts() -> None:
+    policy_id = "fictional-policy-device"
+    setup = Setup(binding=replace(Setup().binding, policy_id=policy_id))
+    content = json.loads(setup.call("get_policy_requirements", policy_id=policy_id).content)
+    family = load_policy_registry(POLICIES).get(policy_id)
+    revision = family.resolve(CASE.as_of)
+    assert revision is not None
+    assert content["undated_revisions"] == [r.revision for r in family.undated_revisions] != []
+    found = [
+        (r["requirement_id"], r["signature_required"], r["max_age_days"])
+        for r in content["requirements"]
+    ]
+    assert found == [
+        (r.requirement_id, r.signature_required, r.max_age_days) for r in revision.requirements
+    ]
+    assert any(signature for _, signature, _ in found)
+    assert any(age for _, _, age in found)
 
 
 def test_no_policy_in_force_is_a_null_revision() -> None:
@@ -143,6 +175,15 @@ def test_case_graph_shows_the_version_and_hash_behind_each_hop() -> None:
             origin = hop["stated_by"]
             assert origin["content_sha256"] == hashes[origin["reference"]]
             assert origin["reference"] == (hop["end"] if hop["backward"] else hop["start"])
+            assert hop["kind"] in ARGUMENTS["get_case_graph"]["kinds"]
+
+
+def test_case_graph_stops_at_the_depth_asked_for() -> None:
+    kinds = ["encounter"]  # request -> visit <- another record of that visit
+    content = json.loads(Setup().call("get_case_graph", kinds=kinds, max_depth=2).content)
+    assert [len(path["hops"]) for path in content["paths"]] == [1, 2]
+    result = denied(Setup(), lambda s: s.call("get_case_graph", kinds=kinds, max_depth=1))
+    assert result == ("limit_reached", DenialReason.TRAVERSAL_LIMIT)
 
 
 @pytest.mark.parametrize("name", ARGUMENTS)
@@ -210,12 +251,34 @@ def test_call_needs_budget_for_its_worst_case(limits: Usage) -> None:
     [
         FakeTool(lambda: EchoOutput(items=("a",) * 4)),
         FakeTool(lambda: EchoOutput(items=("a" * 100,))),
+        FakeTool(lambda: EchoOutput(items=("é" * 50,))),  # 64 letters, but 114 bytes
     ],
 )
 def test_answer_over_a_limit_is_refused_and_not_cut(tool: FakeTool) -> None:
     setup = Setup(tools=[tool])
     assert denied(setup, call_fake) == ("limit_reached", DenialReason.OUTPUT_LIMIT)
     assert setup.budget.left == replace(PLENTY, calls=PLENTY.calls - 1)
+
+
+def test_answer_exactly_at_every_limit_is_allowed() -> None:
+    now = [0.0]
+    empty = len(EchoOutput(items=("a", "b", "")).model_dump_json())
+    full = EchoOutput(items=("a", "b", "c" * (100 - empty)))
+
+    def exact() -> EchoOutput:
+        now[0] += 5
+        return full
+
+    setup = Setup(tools=[FakeTool(exact)], timer=lambda: now[0])
+    assert call_fake(setup).content == full.model_dump_json()
+    (record,) = setup.audit.records
+    assert (record.record_count, record.byte_count) == (3, 100)
+
+
+def test_audit_counts_bytes_and_not_letters() -> None:
+    setup = Setup(tools=[FakeTool(lambda: EchoOutput(items=("é",)))])
+    content = call_fake(setup).content
+    assert setup.audit.records[-1].byte_count == len(content.encode()) == len(content) + 1
 
 
 def test_late_answer_is_refused_and_its_real_time_is_charged() -> None:
@@ -256,6 +319,30 @@ def test_parallel_calls_cannot_overspend() -> None:
     with ThreadPoolExecutor(8) as pool:
         assert sum(pool.map(lambda _: budget.reserve(worst), range(50))) == 3
     assert budget.left.records == 0
+
+
+def test_budget_changes_wait_for_each_other() -> None:
+    budget = Budget(PLENTY)
+    call = CallLimits(records=1, bytes=1, seconds=1)
+    for change in (
+        lambda: budget.reserve(call),
+        lambda: budget.settle(call, records=1, bytes_=1, seconds=1),
+    ):
+        other = Thread(target=change, daemon=True)
+        with budget._lock:
+            other.start()
+            other.join(0.1)
+            assert other.is_alive()
+        other.join(10)
+        assert not other.is_alive()
+
+
+@pytest.mark.parametrize(
+    "change", [{"roles": frozenset()}, {"name": ""}, {"version": ""}, {"description": ""}]
+)
+def test_definition_needs_its_roles_and_text(change: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        replace(FakeTool().definition, **change)
 
 
 def test_limits_must_be_positive() -> None:

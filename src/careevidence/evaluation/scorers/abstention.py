@@ -40,8 +40,10 @@ class AbstentionLabel:
 
     @classmethod
     def from_oracle(cls, case: OracleCase) -> AbstentionLabel:
-        """Without an applicable policy revision there is nothing to answer."""
-        return cls(case.case_id, case.split, case.policy_revision is None)
+        """Read the label of the case. H1 has none: there, a missing revision says the same."""
+        explicit = case.must_abstain
+        must_abstain = case.policy_revision is None if explicit is None else explicit
+        return cls(case.case_id, case.split, must_abstain)
 
 
 def score_abstention(
