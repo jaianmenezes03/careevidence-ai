@@ -1,6 +1,6 @@
 # Phase H3 Execution Plan: Advanced Retrieval and RAG Baseline
 
-**Status:** Proposed on 2026-12-28, waiting for orchestrator review. No code is written yet.
+**Status:** Approved by the orchestrator on 2026-12-28. Decisions and progress are in `H3-STATE.md`.
 **Base:** `main` at `dd9c74a`
 **Sources:** spec sections 5.4, 5.5, 6.3, 7, 12, 15 and 16 (H3); ADR-004, 005, 010, 012, 013, 018, 021, 025; `docs/plans/H2-plan.md`
 **Progress and requests to other owners:** `docs/plans/H3-STATE.md`
