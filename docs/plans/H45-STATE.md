@@ -1,8 +1,8 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-28
-- **Now:** H4 T1 (relationship model, ADR-032) is in review.
-- **Next:** H4 T2 (traversal contract and reference implementation), after T1 is merged. `H5-plan.md` comes later, in its own pull request.
+- **Now:** H4 T2 (traversal contract and reference implementation) is in review.
+- **Next:** H4 T3 (SQL edge store on SQLite) and H4 T4 (requirement decomposition), after T2 is merged. The PostgreSQL part of T3 waits for R4 and R5. `H5-plan.md` comes later, in its own pull request.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
@@ -10,8 +10,9 @@
 | Task | Status |
 |---|---|
 | H4 plan | Merged (pull request 21) |
-| H4 T1 | In review |
-| H4 T2 to T9 | Not started |
+| H4 T1 | Merged (pull request 24) |
+| H4 T2 | In review |
+| H4 T3 to T9 | Not started |
 | H5 plan | Not started |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -59,3 +60,4 @@ None is urgent. T2, T4 and T5 can be finished without them.
 - Plan facts: 20 cases outside the `test` split, read through `build_fixture_reader` on 2026-12-28.
 - Dependency resolution: `uv pip compile --python-version 3.12 --universal`, outside the repository, exit 0.
 - H4 T1, 2026-12-28: `uv run poe check` exit 0 with 2 test workers, 684 tests passed, 98.02% coverage, both graph modules at 100%. Eleven safeguards were removed one at a time. Nine made a test fail at once, and the other two do so with the tests added for them.
+- H4 T2, 2026-12-28: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Nineteen changes that remove or break a safeguard were tried one at a time. Eighteen made a test fail at once, and the last one, the `incoming` direction, does so with the cases added for it. The full `poe check` runs only in the pull request.
