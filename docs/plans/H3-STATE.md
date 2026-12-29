@@ -2,14 +2,15 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T6, in `feat/h3-index-lifecycle` (pull request 82). T4 is merged (78).
-- **Next:** T3 and T9 wait for request 10. The PostgreSQL adapter (T10) waits for request 8.
+- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78) and T6 (82).
+- **Now:** the adapter part of T7, in `feat/h3-reranker-adapter`.
+- **Next:** T3 and T9 wait for request 10. T10 waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
 - **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
+- **T7, adapter (owner, 2026-12-29):** build the adapter of the local rerankers before T9, for all the cross-encoder candidates and Qwen3, without choosing one. Only quick checks for now.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
@@ -44,6 +45,14 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 
+## T7 Adapter (2026-12-29)
+- **Adapter:** `adapters/search/reranker.py` runs all five candidates on PyTorch, on the CPU or the GPU. `reranker_candidates.py` pins them by revision and hashes. None is a default, and nothing uses the adapter yet.
+- **Proof in the gate:** 21 tests with a fake model. Each of 25 safeguards was removed once, and a test failed every time.
+- **Proof outside the gate:** `tests/retrieval/reranker_check.py --tiny` compares the adapter with the usual code of each model, on small models with random weights and the real tokenizers. All five agree within 1e-7. Eight more safeguards were removed once there, and the check failed every time.
+- **Found on the way:** a document with `</s>` in its text could forge the separator of BGE v2 M3 and GTE Multilingual. The adapter drops such markers.
+- **Not run:** the real weights with this adapter (`--real`), and the GPU. Both need a free PC. Nothing was measured about quality or speed.
+- **Open, so T7 stays unticked:** degraded runs counted apart in the report, which is T9.
+
 ## T6 Result (2026-12-29)
 - **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
 - **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part passed there on 2026-12-29 (commit `12cca3a`), and has not run on this PC. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
@@ -60,6 +69,12 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Embeddings and cache:** `retrieval/embeddings.py`. Each of 40 safeguards in both files was removed once, and a test failed every time. A 41st was redundant and was deleted.
 - **For T4 and T6:** every index writer calls `require_space` before writing, and the index stores the model ID and the dimension.
 
+## T3 Progress (2026-12-29)
+- **Bridge to the H6 scorers:** `tests/retrieval/evaluation/executions.py` turns a retrieval result into a `CandidateExecution`, with passages counted in the whole source text. It computes no metric and keeps degraded runs marked, for T9.
+- **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
+- **Limits:** a chunk with table rows has no place in the text, so passage relevance gives an error for it, not a zero. A quote that crosses a blank line counts as missed.
+- **Open, so T3 stays unticked:** reading the CareEvidenceBench artifact and its labels (request 10), `config/retrieval/` and ADR-031.
+
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
 - **Reranker:** open until T9. BGE v2 M3 misses 1 s with 5 concurrent requests on this PC, even with 10 passages. MiniLM fits on the GPU in the partial path, which leaves out API, authorization, database and context packing.
@@ -73,6 +88,13 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Open, so T8 stays unticked:** the comparison with a recorded baseline, which needs T3. Today the output with every option off equals the fused order for every H1 patient.
 - **For T4:** the search adapter also implements `SiblingPort`.
 - **For the caller (H4, H5):** the service takes ready queries. Structured records, such as coverage, go to the FHIR reader. The H4 planner already makes that split.
+
+## T3 Variant Manifests (2026-12-29)
+- **Files:** `config/retrieval/` holds R0 (BM25), R1 (dense) and R2 (hybrid). They differ only in name and legs. The pool sizes are the initial ones of ADR-005, not tuned.
+- **Code:** `retrieval/manifest.py` reads a variant, gives its hash, and builds the service only when the encoder, the splitter of the index, the scope filters and the reranker are the ones it names.
+- **Proof:** 43 tests. Each of 24 safeguards was removed once, and a test failed every time. The first round missed three, so the tests were corrected. A fourth was redundant and was deleted.
+- **Limit:** the HNSW settings are compared with the code by a test, not with a running index.
+- **Open:** R3 and R4 need the adapter of T7 and the choice of T9. Their manifests must also name the time limit of the reranker (ADR-018). The evaluation bridge does not compare `config_sha256` with the manifest yet. ADR-031 and the benchmark labels wait for request 10.
 
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.

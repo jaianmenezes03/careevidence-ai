@@ -1,6 +1,10 @@
+import { Link } from "react-router";
+
 import type { RunSnapshot, RunTask } from "../../api/proposed/runEvents";
+import { CASE_PARAM, CASES_PATH } from "../../app/screens";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Badge } from "../../shared/ui/Badge";
+import { inlineLink } from "../../shared/ui/inlineLink";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { DraftLink } from "./DraftLink";
 import { pollingInterval } from "./runQueries";
@@ -23,7 +27,17 @@ export function RunSummary({ run }: { run: RunSnapshot }) {
       <dt>Run</dt>
       <dd className="break-all">{run.run_id}</dd>
       <dt>Case</dt>
-      <dd className="break-all">{run.case_id}</dd>
+      <dd>
+        <Link
+          to={{
+            pathname: CASES_PATH,
+            search: new URLSearchParams({ [CASE_PARAM]: run.case_id }).toString(),
+          }}
+          className={inlineLink}
+        >
+          {run.case_id}
+        </Link>
+      </dd>
       <dt>Draft</dt>
       <dd>
         {run.draft_revision > 0 ? (
