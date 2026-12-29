@@ -1,6 +1,7 @@
 # Phase H3 Execution Plan: Advanced Retrieval and RAG Baseline
 
-**Status:** Proposed on 2026-12-28, waiting for orchestrator review. No code is written yet.
+**Status:** Approved by the orchestrator on 2026-12-28. Decisions and progress are in `H3-STATE.md`.
+**Revised:** 2026-12-28. Metrics come from the H6 evaluation package and the corpus from CareEvidenceBench, so T3 no longer builds either.
 **Base:** `main` at `dd9c74a`
 **Sources:** spec sections 5.4, 5.5, 6.3, 7, 12, 15 and 16 (H3); ADR-004, 005, 010, 012, 013, 018, 021, 025; `docs/plans/H2-plan.md`
 **Progress and requests to other owners:** `docs/plans/H3-STATE.md`
@@ -15,6 +16,7 @@ Return ranked, attributed evidence for one documentation requirement, limited to
 ## Operating Constraints
 
 - One branch and one pull request per task. This lane opens the pull request, confirms the 9 required checks on the current head and stops. Only the orchestrator merges, after reviewing the diff at that head, and only the orchestrator applies labels. No force-push.
+- Heavy tests run only in GitHub Actions (`AGENTS.md`, section 3).
 - `uv run poe check` stays free of Docker, network and model files. New behavior starts with a failing test, and each safeguard is removed once to see a test fail.
 - Local only, with no paid API, hosted model or LLM judge. No heavy Docker work after 21:20 BRT.
 - Only the lane's own paths are edited. Dependencies, migrations, Compose, poe tasks, workflows and domain changes are requested in `H3-STATE.md`, and that item stops until answered.
@@ -63,6 +65,7 @@ Nothing below is simulated and reported as real.
 - **G6. Policy evidence needs a `patient_id`** in `EvidenceRef`, although policies are public. The plan uses the patient of the request. H2 should confirm that this is intended.
 - **G7. MongoDB (H2 T14)** does not exist yet, so its adapter is last.
 - **G8. PostgreSQL tables with RLS** need a migration after H2 T6 and an image with `pgvector`.
+- **G9. Metrics and corpus belong to other lanes.** Recall@K, MRR and nDCG come from `careevidence.evaluation` (H6 T10). The corpus is a versioned artifact of CareEvidenceBench: H6 T11 writes the case specification, then the backend lane builds the generator in `ingestion/`. Neither exists yet, so T3 and T9 wait for them.
 
 ## Design Decisions
 
@@ -90,16 +93,18 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 - **Work:** in a throwaway environment, measure encoder and reranker load time, memory and time for a pool of 50 on CPU and on this GPU. Start OpenSearch and check filtered vector search, aliases and memory. Compare ONNX with `torch`.
 - **Proof:** measured numbers in the ADRs, then the exact dependency, Compose and poe requests. If the wide-pool rerank is too slow for the 1 s target, report the number and propose the smaller model as a measured variant.
 
-### T3. Evaluation corpus and metrics (D2)
-- **Files:** `src/careevidence/retrieval/evaluation/`, `config/retrieval/`, `tests/retrieval/`, `docs/adr/ADR-031.md`
-- **Work:** a seeded generator that builds larger synthetic charts per patient, with labels known by construction and hard distractors: wrong encounter, old version, unsigned form, wrong date, same-name patient, identical text in another tenant, and no-answer queries. Output goes to ignored `.local/`; its manifest hash is committed. Splits are grouped by patient and template. Recall@K, MRR and nDCG@K, with no-answer queries counted apart.
-- **Proof:** two builds give one hash; metrics match hand-computed cases; a leakage check covers labels in text and near duplicates between splits; the H1 `test` split is never opened, and a test proves the loader refuses it.
+### T3. Evaluation inputs (D2, R9)
+- **Files:** `tests/retrieval/evaluation/`, `config/retrieval/`, `docs/adr/ADR-031.md`
+- **Needs:** H6 T10, H6 T11 and the backend generator (G9).
+- **Work:** read the pinned CareEvidenceBench artifact, check its version and hash, and turn its documents and cases into indexed chunks, queries and relevance labels. Pass ranked results to the H6 metrics. This lane writes no generator and no metric. The code stays in `tests/`, because no production package may import `careevidence.evaluation`.
+- **Before that:** the needs of retrieval go to H6 T11 as request 10 in `H3-STATE.md`.
+- **Proof:** a changed artifact or an unexpected version is refused; asking for the held-out split fails; every label points to a chunk that exists; the visible documents equal those of the case scope; a search of `src/careevidence/retrieval/` and `tests/retrieval/` finds no metric formula.
 
 ### T4. OpenSearch adapter: R0, R1, R2
 - **Files:** `src/careevidence/adapters/search/opensearch.py`, `tests/retrieval/{retriever_contract,test_opensearch_live}.py`
 - **Needs:** T2 requests granted.
 - **Work:** strict mapping, BM25 and HNSW queries with the filters inside, separate patient and policy indexes, time limits, errors without engine details.
-- **Proof:** one contract suite passes on the in-memory and live adapters; removing the filter from either leg makes a test fail; query text with engine syntax stays plain text; an unreachable engine is an error, not an empty list; HNSW recall is measured against exact search on a pool large enough for the graph to be used.
+- **Proof:** one contract suite passes on the in-memory and live adapters; removing the filter from either leg makes a test fail; query text with engine syntax stays plain text; an unreachable engine is an error, not an empty list; HNSW recall is measured against exact search on a pool large enough for the graph to be used, with the H6 recall function once it exists.
 
 ### T5. Encoder and embedding cache
 - **Files:** `src/careevidence/adapters/search/encoder.py`, `tests/retrieval/`
@@ -123,6 +128,7 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 
 ### T9. R0 to R4 report
 - **Files:** `reports/h3/` (path requested), `config/retrieval/`, ADR-005 status request
+- **Needs:** T3, so also G9.
 - **Work:** fix the primary metric, pool sizes and minimum effect before running. Tune on `selection`, report once on `confirmation`. Include cross-source fusion (RRF against cosine with a floor), ANN recall, latency per stage, pool ceiling, intervals grouped by patient and results per slice.
 - **Proof:** produced by one real run with trace IDs and hashes. Recall@10 is compared with the provisional 0.85, a missed target is reported as missed, and a difference without enough samples is called inconclusive.
 
@@ -140,7 +146,20 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 
 ## Order
 
-T1 comes first. T2 and T3 can follow in parallel. T4 and T5 need T2; T6 needs T4 and T5; T7 needs T2; T8 needs T1 and T7; T9 needs T3 to T8. T10 waits for G8, then T11 and T12. If the T2 requests are delayed, T3 and the pure parts of T7 and T8 continue.
+- [x] T1 retrieval contracts and pure ranking
+- [ ] T2 model and engine spike
+- [ ] T5 encoder and embedding cache
+- [ ] T4 OpenSearch adapter
+- [ ] T7 reranker and degradation
+- [ ] T8 context packing and retrieval service
+- [ ] T6 index build, publish and rollback
+- [ ] T3 evaluation inputs
+- [ ] T9 R0 to R4 report
+- [ ] T10 PostgreSQL adapter
+- [ ] T11 close H3
+- [ ] T12 MongoDB adapter
+
+T4 and T5 need T2; T6 needs T4 and T5; T7 needs T2; T8 needs T1 and T7. T3 moves up as soon as G9 is closed. T9 needs T3 to T8. T10 waits for G8. If the T2 requests are delayed, the pure parts of T7 and T8 continue.
 
 ## Test Strategy
 
@@ -158,14 +177,18 @@ T1 comes first. T2 and T3 can follow in parallel. T4 and T5 need T2; T6 needs T4
 - [ ] Index publish and rollback proven on live OpenSearch (T6).
 - [ ] Reranker failure never fails retrieval and is always visible (T7).
 
-## Decisions Needed
+## Decisions
 
-1. **D1, downloads:** about 5.1 GB for the four models plus 1 GB for the OpenSearch image, before Python packages. Recommended: approve up to 7 GB. A smaller option is `bge-base` with MiniLM, about 0.5 GB, which drops the two default models named in the spec and ADR-005.
-2. **D2, evaluation corpus:** approve the generated larger charts of T3. Without them the R0 to R4 comparison cannot separate the variants at patient scope. Results would describe generated data only, and the H1 fixtures would stay as a correctness check.
-3. **D3, OpenSearch version:** stay on 2.18.0 with a digest, or move to a newer 2.19 release. Recommended: decide in T2 with the measured result.
+Settled by the orchestrator on 2026-12-28; `H3-STATE.md` has the details.
+
+1. **D1, downloads:** up to 7 GB, pinned by revision and SHA-256.
+2. **D2, evaluation corpus:** larger generated charts are approved, and there is a single generator, CareEvidenceBench, in the backend lane. T3 uses its versioned artifact. The H1 fixtures stay as a correctness check, because they cannot separate the variants at patient scope.
+3. **D3, OpenSearch version:** decided in T2 from measurements.
+4. **R9, metrics:** Recall@K, MRR and nDCG exist only in `careevidence.evaluation`.
 
 ## Risks
 
+- T9, and with it the choice of a baseline, waits for two other lanes (G9). Code can go on, but H3 cannot close before them.
 - Generated charts may be easier or stranger than real ones, and our own templates can favor one method. Results are engineering evidence, not clinical validation.
 - Few independent patients per split means wide intervals. Many comparisons may end as inconclusive.
 - `bge-reranker-v2-m3` over 50 candidates may miss the 1 s target on this PC. T2 measures it early.
