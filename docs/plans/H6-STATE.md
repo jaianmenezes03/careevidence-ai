@@ -1,15 +1,15 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T17 (pull request 92), T18 (95) and T19 (98) wait for the merge. T1 to T16 are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T17 (pull request 92) and T19 (98) wait for the merge. T1 to T16 and T18 (95) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-Merge order of the orchestrator: 95, then 98, then 92.
+Merge order of the orchestrator: 95 (merged), then 98, then 92.
 
-1. **When 95 and 98 are both on `main`, and not before:** update the branch of 92, `feat/h6-query-slices`. Run `git fetch origin`, switch to it, and bring `origin/main` with `git merge`, never with a rebase. The conflicts are in `src/careevidence/evaluation/gates.py`, ADR-038 and this file. In `units` of `gates.py`, the query filter of T17 goes in the query part, and the whole cases of T18 are added after it. Keep the notes of both sides. Then run the quick checks and all of `tests/evaluation` with 2 workers, and push. No label and no merge.
+1. **When 98 is on `main`, and not before:** update the branch of 92, `feat/h6-query-slices`. Run `git fetch origin`, switch to it, and bring `origin/main` with `git merge`, never with a rebase. The conflicts are in `src/careevidence/evaluation/gates.py`, ADR-038 and this file. In `units` of `gates.py`, the query filter of T17 goes in the query part, and the whole cases of T18 are added after it. Keep the notes of both sides. Then run the quick checks and all of `tests/evaluation` with 2 workers, and push. No label and no merge.
 2. **After that, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from `main` once 92 is merged, because both touch ADR-038 and this file.
 
 ## Tasks
