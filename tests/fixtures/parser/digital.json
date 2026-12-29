@@ -1,0 +1,326 @@
+{
+ "document_sha256": "055dff33b9137406fa226d543a43f9de4448bd23750d6ed41c08988f4bca9214",
+ "output": {
+  "contract": 1,
+  "parser_version": "docling-2.159.2+rapidocr-3.10.1",
+  "pages": [
+   {
+    "number": 1,
+    "width": 612.0,
+    "height": 792.0
+   }
+  ],
+  "items": [
+   {
+    "label": "section_header",
+    "text": "LABORATORY REPORT",
+    "page": 1,
+    "box": [
+     72,
+     709,
+     256,
+     723
+    ],
+    "origin": "BOTTOMLEFT"
+   },
+   {
+    "label": "text",
+    "text": "Patient: Danette Junko Kris (born 1957-06-09) Requested service: Fictional specialist consultation Alder The sample was collected on 2026-05-01. The result was reviewed the next day.",
+    "page": 1,
+    "box": [
+     72,
+     644,
+     464,
+     690
+    ],
+    "origin": "BOTTOMLEFT"
+   },
+   {
+    "label": "table",
+    "text": "",
+    "page": 1,
+    "box": [
+     71,
+     501,
+     463,
+     593
+    ],
+    "origin": "BOTTOMLEFT",
+    "cells": [
+     {
+      "row": 0,
+      "column": 0,
+      "text": "Test",
+      "header": false,
+      "box": [
+       78,
+       206,
+       99,
+       215
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 1,
+      "text": "Result",
+      "header": false,
+      "box": [
+       208,
+       206,
+       239,
+       215
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 2,
+      "text": "Unit",
+      "header": false,
+      "box": [
+       288,
+       206,
+       307,
+       215
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 3,
+      "text": "Date",
+      "header": false,
+      "box": [
+       368,
+       206,
+       390,
+       215
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 0,
+      "text": "Hemoglobin",
+      "header": false,
+      "box": [
+       78,
+       224,
+       131,
+       233
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 1,
+      "text": "7.2",
+      "header": false,
+      "box": [
+       208,
+       224,
+       222,
+       233
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 2,
+      "text": "g/dL",
+      "header": false,
+      "box": [
+       288,
+       224,
+       307,
+       233
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 3,
+      "text": "2026-05-01",
+      "header": false,
+      "box": [
+       368,
+       224,
+       419,
+       233
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 0,
+      "text": "Creatinine",
+      "header": false,
+      "box": [
+       78,
+       242,
+       124,
+       251
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 1,
+      "text": "1.14",
+      "header": false,
+      "box": [
+       208,
+       242,
+       227,
+       251
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       288,
+       242,
+       316,
+       251
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 3,
+      "text": "2026-05-01",
+      "header": false,
+      "box": [
+       368,
+       242,
+       419,
+       251
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 0,
+      "text": "Glucose",
+      "header": false,
+      "box": [
+       78,
+       260,
+       115,
+       269
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 1,
+      "text": "103.5",
+      "header": false,
+      "box": [
+       208,
+       260,
+       233,
+       269
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       288,
+       260,
+       316,
+       269
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 3,
+      "text": "2026-05-02",
+      "header": false,
+      "box": [
+       368,
+       260,
+       419,
+       269
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 0,
+      "text": "Potassium",
+      "header": false,
+      "box": [
+       78,
+       278,
+       125,
+       287
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 1,
+      "text": "4.1",
+      "header": false,
+      "box": [
+       208,
+       278,
+       222,
+       287
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 2,
+      "text": "mmol/L",
+      "header": false,
+      "box": [
+       288,
+       278,
+       321,
+       287
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 3,
+      "text": "2026-05-02",
+      "header": false,
+      "box": [
+       368,
+       278,
+       419,
+       287
+      ],
+      "origin": "TOPLEFT"
+     }
+    ]
+   },
+   {
+    "label": "text",
+    "text": "Signature: signed by Dr. Alder",
+    "page": 1,
+    "box": [
+     72,
+     460,
+     219,
+     470
+    ],
+    "origin": "BOTTOMLEFT"
+   }
+  ]
+ }
+}
