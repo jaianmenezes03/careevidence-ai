@@ -173,6 +173,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Pending:** every scenario that needs a real run of H5, listed in the design.
 - **Label:** none expected.
 
+### T22. Contract test of the bench labels (asked by the orchestrator on 2026-12-29)
+- **Files:** `tests/evaluation/test_bench_label_contract.py`, `docs/plans/H6-STATE.md`
+- **Work:** check that the label format of the backend (pull request 97) carries every field, slice and query kind of the case specification, and that every scorer that needs a label can build it from the file. Cases are written by hand. A gap is a request to the backend, and a test pins it.
+- **Proof:** the names come from the text of the specification. A field or a value removed from a temporary copy of the format makes a test fail.
+- **Label:** none expected.
+
 ### T20. Dates of the ranking of a search (picked by this lane on 2026-12-29)
 - **Files:** `src/careevidence/evaluation/scorers/temporal.py`, `src/careevidence/evaluation/{metrics,gates}.py`, matching tests, ADR-036 and ADR-038
 - **Work:** a new metric, `temporal.ranking_validity`, applies the date rules of `temporal.context_validity` to `retrieved`. Today a search that returns late or superseded evidence and delivers no context gets `not_applicable`. Results are planned by query when the plan lists queries. No check enters `release.yaml`: that needs `gate-change` and is a later choice.
