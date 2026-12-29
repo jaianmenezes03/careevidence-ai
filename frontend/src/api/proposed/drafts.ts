@@ -4,7 +4,8 @@ import { z } from "zod";
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
 
-// GET /v1/runs/{run_id}/draft (GAP-22) and GET /v1/evidence/{evidence_id} (GAP-20). The shapes
+// GET /v1/runs/{run_id}/draft (GAP-22), GET /v1/evidence/{evidence_id} (GAP-20) and the content
+// of a document version (GAP-21). The shapes
 // follow spec 6.3 and 10.3 and the locators of careevidence.domain.evidence. Only the fixture
 // build creates this client. operations.test.ts fails when one of the endpoints becomes real.
 
@@ -63,12 +64,18 @@ const evidenceSchema = z.object({
   locator: locatorSchema,
 });
 
+/** Not "instanceof", which fails for a buffer made in another realm. */
+const contentSchema = z.custom<ArrayBuffer>(
+  (value) => Object.prototype.toString.call(value) === "[object ArrayBuffer]",
+);
+
 export type Requirement = z.infer<typeof requirementSchema>;
 export type RequirementStatus = Requirement["status"];
 export type Verification = NonNullable<Requirement["verification"]>;
 export type Draft = z.infer<typeof draftSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
 export type Locator = Evidence["locator"];
+export type PageLocator = Extract<Locator, { kind: "page" }>;
 
 interface Answer<T> {
   200: { content: { "application/json": T } };
@@ -81,12 +88,20 @@ interface ProposedPaths {
   "/v1/evidence/{evidence_id}": {
     get: { parameters: { path: { evidence_id: string } }; responses: Answer<Evidence> };
   };
+  "/v1/documents/{document_id}/versions/{version_id}/content": {
+    get: {
+      parameters: { path: { document_id: string; version_id: string } };
+      responses: { 200: { content: { "application/pdf": ArrayBuffer } } };
+    };
+  };
 }
 
 export interface DraftsApi {
   /** Refuses the draft of another case, so an edited address never mixes two cases. */
   get(caseId: string, runId: string, signal?: AbortSignal): Promise<Draft>;
   getEvidence(evidenceId: string, signal?: AbortSignal): Promise<Evidence>;
+  /** The whole PDF of one exact version. */
+  getContent(documentId: string, versionId: string, signal?: AbortSignal): Promise<ArrayBuffer>;
 }
 
 export function createDraftsApi(baseUrl: string): DraftsApi {
@@ -112,6 +127,16 @@ export function createDraftsApi(baseUrl: string): DraftsApi {
           ...abortable(signal),
         }),
         evidenceSchema,
+        signal,
+      ),
+    getContent: (documentId, versionId, signal) =>
+      unwrap(
+        client.GET("/v1/documents/{document_id}/versions/{version_id}/content", {
+          params: { path: { document_id: documentId, version_id: versionId } },
+          parseAs: "arrayBuffer",
+          ...abortable(signal),
+        }),
+        contentSchema,
         signal,
       ),
   };

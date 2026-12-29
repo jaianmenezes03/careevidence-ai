@@ -7,6 +7,7 @@ import { QueryView } from "../../shared/QueryView";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RequirementChecklist } from "./RequirementChecklist";
 import { countByStatus } from "./requirementStatus";
+import { SourceArea } from "./SourceArea";
 
 interface DraftReviewProps {
   api: DraftsApi;
@@ -20,7 +21,7 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
   const { workspaceId } = useApi();
   const query = useQuery(draftQueries.draft(api, workspaceId, caseId, runId));
   return (
-    <div className="max-w-[860px]">
+    <div>
       <h1 className="mb-2">{title}</h1>
       <p className="mb-4 text-secondary">
         Illustrative draft and citations. The API does not provide them yet.
@@ -41,9 +42,17 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
                 {warning}
               </p>
             ))}
-            <h2 id="requirements">Requirements</h2>
-            <p className="mb-3 text-secondary">{countByStatus(draft.requirements)}</p>
-            <RequirementChecklist api={api} requirements={draft.requirements} />
+            <div className="grid gap-8 desktop:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <div className="min-w-0">
+                <h2 id="requirements">Requirements</h2>
+                <p className="mb-3 text-secondary">{countByStatus(draft.requirements)}</p>
+                <RequirementChecklist api={api} requirements={draft.requirements} />
+              </div>
+              <SourceArea
+                api={api}
+                citedIds={draft.requirements.flatMap((item) => item.evidence_ids)}
+              />
+            </div>
           </>
         )}
       </QueryView>
