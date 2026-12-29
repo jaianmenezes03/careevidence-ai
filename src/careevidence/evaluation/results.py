@@ -88,7 +88,10 @@ class CaseMean:
 
 
 def case_scores(results: Iterable[MetricResult]) -> ResultSet:
-    """Accept only results of single cases that share metric, scorer, candidate and split."""
+    """Accept only results of single cases that share metric, scorer, candidate and split.
+
+    They are either all of whole cases or all of single queries, of which a case can have many.
+    """
     unique = ResultSet(results)
     cases = [
         (r.subject, r.seed, r.repetition) for r in unique if isinstance(r.subject, CaseSubject)
@@ -100,15 +103,19 @@ def case_scores(results: Iterable[MetricResult]) -> ResultSet:
         "Results of different metrics, scorers, candidates or splits cannot be averaged.",
     )
     require(
-        len({(subject.case_id, seed, repetition) for subject, seed, repetition in cases})
+        len({subject.query_id is None for subject, _, _ in cases}) == 1,
+        "Results of whole cases and of single queries cannot be averaged together.",
+    )
+    require(
+        len({(s.case_id, s.query_id, seed, repetition) for s, seed, repetition in cases})
         == len(cases),
-        "A case has two results for the same seed and repetition.",
+        "A case or a query has two results for the same seed and repetition.",
     )
     return unique
 
 
 def case_mean(results: Iterable[MetricResult]) -> CaseMean:
-    """Average one metric of one candidate over its cases.
+    """Average one metric of one candidate over its cases, or over its queries.
 
     Only scores enter the mean. Cases without an answer, errors and skips are counted beside
     it, so read both together. MRR is this mean over ``retrieval.reciprocal_rank``.
