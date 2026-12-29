@@ -48,7 +48,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 11. **Backend generator, before B6 writes the splits:** the position of every table cell in the decoded source text, as `[start, end)` in Unicode characters, together with its row and column. Needed by T3. A chunk with table rows names rows and not characters, so without these positions the passage scorer gives an error for every query that retrieves one. The orchestrator passed it on 2026-12-29.
-12. **H6 (`evaluation/cases.py`) or the backend generator, before B6c:** version 0.1 of the bench has only `train` and `selection`, but `SplitManifest` version 2 refuses a manifest without `confirmation`. As it is, H3 cannot read version 0.1. Either the reader accepts a missing `confirmation`, or the generator waits for B7. This lane suggests the first.
+12. **Settled by the orchestrator on 2026-12-29:** version 0.1 of the bench would have only `train` and `selection`, and `SplitManifest` version 2 refuses a manifest without `confirmation`. The H6 reader stays as it is. The backend lane builds `confirmation` in B7 (32 styles, 64 cases), right after B6c, and T3 reads the real artifact after B7.
 
 ## T3 Bench Labels (2026-12-29)
 - **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
@@ -58,7 +58,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Quotes in reach:** `reachability.py` gives every quote that no visible chunk holds whole, in every alternative. The H6 scorer decides, over the bridge of pull request 90. A chunk with table rows counts as out of reach until request 11.
 - **Proof of these two:** 15 new tests by hand. Each of 13 safeguards was removed or weakened once, and a test failed every time.
 - **Tried on the unmerged generator (pull request 108), with a throwaway script:** 172 cases gave 460 questions, 136 of them primary. All 426 quotes to find are in reach, and the visible chunks equal `chart_chunks` in every case. The manifest was written by the script, with a placeholder for `confirmation` (request 12). This is not the artifact, and it has no pages or tables yet.
-- **Open, so T3 stays unticked:** the real artifact does not exist yet (B6b and B6c). Then: read it, repeat both checks on its pages, and record its version and hash in ADR-031. Table rows wait for request 11.
+- **Open, so T3 stays unticked:** the real artifact does not exist yet. After B7 (request 12): read it, repeat both checks on its pages, and record its version and hash in ADR-031. Table rows wait for request 11.
 
 ## T7 Adapter (2026-12-29)
 - **Adapter:** `adapters/search/reranker.py` runs all five candidates on PyTorch, on the CPU or the GPU. `reranker_candidates.py` pins them by revision and hashes. None is a default, and nothing uses the adapter yet.
