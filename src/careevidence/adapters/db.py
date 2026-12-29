@@ -8,7 +8,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
+    Boolean,
     CheckConstraint,
     Column,
     Connection,
@@ -30,6 +32,7 @@ from sqlalchemy import (
     event,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.validation import require_domain_id
@@ -422,6 +425,46 @@ graph_edge_table = Table(
     ),
 )
 
+# Copies of patient data that can be built again (ADR-021).
+projection_entity_table = Table(
+    "projection_entity",
+    metadata,
+    Column("tenant_id", String(64), ForeignKey("tenant.tenant_id"), primary_key=True),
+    Column("patient_id", String(64), primary_key=True),
+    Column("entity_id", String(128), primary_key=True),
+    Column("version", Integer, nullable=False),
+    Column("tombstoned", Boolean, nullable=False),
+)
+
+projection_record_table = Table(
+    "projection_record",
+    metadata,
+    Column("tenant_id", String(64), primary_key=True),
+    Column("patient_id", String(64), primary_key=True),
+    Column("entity_id", String(128), primary_key=True),
+    Column("kind", String(32), primary_key=True),
+    Column("record_id", String(160), primary_key=True),
+    Column("body", JSON().with_variant(JSONB(), "postgresql"), nullable=False),
+    ForeignKeyConstraint(
+        ["tenant_id", "patient_id", "entity_id"],
+        [
+            "projection_entity.tenant_id",
+            "projection_entity.patient_id",
+            "projection_entity.entity_id",
+        ],
+        name="fk_projection_record_entity",
+    ),
+)
+
+# Which events each backend applied. It has IDs only, so it is not a patient table.
+projection_receipt_table = Table(
+    "projection_receipt",
+    metadata,
+    Column("backend", String(32), primary_key=True),
+    Column("event_id", String(64), ForeignKey("outbox_event.event_id"), primary_key=True),
+    Column("applied_at", UtcDateTime, nullable=False),
+)
+
 PATIENT_TABLES = (
     document_table,
     document_version_table,
@@ -430,6 +473,8 @@ PATIENT_TABLES = (
     evidence_reference_table,
     case_graph_table,
     graph_edge_table,
+    projection_entity_table,
+    projection_record_table,
 )
 
 _SET_SCOPE = text(
