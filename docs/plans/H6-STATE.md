@@ -33,6 +33,10 @@
 
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. Relevance is by source version, so chunks of one document are not told apart until T11 defines quote-level gold.
 
+## Before T11
+
+- **Read request 10 of `docs/plans/H3-STATE.md` first.** The case specification must require some patients with more than 50 visible chunks at `as_of` in the CareEvidenceBench generator. With fewer, the candidate pool holds everything and the retrieval variants cannot be told apart. The other needs of that request (one query per requirement, passage labels, distractors, no-answer queries, dates and splits) go into the specification too.
+
 ## Requests to the Orchestrator
 
 These touch files this lane does not own.
