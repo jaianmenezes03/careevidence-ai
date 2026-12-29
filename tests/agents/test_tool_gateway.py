@@ -16,6 +16,7 @@ from careevidence.agents.policy.budget import Budget, CallLimits, Usage
 from careevidence.agents.policy.ports import DenialReason, ToolDeniedError
 from careevidence.agents.tools.case_tools import _FACTS, RecordType
 from careevidence.agents.tools.definition import (
+    CaseInput,
     ToolContext,
     ToolDefinition,
     ToolInput,
@@ -69,7 +70,7 @@ class FakeTool:
     @property
     def definition(self) -> ToolDefinition:
         return ToolDefinition(
-            "fake", "1", "Fake.", PATIENT_READING_ROLES, self.limits, ToolInput, EchoOutput
+            "fake", "1", "Fake.", PATIENT_READING_ROLES, self.limits, CaseInput, EchoOutput
         )
 
     def run(self, context: ToolContext, arguments: Any) -> Any:
