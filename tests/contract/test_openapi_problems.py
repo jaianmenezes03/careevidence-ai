@@ -23,14 +23,15 @@ IDENTITY = {
     "X-Dev-Patients": "patient_syn_a1,patient_syn_a2",
 }
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
-EVIDENCE = "/v1/evidence/{evidence_id}"
-CONTENT = "/v1/documents/{document_id}/versions/{version_id}/content"
+# The reads of the evidence viewer, which need a store. They have a test of their own.
+READS = {
+    ("get", "/v1/evidence/{evidence_id}"): {"401", "404", "502"},
+    ("get", "/v1/documents/{document_id}/versions/{version_id}/content"): {"401", "404", "502"},
+}
 EXPECTED = {
     ("get", "/v1/cases"): {"401"},
     ("get", "/v1/cases/{case_id}"): {"401", "404"},
     ("post", "/v1/cases/{case_id}/runs"): {"401", "404", "409", "422"},
-    ("get", EVIDENCE): {"401", "404", "502"},
-    ("get", CONTENT): {"401", "404", "502"},
 }
 
 
@@ -60,13 +61,10 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
         for key, op in _operations(spec).items()
         if key[1].startswith("/v1/")
     }
-    assert declared == EXPECTED
+    assert declared == EXPECTED | READS
 
 
-def test_real_errors_match_the_declared_schema(
-    client: TestClient, spec: dict[str, Any], tmp_path: Path
-) -> None:
-    stored = open_api(tmp_path)
+def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:
     case_id = client.get("/v1/cases", headers=IDENTITY).json()["items"][0]["case_id"]
     keyed = {**IDENTITY, "Idempotency-Key": "openapi-1"}
     runs = "/v1/cases/{case_id}/runs"
@@ -79,27 +77,35 @@ def test_real_errors_match_the_declared_schema(
         ("post", runs, "missing", keyed, RUN, "404"),
         ("post", runs, case_id, keyed, {**RUN, "policy_id": "other"}, "409"),
         ("post", runs, case_id, IDENTITY, RUN, "422"),
-        *(("get", path, "", {}, None, "401") for path in (EVIDENCE, CONTENT)),
-        *(("get", path, "missing", IDENTITY, None, "404") for path in (EVIDENCE, CONTENT)),
-        *(("get", path, "missing", IDENTITY, None, "502") for path in (EVIDENCE, CONTENT)),
     ]
     for method, path, target, headers, body, status in calls:
-        # Without a configured store, the default application answers 502 to these reads.
-        connected = path in (EVIDENCE, CONTENT) and status == "404"
-        names = ("case_id", "evidence_id", "document_id", "version_id")
-        url = path.format(**dict.fromkeys(names, target or "any"))
-        response = (stored.client if connected else client).request(
-            method, url, headers=headers, json=body
-        )
+        response = client.request(method, path.format(case_id=target), headers=headers, json=body)
         assert (path, str(response.status_code)) == (path, status)
         assert response.headers["content-type"] == PROBLEM
         declared = _operations(spec)[method, path]["responses"][status]["content"][PROBLEM]
         _assert_matches(spec, declared["schema"], response.json())
         assert response.json()["status"] == response.status_code
-    stored.engine.dispose()
     assert {(c[0], c[1], c[5]) for c in calls} == {
         (method, path, status) for (method, path), codes in EXPECTED.items() for status in codes
     }
+
+
+def test_real_errors_of_the_reads_match_the_declared_schema(
+    client: TestClient, spec: dict[str, Any], tmp_path: Path
+) -> None:
+    """Without a configured store the default application answers 502."""
+    stored = open_api(tmp_path)
+    answers = {"401": (client, {}), "404": (stored.client, IDENTITY), "502": (client, IDENTITY)}
+    for (method, path), statuses in READS.items():
+        assert statuses == answers.keys()
+        url = path.format(evidence_id="any", document_id="any", version_id="any")
+        for status, (caller, headers) in answers.items():
+            response = caller.request(method, url, headers=headers)
+            assert (path, str(response.status_code)) == (path, status)
+            assert response.headers["content-type"] == PROBLEM
+            declared = _operations(spec)[method, path]["responses"][status]["content"][PROBLEM]
+            _assert_matches(spec, declared["schema"], response.json())
+    stored.engine.dispose()
 
 
 def test_malformed_body_keeps_its_own_422_shape(client: TestClient, spec: dict[str, Any]) -> None:
