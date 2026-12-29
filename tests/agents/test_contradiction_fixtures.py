@@ -109,7 +109,7 @@ def test_the_labeler_of_h1_gives_the_same_answer(name: str) -> None:
     assert revision.revision == case["revision"]
     (requirement,) = (r for r in revision.requirements if r.requirement_id == case["requirement"])
     own = tuple(as_resource(s) for s in case["sources"] if s["patient"] == case["patient"])
-    review = oracle._Review(
+    review = oracle.Review(
         request_reference=case["request"],
         service=case["service"],
         requested_at=datetime.fromisoformat(case["requested_at"]),

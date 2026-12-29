@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 from itertools import combinations
 from pathlib import Path
@@ -35,6 +36,7 @@ VALUES = DocumentValues(
     practitioner="Dr. Ivo Lantern",
     service="Cardiology consultation",
     written_on=date(2026, 5, 12),
+    number="481516",
 )
 FORMS = (TextKind.REFERRAL_FORM, TextKind.ORDER_FORM)
 LETTERS = tuple(kind for kind in TextKind if kind not in FORMS)
@@ -83,6 +85,12 @@ def test_a_form_names_the_service_once(style: WritingStyle) -> None:
     assert named == {TextKind.PENDING_NOTICE}
 
 
+@each_style
+def test_records_have_a_number(style: WritingStyle) -> None:
+    numbered = {kind for kind in TextKind if VALUES.number in _write(style, kind)}
+    assert numbered == set(TextKind) - {TextKind.LETTER, TextKind.INJECTION}
+
+
 def test_no_two_styles_are_near_duplicates_and_none_repeats_h1() -> None:
     owned = [(name, shingles(text)) for name, s in STYLES.items() for text in _documents(s)]
     corpus = load_corpus(DATA / "fixtures" / "h1" / "fhir")
@@ -101,7 +109,9 @@ def test_no_two_styles_are_near_duplicates_and_none_repeats_h1() -> None:
 
 
 def test_no_remark_or_signature_is_shared() -> None:
-    lines = [line for s in STYLES.values() for line in (*s.remarks, s.signed, s.unsigned)]
+    lines = [
+        line for s in STYLES.values() for line in (*s.remarks, s.signed, s.unsigned, s.reference)
+    ]
     assert len({line.lower() for line in lines}) == len(lines)
 
 
@@ -142,6 +152,7 @@ def _change(key: str, value: object) -> Callable[[dict[str, Any]], None]:
         _change("signed", 5),
         _change("signed", "Signed by $practitioner"),
         _change("unsigned", " "),
+        _change("reference", "No number"),
         _change("unsigned", "Waiting for $practitioner"),
         _change("letter", "Dear $patient, $date, about $service"),
         _change("letter", "Dear $patient, $date, 5$"),
@@ -162,6 +173,29 @@ def test_a_broken_style_is_refused(
     path.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValidationError, match="Malformed style file"):
         load_styles(tmp_path)
+
+
+def test_the_file_name_is_a_valid_id(tmp_path: Path) -> None:
+    content = (DATA / "bench/styles/cbs_01.json").read_bytes()
+    (tmp_path / "not an id.json").write_bytes(content)
+    with pytest.raises(ValidationError):
+        load_styles(tmp_path)
+
+
+def test_a_style_writes_every_kind_of_document() -> None:
+    style = STYLES["cbs_01"]
+    texts = {kind: text for kind, text in style.texts.items() if kind is not TextKind.LETTER}
+    with pytest.raises(ValidationError):
+        replace(style, texts=texts)
+
+
+@each_style
+def test_the_number_is_read_back(style: WritingStyle) -> None:
+    text = _write(style, TextKind.VISIT_NOTE)
+    assert style.read_number(text) == VALUES.number
+    for other in (text + text, _write(style, TextKind.LETTER)):
+        with pytest.raises(ValidationError):
+            style.read_number(other)
 
 
 def test_an_empty_directory_is_refused(tmp_path: Path) -> None:
