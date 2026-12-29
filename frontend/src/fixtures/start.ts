@@ -6,15 +6,25 @@ import { createDraftHandlers } from "./drafts";
 import { createRunFixtures } from "./runs";
 import { createWorklistHandlers } from "./worklist";
 
+/** Long enough to see that a requested cancel is not a cancelled run. */
+const CANCEL_MS = 4_000;
+
 export async function startFixtures(): Promise<void> {
-  const reviewed = new Map<string, RunStatus>();
-  const runs = createRunFixtures();
+  const statuses = new Map<string, RunStatus>();
+  const runs = createRunFixtures({
+    onCancelRequested: (runId) => {
+      setTimeout(() => {
+        runs.finishCancel(runId);
+      }, CANCEL_MS);
+    },
+    onCancelled: (runId, status) => statuses.set(runId, status),
+  });
   await setupWorker(
     ...createDraftHandlers((draft) => {
-      reviewed.set(draft.run_id, draft.status);
+      statuses.set(draft.run_id, draft.status);
       runs.updateDraft(draft);
-    }),
-    ...createWorklistHandlers(reviewed, runs.accept),
+    }, runs.isCancelled),
+    ...createWorklistHandlers(statuses, runs.accept),
     ...runs.handlers,
     // An API call without a fixture must fail, never reach a real server.
     http.all("*/v1/*", () => HttpResponse.error()),

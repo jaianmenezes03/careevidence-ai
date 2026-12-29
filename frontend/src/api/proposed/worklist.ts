@@ -26,6 +26,8 @@ const requirementCountsSchema = z.object({
 
 /** The fields a case would gain. */
 export const caseWorkShape = {
+  /** The latest run, or null when the case has none (GAP-16). */
+  latest_run_id: z.string().nullable(),
   /** Status of the latest run, or null when the case has none. */
   run_status: runStatusSchema.nullable(),
   /** Null until a run has checked the requirements. Never shown as zero. */

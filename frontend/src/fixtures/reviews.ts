@@ -38,15 +38,22 @@ export function createReviewHandlers(
   drafts: Draft[],
   evidence: Evidence[],
   onChange: (draft: Draft) => void,
+  /** Nobody can review or export the draft of a cancelled run. */
+  isCancelled: (runId: string) => boolean,
 ) {
   const entries = new Map<string, Entry>(drafts.map((draft) => [draft.run_id, { draft }]));
+  const find = (runId: string): Entry | undefined => {
+    const entry = entries.get(runId);
+    if (!entry || !isCancelled(runId)) return entry;
+    return { draft: { ...entry.draft, status: "CANCELLED", review: closed } };
+  };
   const answers = new Map<string, { fingerprint: string; result: ReviewResult }>();
   const notFound = () => problem(404, "Not Found", "Draft not found.");
 
   return [
     http.get("*/v1/runs/:runId/draft", ({ params }) => {
       const runId = String(params.runId);
-      const entry = entries.get(runId);
+      const entry = find(runId);
       if (!entry) return notFound();
       if (entry.next) {
         entries.set(runId, { draft: entry.next });
@@ -60,7 +67,7 @@ export function createReviewHandlers(
       if (!key) {
         return problem(422, "Unprocessable Entity", "Idempotency-Key header is required.");
       }
-      const entry = entries.get(runId);
+      const entry = find(runId);
       if (!entry) return notFound();
       const body = (await request.json()) as ReviewRequest;
       const slot = `${runId}:${key}`;
@@ -96,7 +103,7 @@ export function createReviewHandlers(
       return HttpResponse.json(result);
     }),
     http.get("*/v1/runs/:runId/export", ({ params }) => {
-      const entry = entries.get(String(params.runId));
+      const entry = find(String(params.runId));
       if (!entry) return notFound();
       const { draft, reviewedAt } = entry;
       if (!draft.review.can_export) {
