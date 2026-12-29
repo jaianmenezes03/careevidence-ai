@@ -1,15 +1,15 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T3, split access and audits. **Next:** T10, retrieval and requirement metrics
-- **Implemented:** the evaluation contract in `careevidence.evaluation`. No scorer, gate or evaluation result exists yet
+- **Now:** T3, waiting for review. **Next:** T10, retrieval and requirement metrics
+- **Implemented:** the evaluation contract, the split reader and the audits in `careevidence.evaluation`. No scorer, gate or evaluation result exists yet
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
 
 - [x] T1 inventory and ADR-036 (`docs/evaluation/inventory.md`)
 - [x] T2 evaluation contract
-- [ ] T3 split access and audits
+- [x] T3 split access and audits
 - [ ] T10 retrieval and requirement metrics
 - [ ] T4 citation and scope scorers
 - [ ] T5 temporal, schema and abstention scorers
@@ -41,6 +41,7 @@ These touch files this lane does not own.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, after T11:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`.
+- **R10, not urgent:** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
 
