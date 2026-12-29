@@ -60,8 +60,15 @@ def _documents(style: WritingStyle) -> list[str]:
 
 
 def test_there_is_one_style_for_each_cluster_of_the_first_version() -> None:
-    assert len(STYLES) == 28
-    assert Counter(style.language for style in STYLES.values())[Language.PORTUGUESE] == 3
+    first = [style for name, style in STYLES.items() if name <= "cbs_28"]
+    assert len(first) == 28
+    assert Counter(style.language for style in first)[Language.PORTUGUESE] == 3
+
+
+def test_there_are_32_more_styles_for_confirmation() -> None:
+    more = [style for name, style in STYLES.items() if name > "cbs_28"]
+    assert len(more) == 32
+    assert Counter(style.language for style in more)[Language.PORTUGUESE] == 4
 
 
 @each_style

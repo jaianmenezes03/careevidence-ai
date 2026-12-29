@@ -18,7 +18,7 @@ from careevidence.ingestion.dataset import build_dataset, render_dataset
 from careevidence.ingestion.fhir_import import import_corpus, open_local_importer
 from careevidence.ingestion.files import check_files, write_files
 from careevidence.ingestion.fixtures import generate_h0_fixture
-from careevidence.ingestion.manifest import MANIFEST_NAME, render_manifest
+from careevidence.ingestion.manifest import MANIFEST_NAME, check_manifest, render_manifest
 from careevidence.ingestion.validation import validate_dataset
 from careevidence.telemetry.logging import configure_logging
 
@@ -94,6 +94,56 @@ def generate_documents(
         (data_dir / MANIFEST_NAME).write_bytes(render_manifest(data_dir, {}))
     payload = {**documents.counts, "bytes": sum(map(len, documents.files.values()))}
     typer.echo(json.dumps({**payload, "written": not check}, sort_keys=True))
+
+
+@app.command("generate-bench")
+def generate_bench(
+    data_dir: Annotated[Path, typer.Option(help="Repository data directory.")] = Path("data"),
+    check: Annotated[
+        bool, typer.Option(help="Compare with the files on disk without writing.")
+    ] = False,
+    output: Annotated[
+        Path | None, typer.Option(help="Also write the whole bench to this directory.")
+    ] = None,
+) -> None:
+    """Build CareEvidenceBench and audit it; needs the docgen group.
+
+    The repository keeps the labels, the manifests and a sample. ``--output`` writes the records
+    and pages too, with the labels beside them.
+    """
+    from careevidence.ingestion.bench.artifact import (
+        VERSION,
+        build_bench,
+        render_artifact,
+        render_content,
+    )
+    from careevidence.ingestion.bench.audit import compare_builds
+
+    bench = build_bench(data_dir)
+    content = render_content(bench)
+    artifact = render_artifact(bench, content)
+    directory = data_dir / "bench" / "artifact"
+    if check:
+        check_files(artifact, directory)
+        check_manifest(data_dir)
+    else:
+        if changed := compare_builds(content, render_content(build_bench(data_dir))):
+            raise ValidationError(f"Two builds differ, first in {changed[0].detail}.")
+        write_files(artifact, directory)
+        (data_dir / MANIFEST_NAME).write_bytes(render_manifest(data_dir, {}))
+    if output is not None:
+        labels = {path: data for path, data in artifact.items() if not path.startswith("sample/")}
+        write_files({**content, **labels}, output)
+    payload = {
+        "version": VERSION,
+        "cases_per_split": dict(Counter(b.case.split.value for b in bench.cases)),
+        "content_files": len(content),
+        "content_bytes": sum(map(len, content.values())),
+        "corpus_sha256": bench.corpus.sha256,
+        "committed_files": len(artifact),
+        "written": not check,
+    }
+    typer.echo(json.dumps(payload, sort_keys=True))
 
 
 @app.command("validate-dataset")
