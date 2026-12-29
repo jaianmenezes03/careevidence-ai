@@ -38,8 +38,7 @@ DOCUMENTS = {
     "h2_digital": H2 / f"{LAB}.r1.pdf",
     "h2_scan": H2 / f"{LAB}.r2.pdf",
 }
-RECORDED = ("digital",)
-BOX_TOLERANCE = 0.005  # recordings made by hand are rounded to whole points
+BOX_TOLERANCE = 0.001
 
 
 def _run(command: list[str]) -> str:
@@ -117,7 +116,7 @@ def test_no_cell_of_a_scan_is_trusted_by_default(
     assert cells and all(cell.needs_review for cell in cells)
 
 
-@pytest.mark.parametrize("name", RECORDED)
+@pytest.mark.parametrize("name", DOCUMENTS)
 def test_the_recordings_are_what_the_parser_answers(
     answer: Callable[[str], ParsedDocument], name: str
 ) -> None:

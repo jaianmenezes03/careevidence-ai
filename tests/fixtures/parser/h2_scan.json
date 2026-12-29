@@ -1,0 +1,302 @@
+{
+ "document_sha256": "48f17eef4320bd130f33b6b69f5aa0d20e6cf302077245fd68bd5a2fe00076b2",
+ "output": {
+  "contract": 1,
+  "parser_version": "docling-2.159.2+rapidocr-3.10.1",
+  "pages": [
+   {
+    "number": 1,
+    "width": 595.68,
+    "height": 841.92
+   }
+  ],
+  "items": [
+   {
+    "label": "page_header",
+    "text": "Summary of measurements from our bench Prepared for Nikole56 Jesenia223 Thiel172 Date of birth 08 091963",
+    "page": 1,
+    "box": [
+     30.666666666666664,
+     756.92,
+     220.0,
+     796.92
+    ],
+    "origin": "BOTTOMLEFT"
+   },
+   {
+    "label": "table",
+    "text": "",
+    "page": 1,
+    "box": [
+     31.496126508264734,
+     669.3399936790195,
+     557.049934245884,
+     749.5473686395858
+    ],
+    "origin": "BOTTOMLEFT",
+    "cells": [
+     {
+      "row": 0,
+      "column": 1,
+      "text": "Value",
+      "header": true,
+      "box": [
+       338.0,
+       97.0,
+       366.0,
+       108.66666666666667
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 2,
+      "text": "Units",
+      "header": true,
+      "box": [
+       408.0,
+       96.0,
+       434.0,
+       108.33333333333333
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 3,
+      "text": "Sample date",
+      "header": true,
+      "box": [
+       479.0,
+       95.66666666666666,
+       535.3333333333334,
+       106.66666666666667
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 0,
+      "column": 0,
+      "text": "Analyte",
+      "header": false,
+      "box": [
+       34.666666666666664,
+       100.33333333333333,
+       71.0,
+       112.33333333333333
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 1,
+      "text": "74.51",
+      "header": false,
+      "box": [
+       338.6666666666667,
+       111.66666666666667,
+       365.3333333333333,
+       123.33333333333333
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       408.3333333333333,
+       111.0,
+       439.0,
+       124.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 3,
+      "text": "16 11 2025",
+      "header": false,
+      "box": [
+       479.6666666666667,
+       110.66666666666667,
+       530.0,
+       121.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 1,
+      "column": 0,
+      "text": "Glucose [Mass/volume] in Blood",
+      "header": false,
+      "box": [
+       35.666666666666664,
+       115.33333333333333,
+       174.33333333333334,
+       125.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 0,
+      "text": "Urea nitrogen [Mass/volume] in Blood",
+      "header": false,
+      "box": [
+       35.333333333333336,
+       130.0,
+       199.0,
+       139.66666666666669
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 1,
+      "text": "16.53",
+      "header": false,
+      "box": [
+       338.6666666666667,
+       127.0,
+       366.0,
+       138.33333333333331
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       408.3333333333333,
+       126.0,
+       439.3333333333333,
+       138.33333333333331
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 2,
+      "column": 3,
+      "text": "16 11 2025",
+      "header": false,
+      "box": [
+       479.6666666666667,
+       126.0,
+       530.0,
+       136.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 1,
+      "text": "0.67",
+      "header": false,
+      "box": [
+       338.6666666666667,
+       141.66666666666669,
+       361.3333333333333,
+       154.33333333333331
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       409.0,
+       141.33333333333331,
+       439.6666666666667,
+       154.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 3,
+      "text": "16 11 2025",
+      "header": false,
+      "box": [
+       480.0,
+       141.33333333333331,
+       530.0,
+       151.33333333333331
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 3,
+      "column": 0,
+      "text": "Creatinine [Mass/volume] in Blood",
+      "header": false,
+      "box": [
+       35.666666666666664,
+       145.66666666666669,
+       184.33333333333334,
+       155.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 1,
+      "text": "9.56",
+      "header": false,
+      "box": [
+       338.6666666666667,
+       157.0,
+       361.6666666666667,
+       168.66666666666666
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 2,
+      "text": "mg/dL",
+      "header": false,
+      "box": [
+       409.0,
+       156.0,
+       439.3333333333333,
+       169.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 3,
+      "text": "16 11 2025",
+      "header": false,
+      "box": [
+       479.6666666666667,
+       156.0,
+       530.3333333333333,
+       166.0
+      ],
+      "origin": "TOPLEFT"
+     },
+     {
+      "row": 4,
+      "column": 0,
+      "text": "Calcium [Mass/volume] in Blood",
+      "header": false,
+      "box": [
+       36.0,
+       160.66666666666669,
+       175.0,
+       170.0
+      ],
+      "origin": "TOPLEFT"
+     }
+    ]
+   }
+  ]
+ }
+}

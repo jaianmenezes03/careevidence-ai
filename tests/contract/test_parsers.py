@@ -341,6 +341,23 @@ def test_output_that_is_not_json_is_refused(output: bytes) -> None:
         parse_output(output)
 
 
+@pytest.mark.parametrize("name", ["h2_digital", "h2_scan"])
+def test_the_recorded_h2_tables_match_the_document(name: str) -> None:
+    """The scan reports the first column last in some rows, and each cell still finds its place."""
+    lines = Path("data/fixtures/h2/truth/train.jsonl").read_text("utf-8").splitlines()
+    wanted = "labdoc_syn_02.v1.r1.pdf" if name == "h2_digital" else "labdoc_syn_02.v1.r2.pdf"
+    (truth,) = [r for line in lines if (r := json.loads(line))["path"].endswith(wanted)]
+    cells = cells_of(recorded(name))
+    assert {place: (cell.text, cell.is_header) for place, cell in cells.items()} == {
+        (cell["row"], cell["column"]): (cell["text"], cell["header"]) for cell in truth["cells"]
+    }
+
+
+def test_a_space_lost_by_the_ocr_is_not_put_back() -> None:
+    first = convert(recorded("h2_scan")).blocks[0]
+    assert first.text.endswith("Date of birth 08 091963")
+
+
 def test_the_scan_keeps_every_cell_in_order() -> None:
     parsed = convert(recorded("scan"))
     (table,) = [block for block in parsed.blocks if block.kind is BlockKind.TABLE]
