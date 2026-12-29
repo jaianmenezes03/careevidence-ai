@@ -3,7 +3,7 @@
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T4, in `feat/h3-opensearch` (pull request 78), and T6 on top of it, in `feat/h3-index-lifecycle`.
+- **Now:** T6, in `feat/h3-index-lifecycle` (pull request 82). T4 is merged (78).
 - **Next:** T3 and T9 wait for request 10. The PostgreSQL adapter (T10) waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
@@ -46,7 +46,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 
 ## T6 Result (2026-12-29)
 - **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
-- **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part has not run on this PC, which was in use. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
+- **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part passed there on 2026-12-29 (commit `12cca3a`), and has not run on this PC. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
 - **Not done here:** no document is set to `READY` (request 1), and no command builds an index from stored documents (request 7).
 
 ## T4 Result (2026-12-29)
