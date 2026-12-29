@@ -3,6 +3,7 @@ import { requirementStatuses } from "../../shared/requirementStatuses";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Badge } from "../../shared/ui/Badge";
 import { DraftLink } from "./DraftLink";
+import { attemptOutcomes } from "./taskStatuses";
 
 interface EventDescriptionProps {
   event: KnownRunEvent;
@@ -10,12 +11,6 @@ interface EventDescriptionProps {
   /** Evidence that a requirement cites. */
   cited: Set<string>;
 }
-
-const outcomes = {
-  SUCCEEDED: { label: "Succeeded", tone: "success" },
-  FAILED: { label: "Failed", tone: "danger" },
-  CANCELLED: { label: "Cancelled", tone: "neutral" },
-} as const;
 
 /** Only what the event says. Codes stay as the server sent them. */
 export function EventDescription({ event, run, cited }: EventDescriptionProps) {
@@ -48,7 +43,7 @@ export function EventDescription({ event, run, cited }: EventDescriptionProps) {
         </p>
       );
     case "task.finished": {
-      const { label, tone } = outcomes[event.payload.outcome];
+      const { label, tone } = attemptOutcomes[event.payload.outcome];
       return (
         <p>
           Task {roleOf(run, event.payload.task_id)} ended on attempt {event.payload.attempt}:{" "}

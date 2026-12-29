@@ -197,3 +197,12 @@ Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40). Lo
 Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push. `e2e/runs.spec.ts` has never run.
 
 Not covered: screen readers, and a run with thousands of events.
+
+## F3.3 Tasks and timeline (2026-12-29)
+
+Status: **fixture**. The API has no tasks yet (GAP-42). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/runs`: 67 tests passed. They cover overlap, both attempts of a retry, an interrupted attempt, an open one before and after the end of the run, a wrong clock, a missing parent and a cycle in the tree, the table, and the events of one task with the keyboard
+
+Pending: the browser. The new test in `e2e/runs.spec.ts`, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at the timeline on a screen yet.

@@ -157,3 +157,56 @@ it("follows a run that was just accepted", async () => {
   expect(screen.getByText("None yet")).toBeInTheDocument();
   expect(screen.getByText("0 of 0 events, the oldest first")).toBeInTheDocument();
 });
+
+it("shows the tasks as a tree and the same times in a table", async () => {
+  open(REVIEW_RUN);
+  await events();
+  const tree = screen.getByRole("list", { name: "Tasks" });
+  const names = within(tree)
+    .getAllByRole("button")
+    .map((button) => button.textContent);
+  expect(names).toEqual([
+    "runSucceeded",
+    "contextSucceeded",
+    "policySucceeded",
+    "retrievalSucceeded",
+    "verificationSucceeded",
+    "correctionSkipped",
+  ]);
+  expect(within(tree).getAllByRole("list")).toHaveLength(1);
+
+  await userEvent.click(screen.getByText("Times of each attempt"));
+  const rows = within(screen.getByRole("table")).getAllByRole("row");
+  expect(rows).toHaveLength(7);
+  expect(rows[4]).toHaveTextContent(/^retrieval1Failed \(dependency_timeout\).*0\.8 s$/);
+});
+
+it("says that a running attempt has no end yet", async () => {
+  open(RUNNING_RUN);
+  await events();
+  await userEvent.click(screen.getByText("Times of each attempt"));
+  const rows = within(screen.getByRole("table")).getAllByRole("row");
+  expect(rows.at(-1)).toHaveTextContent(/^retrieval2Running.*Not yet0 s so far$/);
+  expect(screen.getByTestId("span-retrieval-2")).toHaveAttribute("data-kind", "open");
+});
+
+it("shows only the events of the chosen task, and all of them again", async () => {
+  const router = open(`${REVIEW_RUN}?events=sources`);
+  await events();
+  const button = screen.getByRole("button", { name: /^retrieval/ });
+  button.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(router.state.location.search).toBe("?task=retrieval");
+  expect(button).toHaveAttribute("aria-pressed", "true");
+  expect(await events()).toHaveLength(5);
+
+  await userEvent.click(screen.getByRole("button", { name: "Show all events" }));
+  expect(await events()).toHaveLength(recordedEvents.length);
+  expect(screen.getByRole("heading", { name: "Events" })).toHaveFocus();
+  expect(button).toHaveAttribute("aria-pressed", "false");
+});
+
+it("ignores a task in the address that the run does not have", async () => {
+  open(`${REVIEW_RUN}?task=unknown`);
+  expect(await events()).toHaveLength(recordedEvents.length);
+});

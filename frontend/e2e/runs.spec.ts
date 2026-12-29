@@ -50,3 +50,29 @@ test("an unknown run with a long ID is refused and fits the page width", async (
   await expectNoOverflow(page);
   await expectAccessible(page);
 });
+
+test("the tasks share one scale of time and filter the events", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_review");
+  const box = async (id: string) => {
+    const found = await page.getByTestId(`span-${id}`).boundingBox();
+    if (!found) throw new Error(`No span ${id}`);
+    return { left: found.x, right: found.x + found.width };
+  };
+  await expect(page.getByTestId("span-run-1")).toBeVisible();
+  const [run, first, second, verification] = await Promise.all(
+    ["run-1", "retrieval-1", "retrieval-2", "verification-1"].map(box),
+  );
+  if (!run || !first || !second || !verification) throw new Error("Missing spans");
+  expect(first.right).toBeLessThan(second.left);
+  // These two ran at the same time.
+  expect(verification.left).toBeLessThan(second.right);
+  expect(verification.right).toBeLessThanOrEqual(run.right);
+
+  await page.getByText("Times of each attempt").press("Enter");
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(7);
+  await page.getByRole("button", { name: /^retrieval/ }).press("Enter");
+  await expect(page.getByRole("list", { name: "Events" }).getByRole("listitem")).toHaveCount(5);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("timeline.png"), fullPage: true });
+});

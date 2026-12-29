@@ -5,14 +5,17 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
 - **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"). F2 is complete, except for the live part
 - **In review:** F3.1 events and state of a run, pull request 74, branch `feat/fe-run-events`
-- **In progress:** F3.2 run screen by polling, branch `feat/fe-run-screen`, made on top of F3.1. Not pushed. Status "fixture"
-- **Next:** F3.3, tasks and timeline (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
+- **In progress:** F3.2 run screen by polling, branch `feat/fe-run-screen`, pushed. Its pull request opens after 74 is merged. Status "fixture"
+- **In progress:** F3.3 tasks and timeline, branch `feat/fe-run-timeline`, made on top of F3.2. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
+- **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
+- **Next:** F3.4, cancel and the path to and from the run (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
 
 Notes for F3:
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording
 - `loadRun.ts` is one round of polling and `runQueries.ts` says when the next one is. The state of the server is applied last, so a bad or lost event never causes a loop
 - In the fixture build, open `/ai-lab/runs/run_syn_fixture_case_03` (running) or `run_syn_fixture_review`. A run accepted there stays queued. The other cases have no run events, and no case links to its run before F3.4
-- An open attempt has no end, even after the run has ended. Its bar must stop at `observed_at`
+- `timeline.ts` uses only times of the server. An open bar grows with `observed_at` at each round of polling, so it stops by itself when the data is old. An attempt left open by a run that ended has an unknown end
+- The bars are hidden from screen readers. The table of attempts has the same times
 - `recordedEvents` in `src/fixtures/runEvents.ts` is the run of the draft of case 01, and a test keeps both in agreement
 
 Notes for F2:
