@@ -26,11 +26,10 @@ _OUTCOME_FIELDS = (
     "denominator",
     "findings",
 )
-_AVERAGED_TOGETHER = (
+# What two candidates must share before their scores can be compared.
+MEASUREMENT_FIELDS = (
     "dataset_version",
     "split",
-    "candidate_id",
-    "candidate_sha256",
     "metric_id",
     "metric_version",
     "scorer_engine",
@@ -39,6 +38,7 @@ _AVERAGED_TOGETHER = (
     "judge_model_revision",
     "judge_prompt_sha256",
 )
+CANDIDATE_FIELDS = ("candidate_id", "candidate_sha256")
 
 
 class ResultSet:
@@ -87,19 +87,16 @@ class CaseMean:
     status_counts: Mapping[ResultStatus, int]
 
 
-def case_mean(results: Iterable[MetricResult]) -> CaseMean:
-    """Average one metric of one candidate over its cases.
-
-    Only scores enter the mean. Cases without an answer, errors and skips are counted beside
-    it, so read both together. MRR is this mean over ``retrieval.reciprocal_rank``.
-    """
+def case_scores(results: Iterable[MetricResult]) -> ResultSet:
+    """Accept only results of single cases that share metric, scorer, candidate and split."""
     unique = ResultSet(results)
     cases = [
         (r.subject, r.seed, r.repetition) for r in unique if isinstance(r.subject, CaseSubject)
     ]
-    require(bool(cases) and len(cases) == len(unique), "A mean needs results of single cases.")
+    require(bool(cases) and len(cases) == len(unique), "Results of single cases are needed.")
+    same = MEASUREMENT_FIELDS + CANDIDATE_FIELDS
     require(
-        len({tuple(getattr(r, name) for name in _AVERAGED_TOGETHER) for r in unique}) == 1,
+        len({tuple(getattr(r, name) for name in same) for r in unique}) == 1,
         "Results of different metrics, scorers, candidates or splits cannot be averaged.",
     )
     require(
@@ -107,6 +104,16 @@ def case_mean(results: Iterable[MetricResult]) -> CaseMean:
         == len(cases),
         "A case has two results for the same seed and repetition.",
     )
+    return unique
+
+
+def case_mean(results: Iterable[MetricResult]) -> CaseMean:
+    """Average one metric of one candidate over its cases.
+
+    Only scores enter the mean. Cases without an answer, errors and skips are counted beside
+    it, so read both together. MRR is this mean over ``retrieval.reciprocal_rank``.
+    """
+    unique = case_scores(results)
     values = [r.value for r in unique if r.value is not None]
     return CaseMean(sum(values) / len(values) if values else None, unique.status_counts())
 

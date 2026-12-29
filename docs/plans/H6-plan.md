@@ -91,7 +91,7 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 - **Proof:** the instant a revision starts and the instant it ends, an undated revision, a policy gap and late evidence. Malformed JSON is a schema failure, not a scorer error. Always abstaining cannot score well, because needless abstention is reported beside it.
 
 ### T6. Statistics and ADR-037
-- **Files:** `src/careevidence/evaluation/statistics.py`, `tests/evaluation/test_statistics.py`, `docs/adr/ADR-037.md`
+- **Files:** `src/careevidence/evaluation/{statistics,comparison}.py`, `tests/evaluation/{test_statistics,test_comparison}.py`, `docs/adr/ADR-037.md`
 - **Work:** paired cluster bootstrap with a fixed seed, exact sign-flip test for p-values, Holm-Bonferroni, and sample size for a paired difference. Standard library only, so no dependency is needed.
 - **Proof:** the bootstrap is compared with full enumeration on 2 and 3 clusters. Holm on 0.01, 0.04 and 0.03 gives 0.03, 0.06 and 0.06. Sample size matches the values below. Unpaired cases and too few clusters are refused.
 
