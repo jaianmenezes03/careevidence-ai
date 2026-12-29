@@ -16,7 +16,7 @@
   },
   {
    "source_id": "careevidence-bench",
-   "title": "Styles, policies and public texts of CareEvidenceBench, written for this repository",
+   "title": "Styles, policies, public texts, labels and generated records of CareEvidenceBench, written for this repository",
    "uri": "https://careevidence.example",
    "license": "MIT",
    "version": "bench-0.1",
@@ -71,6 +71,114 @@
   }
  ],
  "files": [
+  {
+   "path": "bench/artifact/manifests/files.sha256",
+   "sha256": "d15b8a78825b3527085c7d1c48bfbe79e679ac94b2311450d3e76835ae98c583",
+   "bytes": 300854,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/manifests/manifest.json",
+   "sha256": "e39d170a0529e251d5161ed01fc0c5e3c21589f387e7e3ca837be9faba0e1cd7",
+   "bytes": 18847,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/manifests/splits.json",
+   "sha256": "295e5d774330915a731a12309dfdb1e160e0d199065ee433d832348bccc4d30c",
+   "bytes": 66936,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/oracle/selection.jsonl",
+   "sha256": "09c3c651ed420d5e7641cf40b4b5687457a517b13b3cac71426bdfbf5b36b839",
+   "bytes": 196606,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/oracle/train.jsonl",
+   "sha256": "78cafff0f995c1d43dfacaddcbc305b931355084a05bf1c9b6414173ba5dd6d8",
+   "bytes": 295104,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_alpha/cbp_084af7b80a42/cbx_835780d4a067.v1.pdf",
+   "sha256": "b6c883de2583022aa207d3b7f0817dfbace37fc5ab56af649cbacd299d16e7bc",
+   "bytes": 33909,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_alpha/cbp_21a63fb9d250/cbx_6c7036df20c9.v1.pdf",
+   "sha256": "33f9f96ea1bd10dd31247d45abeb7bec083011ab335fcf30c3d7128d1b9090a4",
+   "bytes": 58441,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_alpha/cbp_43329b280077/cbx_af1b61b2fad4.v1.pdf",
+   "sha256": "fb8df97d693dbb31eca617a6c08cfe96ab484a23d6396180f87bf4a0a307f720",
+   "bytes": 33763,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_alpha/cbp_90fba54c2695/cbx_44d259247854.v1.pdf",
+   "sha256": "4faccc783a88c11e036bd08cba2a31a4fd6ed07541f8bcee4aaa20f9ffebfa4c",
+   "bytes": 119363,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_alpha/cbp_dcbbbc4c1169/cbx_f3a09cfa2cf3.v1.pdf",
+   "sha256": "d2399efcb541b88a5071c0b3aabee0d92375bfa6724ce37d9a6680d1bcd208f1",
+   "bytes": 50003,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/documents/tenant_beta/cbp_8b6cb5a9905e/cbx_02adfaf5fb6f.v1.pdf",
+   "sha256": "6a8de4432938377f6806e8668d4ad8350d99a4caa9c9c0033a6fdf3af4c1dbf8",
+   "bytes": 34179,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_alpha/cbp_084af7b80a42.json",
+   "sha256": "f9997f4013ca18126441408d0d0b0584d7879ed94b336e4008dd2a08e9505fb3",
+   "bytes": 7736,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_alpha/cbp_21a63fb9d250.json",
+   "sha256": "38c0211c1745d128f83afd52dca6826bbba9cc555fefff40067063fbd75f2f6c",
+   "bytes": 7606,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_alpha/cbp_43329b280077.json",
+   "sha256": "81fb4626f6daeb877f3c70391510a5c9343ad289809fcac64a49286711f61df5",
+   "bytes": 9792,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_alpha/cbp_90fba54c2695.json",
+   "sha256": "5588e5e93f366431cf73f4ef7a1042253cbf6b092a8b0b715341eaf2a5874faf",
+   "bytes": 11844,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_alpha/cbp_dcbbbc4c1169.json",
+   "sha256": "853e0496525f5fb038ef688d8526a0efb98d88f4a0cf8f479eed7e8af375d350",
+   "bytes": 9765,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/sample/fhir/tenant_beta/cbp_8b6cb5a9905e.json",
+   "sha256": "a6e89033f8facbd87ffd9153c7c18ff7099ca4ef147d4496e0cdcb70d152e789",
+   "bytes": 9769,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/artifact/truth/tables.jsonl",
+   "sha256": "5e7efc927dcce3732db58286daf2813df322dda7bf7fcedd7c836103cc756dc1",
+   "bytes": 10044,
+   "source": "careevidence-bench"
+  },
   {
    "path": "bench/policies/device_plan_two.json",
    "sha256": "a4f28c31d67d019fed21d2b849dc70cfd26f3c44774c1f0737654d2269d8bb14",
@@ -1045,8 +1153,8 @@
   },
   {
    "path": "sources.json",
-   "sha256": "004cc72e850306e29b49e1fbb6f44f1e5172b5a8267feee61568542b6ff0b07c",
-   "bytes": 3181,
+   "sha256": "d38ed175b1ba46233fbc52e1f3203fea61c90a0f2718cbeb4fe4c782fb9b0b75",
+   "bytes": 3208,
    "source": "careevidence-authored"
   },
   {
