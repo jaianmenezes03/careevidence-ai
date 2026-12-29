@@ -106,8 +106,17 @@ outbox_event_table = Table(
     Column("schema_version", Integer, nullable=False, server_default="1"),
     # Empty only for events that no projection has to order.
     Column("projection_version", Integer, nullable=True),
-    Column("published_at", DateTime(timezone=True), nullable=True),
-    Column("created_at", DateTime(timezone=True), nullable=False),
+    # Set only when Temporal has accepted the workflow of the event (ADR-027).
+    Column("published_at", UtcDateTime, nullable=True),
+    Column("created_at", UtcDateTime, nullable=False),
+    Index(
+        "ix_outbox_event_pending",
+        "event_type",
+        "created_at",
+        "event_id",
+        postgresql_where=text("published_at IS NULL"),
+        sqlite_where=text("published_at IS NULL"),
+    ),
     Index(
         "uq_outbox_event_projection_version",
         "tenant_id",
@@ -308,6 +317,48 @@ evidence_reference_table = Table(
         name="ck_evidence_reference_source",
     ),
     Index("ix_evidence_reference_version", *_VERSION_KEY),
+)
+
+_ACTIVE_RUN = "status IN ('REQUESTED', 'RUNNING')"
+
+# Like the outbox, it has no patient column and no row-level security: the dispatcher works for
+# every patient. It holds opaque IDs only, and only the dispatcher role can read it.
+ingestion_run_table = Table(
+    "ingestion_run",
+    metadata,
+    Column("run_id", String(64), primary_key=True),
+    Column("event_id", String(64), ForeignKey("outbox_event.event_id"), nullable=False),
+    Column("tenant_id", String(64), nullable=False),
+    Column("document_id", String(64), nullable=False),
+    Column("version_id", String(64), nullable=False),
+    Column("status", String(16), nullable=False),
+    Column("created_at", UtcDateTime, nullable=False),
+    Column("finished_at", UtcDateTime, nullable=True),
+    ForeignKeyConstraint(
+        ["tenant_id", "document_id", "version_id"],
+        [
+            "document_version.tenant_id",
+            "document_version.document_id",
+            "document_version.version_id",
+        ],
+        name="fk_ingestion_run_version",
+    ),
+    UniqueConstraint("event_id", name="uq_ingestion_run_event"),
+    CheckConstraint(
+        "status IN ('REQUESTED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELED')",
+        name="ck_ingestion_run_status",
+    ),
+    CheckConstraint(f"(finished_at IS NULL) = ({_ACTIVE_RUN})", name="ck_ingestion_run_finished"),
+    # One active ingestion per document version, whatever Temporal still remembers.
+    Index(
+        "uq_ingestion_run_active",
+        "tenant_id",
+        "document_id",
+        "version_id",
+        unique=True,
+        postgresql_where=text(_ACTIVE_RUN),
+        sqlite_where=text(_ACTIVE_RUN),
+    ),
 )
 
 PATIENT_TABLES = (

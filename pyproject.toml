@@ -241,7 +241,7 @@ test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
 postgres-up = "docker compose --profile test up -d --wait postgres"
 postgres-down = "docker compose --profile test stop postgres"
-test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py -m integration -n 2 --dist loadfile"
+test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py -m integration -n 2 --dist loadfile"
 hooks-install = "python tools/install_hooks.py"
 data-fixture = "careevidence generate-fixture"
 data-generate = "careevidence generate-dataset"
@@ -256,7 +256,7 @@ temporal-down = "docker compose --profile temporal down"
 temporal-worker = "careevidence-temporal-worker"
 temporal-record-history = "python scripts/temporal/record_history.py"
 # The test that restarts the server runs alone, after the others
-test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
+test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py tests/integration/test_outbox_dispatch.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"

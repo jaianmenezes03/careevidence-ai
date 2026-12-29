@@ -43,7 +43,7 @@ def build_worker(client: Client, task_queue: str) -> Worker:
     )
 
 
-def _stop_on_signals(stop: asyncio.Event) -> None:
+def stop_on_signals(stop: asyncio.Event) -> None:
     """Use ``signal.signal``, because Windows event loops have no signal handlers."""
     loop = asyncio.get_running_loop()
 
@@ -58,7 +58,7 @@ async def run_worker(settings: Settings) -> int:
     """Poll until asked to stop. Return the process exit code."""
     logger = get_logger("careevidence.workers")
     stop = asyncio.Event()
-    _stop_on_signals(stop)
+    stop_on_signals(stop)
     try:
         client = await connect(settings)
     except RuntimeError:
