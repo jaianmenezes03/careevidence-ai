@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -10,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from careevidence.adapters.config import Settings
 from careevidence.api.app import create_app
+from tests.contract.evidence_support import open_api
 
 pytestmark = pytest.mark.contract
 
@@ -21,10 +23,14 @@ IDENTITY = {
     "X-Dev-Patients": "patient_syn_a1,patient_syn_a2",
 }
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
+EVIDENCE = "/v1/evidence/{evidence_id}"
+CONTENT = "/v1/documents/{document_id}/versions/{version_id}/content"
 EXPECTED = {
     ("get", "/v1/cases"): {"401"},
     ("get", "/v1/cases/{case_id}"): {"401", "404"},
     ("post", "/v1/cases/{case_id}/runs"): {"401", "404", "409", "422"},
+    ("get", EVIDENCE): {"401", "404", "502"},
+    ("get", CONTENT): {"401", "404", "502"},
 }
 
 
@@ -57,7 +63,10 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
     assert declared == EXPECTED
 
 
-def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:
+def test_real_errors_match_the_declared_schema(
+    client: TestClient, spec: dict[str, Any], tmp_path: Path
+) -> None:
+    stored = open_api(tmp_path)
     case_id = client.get("/v1/cases", headers=IDENTITY).json()["items"][0]["case_id"]
     keyed = {**IDENTITY, "Idempotency-Key": "openapi-1"}
     runs = "/v1/cases/{case_id}/runs"
@@ -70,14 +79,24 @@ def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[st
         ("post", runs, "missing", keyed, RUN, "404"),
         ("post", runs, case_id, keyed, {**RUN, "policy_id": "other"}, "409"),
         ("post", runs, case_id, IDENTITY, RUN, "422"),
+        *(("get", path, "", {}, None, "401") for path in (EVIDENCE, CONTENT)),
+        *(("get", path, "missing", IDENTITY, None, "404") for path in (EVIDENCE, CONTENT)),
+        *(("get", path, "missing", IDENTITY, None, "502") for path in (EVIDENCE, CONTENT)),
     ]
     for method, path, target, headers, body, status in calls:
-        response = client.request(method, path.format(case_id=target), headers=headers, json=body)
+        # Without a configured store, the default application answers 502 to these reads.
+        connected = path in (EVIDENCE, CONTENT) and status == "404"
+        names = ("case_id", "evidence_id", "document_id", "version_id")
+        url = path.format(**dict.fromkeys(names, target or "any"))
+        response = (stored.client if connected else client).request(
+            method, url, headers=headers, json=body
+        )
         assert (path, str(response.status_code)) == (path, status)
         assert response.headers["content-type"] == PROBLEM
         declared = _operations(spec)[method, path]["responses"][status]["content"][PROBLEM]
         _assert_matches(spec, declared["schema"], response.json())
         assert response.json()["status"] == response.status_code
+    stored.engine.dispose()
     assert {(c[0], c[1], c[5]) for c in calls} == {
         (method, path, status) for (method, path), codes in EXPECTED.items() for status in codes
     }
