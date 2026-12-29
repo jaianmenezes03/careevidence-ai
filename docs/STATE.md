@@ -36,7 +36,7 @@
 ## Open Items
 - **LOINC:** the third-party field of the 26 codes is still unchecked, because `Loinc.csv` needs a login (`docs/data/sources-and-rights.md`).
 - **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
-- **CareEvidenceBench generator** (`docs/plans/BENCH-plan.md`): it goes before T12 to T16, because H3 T3, H3 T9 and the H6 evaluation wait for it (orchestrator, 2026-12-29). Decisions: labels, manifests, hashes and a sample are committed, and CI rebuilds the rest from the seed; `train` and `selection` come before `confirmation`; `multi_document` and `structured_value` are declared absent; `evaluation/cases.py` belongs to H6 (pull request 92). B1, the label format, is done. Nothing generates a case yet.
+- **CareEvidenceBench generator** (`docs/plans/BENCH-plan.md`): it goes before T12 to T16, because H3 T3, H3 T9 and the H6 evaluation wait for it (orchestrator, 2026-12-29). Decisions: labels, manifests, hashes and a sample are committed, and CI rebuilds the rest from the seed; `train` and `selection` come before `confirmation`; `multi_document` and `structured_value` are declared absent; `evaluation/cases.py` belongs to H6 (pull request 92). B1 (label format) and B3 (28 writing styles) are done. Nothing generates a case yet.
 - **H2 T14 (MongoDB) is back in the queue**, after T13: the community `mongod` and `mongot` images are under SSPL, without the limits of the Atlas image (ADR-021).
 
 ## Environment

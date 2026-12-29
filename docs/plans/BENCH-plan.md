@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1 is implemented: the label types and their file format. Nothing generates a case yet.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1 and B3 are implemented: the label types with their file format, and 28 writing styles. Nothing generates a case yet.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -49,6 +49,8 @@ Each one is a branch and a pull request.
 - **Files:** `data/bench/styles/`, `ingestion/bench/styles.py`, `tests/unit/test_bench_styles.py`
 - **Work:** 28 styles for `train` and `selection`, with their forms, notes, letters and filler documents. The 32 of `confirmation` come in B7.
 - **Proof:** no two styles are near duplicates, inside a split too; none is close to an H1 style.
+- **Result:** each style has two forms, a visit note, a letter, a notice that names the service and is not signed, an injection, a report conclusion and 10 remarks for the daily entries. Three styles are in Portuguese (`cbs_09`, `cbs_18`, `cbs_24`). The closest pair of texts has a similarity of 0.10, and the limit is 0.5.
+- **Left for B4:** the service names are in English only, so a Portuguese style needs its own name for each service.
 
 ### B4. One cluster from end to end
 - **Files:** `ingestion/bench/{plan,corpus,derive}.py`, `tests/unit/test_bench_corpus.py`
@@ -73,7 +75,7 @@ Each one is a branch and a pull request.
 
 - [x] B1
 - [ ] B2 (H6 lane, pull request 92)
-- [ ] B3
+- [x] B3
 - [ ] B4
 - [ ] B5
 - [ ] B6
