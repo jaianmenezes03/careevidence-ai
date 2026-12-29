@@ -79,7 +79,8 @@ Split in three, because one pull request would be too large to review.
 
 #### B6b. The pages
 - **Work:** render the documents, with scans of low quality, rotated and partial pages, and tables. Add the places of each quote, the field that nobody can read and the `UNVERIFIED` status. Count the chunks again on the pages.
-- **Proof:** the five missing slices reach their minimums, and every box holds its quote.
+- **Table cells (asked by the H3 lane through the orchestrator, 2026-12-29):** record the position of every table cell in the source text, before any split is written. Proposed shape: row, column and the range `[start, end)` in characters of the decoded source text, as in a quote. Today a place has only the row and the column of a cell. Confirm the shape against what H3 reads before writing it.
+- **Proof:** the five missing slices reach their minimums, every box holds its quote, and every cell range gives exactly the text of its cell.
 
 #### B6c. The artifact
 - **Work:** `splits.json` with `query_kinds`, `manifest.json` with the absent slices, the committed sample, the dataset card, one command and the CI step that builds everything and compares the hashes. It needs pull request 92, and `gate-change` for `pyproject.toml` and the workflow.
