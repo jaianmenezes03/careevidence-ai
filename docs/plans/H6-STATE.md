@@ -1,8 +1,8 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T11, waiting for review. **Next:** T7, gate engine, failing candidate and ADR-038
-- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
+- **Now:** T7, waiting for review. **Next:** T8, Promptfoo and Pytest gate design
+- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on two simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
@@ -15,7 +15,7 @@
 - [x] T5 temporal, schema and abstention scorers
 - [x] T6 statistics and ADR-037
 - [x] T11 CareEvidenceBench case specification (`docs/evaluation/case-specification.md`)
-- [ ] T7 gate engine, failing candidate and ADR-038
+- [x] T7 gate engine, failing candidate and ADR-038
 - [ ] T8 Promptfoo and Pytest gate design
 - [ ] T9 calibration protocol and ADR-039, then stop for Jaian
 
@@ -38,10 +38,11 @@
 
 - **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
 
-## Before T7
+## Settled in T7 (ADR-038)
 
-- A promotion should need the corrected p-value and the interval together. Pass every comparison of the family to `holm_adjust`, with `None` for the inconclusive ones, and check that its size is the one in the `ComparisonPlan`.
-- No metric says whether the claimed policy is the right one for the case, or whether late evidence was delivered but not cited. Decide if a gate needs either.
+- A promotion needs the corrected p-value, the interval and clean hard gates together (`careevidence.evaluation.promotion`).
+- G-TEMPORAL needs both facts that no metric gives yet: whether the claimed policy is the right one for the case, and whether late evidence was delivered but not cited. They are in its `not_covered` list, so the gate can refuse and cannot pass. No task builds these two metrics yet.
+- `minimum_scored` is 1 in every check of `release.yaml`. Jaian sets the real numbers with D5.
 
 ## Before CareEvidenceBench Is Used
 
@@ -57,9 +58,9 @@ Changes in `careevidence.evaluation`, from section 9 of the case specification. 
 These touch files this lane does not own.
 
 - **R1, done (pull request 33):** import-linter contracts in `pyproject.toml`. `careevidence.evaluation` must not import `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package may import `evaluation`.
-- **R2, before T7:** declare `pyyaml` outside the `dev` group. Today the runtime only gets it through `uvicorn[standard]`.
-- **R3, with T7:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
-- **R4, with T7:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
+- **R2, needed now:** declare `pyyaml` outside the `dev` group. `careevidence.evaluation.gate_policy` imports it, and today the runtime only gets it through `uvicorn[standard]`.
+- **R3, ready when T7 is merged:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
+- **R4, ready when T7 is merged:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
