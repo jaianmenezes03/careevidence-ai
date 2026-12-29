@@ -13,6 +13,7 @@ from careevidence.adapters.config import Settings
 from careevidence.adapters.db import UnsafeDatabaseRoleError
 from careevidence.cli.documents import ingest_fixture_documents
 from careevidence.cli.evidence import draw_stored_evidence
+from careevidence.cli.projections import project_stored_documents
 from careevidence.domain.errors import CareEvidenceError, ValidationError
 from careevidence.ingestion.corpus import load_corpus
 from careevidence.ingestion.dataset import build_dataset, render_dataset
@@ -160,6 +161,28 @@ def ingest_documents(
         raise typer.Exit(code=1) from None
     typer.echo(json.dumps(summary, sort_keys=True))
     if summary["attention"] or summary["refused_listings"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("project-documents")
+def project_documents(
+    reconcile: Annotated[
+        bool, typer.Option(help="Also compare every document and write again what differs.")
+    ] = False,
+) -> None:
+    """Apply the pending document events to the projection; exit with 1 when one cannot be read.
+
+    It can be repeated. With --reconcile, an empty projection is built again in full.
+    """
+    settings = Settings()
+    configure_logging(level=settings.log_level, json_logs=settings.log_json)
+    try:
+        summary = project_stored_documents(settings, reconcile=reconcile)
+    except (CareEvidenceError, UnsafeDatabaseRoleError) as exc:
+        typer.echo(json.dumps({"error": str(exc)}), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(json.dumps(summary, sort_keys=True))
+    if summary["unreadable"]:
         raise typer.Exit(code=1)
 
 
