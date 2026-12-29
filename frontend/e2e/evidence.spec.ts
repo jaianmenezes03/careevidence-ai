@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -53,6 +55,39 @@ for (const [requirement, citation, pageNumber] of [
     }
   });
 }
+
+test("a blocked draft says why, and takes a correction", async ({ page }, testInfo) => {
+  await page.goto(address);
+  const accept = page.getByRole("button", { name: "Mark draft as reviewed" });
+  await expect(accept).toHaveAccessibleDescription(/dated-report: The document is missing/);
+  await page.getByRole("button", { name: "Request correction" }).press("Enter");
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByLabel("Requirement").selectOption("dated-report");
+  await dialog.getByLabel("What is wrong").selectOption("A source was not considered");
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("correction.png") });
+  await dialog.getByRole("button", { name: "Request correction" }).press("Enter");
+  await expect(page.getByText(/A new revision is being prepared/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review", exact: true })).toBeFocused();
+  await expectAccessible(page);
+});
+
+test("a reviewed draft can be exported", async ({ page }, testInfo) => {
+  await page.goto("/cases/case_syn_fixture_01/evidence?run=run_syn_fixture_ready");
+  await page.getByRole("button", { name: "Mark draft as reviewed" }).press("Enter");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Mark as reviewed" }).press("Enter");
+  await expect(page.getByText("Finalized")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("reviewed.png"), fullPage: true });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export reviewed draft (JSON)" }).press("Enter"),
+  ]);
+  expect(download.suggestedFilename()).toBe("run_syn_fixture_ready-revision-1.json");
+  const exported = JSON.parse(await readFile(await download.path(), "utf8")) as unknown;
+  expect(exported).toMatchObject({ run_id: "run_syn_fixture_ready", draft_revision: 1 });
+});
 
 /** Looks for dark pixels under the mark, and in the empty line below it. */
 function inkAround(page: Page) {

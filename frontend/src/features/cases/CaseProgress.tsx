@@ -6,7 +6,7 @@ import { worklistQueries } from "../../api/proposed/worklistQueries";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RequirementSummary } from "./RequirementSummary";
-import { RunStatusBadge } from "./RunStatusBadge";
+import { RunStatusBadge } from "../../shared/RunStatusBadge";
 
 export function CaseProgress({ api, caseId }: { api: WorklistApi; caseId: string }) {
   const { workspaceId } = useApi();

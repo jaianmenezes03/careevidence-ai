@@ -57,7 +57,16 @@ Sorting by the user and keyset pagination are not part of the proposal yet.
 
 ## Proposal for the evidence review (GAP-20, GAP-22)
 
-`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence. Review eligibility and blockers come in F2.3.
+`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+
+## Proposal for the review and the export (GAP-22 to GAP-24)
+
+Same file, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/reviews.ts`.
+
+- `GET /v1/runs/{run_id}/draft` adds `status` and `review`: `allowed_decisions` for this actor and revision, `blockers` (a reason, and its requirement when there is one) and `can_export`. The browser never works them out
+- `POST /v1/runs/{run_id}/review` takes `decision` (the backend enum `ReviewDecision`), `expected_draft_revision` and an `Idempotency-Key`. A correction request has a list of `requirement_id`, `reason` and `note`. A rejection has a `reason`. The four correction reasons are a proposal
+- It answers with the decision, its revision, the new status and the time. An old revision, or a decision that is not allowed now, gets 409
+- `GET /v1/runs/{run_id}/export` sends JSON, only for a reviewed draft. The screen saves the exact bytes
 
 ## Run events may change (GAP-40, GAP-42, GAP-43)
 

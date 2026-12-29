@@ -153,6 +153,19 @@ class DocumentVersion:
         return f"{self.tenant_id}/{self.document_id}/{self.version_id}/{self.content_sha256}"
 
 
+def version_as_of(versions: Iterable[DocumentVersion], as_of: datetime) -> DocumentVersion | None:
+    """Return the version in force at a point in time, or ``None`` before the first one.
+
+    A version counts from the moment it was recorded, and a later correction never changes what
+    was in force before it.
+    """
+    require_aware(as_of, "as_of")
+    known = [version for version in versions if version.recorded_at <= as_of]
+    replaced = {version.supersedes for version in known}
+    current = [version for version in known if version.version_id not in replaced]
+    return max(current, key=lambda v: (v.recorded_at, v.version_id), default=None)
+
+
 class BlockKind(StrEnum):
     """Layout block types kept from the parser."""
 
