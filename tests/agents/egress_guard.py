@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 from weakref import WeakSet
 
-LOOPBACK = ("127.0.0.1", "::1")
 CONNECTIONS = {"socket.connect", "socket.sendto", "socket.sendmsg"}
 OTHER_WAYS_OUT = {
     "socket.getaddrinfo",
@@ -56,7 +55,7 @@ def _is_ours(address: object, ours: WeakSet[socket.socket]) -> bool:
 
     Any other local port is refused, because a trace collector usually listens on this machine.
     """
-    if not isinstance(address, tuple) or address[0] not in LOOPBACK:
+    if not isinstance(address, tuple):
         return False
     for bound in list(ours):
         with contextlib.suppress(OSError):  # it is already closed

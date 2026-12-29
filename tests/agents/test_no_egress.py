@@ -42,6 +42,22 @@ TRACING_ON = {
     "OTEL_TRACES_EXPORTER": "otlp",
     "SENTRY_DSN": "http://synthetic@192.0.2.1:9/1",
 }
+# Ways out that exist only on Windows, or only on the other systems.
+ONLY_HERE = (
+    [
+        ("os.startfile('collector.invalid')", "os.startfile"),
+        ("os.spawnv(os.P_WAIT, sys.executable, [sys.executable, '-V'])", "os.spawn"),
+    ]
+    if sys.platform == "win32"
+    else [
+        ("socket.socket(socket.AF_UNIX).connect('/tmp/collector')", "socket.connect"),
+        ("os.posix_spawn(sys.executable, [sys.executable, '-V'], {})", "os.posix_spawn"),
+        (
+            "socket.socket(type=socket.SOCK_DGRAM).sendmsg([b'x'], [], 0, ('192.0.2.1', 9))",
+            "socket.sendmsg",
+        ),
+    ]
+)
 RUN_H4 = """
 from tests.agents import no_egress_steps
 no_egress_steps.run(folder)
@@ -115,8 +131,12 @@ memory.traverse_graph = traced
         ("socket.socket(type=socket.SOCK_DGRAM).sendto(b'x', ('192.0.2.1', 9))", "socket.sendto"),
         ("socket.getaddrinfo('collector.invalid', 443)", "socket.getaddrinfo"),
         ("socket.gethostbyname('collector.invalid')", "socket.gethostbyname"),
+        ("socket.gethostbyaddr('192.0.2.1')", "socket.gethostbyaddr"),
+        ("socket.getnameinfo(('192.0.2.1', 9), 0)", "socket.getnameinfo"),
         ("subprocess.run([sys.executable, '-V'])", "subprocess.Popen"),
         ("os.system('exit 0')", "os.system"),
+        ("os.execv(sys.executable, [sys.executable, '-V'])", "os.exec"),
+        *ONLY_HERE,
     ],
 )
 def test_guard_records_each_way_out(tmp_path: Path, code: str, event: str) -> None:
@@ -142,3 +162,7 @@ with socket.socket() as server, socket.socket() as client:
     client.connect(server.getsockname())
 """
     assert attempts(tmp_path, code) == []
+    # Holding a port gives no access to the others of this machine.
+    code += "    with contextlib.suppress(Exception):\n"
+    code += "        socket.socket().connect(('127.0.0.1', 4318))\n"
+    assert attempts(tmp_path, f"import contextlib{code}") == ["socket.connect"]
