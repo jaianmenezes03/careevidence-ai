@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from pathlib import Path
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -45,6 +46,8 @@ class Settings(BaseSettings):
     object_store_bucket: str = Field(default="careevidence-synthetic")
     object_store_access_key: str | None = Field(default=None)
     object_store_secret_key: SecretStr | None = Field(default=None)
+    parser_image: str | None = Field(default=None)
+    parser_models: Path = Field(default=Path(".local/parser-models"))
     temporal_address: str = Field(default="127.0.0.1:7233")
     temporal_namespace: str = Field(default="careevidence", min_length=1)
     temporal_task_queue: str = Field(default="careevidence", min_length=1)
