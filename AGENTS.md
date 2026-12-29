@@ -44,6 +44,7 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 | `npm ci` (in `frontend/`) | Reproducible frontend install, with the Node version in `frontend/.nvmrc` | Clean checkout & every frontend dependency change |
 | `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/`, in GitHub Actions |
+| `npm run test:e2e` (in `frontend/`) | Playwright and axe on the fixture build, at four widths; run `npm run build:fixture` first | Any change to a screen or the shell, in GitHub Actions |
 | `npm run api:generate` (in `frontend/`) | Rebuild the OpenAPI snapshot and client types from the backend; `npm run api:drift` only compares | Any change to the API contract |
 
 Future-phase commands (`test-e2e`, `index-build`, `eval-smoke`, etc.) are declared in `pyproject.toml` and intentionally exit non-zero until implemented in their respective phases.

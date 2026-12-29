@@ -1,0 +1,148 @@
+{
+  "metrics": [
+    {
+      "definition": "Valid citations / emitted citations",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "citation.validity",
+      "minimum": 0.0,
+      "not_applicable_when": "No citation was emitted",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "Items of the right tenant and patient / items checked",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "scope.validity",
+      "minimum": 0.0,
+      "not_applicable_when": "There was no item to check",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "Applicable revisions and evidence / those the output used",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "temporal.validity",
+      "minimum": 0.0,
+      "not_applicable_when": "The output used neither",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "1 if the raw output follows its schema, else 0",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "schema.validity",
+      "minimum": 0.0,
+      "not_applicable_when": null,
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "1 if the candidate answered when it had to abstain, else 0",
+      "direction": "lower",
+      "maximum": 1.0,
+      "metric_id": "abstention.missed",
+      "minimum": 0.0,
+      "not_applicable_when": "The case has an answer",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "1 if the candidate abstained when it could answer, else 0",
+      "direction": "lower",
+      "maximum": 1.0,
+      "metric_id": "abstention.needless",
+      "minimum": 0.0,
+      "not_applicable_when": "The case requires abstention",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "Relevant evidence found in the first K / relevant evidence",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "retrieval.recall_at_k",
+      "minimum": 0.0,
+      "not_applicable_when": "The query has no relevant evidence",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "1 / rank of the first relevant item, or 0 if none was found",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "retrieval.reciprocal_rank",
+      "minimum": 0.0,
+      "not_applicable_when": "The query has no relevant evidence",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "DCG of the first K / DCG of the ideal order",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "retrieval.ndcg_at_k",
+      "minimum": 0.0,
+      "not_applicable_when": "The query has no relevant evidence",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "Mean of the F1 of each status that has a label",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "requirements.f1_macro",
+      "minimum": 0.0,
+      "not_applicable_when": "The set has no label",
+      "owner": "h6-evalops",
+      "subject": "set",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "F1 over the counts of all statuses together",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "requirements.f1_micro",
+      "minimum": 0.0,
+      "not_applicable_when": "The set has no label",
+      "owner": "h6-evalops",
+      "subject": "set",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
+      "definition": "MISSING found / MISSING labeled",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "requirements.missing_recall",
+      "minimum": 0.0,
+      "not_applicable_when": "The set has no MISSING label",
+      "owner": "h6-evalops",
+      "subject": "set",
+      "unit": "proportion",
+      "version": 1
+    }
+  ]
+}

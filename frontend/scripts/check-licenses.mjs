@@ -17,6 +17,7 @@ const ALLOWED = new Set([
 
 // Reviewed one by one: accepted for that package only, and only as a development tool.
 const REVIEWED_DEV_ONLY = new Map([
+  ["@axe-core/playwright", "MPL-2.0"],
   ["axe-core", "MPL-2.0"],
   ["caniuse-lite", "CC-BY-4.0"],
   ["lightningcss", "MPL-2.0"],
