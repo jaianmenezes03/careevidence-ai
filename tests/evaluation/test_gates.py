@@ -377,21 +377,45 @@ def test_the_committed_candidates_are_what_the_scorers_give(name: str, tmp_path:
         assert (committed / path.name).read_bytes() == path.read_bytes()
 
 
-def test_only_scope_refuses_the_cross_tenant_candidate() -> None:
-    """Every scorer the release policy pins ran, and everything but the scope is perfect."""
-    decision = release.decide_directory(
-        candidates.DIRECTORY / "cross_tenant", ROOT / release.RELEASE_POLICY
-    )
+@pytest.mark.parametrize(
+    ("name", "gate_id", "metric_id"),
+    [
+        ("cross_tenant", "G-SCOPE", "scope.validity"),
+        ("late_context", "G-TEMPORAL", "temporal.context_validity"),
+        ("wrong_policy", "G-TEMPORAL", "temporal.policy_applicability"),
+    ],
+)
+def test_one_error_refuses_a_candidate_that_is_perfect_in_everything_else(
+    name: str, gate_id: str, metric_id: str
+) -> None:
+    """Every scorer the release policy pins ran, and only one check of one gate did not pass."""
+    decision = release.decide_directory(candidates.DIRECTORY / name, ROOT / release.RELEASE_POLICY)
     checks = [check for gate in decision.gates for check in gate.checks]
 
-    assert decision.refused_by == ("G-SCOPE",)
-    assert [c.metric_id for c in checks if c.status is not GateStatus.PASS] == ["scope.validity"]
-    assert only_check(decision, "G-SCOPE").imperfect == (candidates.ANSWERED,)
-    assert {c.value for c in checks if c.metric_id != "scope.validity"} == {0.0, 1.0}
-    assert {c.metric_id for c in checks if c.value == 0.0} == {
+    assert decision.refused_by == (gate_id,)
+    (failed,) = [c for c in checks if c.status is not GateStatus.PASS]
+    assert (failed.metric_id, failed.imperfect) == (metric_id, (candidates.ANSWERED,))
+    assert {c.value for c in checks if c is not failed} == {0.0, 1.0}
+    assert {c.metric_id for c in checks if c is not failed and c.value == 0.0} == {
         "abstention.missed",
         "abstention.needless",
     }
+
+
+def test_the_temporal_gate_can_pass_and_needs_its_three_metrics() -> None:
+    folder, policy_path = candidates.DIRECTORY / "clean", ROOT / release.RELEASE_POLICY
+    status = {g.gate_id: g.status for g in release.decide_directory(folder, policy_path).gates}
+    assert status["G-TEMPORAL"] is GateStatus.PASS
+
+    found = candidates.score("clean")
+    for metric_id in (
+        "temporal.validity",
+        "temporal.context_validity",
+        "temporal.policy_applicability",
+    ):
+        kept = [r for r in found if r.metric_id != metric_id]
+        decision = decide(load_policy(policy_path), candidates.plan("clean"), kept)
+        assert "G-TEMPORAL" in decision.undecided
 
 
 def run_command(module: str, *arguments: str) -> subprocess.CompletedProcess[str]:
@@ -428,6 +452,8 @@ def test_the_smoke_command_passes_in_a_real_process() -> None:
     completed = run_command("smoke")
     assert completed.returncode == 0, completed.stderr
     assert "cross_tenant: fail G-SCOPE, as expected" in completed.stdout
+    assert "late_context: fail G-TEMPORAL, as expected" in completed.stdout
+    assert "wrong_policy: fail G-TEMPORAL, as expected" in completed.stdout
 
 
 def test_the_smoke_notices_a_gate_that_stopped_refusing(tmp_path: Path) -> None:
@@ -440,8 +466,11 @@ def test_the_smoke_notices_a_gate_that_stopped_refusing(tmp_path: Path) -> None:
     weak.write_text(
         release_policy.model_copy(update={"gates": gates}).model_dump_json(), encoding="utf-8"
     )
+    assert not smoke.run(candidates.DIRECTORY, weak)
+
+    candidates.write(tmp_path / "only" / "cross_tenant", "cross_tenant")
     with pytest.raises(ValidationError, match="not proven"):
-        smoke.run(candidates.DIRECTORY, weak)
+        smoke.run(tmp_path / "only", weak)
 
 
 def test_the_smoke_reports_a_different_decision(tmp_path: Path) -> None:
