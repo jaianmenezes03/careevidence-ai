@@ -24,7 +24,7 @@
 
 ## Requests to the Orchestrator
 
-Only R9 is urgent. T2, T4 and T5 can be finished without the others.
+None is urgent. T2, T4 and T5 can be finished without them.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -36,7 +36,7 @@ Only R9 is urgent. T2, T4 and T5 can be finished without the others.
 | R6 | A time window for one Neo4j Community container on localhost, outside the quiet hours. D3 approves the measurement, the window is still open | T8 |
 | R7 | FHIR adapter: keep the field name, and the `relatesTo` code, in `ResourceView.links` | Improves T1, does not block it |
 | R8 | `docs/adr/README.md`: rows for ADR-032 and ADR-033 when each one lands | T1, T5 |
-| R9 | **Blocks T1.** `pyproject.toml`, task `test-unit`: add `--cov-config=pyproject.toml`. The cause is below | T1 merge |
+| R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
 
 ### R9: coverage fails in CI depending on process numbers
 
