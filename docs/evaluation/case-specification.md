@@ -203,14 +203,14 @@ The private set passes the same checks where it is kept. Only counts and pass or
 
 ## 9. Changes Needed Before First Use
 
-**This lane, in `careevidence.evaluation`:**
+**This lane, in `careevidence.evaluation`: done in T13.** The rules are in ADR-036.
 
-- A query needs its own identity. `case_scores` refuses two results of one case with the same seed, so several queries of a case cannot be compared today. The proposal is to run each query under its `query_id`, list the queries in the split manifest and map each one to its cluster.
-- Passage relevance in `score_retrieval`, as a new relevance setting. Today any chunk of the right version counts.
-- `AbstentionLabel` reads `must_abstain`. Today it looks only for a missing policy revision, so an out-of-scope question would be scored wrongly.
-- `SplitManifest` accepts a dataset whose `test` does not exist yet, and later a commitment in place of its `oracle_sha256`. Today it requires all four splits with their hashes.
+- **Queries:** an execution names its `query_id` beside its case. The split manifest lists the queries of each case, and a query belongs to the cluster of its case.
+- **Passages:** `score_retrieval` accepts `relevance=Relevance.PASSAGE`, with one `QuoteTarget` per quote and all of its ranges.
+- **Abstention:** `AbstentionLabel` reads `OracleCase.must_abstain`.
+- **Splits:** `splits.json` with `schema_version: 2` lists only the open splits. `queries` in each split maps a case to its query IDs. The optional `sealed` has the opaque `cases`, `patients` and `groups` of `test`, and `commitments_hmac_sha256` by file name. The other fields are the ones of version 1. Checking a commitment when `test` is opened belongs to the H6-F protocol.
 
-**Backend lane:** the generator, the oracle types and reader for `schema_version: 2`, the audit changes of section 2, and the requirement types of section 6.
+**Backend lane:** the generator, the rest of the oracle types and the reader for `schema_version: 2`, which has to fill `must_abstain`, the audit changes of section 2, and the requirement types of section 6.
 
 ## 10. Open Decisions
 

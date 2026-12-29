@@ -43,6 +43,7 @@ class AuditKind(StrEnum):
     MIXED_SPLITS = "mixed_splits"
     WRONG_SPLIT = "wrong_split"
     UNKNOWN_CASE = "unknown_case"
+    UNKNOWN_QUERY = "unknown_query"
     UNREADABLE = "unreadable"
 
 
@@ -126,9 +127,16 @@ def audit_records(
         if record.split is HELD_OUT:
             findings.append(AuditFinding(AuditKind.HELD_OUT_SPLIT, where))
         findings += _held_out_identifiers(record.model_dump_json(), where, manifest)
-        case_id = _case_id(record)
+        case_id, query_id = _case_and_query(record)
         if case_id is None:
             continue
+        if (
+            query_id is not None
+            and record.origin is Origin.MEASURED
+            and not manifest.has_query(case_id, query_id)
+        ):
+            detail = f"{query_id} of {case_id} in {where}"
+            findings.append(AuditFinding(AuditKind.UNKNOWN_QUERY, detail))
         expected = manifest.split_of(case_id)
         if expected is None and record.origin is Origin.MEASURED:
             findings.append(AuditFinding(AuditKind.UNKNOWN_CASE, f"{case_id} in {where}"))
@@ -147,10 +155,11 @@ def require_clean(findings: Sequence[AuditFinding]) -> None:
         )
 
 
-def _case_id(record: CandidateExecution | MetricResult) -> str | None:
-    if isinstance(record, CandidateExecution):
-        return record.case_id
-    return record.subject.case_id if isinstance(record.subject, CaseSubject) else None
+def _case_and_query(record: CandidateExecution | MetricResult) -> tuple[str | None, str | None]:
+    source = record if isinstance(record, CandidateExecution) else record.subject
+    if isinstance(source, CandidateExecution | CaseSubject):
+        return source.case_id, source.query_id
+    return None, None
 
 
 def _first_ancestor(case_id: str, parents: Mapping[str, str]) -> str:
@@ -168,7 +177,7 @@ def _held_out_identifiers(text: str, where: str, manifest: SplitManifest) -> lis
     identifiers = {
         AuditKind.HELD_OUT_CASE: held_out.cases,
         AuditKind.HELD_OUT_PATIENT: held_out.patients,
-        AuditKind.HELD_OUT_GROUP: (*held_out.groups, *held_out.template_families),
+        AuditKind.HELD_OUT_GROUP: held_out.groups,
     }
     return [
         AuditFinding(kind, f"{identifier} in {where}")

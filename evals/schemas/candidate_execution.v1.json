@@ -417,6 +417,35 @@
       "title": "PageLocation",
       "type": "object"
     },
+    "Passage": {
+      "additionalProperties": false,
+      "description": "Characters ``[start, end)`` of the source text of one evidence of the item.",
+      "properties": {
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "evidence_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "start",
+        "end"
+      ],
+      "title": "Passage",
+      "type": "object"
+    },
     "PolicyLocation": {
       "additionalProperties": false,
       "properties": {
@@ -492,7 +521,7 @@
     },
     "RetrievedItem": {
       "additionalProperties": false,
-      "description": "One ranked retrieval unit and the evidence it carries.",
+      "description": "One ranked retrieval unit, the evidence it carries and the text it was cut from.",
       "properties": {
         "evidence": {
           "items": {
@@ -507,6 +536,14 @@
           "minLength": 1,
           "title": "Item Id",
           "type": "string"
+        },
+        "passages": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Passage"
+          },
+          "title": "Passages",
+          "type": "array"
         },
         "rank": {
           "title": "Rank",
@@ -562,7 +599,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "What one candidate produced for one case, seed and repetition.",
+  "description": "What one candidate produced for one case, or one query of it, seed and repetition.",
   "properties": {
     "candidate": {
       "$ref": "#/$defs/CandidateManifest"
@@ -683,6 +720,20 @@
       ],
       "default": null,
       "title": "Output Tokens"
+    },
+    "query_id": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Query Id"
     },
     "repetition": {
       "minimum": 1,

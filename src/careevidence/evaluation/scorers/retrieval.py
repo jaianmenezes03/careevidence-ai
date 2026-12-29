@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from math import log2
 
 from careevidence.domain.dataset import DatasetSplit, ExpectedRequirement, OracleCase
@@ -21,11 +22,21 @@ from careevidence.evaluation.contracts import (
     MetricResult,
     PolicyLocation,
     ResultStatus,
+    RetrievedItem,
 )
 from careevidence.evaluation.scorers.outcomes import CANDIDATE_FAILED, NoScore, Score, Scorer
 
-_RELEVANCE = "source_version"
+_DOCUMENT = "DocumentReference/"
 _NO_ANSWER = NoScore(ResultStatus.NOT_APPLICABLE, "no_relevant_evidence")
+# Without positions nobody knows what was found, so this is never a bad ranking.
+_NO_PASSAGES = NoScore(ResultStatus.ERROR, "passages_not_reported")
+
+
+class Relevance(StrEnum):
+    """What makes a retrieved item right."""
+
+    SOURCE_VERSION = "source_version"  # any part of the right version
+    PASSAGE = "passage"  # the text that holds the whole quote
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,14 +49,34 @@ class SourceTarget:
 
 
 @dataclass(frozen=True, slots=True)
+class QuoteTarget:
+    """One quote of a source. When the source repeats it, any of its ranges is enough.
+
+    A range is ``[start, end)`` in characters of the decoded source text.
+    """
+
+    source: SourceTarget
+    ranges: tuple[tuple[int, int], ...]
+
+    def __post_init__(self) -> None:
+        require(
+            bool(self.ranges) and all(0 <= start < end for start, end in self.ranges),
+            "A quote needs at least one range that is not empty.",
+        )
+
+
+type Target = SourceTarget | QuoteTarget
+
+
+@dataclass(frozen=True, slots=True)
 class EvidenceNeed:
     """Something the query must find.
 
-    Any one alternative is enough, and an alternative needs all of its sources.
+    Any one alternative is enough, and an alternative needs all of its sources and quotes.
     """
 
     need_id: str
-    alternatives: tuple[frozenset[SourceTarget], ...]
+    alternatives: tuple[frozenset[Target], ...]
 
     def __post_init__(self) -> None:
         require(
@@ -61,6 +92,7 @@ class RelevanceLabel:
     case_id: str
     split: DatasetSplit
     needs: tuple[EvidenceNeed, ...]
+    query_id: str | None = None
 
     def __post_init__(self) -> None:
         ids = {need.need_id for need in self.needs}
@@ -95,9 +127,7 @@ def label_from_oracle(case: OracleCase) -> RelevanceLabel:
     )
 
 
-def _alternatives(
-    case: OracleCase, expected: ExpectedRequirement
-) -> tuple[frozenset[SourceTarget], ...]:
+def _alternatives(case: OracleCase, expected: ExpectedRequirement) -> tuple[frozenset[Target], ...]:
     targets = [
         SourceTarget(str(gold.reference), case.tenant_id, case.patient_id)
         for gold in expected.gold_evidence
@@ -108,41 +138,105 @@ def _alternatives(
 
 
 def score_retrieval(
-    execution: CandidateExecution, label: RelevanceLabel, *, k: int
+    execution: CandidateExecution,
+    label: RelevanceLabel,
+    *,
+    k: int,
+    relevance: Relevance = Relevance.SOURCE_VERSION,
 ) -> tuple[MetricResult, ...]:
     """Score one ranked list. The reciprocal rank reads the whole list and ignores K."""
     require(k >= 1, "K must be at least 1.")
     require(
-        (execution.case_id, execution.split) == (label.case_id, label.split),
-        "The label belongs to another case or split.",
+        (execution.case_id, execution.query_id, execution.split)
+        == (label.case_id, label.query_id, label.split),
+        "The label belongs to another case, query or split.",
     )
-    at_k: dict[str, str | int] = {"relevance": _RELEVANCE, "k": k}
+    targets = {
+        target
+        for need in label.needs
+        for alternative in need.alternatives
+        for target in alternative
+    }
+    if relevance is Relevance.PASSAGE:
+        require(
+            not any(
+                isinstance(t, SourceTarget) and t.source.startswith(_DOCUMENT) for t in targets
+            ),
+            "Passage relevance needs the quotes of every document in the label.",
+        )
+    at_k: dict[str, str | int] = {"relevance": relevance.value, "k": k}
     recall = Scorer("retrieval.recall_at_k", at_k)
-    reciprocal_rank = Scorer("retrieval.reciprocal_rank", {"relevance": _RELEVANCE})
+    reciprocal_rank = Scorer("retrieval.reciprocal_rank", {"relevance": relevance.value})
     ndcg = Scorer("retrieval.ndcg_at_k", at_k)
-    if execution.status is ExecutionStatus.FAILED or not label.needs:
-        failed = execution.status is ExecutionStatus.FAILED
-        outcome = CANDIDATE_FAILED if failed else _NO_ANSWER
+    if outcome := _no_score(execution, label, relevance):
         return tuple(s.score_case(execution, outcome) for s in (recall, reciprocal_rank, ndcg))
 
-    first_ranks = _first_ranks(execution)
+    first_ranks = _first_ranks(execution, targets, relevance)
     met_at = {need.need_id: _rank_when_met(need, first_ranks) for need in label.needs}
     return (
         recall.score_case(execution, _recall(met_at, k)),
-        reciprocal_rank.score_case(execution, _reciprocal_rank(label, first_ranks)),
+        reciprocal_rank.score_case(execution, _reciprocal_rank(first_ranks)),
         ndcg.score_case(execution, _ndcg(met_at.values(), k)),
     )
 
 
-def _first_ranks(execution: CandidateExecution) -> dict[SourceTarget, int]:
-    ranks: dict[SourceTarget, int] = {}
-    for item in execution.retrieved:
-        for evidence in item.evidence:
-            ranks.setdefault(target_of(evidence), item.rank)
+def _no_score(
+    execution: CandidateExecution, label: RelevanceLabel, relevance: Relevance
+) -> NoScore | None:
+    if execution.status is ExecutionStatus.FAILED:
+        return CANDIDATE_FAILED
+    if not label.needs:
+        return _NO_ANSWER
+    if relevance is Relevance.PASSAGE and not all(map(_reports_passages, execution.retrieved)):
+        return _NO_PASSAGES
+    return None
+
+
+def _reports_passages(item: RetrievedItem) -> bool:
+    located = {passage.evidence_id for passage in item.passages}
+    return all(
+        evidence.evidence_id in located
+        for evidence in item.evidence
+        if target_of(evidence).source.startswith(_DOCUMENT)
+    )
+
+
+def _first_ranks(
+    execution: CandidateExecution, targets: Iterable[Target], relevance: Relevance
+) -> dict[Target, int]:
+    """Give the first rank of each target that was found."""
+    ranks: dict[Target, int] = {}
+    for target in targets:
+        for item in execution.retrieved:
+            if _holds(item, target, relevance):
+                ranks[target] = item.rank
+                break
     return ranks
 
 
-def _rank_when_met(need: EvidenceNeed, first_ranks: Mapping[SourceTarget, int]) -> int | None:
+def _holds(item: RetrievedItem, target: Target, relevance: Relevance) -> bool:
+    source = target.source if isinstance(target, QuoteTarget) else target
+    ids = {e.evidence_id for e in item.evidence if target_of(e) == source}
+    if isinstance(target, SourceTarget) or relevance is Relevance.SOURCE_VERSION:
+        return bool(ids)
+    spans = _joined((p.start, p.end) for p in item.passages if p.evidence_id in ids)
+    return any(
+        first <= start and end <= last for start, end in target.ranges for first, last in spans
+    )
+
+
+def _joined(spans: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Join parts that touch or overlap, because an item can be cut from several."""
+    joined: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if joined and start <= joined[-1][1]:
+            joined[-1] = (joined[-1][0], max(joined[-1][1], end))
+        else:
+            joined.append((start, end))
+    return joined
+
+
+def _rank_when_met(need: EvidenceNeed, first_ranks: Mapping[Target, int]) -> int | None:
     """Give the rank that completes the first alternative, or None if none is complete."""
     return min(
         (
@@ -163,12 +257,8 @@ def _recall(met_at: Mapping[str, int | None], k: int) -> Score:
     return Score.ratio(len(met_at) - len(findings), len(met_at), findings)
 
 
-def _reciprocal_rank(label: RelevanceLabel, first_ranks: Mapping[SourceTarget, int]) -> Score:
-    relevant = {
-        target for need in label.needs for sources in need.alternatives for target in sources
-    }
-    ranks = [rank for target, rank in first_ranks.items() if target in relevant]
-    return Score.ratio(1, min(ranks)) if ranks else Score(0.0)
+def _reciprocal_rank(first_ranks: Mapping[Target, int]) -> Score:
+    return Score.ratio(1, min(first_ranks.values())) if first_ranks else Score(0.0)
 
 
 def _ndcg(met_at: Iterable[int | None], k: int) -> Score:

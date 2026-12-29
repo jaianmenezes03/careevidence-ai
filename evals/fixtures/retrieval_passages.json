@@ -1,0 +1,17 @@
+{
+  "about": "Ranges counted by hand, in characters of the source text, with the end outside. A need lists its alternatives, each one a list of quotes [source, [[start, end], ...]], where any range of a quote is enough. Each ranked item is [source, [[start, end], ...]]. 'met_at' is the rank that meets the need under passage relevance, and 'source_met_at' the rank under source version relevance.",
+  "cases": [
+    {"name": "the passage holds the quote", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[0, 30]]]], "met_at": 1, "source_met_at": 1},
+    {"name": "exactly the quote", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[10, 20]]]], "met_at": 1, "source_met_at": 1},
+    {"name": "one character short at the end", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[10, 19]]]], "met_at": null, "source_met_at": 1},
+    {"name": "one character late at the start", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[11, 30]]]], "met_at": null, "source_met_at": 1},
+    {"name": "the right document and then the right passage", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[40, 60]]], ["A", [[0, 30]]]], "met_at": 2, "source_met_at": 1},
+    {"name": "the same range of another document", "need": [[["A", [[10, 20]]]]], "ranking": [["B", [[0, 30]]]], "met_at": null, "source_met_at": null},
+    {"name": "touching parts of one item count together", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[15, 30], [0, 15]]]], "met_at": 1, "source_met_at": 1},
+    {"name": "parts with a gap do not", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[0, 15], [16, 30]]]], "met_at": null, "source_met_at": 1},
+    {"name": "a quote split between two items is never met", "need": [[["A", [[10, 20]]]]], "ranking": [["A", [[0, 15]]], ["A", [[15, 30]]]], "met_at": null, "source_met_at": 1},
+    {"name": "either place of a repeated quote", "need": [[["A", [[10, 20], [50, 60]]]]], "ranking": [["A", [[45, 70]]]], "met_at": 1, "source_met_at": 1},
+    {"name": "two quotes of one source, met at the last", "need": [[["A", [[10, 20]]], ["A", [[50, 60]]]]], "ranking": [["A", [[0, 30]]], ["B", [[0, 90]]], ["A", [[45, 70]]]], "met_at": 3, "source_met_at": 1},
+    {"name": "another source as alternative", "need": [[["A", [[10, 20]]]], [["B", [[0, 5]]]]], "ranking": [["A", [[40, 60]]], ["B", [[0, 9]]]], "met_at": 2, "source_met_at": 1}
+  ]
+}
