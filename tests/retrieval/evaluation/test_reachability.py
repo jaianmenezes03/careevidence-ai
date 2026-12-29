@@ -77,7 +77,7 @@ def test_a_chunk_that_the_case_may_not_see_does_not_count(hidden: IndexedChunk) 
     assert missing(hidden, chunk("c", COPY)) == [SERVICE_OF_FORM, SIGNATURE_OF_FORM]
 
 
-def test_a_chunk_with_table_rows_has_no_known_place() -> None:
+def test_a_chunk_with_rows_that_have_no_known_place_does_not_count() -> None:
     item = chunk("a")
     rows = (*item.chunk.sources, RowSpan("block_1", 0, 1))
     table = replace(item, chunk=replace(item.chunk, sources=rows))

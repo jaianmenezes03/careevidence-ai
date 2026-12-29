@@ -22,7 +22,7 @@ from careevidence.retrieval.scope import PatientSearchScope, PatientSource
 from careevidence.retrieval.service import RetrievalService
 from tests.retrieval.builders import ExactRetriever
 from tests.retrieval.evaluation.bench import BenchQuestion
-from tests.retrieval.evaluation.executions import BlockStarts, RunIdentity, evaluated_run
+from tests.retrieval.evaluation.executions import BlockPlaces, RunIdentity, evaluated_run
 
 _RUN = RunIdentity(
     Origin.SIMULATED,
@@ -41,13 +41,13 @@ _RUN = RunIdentity(
 def unreachable_quotes(
     question: BenchQuestion,
     chunks: Iterable[IndexedChunk],
-    block_starts: BlockStarts,
+    block_places: BlockPlaces,
     *,
     patient: FhirScope,
 ) -> tuple[QuoteTarget, ...]:
     """Give the quotes that no chunk visible to the case holds whole, in every alternative.
 
-    A chunk with table rows has no place in the text, so its quotes are unreachable too.
+    A quote is unreachable too when a part of its chunk has no known place in the text.
     Structured evidence is read from FHIR and is not checked.
     """
     by_source: dict[str, list[IndexedChunk]] = {}
@@ -66,7 +66,7 @@ def unreachable_quotes(
         quote
         for quote in sorted(quotes, key=lambda quote: (quote.source.source, quote.ranges))
         if not any(
-            _holds(item, quote, question, scope, block_starts)
+            _holds(item, quote, question, scope, block_places)
             for item in by_source.get(quote.source.source, ())
         )
     )
@@ -77,7 +77,7 @@ def _holds(
     quote: QuoteTarget,
     question: BenchQuestion,
     scope: PatientSearchScope,
-    block_starts: BlockStarts,
+    block_places: BlockPlaces,
 ) -> bool:
     """Search for the chunk by its own text, and let the scorer look for the quote in it."""
     engine: ExactRetriever[PatientSearchScope] = ExactRetriever([item])
@@ -91,6 +91,6 @@ def _holds(
         needs=(EvidenceNeed("quote", (frozenset({quote}),)),),
         query_id=question.label.query_id,
     )
-    run = evaluated_run(found, label, _RUN, patient=scope.patient, block_starts=block_starts)
+    run = evaluated_run(found, label, _RUN, patient=scope.patient, block_places=block_places)
     recall, *_ = score_retrieval(run.execution, label, k=1, relevance=Relevance.PASSAGE)
     return recall.value == 1
