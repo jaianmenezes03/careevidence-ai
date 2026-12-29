@@ -34,7 +34,11 @@ function decide({ draft }: Entry, request: ReviewRequest, reviewedAt: string): E
 }
 
 /** The rules proposed to the backend for a draft, its review and its export. */
-export function createReviewHandlers(drafts: Draft[], evidence: Evidence[]) {
+export function createReviewHandlers(
+  drafts: Draft[],
+  evidence: Evidence[],
+  onChange: (draft: Draft) => void,
+) {
   const entries = new Map<string, Entry>(drafts.map((draft) => [draft.run_id, { draft }]));
   const answers = new Map<string, { fingerprint: string; result: ReviewResult }>();
   const notFound = () => problem(404, "Not Found", "Draft not found.");
@@ -44,7 +48,10 @@ export function createReviewHandlers(drafts: Draft[], evidence: Evidence[]) {
       const runId = String(params.runId);
       const entry = entries.get(runId);
       if (!entry) return notFound();
-      if (entry.next) entries.set(runId, { draft: entry.next });
+      if (entry.next) {
+        entries.set(runId, { draft: entry.next });
+        onChange(entry.next);
+      }
       return HttpResponse.json(entry.draft);
     }),
     http.post("*/v1/runs/:runId/review", async ({ params, request }) => {
@@ -77,6 +84,7 @@ export function createReviewHandlers(drafts: Draft[], evidence: Evidence[]) {
       const reviewedAt = new Date().toISOString();
       const decided = decide(entry, body, reviewedAt);
       entries.set(runId, decided);
+      onChange(decided.draft);
       const result: ReviewResult = {
         run_id: runId,
         draft_revision: draft.draft_revision,

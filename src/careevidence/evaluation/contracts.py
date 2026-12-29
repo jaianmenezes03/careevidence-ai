@@ -133,6 +133,11 @@ class Draft(Record):
     requirements: tuple[RequirementClaim, ...] = ()
     citations: tuple[Evidence, ...] = ()
 
+    @property
+    def answers(self) -> bool:
+        """A draft that says it abstains and still makes claims has answered."""
+        return not self.abstained or bool(self.requirements)
+
 
 class CandidateManifest(Record):
     """Every revision that can change what a candidate produces."""

@@ -153,13 +153,26 @@ class DocumentVersion:
         return f"{self.tenant_id}/{self.document_id}/{self.version_id}/{self.content_sha256}"
 
 
-def version_as_of(versions: Iterable[DocumentVersion], as_of: datetime) -> DocumentVersion | None:
+@dataclass(frozen=True, slots=True)
+class DocumentSummary:
+    """One stored document. ``tombstoned_at`` is when its source was seen without it."""
+
+    document_id: str
+    last_recorded_at: datetime
+    tombstoned_at: datetime | None
+
+
+def version_as_of(
+    versions: Iterable[DocumentVersion], as_of: datetime, *, tombstoned_at: datetime | None
+) -> DocumentVersion | None:
     """Return the version in force at a point in time, or ``None`` before the first one.
 
     A version counts from the moment it was recorded, and a later correction never changes what
-    was in force before it.
+    was in force before it. From its tombstone on, a document has no version in force.
     """
     require_aware(as_of, "as_of")
+    if tombstoned_at is not None and as_of >= tombstoned_at:
+        return None
     known = [version for version in versions if version.recorded_at <= as_of]
     replaced = {version.supersedes for version in known}
     current = [version for version in known if version.version_id not in replaced]

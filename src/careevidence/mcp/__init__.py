@@ -1,3 +1,1 @@
-"""Bounded read-only MCP tool adapter (Phase H4)."""
-
-__all__: list[str] = []
+"""Read-only MCP adapter over the tool gateway. A transport, never a second policy (ADR-033)."""

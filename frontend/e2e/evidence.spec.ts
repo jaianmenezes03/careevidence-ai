@@ -56,6 +56,39 @@ for (const [requirement, citation, pageNumber] of [
   });
 }
 
+test("two sources that disagree are shown side by side", async ({ page }, testInfo) => {
+  await page.goto(`${address}&requirement=service-date`);
+  await page.getByRole("button", { name: "Compare sources" }).press("Enter");
+  const table = page.getByRole("table", { name: "Compared sources" });
+  await expect(table.getByText("2026-01-21")).toBeVisible();
+  await page.getByLabel("Second source").selectOption("3. Referral form, version v1");
+  await expect(table.getByText("v2, replaces v1")).toBeVisible();
+  await expectAccessible(page);
+  // Side by side at every width, and nothing is cut.
+  const [left, right] = await table.getByRole("columnheader").all();
+  const [leftBox, rightBox] = [await left?.boundingBox(), await right?.boundingBox()];
+  expect(leftBox?.y).toBe(rightBox?.y);
+  const cut = await table.evaluate((element) =>
+    [...element.querySelectorAll("td")].some((cell) => cell.scrollWidth > cell.clientWidth),
+  );
+  expect(cut).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath("comparison.png") });
+  await page.getByRole("button", { name: /^Show in document: .* v1$/ }).press("Enter");
+  await expect(page.getByTestId("cited-place")).toBeVisible();
+});
+
+test("a case goes from the inbox to its review and to the closed queue", async ({ page }) => {
+  await page.goto("/cases?case=case_syn_fixture_04");
+  await page.getByRole("link", { name: "Open evidence review" }).press("Enter");
+  await page.getByRole("button", { name: "Mark draft as reviewed" }).press("Enter");
+  await page.getByRole("button", { name: "Mark as reviewed" }).press("Enter");
+  await expect(page.getByText("Finalized")).toBeVisible();
+  // Inside the application, because a page load would start new fixtures. The open details hide the list.
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Closed 2", includeHidden: true })).toBeAttached();
+  await expectAccessible(page);
+});
+
 test("a blocked draft says why, and takes a correction", async ({ page }, testInfo) => {
   await page.goto(address);
   const accept = page.getByRole("button", { name: "Mark draft as reviewed" });

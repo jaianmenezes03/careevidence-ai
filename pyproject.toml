@@ -34,6 +34,17 @@ docgen = [
   "pypdfium2>=5.16.0,<6.0.0",
   "reportlab>=5.2.0,<6.0.0",
 ]
+# Local search models, never installed by default (ADR-029). Versions are the measured ones.
+search = [
+  "onnxruntime==1.32.0",
+  "tokenizers==0.23.3",
+]
+# The optional GPU reranker. It has its own copy of CUDA, a download of several GB.
+search-gpu = [
+  "safetensors==0.8.0",
+  "torch==2.14.1",
+  "transformers==5.27.1",
+]
 dev = [
   { include-group = "docgen" },
   "httpx2==2.18.4",
@@ -49,6 +60,14 @@ dev = [
   "types-PyYAML>=6.0.12.20241230",
   "types-jsonschema>=4.26.0,<5.0.0",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130", group = "search-gpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [project.scripts]
 careevidence = "careevidence.cli.main:app"
@@ -90,7 +109,16 @@ mypy_path = "src"
 packages = ["careevidence"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "pypdfium2.*", "reportlab.*"]
+module = [
+  "boto3.*",
+  "botocore.*",
+  "onnxruntime.*",
+  "pypdfium2.*",
+  "reportlab.*",
+  "tokenizers.*",
+  "torch.*",
+  "transformers.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -148,12 +176,17 @@ forbidden_modules = [
   "langgraph",
   "mcp",
   "neo4j",
+  "onnxruntime",
   "PIL",
   "psycopg",
   "pypdf",
   "pypdfium2",
   "reportlab",
+  "safetensors",
   "temporalio",
+  "tokenizers",
+  "torch",
+  "transformers",
 ]
 
 [[tool.importlinter.contracts]]
@@ -179,12 +212,17 @@ forbidden_modules = [
   "langgraph",
   "mcp",
   "neo4j",
+  "onnxruntime",
   "PIL",
   "psycopg",
   "pypdf",
   "pypdfium2",
   "reportlab",
+  "safetensors",
   "temporalio",
+  "tokenizers",
+  "torch",
+  "transformers",
 ]
 
 [[tool.importlinter.contracts]]
@@ -267,6 +305,9 @@ test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/
 parser-models = "python scripts/parser/fetch_models.py"
 parser-build = "docker build -f deploy/parser/Dockerfile -t careevidence-parser:local ."
 test-documents = { cmd = "pytest tests/integration/test_docling.py -m integration", help = "Real parser in its container without network; run parser-models and parser-build first" }
+search-up = "docker compose --profile search up -d --wait opensearch"
+search-down = "docker compose --profile search down"
+test-search = { cmd = "pytest tests/integration/test_search_engine.py tests/retrieval -m integration", help = "Real OpenSearch suite; run search-up first. Live tests of tests/retrieval join by their marker" }
 worker-ping = "careevidence-worker"
 api = "uvicorn careevidence.api.app:create_app --factory --host 127.0.0.1 --port 8000"
 
