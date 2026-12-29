@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import IO
 
 from careevidence.domain.errors import (
+    ProcessingStoppedError,
     QuarantineError,
     QuarantineReason,
     UpstreamUnavailableError,
@@ -22,6 +23,7 @@ from careevidence.ingestion.process_tree import ProcessTree
 _ENVIRONMENT = ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR")
 _READ_BYTES = 64 * 1024
 _DRAIN_SECONDS = 1.0
+_POLL_SECONDS = 0.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,8 +72,27 @@ def _feed(pipe: IO[bytes], content: bytes) -> None:
         pipe.write(content)
 
 
+def _ends_in_time(
+    tree: ProcessTree, reader: _OutputReader, deadline: float, stop: threading.Event | None
+) -> bool:
+    """Wait for the child to end by itself, unless it floods, runs late or has to stop."""
+    while (left := deadline - time.monotonic()) > 0:
+        if reader.exceeded or (stop is not None and stop.is_set()):
+            return False
+        wait = min(left, _POLL_SECONDS)
+        if reader.is_alive():
+            reader.join(wait)
+        elif tree.wait_exit(wait):
+            return not reader.exceeded
+    return False
+
+
 def run_sandboxed(
-    command: Sequence[str], content: bytes, limits: SandboxLimits, ready: bytes = b""
+    command: Sequence[str],
+    content: bytes,
+    limits: SandboxLimits,
+    ready: bytes = b"",
+    stop: threading.Event | None = None,
 ) -> bytes:
     """Send the content to the command and return its output.
 
@@ -81,6 +102,8 @@ def run_sandboxed(
     A child that writes ``ready`` first says that it works and has not read the content yet.
     Whatever goes wrong before that is an ``UpstreamUnavailableError``, because it says nothing
     about the document. The mark is not part of the returned output.
+
+    Setting ``stop`` from another thread ends the child with ``ProcessingStoppedError``.
     """
     deadline = time.monotonic() + limits.timeout_seconds
     environment = {name: os.environ[name] for name in _ENVIRONMENT if name in os.environ}
@@ -97,14 +120,14 @@ def run_sandboxed(
         reader = _OutputReader(stdout, limits.max_output_bytes)
         writer.start()
         reader.start()
-        reader.join(max(0.0, deadline - time.monotonic()))
-        if not reader.is_alive() and not reader.exceeded:
-            finished = tree.wait_exit(max(0.0, deadline - time.monotonic()))
+        finished = _ends_in_time(tree, reader, deadline, stop)
     finally:
         exit_code = tree.kill()
     writer.join(_DRAIN_SECONDS)
     reader.join(_DRAIN_SECONDS)
 
+    if not finished and stop is not None and stop.is_set():
+        raise ProcessingStoppedError
     if not reader.output.startswith(ready):
         raise UpstreamUnavailableError("The document parser is not working.")
     if reader.exceeded:
