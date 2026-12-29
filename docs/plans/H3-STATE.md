@@ -12,6 +12,7 @@
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
 - **D3, OpenSearch version:** decided in T2 from measurements.
+- **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
 
@@ -33,6 +34,7 @@ Exact versions and hashes are added after the T2 measurements.
     - One query per requirement. The H1 cases share a single generic query.
     - Relevance labels down to the passage, with every valid alternative. Structured evidence, such as coverage, is marked apart from text.
     - Hard distractors: wrong encounter, old version, unsigned form, wrong date, same-name patient, and identical text in another tenant.
+    - For T9, some cases in Portuguese, and slices for negation, contradictions and tables.
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
