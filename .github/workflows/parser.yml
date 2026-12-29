@@ -94,7 +94,7 @@ jobs:
         run: |
           docker run --rm --network=none --read-only --tmpfs=/tmp --user=65534:65534 \
             --mount "type=bind,source=$PWD/.local/parser-models-easyocr,target=/models,readonly" \
-            careevidence-parser-easyocr:local python /app/convert.py --only-load
+            --workdir=/app careevidence-parser-easyocr:local python -c "import convert; convert._load()"
 
       - name: Run the comparison image over the scans
         if: inputs.extraction_engine == 'easyocr'
