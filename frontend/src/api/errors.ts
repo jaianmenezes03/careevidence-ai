@@ -54,6 +54,9 @@ export class ApiError extends Error {
   }
 }
 
+export const errorKind = (error: Error): ApiErrorKind =>
+  error instanceof ApiError ? error.kind : "unexpected";
+
 export function errorFromResponse(response: Response, body: unknown): ApiError {
   const problem = problemSchema.safeParse(body);
   return new ApiError(
