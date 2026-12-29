@@ -8,7 +8,10 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
 - **In review, last task of F3:** F3.6, recorded replay, branch `feat/fe-run-replay`. pull request 110. Status "fixture". Its CI screenshots were reviewed
 - **Stacked branches:** on 2026-12-29 the owner decided not to wait for the merge of 96 and 101. F3.6 starts from `feat/fe-run-sse` at `bae9f50`, not from `main`. The merge order is 96, 101 and then F3.6. Until then, the diff of F3.6 against `main` also shows F3.4 and F3.5
-- **Next:** the owner decides on `docs/plans/FE-F4-plan.md` (branch `docs/fe-f4-plan`, on top of F3.6). Then F4.1. If pull request 94 is merged first, generate the client again and take the evidence reads live before F4.1
+- **F4 plan:** `docs/plans/FE-F4-plan.md`, approved by the orchestrator on 2026-12-29, branch `docs/fe-f4-plan`. Decisions: React Flow for the graph (check its license and `npm audit` when adding it), one endpoint with the graph ready (a proposal, fixtures only until the backend accepts it), and a closed list of queries in the lab, with no free text
+- **Rule:** when pull request 94 is merged, taking the evidence reads live in the review screen becomes the next task
+- **Authorization for F4:** push and pull requests with the `jaianmenezes03` account per command. One branch and one pull request per task, stacked on F3.6 until 110 is merged
+- **Next:** F4.1
 
 Notes for F3:
 - The replay is at `/ai-lab/replay`, reached from `/ai-lab/runs`. The design contract has no route for it, so it is in `extraScreens` of `src/app/screens.ts`. `useReplay.ts` moves only a position, and `replay.ts` gives the state at that position with the reducer of the live run. The recording comes from `recording` of `Api`, which only the fixture build fills

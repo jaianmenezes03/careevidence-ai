@@ -1,6 +1,6 @@
 # F4 Plan: Evidence map (S03) and Retrieval lab (S05)
 
-**Status:** Proposed on 2026-12-29. No code before the owner approves the decisions below.
+**Status:** Approved on 2026-12-29, with the three decisions below.
 **Base:** `feat/fe-run-replay` at `b2c20e4`, because F3.4 to F3.6 (pull requests 96, 101 and 110) are not merged. **Sources:** `FE-plan.md`, S03 and S05 in `docs/frontend/handoff/`, ADR-005, ADR-026, ADR-032, GAP-30 to GAP-32, GAP-50 and GAP-51, `H3-STATE.md` and `H45-STATE.md`
 
 ## Observed facts
@@ -20,13 +20,13 @@
 - **F4.4 Stages and passage.** The rank of a passage in each stage, why it was left out, a reranker that failed, and a link to the source. *Files:* `src/features/retrieval/`. *Proof:* ranks equal to the recorded ones, stage that did not run, time shown only when it was measured, 360 px
 - **Live:** each part moves to the generated client when its endpoint reaches OpenAPI
 
-## Before F4.1, if pull request 94 is merged first
-It makes the evidence and the document content real (GAP-20 and GAP-21). The client has to be generated again, and the live build can then show citations of a page. This closes a gap with real data, so it goes ahead of F4.
+## When pull request 94 is merged
+Taking the evidence reads live in the review screen becomes the next task, ahead of what is left of F4. The pull request makes the evidence and the document content real (GAP-20 and GAP-21). The client has to be generated again, and the live build can then show citations of a page. Its answer differs from our proposal: `source_title` is always null, there is no `retrieved_at`, and only page citations can be read.
 
-## Decisions for the owner
-1. **React Flow (`@xyflow/react`) in F4.2.** ADR-026 already lists it. Recommended, with an exact version, a clean `npm audit` and the license check over its whole tree. It brings `zustand` as an internal dependency, and our code would not use it. Without `dagre`: our columns are fixed, so the layout is a small function. The alternative is our own SVG, with zoom, focus and keyboard to write and maintain
-2. **One proposed endpoint for the graph.** `GET /v1/runs/{run_id}/evidence-graph` answers with nodes and edges ready. Recommended, because the server decides every link and the access to it. The alternative is to join the draft and each citation in the browser, with one request for each citation
-3. **Closed list of queries in the lab.** The person chooses a query, and does not write one. Recommended, because free text could carry real patient data. It needs an agreement with the backend (GAP-50)
+## Decisions approved by the orchestrator (2026-12-29)
+1. **React Flow (`@xyflow/react`) in F4.2.** ADR-026 already lists it. Approved with an exact version, and with its license and `npm audit` checked when it is added. It brings `zustand` as an internal dependency, and our code would not use it. Without `dagre`: our columns are fixed, so the layout is a small function.
+2. **One proposed endpoint for the graph.** `GET /v1/runs/{run_id}/evidence-graph` answers with nodes and edges ready, because the server decides every link and the access to it. The contract is a proposal in `docs/frontend/api-gaps.md`. Until the backend accepts it, the screen uses fixtures only
+3. **Closed list of queries in the lab.** The person chooses a query, and there is no free text. Free text could carry real patient data. It needs an agreement with the backend (GAP-50)
 
 ## Left out
 Claims, edge "contradicts", minimap, "Share", comparison of source revisions beyond S02, index status (GAP-32), relevance labels, Recall, nDCG and the reranker as a choice. None has a source today, or it belongs to another screen.
