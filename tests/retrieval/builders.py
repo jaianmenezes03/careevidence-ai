@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 
 from careevidence.adapters.fhir.projection import project
@@ -26,6 +26,7 @@ from careevidence.retrieval.scope import (
     PatientSearchScope,
     PatientSource,
     PolicySearchScope,
+    SearchScope,
     Source,
     Visibility,
     superseded_times,
@@ -136,9 +137,38 @@ class ExactRetriever[S: (PatientSearchScope, PolicySearchScope)]:
         )
         return LegResult(scope, query, leg, "exact-test", "test_1", tuple(found[:limit]))
 
+    def siblings(self, scope: SearchScope, parent_id: str) -> Sequence[IndexedChunk]:
+        return [
+            item
+            for item in self._items
+            if scope.visibility(item.source) in {Visibility.VISIBLE, Visibility.UNDATED}
+            and item.chunk.parent_id == parent_id
+        ]
+
     @staticmethod
     def _features(text: str, leg: Leg) -> frozenset[str]:
         lowered = text.lower()
         if leg is Leg.LEXICAL:
             return frozenset(lowered.split())
         return frozenset(lowered[i : i + 3] for i in range(max(1, len(lowered) - 2)))
+
+
+class HashEncoder:
+    """Deterministic stand-in for a model. Its vectors mean nothing, so no metric may use it."""
+
+    def __init__(self, model_id: str = "hash@1", dimension: int = 4) -> None:
+        self.model_id = model_id
+        self.dimension = dimension
+        self.calls: list[list[str]] = []
+
+    def encode_query(self, text: str) -> tuple[float, ...]:
+        return self._vector(text)
+
+    def encode_passages(self, texts: Sequence[str]) -> tuple[tuple[float, ...], ...]:
+        self.calls.append(list(texts))
+        return tuple(self._vector(text) for text in texts)
+
+    def _vector(self, text: str) -> tuple[float, ...]:
+        raw = [byte + 1.0 for byte in hashlib.sha256(text.encode()).digest()[: self.dimension]]
+        length = sum(v * v for v in raw) ** 0.5
+        return tuple(v / length for v in raw)

@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 
 import { useApi } from "../../api/ApiContext";
 import type { Case, RunAccepted } from "../../api/cases";
-import { ApiError, type ApiErrorKind } from "../../api/errors";
+import { type ApiErrorKind, errorKind } from "../../api/errors";
 import { worklistKeys } from "../../api/proposed/worklistQueries";
 import {
   caseKeys,
@@ -16,8 +16,8 @@ import {
   createRunMutation,
   newRunCommand,
 } from "../../api/queries";
-import { errorMessages, isDenied } from "../../shared/QueryView";
-import { Badge } from "../../shared/ui/Badge";
+import { CommandFailure } from "../../shared/CommandFailure";
+import { isDenied, isRefused } from "../../shared/QueryView";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Timestamp } from "../../shared/ui/Timestamp";
@@ -28,38 +28,15 @@ const CONFIGURATION_ID = "baseline-hybrid-v1";
 
 type StartState = MutationState<RunAccepted, Error, CreateRunCommand>;
 
-const errorKind = (error: Error): ApiErrorKind =>
-  error instanceof ApiError ? error.kind : "unexpected";
-
 /** The API also answers 401 when the role may read the case but not start a run. */
 const startMessages: Partial<Record<ApiErrorKind, string>> = {
   unauthorized: "You are not signed in, or your role cannot start runs.",
 };
 
-/** The API answered that it created nothing. After any other failure, a run may exist. */
-const isRefused = (kind: ApiErrorKind) =>
-  isDenied(kind) || kind === "conflict" || kind === "invalid";
-
 /** The last command, while its result is unknown. Sending it again cannot create a second run. */
 function unansweredCommand(last: StartState | undefined): CreateRunCommand | undefined {
   const refused = last?.error && isRefused(errorKind(last.error));
   return refused ? undefined : last?.variables;
-}
-
-function StartFailure({ error }: { error: Error }) {
-  const kind = errorKind(error);
-  const problem = error instanceof ApiError ? error.problem : undefined;
-  return (
-    <div role="alert" className="flex flex-col items-start gap-2">
-      <Badge tone="danger">{isDenied(kind) ? "No access" : "Error"}</Badge>
-      <p>
-        {isRefused(kind) ? "The run did not start." : "The start of the run is not confirmed."}{" "}
-        {startMessages[kind] ?? errorMessages[kind]}
-      </p>
-      {!isRefused(kind) && <p>Trying again does not create a second run.</p>}
-      {problem && <p className="break-all text-secondary">Reference: {problem.trace_id}</p>}
-    </div>
-  );
 }
 
 export function StartRun({ item }: { item: Case }) {
@@ -160,7 +137,15 @@ export function StartRun({ item }: { item: Case }) {
           Runs started before this page was loaded are not shown, because the API does not list them
           yet.
         </p>
-        {error && <StartFailure error={error} />}
+        {error && (
+          <CommandFailure
+            error={error}
+            refused="The run did not start."
+            unconfirmed="The start of the run is not confirmed."
+            retry="Trying again does not create a second run."
+            messages={startMessages}
+          />
+        )}
       </ConfirmDialog>
     </div>
   );

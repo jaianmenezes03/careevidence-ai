@@ -8,6 +8,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import IntegrityError
 
 from careevidence.adapters.db import PATIENT_TABLES
 
@@ -86,3 +87,40 @@ def test_migrations_prefer_their_own_login(tmp_path: Path, monkeypatch: pytest.M
     command.upgrade(alembic_cfg, "head")
     assert (tmp_path / "owner.sqlite3").exists()
     assert not (tmp_path / "app.sqlite3").exists()
+
+
+@pytest.mark.unit
+def test_tombstone_migration_keeps_documents_and_older_failures(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    db_url = f"sqlite+pysqlite:///{tmp_path / 'documents.sqlite3'}"
+    alembic_cfg = Config(str(repo_root / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(repo_root / "migrations"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+    engine = create_engine(db_url)
+
+    command.upgrade(alembic_cfg, "0004_case_graph")
+    with engine.begin() as connection:
+        for statement in (
+            "INSERT INTO tenant VALUES ('t1', 'T1', '2026-01-01')",
+            "INSERT INTO document (tenant_id, document_id, patient_id, projection_version,"
+            " created_at) VALUES ('t1', 'd1', 'p1', 2, '2026-01-01')",
+            "INSERT INTO document_version (tenant_id, document_id, version_id, patient_id,"
+            " content_sha256, media_type, size_bytes, recorded_at, state, created_at)"
+            " VALUES ('t1', 'd1', 'v1', 'p1', 'x', 'y', 1, '2026-01-01', 'FAILED', '2026-01-01')",
+        ):
+            connection.execute(text(statement))
+    command.upgrade(alembic_cfg, "head")
+    query = text(
+        "SELECT state, failure_reason, tombstoned_at"
+        " FROM document_version JOIN document USING (tenant_id, document_id)"
+    )
+    with engine.connect() as connection:
+        assert [tuple(row) for row in connection.execute(query)] == [("FAILED", None, None)]
+    with pytest.raises(IntegrityError), engine.begin() as connection:
+        connection.execute(
+            text("UPDATE document_version SET state = 'INCOMPLETE', failure_reason = 'script'")
+        )
+    command.downgrade(alembic_cfg, "0004_case_graph")
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT state FROM document_version")).scalar() == "FAILED"
+    engine.dispose()

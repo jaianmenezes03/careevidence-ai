@@ -83,6 +83,7 @@ class QuarantineReason(StrEnum):
     PARSER_TIMEOUT = "parser_timeout"
     PARSER_CRASHED = "parser_crashed"
     PARSER_OUTPUT_LIMIT = "parser_output_limit"
+    PARSER_OUTPUT_INVALID = "parser_output_invalid"
 
 
 class QuarantineError(CareEvidenceError):
@@ -91,3 +92,13 @@ class QuarantineError(CareEvidenceError):
     def __init__(self, reason: QuarantineReason) -> None:
         super().__init__(f"Document quarantined: {reason}.", code="document_quarantined")
         self.reason = reason
+
+
+class DeletionFuseError(CareEvidenceError):
+    """Raised when a source listing lost so many documents that it is not believed."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The source listing is empty or lost too many documents. Nothing was withdrawn.",
+            code="deletion_fuse",
+        )

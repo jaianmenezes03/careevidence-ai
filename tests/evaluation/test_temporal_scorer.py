@@ -21,6 +21,7 @@ from careevidence.domain.policy import (
 )
 from careevidence.evaluation.cases import OPEN_SPLITS, load_cases
 from careevidence.evaluation.contracts import (
+    ContextItem,
     Draft,
     Evidence,
     ExecutionStatus,
@@ -29,7 +30,11 @@ from careevidence.evaluation.contracts import (
     ResultStatus,
     Task,
 )
-from careevidence.evaluation.scorers.temporal import CaseInstant, score_temporal
+from careevidence.evaluation.scorers.temporal import (
+    CaseInstant,
+    score_context_dates,
+    score_temporal,
+)
 from careevidence.evaluation.sources import Source, SourceCatalog
 from tests.evaluation.builders import evidence, execution
 from tests.evaluation.sources import CASE, HASHES, form
@@ -166,3 +171,72 @@ def test_dates_need_a_time_zone() -> None:
 def test_date_comes_from_the_oracle_case() -> None:
     case = load_cases(ROOT / "data/fixtures/h1", OPEN_SPLITS)[0]
     assert CaseInstant.from_oracle(case) == CaseInstant(case.case_id, case.split, case.as_of)
+
+
+# --- Delivered context -----------------------------------------------------
+
+
+def deliver(*items: tuple[str, list[list[str]]]) -> tuple[ContextItem, ...]:
+    return tuple(
+        ContextItem(item_id=name, text="Form", evidence=tuple(cite(*part) for part in parts))
+        for name, parts in items
+    )
+
+
+@pytest.mark.parametrize("newest_first", [False, True])
+@pytest.mark.parametrize("case", FIXTURE["delivered"], ids=lambda case: case["name"])
+def test_delivered_context_matches_the_hand_calculation(
+    case: dict[str, Any], newest_first: bool
+) -> None:
+    run = execution(context=deliver(*case["context"]), draft=Draft(abstained=False))
+    as_of = at(datetime.fromisoformat(case["as_of"]))
+    result = score_context_dates(run, as_of, [FAMILY], catalog(newest_first=newest_first))
+
+    assert [result.numerator, result.denominator] == case["expected"]
+    assert [[f.item_id, f.reason_code] for f in result.findings] == case["findings"]
+
+
+LATE = deliver(("c1", [["doc_form", "1"]]), ("c2", [["doc_form", "2"]]))
+
+
+def test_late_evidence_that_was_not_cited_fails_only_the_context_metric() -> None:
+    draft = Draft(abstained=False, citations=(cite("doc_form", "1"),))
+    run, as_of = execution(context=LATE, draft=draft), at(datetime(2026, 3, 1, tzinfo=UTC))
+
+    assert score_temporal(run, as_of, [FAMILY], catalog()).value == 1
+    assert score_context_dates(run, as_of, [FAMILY], catalog()).value == 0.5
+
+
+def test_delivered_context_is_checked_even_when_the_output_was_not_read() -> None:
+    run = execution(context=LATE, output="{broken", draft=None)
+    result = score_context_dates(run, at(datetime(2026, 3, 1, tzinfo=UTC)), [FAMILY], catalog())
+    assert result.value == 0.5
+
+
+@pytest.mark.parametrize(
+    ("change", "status", "reason"),
+    [
+        (
+            {"status": ExecutionStatus.FAILED, "failure_code": "timeout"},
+            ResultStatus.ERROR,
+            "candidate_failed",
+        ),
+        ({"context": ()}, ResultStatus.NOT_APPLICABLE, "nothing_delivered"),
+    ],
+)
+def test_context_without_a_score_has_its_reason(
+    change: dict[str, Any], status: ResultStatus, reason: str
+) -> None:
+    result = score_context_dates(execution(**change), at(V2_START), [FAMILY], catalog())
+    assert (result.status, result.reason_code) == (status, reason)
+
+
+@pytest.mark.parametrize("change", [{"case_id": "case_other"}, {"split": DatasetSplit.SELECTION}])
+def test_context_date_of_another_case_or_split_is_refused(change: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        score_context_dates(execution(**change), at(V2_START), [FAMILY], catalog())
+
+
+def test_a_long_item_name_still_gives_a_finding() -> None:
+    run = execution(context=deliver(("c" * 200, [["doc_form", "7"]])))
+    assert score_context_dates(run, at(V2_START), [FAMILY], catalog()).value == 0

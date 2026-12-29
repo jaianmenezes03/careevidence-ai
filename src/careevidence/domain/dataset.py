@@ -58,7 +58,10 @@ class ExpectedRequirement:
 
 @dataclass(frozen=True, slots=True)
 class OracleCase:
-    """Ground truth for one synthetic request."""
+    """Ground truth for one synthetic request.
+
+    ``must_abstain`` is None in a dataset that does not say it, as in H1.
+    """
 
     case_id: str
     tenant_id: str
@@ -72,8 +75,16 @@ class OracleCase:
     split: DatasetSplit
     expected: tuple[ExpectedRequirement, ...]
     slice_tags: tuple[str, ...] = ()
+    must_abstain: bool | None = None
 
     def __post_init__(self) -> None:
         require_aware(self.as_of, "as_of")
         ids = [e.requirement_id for e in self.expected]
         require(len(ids) == len(set(ids)), "Requirement IDs must be unique.")
+        require(
+            not (self.must_abstain and ids), "A case that must abstain has no expected requirement."
+        )
+        require(
+            self.must_abstain is not False or self.policy_revision is not None,
+            "A case without an applicable policy revision must abstain.",
+        )

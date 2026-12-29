@@ -15,6 +15,7 @@
 - **F2.2 Document viewer.** PDF.js with a local worker, page, zoom, fit and the cited box as an overlay. Loaded only on this screen. *Proof:* box position tested with zoom and with each rotation, no box for FHIR or policy, unavailable document
 - **F2.3 Review.** Decision with the expected revision, blockers, structured correction and export. *Proof:* blocked review says why, 409 keeps the unsent text and asks to review the new revision, nothing is marked reviewed before the server confirms
 - **F2.4 Conflict and versions.** Two sources side by side with exact excerpts and dates. No clinical conclusion
+- **F2.5 From the case to its review.** The case details open the review of the latest draft, through the proposed `draft_run_id` (GAP-16). A decision changes the status and the queue of the case in the fixture build. *Proof:* link with the exact run, no link without a draft, fixtures of the inbox and of the drafts agree
 - **Live:** each part moves to the generated client when its endpoint reaches OpenAPI. `operations.test.ts` fails on that day
 
 ## Decisions approved by the owner (2026-12-28)

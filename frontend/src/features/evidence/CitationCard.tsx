@@ -4,12 +4,13 @@ import { useSearchParams } from "react-router";
 import { useApi } from "../../api/ApiContext";
 import { draftQueries } from "../../api/proposed/draftQueries";
 import type { DraftsApi } from "../../api/proposed/drafts";
+import { CITATION_PARAM } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { Badge } from "../../shared/ui/Badge";
 import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
-import { CITATION_PARAM, citationButtonId } from "./selection";
+import { citationButtonId, withCitation } from "./selection";
 
 export function CitationCard({ api, evidenceId }: { api: DraftsApi; evidenceId: string }) {
   const { workspaceId } = useApi();
@@ -50,13 +51,9 @@ export function CitationCard({ api, evidenceId }: { api: DraftsApi; evidenceId: 
                 className="mt-3"
                 aria-pressed={params.get(CITATION_PARAM) === evidenceId}
                 onClick={() => {
-                  setParams(
-                    (current) => {
-                      current.set(CITATION_PARAM, evidenceId);
-                      return current;
-                    },
-                    { preventScrollReset: true },
-                  );
+                  setParams((current) => withCitation(current, evidenceId), {
+                    preventScrollReset: true,
+                  });
                 }}
               >
                 Show in document

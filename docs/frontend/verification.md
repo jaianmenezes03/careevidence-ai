@@ -140,3 +140,60 @@ Status: **fixture**. Local (Windows 11, Node 24.13.0, below the pinned 24.24.0),
 Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
 
 Not covered: screen readers, real scans, and very large files.
+
+## F2.3 Review (2026-12-29)
+
+Status: **fixture**. The API has no review or export yet (GAP-22 to GAP-24). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence`, `src/features/cases` and `src/api/proposed`: 75 tests passed. They cover the reasons of a blocked draft, a reader without decisions, no "Finalized" before the server confirms, 409 with the text kept and the new revision to read, a failed update, the same key on a retry and a new one after a change, access that ended, and the export
+- The two new browser tests, with axe, on the fixture development server at 1280 and 360 px: 4 passed. They cover a correction and a reviewed draft with its downloaded file. No page-level horizontal scroll or console errors on the blocked draft
+- Screenshots of the correction reviewed at 1280 and 360 px, and of the reviewed draft at 1280 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and real roles, because the backend decides them.
+
+## F2.4 Conflict and versions (2026-12-29)
+
+Status: **fixture**. The API has no evidence yet (GAP-20). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence` and `src/fixtures`: 43 tests passed. They cover two sources, two versions of one source, dates that the source does not state, a side that cannot be read, an address with evidence of another case or of another requirement, and the drawer with its focus
+- The browser tests, with axe, on the fixture development server at 1280 and 360 px: 44 passed. The new one checks that both sides stay side by side with no text cut
+- Screenshots of the comparison reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and a highlight of the words that differ.
+
+## F2.5 From the case to its review (2026-12-29)
+
+Status: **fixture**. The API does not say which runs a case has (GAP-16). Local (Windows 11), only light checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest, 1 worker, on `src/fixtures`, `src/features`, `src/app` and `src/api/proposed`: 113 tests passed. They cover the link with the exact run, a case without a draft, a reviewed case that changes queue, and the agreement between the inbox and the drafts
+
+Pending: the browser. The new test, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at this link on a screen yet.
+
+## F3.1 Events and state of a run (2026-12-29)
+
+Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40, GAP-42), and no screen uses this code. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the new files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/runs` and `src/api/proposed/runEvents.test.ts`: 32 tests passed. They cover 50 orders of arrival with every event repeated, a gap, a retry, a dead worker, an unknown event, another version, an event of another run, and a snapshot in the middle of the run
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions after a push.
+
+## F3.2 Run screen by polling (2026-12-29)
+
+Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers: 46 tests passed on `src/features/runs`. They cover pages of events, a lost or unreadable event without a loop, a late answer, each status and failure with its next check, a failed update and an offline page that keep the last state, access that ended, and links to the draft. The tests of the other areas touched by the change also passed
+- A script in Chromium on the fixture development server, at 1280 and 360 px: axe found no problem, no page-level horizontal scroll, the page asked again after about 4 seconds, and a citation opened in its document from the list of events. Axe found one invalid role first, which was fixed
+- Screenshots reviewed: the running run at 1280 px and the reviewed one at 360 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push. `e2e/runs.spec.ts` has never run.
+
+Not covered: screen readers, and a run with thousands of events.

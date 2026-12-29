@@ -9,7 +9,6 @@ from careevidence.domain.dataset import DatasetSplit, OracleCase
 from careevidence.domain.validation import require
 from careevidence.evaluation.contracts import (
     CandidateExecution,
-    Draft,
     ExecutionStatus,
     Finding,
     MetricResult,
@@ -41,8 +40,10 @@ class AbstentionLabel:
 
     @classmethod
     def from_oracle(cls, case: OracleCase) -> AbstentionLabel:
-        """Without an applicable policy revision there is nothing to answer."""
-        return cls(case.case_id, case.split, case.policy_revision is None)
+        """Read the label of the case. H1 has none: there, a missing revision says the same."""
+        explicit = case.must_abstain
+        must_abstain = case.policy_revision is None if explicit is None else explicit
+        return cls(case.case_id, case.split, must_abstain)
 
 
 def score_abstention(
@@ -67,13 +68,8 @@ def _outcomes(
     if draft is None:
         return OUTPUT_NOT_PARSED, OUTPUT_NOT_PARSED
     if label.must_abstain:
-        return _score(_answered(draft), "missed_abstention", label), _MUST_ABSTAIN
+        return _score(draft.answers, "missed_abstention", label), _MUST_ABSTAIN
     return _HAS_ANSWER, _score(draft.abstained, "needless_abstention", label)
-
-
-def _answered(draft: Draft) -> bool:
-    """A draft that says it abstains and still makes claims has answered."""
-    return not draft.abstained or bool(draft.requirements)
 
 
 def _score(wrong: bool, reason: str, label: AbstentionLabel) -> Score:

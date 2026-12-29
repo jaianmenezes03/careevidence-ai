@@ -65,7 +65,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Proof:** every pair of states is tested; each part of a draft changes its hash; a contradiction with one source is refused; a policy gap gives `abstained` with no requirement; the converted output passes `draft_output.v1.json`.
 
 ### T3. Durable run, ledger and allowlist
-- **Files:** `src/careevidence/adapters/runs/`, `tests/agents/run_store_contract.py`; migration and row-level security by request (R13)
+- **Files:** `src/careevidence/adapters/runs/`, `tests/agents/run_store_contract.py`; migration and row-level security by request (R14)
 - **Work:** SQL stores for run, run event, step result, budget ledger, allowlist, draft, decision and audit. One active run for each case, policy and `as_of`, by a unique constraint. Events have a sequence for each run.
 - **Proof:** one contract suite passes on SQLite and on PostgreSQL. Two processes cannot overspend or both win a transition. Another tenant or patient finds nothing, by row-level security alone. State, event and audit commit together or not at all.
 
@@ -86,7 +86,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Proof:** each node alone (LG-01, LG-02); reducers give the same result in any order and with duplicates; every route is tested (LG-03); fan-out has a limit and stable task IDs (LG-04); the corrective pass ends after one round.
 
 ### T7. CaseProcessingWorkflow
-- **Files:** `src/careevidence/workflows/case_processing*.py`, `tests/integration/test_case_processing.py`; dispatcher and worker by request (R14)
+- **Files:** `src/careevidence/workflows/case_processing*.py`, `tests/integration/test_case_processing.py`; dispatcher and worker by request (R15)
 - **Work:** the nodes of T6 on Temporal, with timeouts, bounded attempts and a list of errors that never retry, such as denied access. Cooperative cancellation. The encrypting codec, failure messages included.
 - **Proof:** a worker is killed in the middle and finished steps do not run again (LG-06, LG-07); a repeated dispatch gives one run (LG-08); cancellation prevents finalization; the raw history holds no fact, prompt or quote; a saved history replays in the gate.
 
@@ -96,7 +96,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Proof:** two reviewers at once give one decision and one 409; a stale, expired or repeated decision changes nothing; a permission removed during the wait blocks the approval; the server restarts during the wait and the review continues; the 72-hour limit expires with time skipping; one export per approved revision; no path finalizes without a decision (BC-07).
 
 ### T9. API and run events
-- **Files:** by request (R15): routes for run, events, cancel, draft, review and export
+- **Files:** by request (R16): routes for run, events, cancel, draft, review and export
 - **Work:** this lane delivers the use cases and the response shapes, checked against the frontend proposal. Events have a schema version, ID and sequence, and hold status only. Polling first, then SSE with `Last-Event-ID`.
 - **Proof:** contract tests for 401, 404, 409 and 422; permission is checked on every reconnect; no gap or duplicate after one; the OpenAPI snapshot and the frontend client are updated.
 
@@ -140,13 +140,13 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 
 | ID | Request | Needed by |
 |---|---|---|
-| R13 | Migration for the tables of T3, with row-level security on them, `case`, `case_run`, `outbox_event` and `audit_event`. It includes R11 (counts over several patients). `audit_event` needs reason, tool and hashes | T3 |
-| R14 | Dispatcher and worker: start `CaseProcessingWorkflow` from the run event, on its own queue, with the codec | T7 |
-| R15 | API routes, OpenAPI snapshot and SSE | T9 |
-| R16 | `pyproject.toml` and `uv.lock`: `langgraph` and `temporalio-langgraph`, after T1. LangSmith tracing proven off | T6, T7 |
-| R17 | FHIR adapter: the JSON pointer and value of each attribute, so a FHIR fact can be cited. R7 and R10 fit in the same change | T4 on real records |
-| R18 | Table and adapter for users, roles and assigned patients | T3, T8 |
-| R19 | CI: the T3 suite on PostgreSQL, and T7, T8 and T11 on Temporal | T3, T7 |
+| R14 | Migration for the tables of T3, with row-level security on them, `case`, `case_run`, `outbox_event` and `audit_event`. It includes R11 (counts over several patients). `audit_event` needs reason, tool and hashes | T3 |
+| R15 | Dispatcher and worker: start `CaseProcessingWorkflow` from the run event, on its own queue, with the codec | T7 |
+| R16 | API routes, OpenAPI snapshot and SSE | T9 |
+| R17 | `pyproject.toml` and `uv.lock`: `langgraph` and `temporalio-langgraph`, after T1. LangSmith tracing proven off | T6, T7 |
+| R18 | FHIR adapter: the JSON pointer and value of each attribute, so a FHIR fact can be cited. R7 and R10 fit in the same change | T4 on real records |
+| R19 | Table and adapter for users, roles and assigned patients | T3, T8 |
+| R20 | CI: the T3 suite on PostgreSQL, and T7, T8 and T11 on Temporal | T3, T7 |
 
 ## Dependency Gaps
 
@@ -154,12 +154,12 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 |---|---|---|
 | No stored evidence or source reads (H2 T10, T11) | Backend | Verifier proven on hand-written evidence. No end-to-end claim |
 | No retrieval service (H3 T8) | H3 lane | `search_evidence` is not registered. Questions that need document text stay `UNVERIFIED` |
-| No JSON pointer in `ResourceView` | Backend (R17) | FHIR facts cannot be cited |
+| No JSON pointer in `ResourceView` | Backend (R18) | FHIR facts cannot be cited |
 | No identity provider | Unassigned (D6) | Development identity only, refused in shared profiles |
 | No contradiction outside `test` | This lane | Hand-written fixtures, not a measured rate |
 | No model gateway until H8 | H8 | One adapter behind the port, without routing |
 
-**The first acceptance item of the spec, a full run with exact evidence, needs H2 T11, H3 T8 and R17.** H5 cannot close before them.
+**The first acceptance item of the spec, a full run with exact evidence, needs H2 T11, H3 T8 and R18.** H5 cannot close before them.
 
 ## Left Out on Purpose
 
@@ -194,7 +194,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 - **D1, ownership:** this lane gets only the new files named in the tasks, in `domain/`, `application/`, `adapters/runs/`, `adapters/models/` and `workflows/`. Existing files, migrations and routes stay with the backend. One owner of the schema avoids migration conflicts.
 - **D3, statuses:** keep the current ones. `FINALIZED` stays instead of `COMPLETED`, waiting for a retry is an event and not a status, and `NOT_APPLICABLE` and `UNKNOWN` are not added. H6 and the frontend already use them. Spec section 9.2 gets a note.
 - **D5, limits of a run:** start from the spec: 8 model calls, 3 attempts for each step, 1 corrective pass, 180 seconds without the human wait. Added here: 72 hours of review and 3 correction rounds.
-- **D6, identity:** the directory (R18) is in H5. A real OIDC issuer moves to its own task, outside H5. Until it exists, no shared profile can run this workflow.
+- **D6, identity:** the directory (R19) is in H5. A real OIDC issuer moves to its own task, outside H5. Until it exists, no shared profile can run this workflow.
 - **D7, reviewer:** the person who started a run may also review it, and the audit shows it. This fits a demonstration with few users. The alternative was to require a second person.
 
 **Pending, for Jaian. No H5 task starts before both are settled**

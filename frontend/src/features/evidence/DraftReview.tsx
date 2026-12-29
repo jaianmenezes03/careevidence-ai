@@ -6,8 +6,10 @@ import type { DraftsApi } from "../../api/proposed/drafts";
 import { QueryView } from "../../shared/QueryView";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RequirementChecklist } from "./RequirementChecklist";
-import { countByStatus } from "./requirementStatus";
+import { ReviewPanel } from "./ReviewPanel";
+import { countByStatus } from "./requirementCounts";
 import { SourceArea } from "./SourceArea";
+import { useReview } from "./useReview";
 
 interface DraftReviewProps {
   api: DraftsApi;
@@ -20,6 +22,8 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
   useDocumentTitle(title);
   const { workspaceId } = useApi();
   const query = useQuery(draftQueries.draft(api, workspaceId, caseId, runId));
+  // Kept here, above the draft, so a failed update does not erase what the person wrote.
+  const review = useReview(api, caseId, runId, query.data);
   return (
     <div>
       <h1 className="mb-2">{title}</h1>
@@ -47,11 +51,9 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
                 <h2 id="requirements">Requirements</h2>
                 <p className="mb-3 text-secondary">{countByStatus(draft.requirements)}</p>
                 <RequirementChecklist api={api} requirements={draft.requirements} />
+                <ReviewPanel api={api} draft={draft} review={review} />
               </div>
-              <SourceArea
-                api={api}
-                citedIds={draft.requirements.flatMap((item) => item.evidence_ids)}
-              />
+              <SourceArea api={api} requirements={draft.requirements} />
             </div>
           </>
         )}

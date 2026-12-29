@@ -24,6 +24,7 @@ from careevidence.agents.policy.ports import (
     code_of,
 )
 from careevidence.agents.tools.definition import (
+    CaseInput,
     Tool,
     ToolContext,
     ToolDefinition,
@@ -116,9 +117,9 @@ class ToolGateway:
     ) -> tuple[ToolResult, AuditRecord]:
         if tool is None:
             raise _Denied(DenialReason.UNKNOWN_TOOL)
-        scope = self._authorize(subject, tool.definition)
+        actor = self._authorize(subject, tool.definition)
         given = self._parse(tool.definition, arguments)
-        content, count = self._execute(tool, scope, given)
+        content, count = self._execute(tool, actor, given)
         return ToolResult(tool.definition.name, tool.definition.sha256, content), replace(
             record,
             arguments_sha256=_sha256(given.model_dump_json()),
@@ -127,14 +128,14 @@ class ToolGateway:
             byte_count=len(content.encode()),
         )
 
-    def _authorize(self, subject: Subject, definition: ToolDefinition) -> FhirScope:
+    def _authorize(self, subject: Subject, definition: ToolDefinition) -> ActorContext:
         actor = self._find_actor(subject)
         if actor.roles.isdisjoint(definition.roles):
             raise _Denied(DenialReason.ROLE)
         bound = self._binding
         if not actor.can_access_patient(bound.tenant_id, bound.patient_id):
             raise _Denied(DenialReason.PATIENT_SCOPE)
-        return FhirScope(actor.actor_id, bound.tenant_id, bound.patient_id)
+        return actor
 
     def _find_actor(self, subject: Subject) -> ActorContext:
         actor = self._directory.find(subject)
@@ -153,20 +154,21 @@ class ToolGateway:
         except (SchemaError, TypeError, ValueError, RecursionError):
             raise _Denied(DenialReason.INPUT_SCHEMA) from None
         bound = self._binding
-        if given.request_id != bound.request_id or (
-            getattr(given, "policy_id", bound.policy_id) != bound.policy_id
+        if isinstance(given, CaseInput) and (
+            given.request_id != bound.request_id
+            or getattr(given, "policy_id", bound.policy_id) != bound.policy_id
         ):
             raise _Denied(DenialReason.OTHER_CASE)
         return given
 
-    def _execute(self, tool: Tool, scope: FhirScope, given: ToolInput) -> tuple[str, int]:
+    def _execute(self, tool: Tool, actor: ActorContext, given: ToolInput) -> tuple[str, int]:
         limits = tool.definition.limits
         if not self._budget.reserve(limits):
             raise _Denied(DenialReason.BUDGET)
         started = self._timer()
         records = size = 0
         try:
-            output = self._answer(tool, scope, given)
+            output = self._answer(tool, actor, given)
             content = _checked_json(tool.definition, output)
             count, length = output.record_count, len(content.encode())
             if count > limits.records or length > limits.bytes:
@@ -180,12 +182,17 @@ class ToolGateway:
                 limits, records=records, bytes_=size, seconds=self._timer() - started
             )
 
-    def _answer(self, tool: Tool, scope: FhirScope, given: ToolInput) -> ToolOutput:
+    def _answer(self, tool: Tool, actor: ActorContext, given: ToolInput) -> ToolOutput:
         bound = self._binding
         try:
-            return tool.run(
-                ToolContext(scope, bound.request_id, bound.policy_id, bound.as_of), given
+            context = ToolContext(
+                scope=FhirScope(actor.actor_id, bound.tenant_id, bound.patient_id),
+                assigned_patient_ids=actor.assigned_patient_ids,
+                request_id=bound.request_id,
+                policy_id=bound.policy_id,
+                as_of=bound.as_of,
             )
+            return tool.run(context, given)
         except NotFoundError:
             raise _Denied(DenialReason.MISSING_RECORD) from None
         except TraversalLimitError:

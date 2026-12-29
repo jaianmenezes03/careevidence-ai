@@ -1,0 +1,93 @@
+name: Document Parser
+
+# It downloads the models and a large image, so it runs only when the parser can change.
+# For that reason it must not become a required check: a skipped workflow never reports.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/parser.yml
+      - deploy/parser/**
+      - scripts/parser/**
+      - src/careevidence/adapters/parsing/**
+      - src/careevidence/application/ingestion.py
+      - src/careevidence/application/source_ingestion.py
+      - src/careevidence/cli/documents.py
+      - src/careevidence/domain/documents.py
+      - src/careevidence/ingestion/chunking.py
+      - src/careevidence/ingestion/coverage.py
+      - src/careevidence/ingestion/fixture_documents.py
+      - src/careevidence/ingestion/intake.py
+      - src/careevidence/ingestion/process_tree.py
+      - src/careevidence/ingestion/sandbox.py
+      - tests/contract/parser_contract.py
+      - tests/fixtures/parser/**
+      - tests/integration/test_docling.py
+      - tests/integration/test_ingestion.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docling:
+    name: Real Parser without Network
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Download the pinned models
+        run: uv run poe parser-models
+
+      - name: Build the parser image
+        run: uv run poe parser-build
+
+      - name: Start PostgreSQL and Garage on localhost and wait until they are healthy
+        run: |
+          uv run poe postgres-up
+          uv run poe objects-up
+
+      - name: Run the live suite
+        run: uv run poe test-documents
+
+      - name: Run the parser by hand on failure, to see its error output
+        if: failure()
+        run: >-
+          docker run --rm --interactive --network=none --read-only --tmpfs=/tmp
+          --volume "$PWD/.local/parser-models:/models:ro" careevidence-parser:local
+          < tests/fixtures/parser/digital.pdf
+
+      - name: Show the logs of the services on failure
+        if: failure()
+        run: docker compose --profile test --profile objects logs --tail 100 postgres object-store
+
+      - name: Stop PostgreSQL and Garage
+        if: always()
+        run: |
+          uv run poe postgres-down
+          uv run poe objects-down
+
+      - name: Keep the answers of the parser
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parser-recordings
+          path: .local/parser-recordings
+          include-hidden-files: true
+          retention-days: 7

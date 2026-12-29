@@ -71,7 +71,10 @@ None of these is redistributed here; they are installed from their own sources. 
 | Docling, `docling-core`, `docling-parse`, `docling-ibm-models` | MIT |
 | Layout model `docling-layout-heron` | Apache-2.0 |
 | Table model `docling-models` | CDLA-Permissive-2.0 |
-| RapidOCR package | Apache-2.0; the license of its PP-OCR model files is still to be checked in T8 |
+| RapidOCR package | Apache-2.0 |
+| PP-OCRv6 detection and recognition models, converted by RapidOCR | Apache-2.0, in the PaddlePaddle model cards and in the RapidOCR model repository; read on 2026-12-29 |
+| `ch_ppocr_mobile_v2.0_cls` orientation model | Apache-2.0 in the RapidOCR model repository; it has no model card of its own that was read |
+| Other packages of the parser image (`deploy/parser/requirements.lock`) | Not reviewed one by one; the image is never published |
 | `torch` (CPU) | Apache-2.0 and BSD, with bundled components |
 | `boto3` | Apache-2.0 |
 | `psycopg` | LGPL-3.0-only, used unmodified |
@@ -79,6 +82,10 @@ None of these is redistributed here; they are installed from their own sources. 
 | `pypdfium2` | BSD-3-Clause and Apache-2.0 |
 | `pillow` | MIT-CMU |
 | `temporalio` 1.38.0 | MIT |
+| `pyyaml` 6 (H6 gate policies) | MIT |
+| `pyjwt` 2.15.1 (H4 tokens) | MIT |
+| `cryptography` 51.0.1 (H4 tokens) | Apache-2.0 or BSD-3-Clause |
+| `httpx2` 2.18.4 (H4 tests) | BSD-3-Clause and MIT |
 | `mcp` 2.4.1 and `mcp-types` (H4) | MIT; the packages they add are MIT, BSD, Apache-2.0 or PSF |
 | Temporal server, `admin-tools` and UI images | MIT for the Temporal code; the other packages inside the images were not reviewed |
 
