@@ -9,6 +9,7 @@ import type { CasesApi } from "../api/cases";
 import type { DraftsApi } from "../api/proposed/drafts";
 import type { RunsApi } from "../api/proposed/runs";
 import type { WorklistApi } from "../api/proposed/worklist";
+import type { Recording } from "../api/proposed/runEvents";
 import { createQueryClient } from "../api/queries";
 import { createRoutes } from "./routes";
 
@@ -35,6 +36,7 @@ interface OpenOptions {
   drafts?: DraftsApi;
   runs?: RunsApi;
   worklist?: WorklistApi;
+  recording?: Recording;
   desktop?: boolean;
 }
 
@@ -47,6 +49,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     drafts,
     runs,
     worklist,
+    recording,
     desktop = true,
   } = options;
   // jsdom has no media queries.
@@ -64,6 +67,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           ...(drafts && { drafts }),
           ...(runs && { runs }),
           ...(worklist && { worklist }),
+          ...(recording && { recording }),
         }}
       >
         <RouterProvider router={router} />

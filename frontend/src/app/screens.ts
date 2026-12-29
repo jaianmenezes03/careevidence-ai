@@ -13,6 +13,8 @@ export interface NavigationGroup {
   /** Second-level links. Screens that need a case or run ID are reached from their parent. */
   links: { label: string; to: string }[];
   screens: Screen[];
+  /** Screens that the design contract does not have. */
+  extraScreens?: Screen[];
 }
 
 export const CASES_PATH = "/cases";
@@ -27,6 +29,7 @@ export const CITATION_PARAM = "citation";
 export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
+export const REPLAY_PATH = "/ai-lab/replay";
 
 export const navigation: NavigationGroup[] = [
   {
@@ -83,6 +86,13 @@ export const navigation: NavigationGroup[] = [
         title: "Model routing & FinOps",
         path: "/ai-lab/routing",
         unavailable: "The API does not provide routing decisions or usage records yet.",
+      },
+    ],
+    extraScreens: [
+      {
+        title: "Recorded run",
+        path: REPLAY_PATH,
+        unavailable: "This profile has no recorded run.",
       },
     ],
   },

@@ -16,7 +16,7 @@ if (!container) {
   throw new Error("Missing #root element");
 }
 
-const proposed: Pick<Api, "drafts" | "runs" | "worklist"> = {};
+const proposed: Pick<Api, "drafts" | "recording" | "runs" | "worklist"> = {};
 
 // Vite replaces MODE at build time, so the live build drops this import entirely.
 if (import.meta.env.MODE === "fixture") {
@@ -26,6 +26,7 @@ if (import.meta.env.MODE === "fixture") {
   proposed.drafts = createDraftsApi(window.location.origin);
   const { createRunsApi } = await import("./api/proposed/runs");
   proposed.runs = createRunsApi(window.location.origin);
+  proposed.recording = (await import("./fixtures/runEvents")).recording;
   const { createWorklistApi } = await import("./api/proposed/worklist");
   proposed.worklist = createWorklistApi(window.location.origin);
 }

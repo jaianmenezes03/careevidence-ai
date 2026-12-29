@@ -1,5 +1,6 @@
 import { createContext, use } from "react";
 
+import type { Recording } from "./proposed/runEvents";
 import type { CasesApi } from "./cases";
 import type { DraftsApi } from "./proposed/drafts";
 import type { RunsApi } from "./proposed/runs";
@@ -11,6 +12,8 @@ export interface Api {
   drafts?: DraftsApi;
   runs?: RunsApi;
   worklist?: WorklistApi;
+  /** Not from a server: one recorded run, for the replay. */
+  recording?: Recording;
   /** First part of every query key. Change it on a workspace switch. */
   workspaceId: string;
 }
