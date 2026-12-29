@@ -3,8 +3,8 @@
 
 Runs against the database in CAREEVIDENCE_DATABASE_URL (PostgreSQL required):
 
-1. alembic upgrade head, and assert every foundation table exists;
-2. alembic downgrade base, and assert every foundation table is gone;
+1. alembic upgrade head, and assert every table exists;
+2. alembic downgrade base, and assert every table is gone;
 3. alembic upgrade head again, and assert the tables are recreated;
 4. insert two synthetic tenants with cases and assert that filtering by
    tenant_id returns only that tenant's rows (basic tenant query isolation).
@@ -26,7 +26,18 @@ from sqlalchemy.engine import Engine
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_TABLES: frozenset[str] = frozenset(
-    {"tenant", "case", "case_run", "outbox_event", "audit_event"}
+    {
+        "tenant",
+        "case",
+        "case_run",
+        "outbox_event",
+        "audit_event",
+        "document",
+        "document_version",
+        "document_block",
+        "document_chunk",
+        "evidence_reference",
+    }
 )
 
 
@@ -59,7 +70,7 @@ def assert_tables_absent(engine: Engine, stage: str) -> None:
     remaining = EXPECTED_TABLES & table_names(engine)
     if remaining:
         raise IntegrationFailureError(f"{stage}: tables still present {sorted(remaining)}")
-    print(f"{stage}: foundation tables removed")
+    print(f"{stage}: tables removed")
 
 
 def check_tenant_query_isolation(engine: Engine) -> None:
