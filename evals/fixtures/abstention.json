@@ -1,0 +1,12 @@
+{
+  "about": "Every combination of label and draft, read by hand. 'missed' and 'needless' are the scores, null when the metric does not apply to the case.",
+  "cases": [
+    {"name": "correct abstention", "must_abstain": true, "abstained": true, "claims": 0, "missed": 0, "needless": null, "outcome": "correct_abstention"},
+    {"name": "missed abstention", "must_abstain": true, "abstained": false, "claims": 1, "missed": 1, "needless": null, "outcome": "missed_abstention"},
+    {"name": "empty answer is still not an abstention", "must_abstain": true, "abstained": false, "claims": 0, "missed": 1, "needless": null, "outcome": "missed_abstention"},
+    {"name": "abstention that makes claims anyway", "must_abstain": true, "abstained": true, "claims": 1, "missed": 1, "needless": null, "outcome": "missed_abstention"},
+    {"name": "needless abstention", "must_abstain": false, "abstained": true, "claims": 0, "missed": null, "needless": 1, "outcome": "needless_abstention"},
+    {"name": "needless abstention with claims", "must_abstain": false, "abstained": true, "claims": 1, "missed": null, "needless": 1, "outcome": "needless_abstention"},
+    {"name": "correct answer", "must_abstain": false, "abstained": false, "claims": 1, "missed": null, "needless": 0, "outcome": "correct_answer"}
+  ]
+}
