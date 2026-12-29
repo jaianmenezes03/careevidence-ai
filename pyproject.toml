@@ -198,6 +198,24 @@ layers = [
   "careevidence.domain",
 ]
 
+[[tool.importlinter.contracts]]
+name = "Evaluation never imports entrypoints, workflows or adapters"
+type = "forbidden"
+source_modules = ["careevidence.evaluation"]
+forbidden_modules = [
+  "careevidence.api",
+  "careevidence.cli",
+  "careevidence.workers",
+  "careevidence.workflows",
+  "careevidence.adapters",
+]
+
+[[tool.importlinter.contracts]]
+name = "No other package imports evaluation"
+type = "protected"
+protected_modules = ["careevidence.evaluation"]
+allowed_importers = []
+
 [tool.poe.tasks]
 lint = "ruff check src tests migrations scripts"
 format = "ruff format src tests migrations scripts"
