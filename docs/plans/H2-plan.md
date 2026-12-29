@@ -129,6 +129,7 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 ### T11. Evidence and source reads
 - **Files:** `src/careevidence/evidence/{locator,verification}.py`, `application/evidence.py`, `api/routes/{evidence,documents}.py`, `tests/contract/test_api_evidence.py`, `tests/security/test_evidence_scope.py`
 - **Work:** `GET /v1/evidence/{evidence_id}` and `GET /v1/documents/{document_id}/versions/{version_id}/content`, using the T1 rule. Verify scope, version, hash, locator and quote on every read, and write an audit event. No public object URLs. A local command draws the cited box on the page image.
+- **Status (2026-12-29):** done in pull request 94 (`docs/VERIFICATION.md`, T11). Only page citations can be read, and the two routes never ran against real PostgreSQL and Garage together.
 - **Proof:** every generated locator resolves to its exact quote or cell; altered version, box, quote or hash is refused; wrong tenant, wrong patient, empty assignment, quarantined and missing all return the same 404; responses carry safe content headers.
 
 ### T12. Extraction report
@@ -176,7 +177,7 @@ Tick a task in the pull request that finishes it. The session start hook shows t
 - [x] T19
 - [x] T10
 - [x] T20
-- [ ] T11
+- [x] T11
 - [ ] T12
 - [ ] T13
 - [ ] T14
