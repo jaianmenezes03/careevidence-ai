@@ -38,12 +38,21 @@ export function MapNode({ data: { record, selected, onSelect, onFocus } }: NodeP
         }}
         className="grid size-full grid-cols-[minmax(0,1fr)_auto] content-start gap-x-2 gap-y-1 rounded-sm border border-control bg-surface px-2.5 py-2 text-left hover:bg-surface-subtle aria-pressed:border-forest aria-pressed:bg-sage"
       >
-        <span className="text-[12px] text-secondary">{recordType(record)}</span>{" "}
+        {/* The badge takes the place of the type, which the column already says. */}
+        <span
+          className={
+            record.kind === "requirement"
+              ? "sr-only"
+              : "text-[12px] whitespace-nowrap text-secondary"
+          }
+        >
+          {recordType(record)}
+        </span>{" "}
         <span className="col-span-2 row-start-2 line-clamp-2 text-[13px] leading-[18px] break-words text-ink">
           {recordName(record)}
         </span>{" "}
         {record.kind === "requirement" && (
-          <span className="col-start-2 row-start-1">
+          <span className="col-start-1 row-start-1">
             <Badge tone={requirementStatuses[record.status].tone}>
               {requirementStatuses[record.status].label}
             </Badge>

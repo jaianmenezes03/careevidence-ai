@@ -1,7 +1,7 @@
 import type { GraphNode } from "../../api/proposed/evidenceGraph";
 import type { Relation } from "./relations";
 
-export const NODE_WIDTH = 190;
+export const NODE_WIDTH = 200;
 export const NODE_HEIGHT = 76;
 const COLUMN_STEP = NODE_WIDTH + 70;
 const ROW_STEP = NODE_HEIGHT + 14;
@@ -17,6 +17,32 @@ export interface PlacedNode {
   node: GraphNode;
   x: number;
   y: number;
+}
+
+interface View {
+  /** Where the origin of the graph is in the frame, in pixels. */
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+/**
+ * From the numbers of the graph, not from the page: a browser scrolls a focused button into
+ * view, and React Flow undoes that right after, so a measure in between would be wrong.
+ */
+export function isInSight(
+  node: { x: number; y: number },
+  view: View,
+  frame: { width: number; height: number },
+): boolean {
+  const left = view.x + node.x * view.zoom;
+  const top = view.y + node.y * view.zoom;
+  return (
+    left >= 0 &&
+    top >= 0 &&
+    left + NODE_WIDTH * view.zoom <= frame.width &&
+    top + NODE_HEIGHT * view.zoom <= frame.height
+  );
 }
 
 export const columnX = (index: number) => index * COLUMN_STEP;

@@ -60,34 +60,37 @@ test("the graph shows the same records, with zoom and keyboard", async ({ page }
   await expect(boxes).toHaveCount(20);
   await expect(canvas.locator(".react-flow__edge")).toHaveCount(23);
   await expectAccessible(page);
-  const frame = await canvas.boundingBox();
-  // At first, the whole graph is in sight.
-  for (const box of await boxes.all()) expect(await isInside(box, frame)).toBe(true);
+  // At first, a wide screen has the whole graph in sight. A phone starts with boxes big enough
+  // to touch, so it shows a part.
+  if ((page.viewportSize()?.width ?? 0) >= 1280) {
+    for (const box of await boxes.all()) expect(await isInside(box, canvas)).toBe(true);
+  }
   await page.screenshot({ path: testInfo.outputPath("graph.png"), fullPage: true });
 
-  await boxes.first().click();
-  await expect(boxes.first()).toHaveAttribute("aria-pressed", "true");
+  // In the middle of the graph, so also in sight on a phone.
+  const middle = canvas.getByRole("button", { name: /^Requirement dated-report/ });
+  await middle.click();
+  await expect(canvas.locator("[aria-pressed=true]")).toHaveText(/dated-report/);
   if ((page.viewportSize()?.width ?? 0) < 1280) await page.keyboard.press("Escape");
 
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   for (let step = 0; step < 6; step += 1) await zoomIn.press("Enter");
   const last = boxes.last();
-  await expect.poll(() => isInside(last, frame)).toBe(false);
+  await expect.poll(() => isInside(last, canvas)).toBe(false);
   // The keyboard brings a record that is out of sight into view.
   await boxes.nth(18).focus();
   await page.keyboard.press("Tab");
   await expect(last).toBeFocused();
-  await expect.poll(() => isInside(last, frame)).toBe(true);
+  await expect.poll(() => isInside(last, canvas)).toBe(true);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Its relations" })).toBeVisible();
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("graph-record.png") });
 });
 
-type Box = { x: number; y: number; width: number; height: number } | null;
-
-async function isInside(locator: Locator, frame: Box) {
-  const box = await locator.boundingBox();
+/** Both are measured now, because the focus can also scroll the page. */
+async function isInside(locator: Locator, canvas: Locator) {
+  const [box, frame] = [await locator.boundingBox(), await canvas.boundingBox()];
   if (!box || !frame) return undefined;
   return (
     box.x >= frame.x &&

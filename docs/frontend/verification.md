@@ -276,6 +276,12 @@ Local (Windows 11, Node 24.13.0), only light checks:
 - ESLint and Prettier on `src/features/map` and `e2e/map.spec.ts`, and `tsc --noEmit`: exit 0
 - Vitest, 2 workers, on `src/features/map`: 24 tests passed. They cover the same records and relations as the table, the same places for the same graph, 200 records without one over another, a name for each line, the filters, the first view of each width, and the chosen record kept between views
 
-Pending: the full gate, both builds, the size of the separate file, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The graph has not run in a browser yet.
+In GitHub Actions, pull request 122 at `346d6e4`: 361 unit tests passed. The library is in a separate file of 251 kB (86 kB gzip), loaded only with the graph. The browser test of the graph failed at the four widths:
+
+- At 1280 and 1440 px, a focused box stayed out of sight. The likely cause is that the browser scrolls it into view and React Flow undoes that, so the page was measured in between. The next commit uses the numbers of the graph instead
+- At 360 and 390 px, axe found boxes 19 px high, too small to touch. The next commit starts at 60% or more, so a phone first shows a part of the graph
+- The screenshot at 1440 px also showed a badge over the type of a requirement, and the name of a line over a box. Both changed in the same commit
+
+Pending: the checks and the screenshots of that commit.
 
 Not covered: screen readers, touch gestures, and the speed of the drawing with 200 records.

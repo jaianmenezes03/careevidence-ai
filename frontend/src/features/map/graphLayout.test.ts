@@ -5,7 +5,7 @@ import type { EvidenceGraph, GraphNode } from "../../api/proposed/evidenceGraph"
 import { fixtureDraft } from "../../fixtures/drafts";
 import { createEvidenceGraph } from "../../fixtures/evidenceGraph";
 import { createEdges, createNodes } from "./graphElements";
-import { NODE_HEIGHT, NODE_WIDTH, placeNodes } from "./graphLayout";
+import { isInSight, NODE_HEIGHT, NODE_WIDTH, placeNodes } from "./graphLayout";
 import { listRelations } from "./relations";
 
 const graph = createEvidenceGraph(fixtureDraft);
@@ -77,4 +77,15 @@ it("tells apart a citation that was not checked and one that does not support", 
   expect(style("cites:signed-referral:ev_syn_fixture_signature")).not.toHaveProperty(
     "strokeDasharray",
   );
+});
+
+it("knows when a box is out of the frame, with the zoom and the position of the view", () => {
+  const frame = { width: 800, height: 600 };
+  const node = { x: 400, y: 300 };
+  expect(isInSight(node, { x: 0, y: 0, zoom: 1 }, frame)).toBe(true);
+  expect(isInSight(node, { x: 0, y: 0, zoom: 1.5 }, frame)).toBe(false);
+  expect(isInSight(node, { x: -200, y: -100, zoom: 1.5 }, frame)).toBe(true);
+  expect(isInSight(node, { x: -401, y: 0, zoom: 1 }, frame)).toBe(false);
+  expect(isInSight(node, { x: 0, y: -301, zoom: 1 }, frame)).toBe(false);
+  expect(isInSight(node, { x: 0, y: 225, zoom: 1 }, frame)).toBe(false);
 });

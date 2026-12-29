@@ -79,7 +79,7 @@ export function createEdges(relations: Relation[], selectedId: string | undefine
       },
       ...(side && {
         type: "smoothstep",
-        pathOptions: { offset: 18 + 16 * sideLinks++ },
+        pathOptions: { offset: 40 + 14 * sideLinks++ },
         label: edge.kind === "replaces" ? "replaces" : "linked",
         labelStyle: { fill: "var(--color-text)", fontSize: 12 },
         labelBgStyle: { fill: "var(--color-canvas)" },

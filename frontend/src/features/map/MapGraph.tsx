@@ -5,14 +5,16 @@ import { ReactFlow, ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import type { GraphNode } from "../../api/proposed/evidenceGraph";
 import { Button } from "../../shared/ui/Button";
 import { createEdges, createNodes } from "./graphElements";
-import { NODE_HEIGHT, NODE_WIDTH } from "./graphLayout";
+import { isInSight, NODE_HEIGHT, NODE_WIDTH } from "./graphLayout";
 import { MapHeading, MapNode } from "./MapNode";
 import type { Relation } from "./relations";
 
 const nodeTypes = { record: MapNode, heading: MapHeading };
 /** The lines between two sources go around them, on the right. */
-const fitOptions = { padding: { x: "16px", y: "16px", right: "100px" } } as const;
+const fitOptions = { padding: { x: "16px", y: "16px", right: "110px" } } as const;
 const MIN_ZOOM = 0.05;
+/** Below this, a box is too small to read or to touch. "Fit all" may go below it, by choice. */
+const MIN_FIRST_ZOOM = 0.6;
 
 interface MapGraphProps {
   nodes: GraphNode[];
@@ -31,19 +33,14 @@ export default function MapGraph(props: MapGraphProps) {
 }
 
 function Canvas({ nodes, relations, selectedId, onSelect }: MapGraphProps) {
-  const { fitView, getNode, getZoom, setCenter, zoomIn, zoomOut } = useReactFlow();
+  const { fitView, getNode, getViewport, getZoom, setCenter, zoomIn, zoomOut } = useReactFlow();
 
   const showNode = (id: string, button: HTMLElement) => {
-    const outer = button.closest(".react-flow")?.getBoundingClientRect();
-    const inner = button.getBoundingClientRect();
+    const frame = button.closest(".react-flow");
     const node = getNode(id);
-    if (!outer || !node) return;
-    const visible =
-      inner.left >= outer.left &&
-      inner.right <= outer.right &&
-      inner.top >= outer.top &&
-      inner.bottom <= outer.bottom;
-    if (visible) return;
+    if (!frame || !node) return;
+    const size = { width: frame.clientWidth, height: frame.clientHeight };
+    if (isInSight(node.position, getViewport(), size)) return;
     const { x, y } = node.position;
     void setCenter(x + NODE_WIDTH / 2, y + NODE_HEIGHT / 2, { zoom: getZoom() });
   };
@@ -84,7 +81,7 @@ function Canvas({ nodes, relations, selectedId, onSelect }: MapGraphProps) {
           nodeTypes={nodeTypes}
           forceColorMode="light"
           fitView
-          fitViewOptions={fitOptions}
+          fitViewOptions={{ ...fitOptions, minZoom: MIN_FIRST_ZOOM }}
           minZoom={MIN_ZOOM}
           // Only for reading. The buttons inside the boxes have the focus and the clicks.
           nodesDraggable={false}
