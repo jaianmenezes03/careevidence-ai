@@ -8,7 +8,6 @@ from contextlib import contextmanager
 from typing import Any
 
 from sqlalchemy import ColumnElement, Connection, Engine, Table, and_, insert, select, update
-from sqlalchemy.exc import DataError, DBAPIError, IntegrityError
 
 from careevidence.adapters.db import (
     build_engine,
@@ -21,6 +20,7 @@ from careevidence.adapters.db import (
     require_restricted_role,
     scoped_transaction,
 )
+from careevidence.adapters.db_errors import StoredConflictError, database_errors
 from careevidence.adapters.document_rows import (
     Row,
     RowView,
@@ -46,7 +46,6 @@ from careevidence.domain.documents import (
 from careevidence.domain.errors import (
     NotFoundError,
     UpstreamDataError,
-    UpstreamUnavailableError,
     ValidationError,
 )
 from careevidence.domain.events import SCHEMA_VERSION, DocumentEvent, DocumentEventType
@@ -56,18 +55,11 @@ from careevidence.domain.ports import ClockPort
 from careevidence.domain.validation import require
 
 
-class StoredConflictError(ValidationError):
-    """A database constraint refused the change."""
-
-    def __init__(self) -> None:
-        super().__init__("The change conflicts with stored records.")
-
-
 def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocumentRepository:
     """Open the repository with the application login, refused when it could bypass RLS."""
     engine = build_engine(database_url)
     try:
-        with _database_errors():
+        with database_errors():
             require_restricted_role(engine)
     except Exception:
         engine.dispose()
@@ -232,7 +224,7 @@ class SqlDocumentRepository:
 
     @contextmanager
     def _transaction(self, scope: FhirScope) -> Iterator[Connection]:
-        with _database_errors(), scoped_transaction(self._engine, scope) as connection:
+        with database_errors(), scoped_transaction(self._engine, scope) as connection:
             yield connection
 
     def _publish(
@@ -268,19 +260,6 @@ class SqlDocumentRepository:
                 created_at=event.occurred_at,
             )
         )
-
-
-@contextmanager
-def _database_errors() -> Iterator[None]:
-    """Replace driver errors, because PostgreSQL quotes stored rows in their details."""
-    try:
-        yield
-    except IntegrityError:
-        raise StoredConflictError from None
-    except DataError:
-        raise ValidationError("A value does not fit the database.") from None
-    except DBAPIError:
-        raise UpstreamUnavailableError from None
 
 
 def _require_owned(scope: FhirScope, tenant_id: str, patient_id: str) -> None:
