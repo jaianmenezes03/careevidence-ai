@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
+
 
 class CareEvidenceError(Exception):
     """Base error for all CareEvidence domain and application failures."""
@@ -59,3 +61,33 @@ class ValidationError(CareEvidenceError):
 
     def __init__(self, message: str) -> None:
         super().__init__(message, code="validation_error")
+
+
+class QuarantineReason(StrEnum):
+    """Why a document was refused. Safe to log and store: it never quotes the document."""
+
+    UNAPPROVED_SOURCE = "unapproved_source"
+    TOO_LARGE = "too_large"
+    CONTENT_MISMATCH = "content_mismatch"
+    ARCHIVE = "archive"
+    UNSUPPORTED_TYPE = "unsupported_type"
+    MALFORMED = "malformed"
+    ENCRYPTED = "encrypted"
+    TOO_MANY_PAGES = "too_many_pages"
+    PAGE_SIZE = "page_size"
+    SCRIPT = "script"
+    EXTERNAL_ACTION = "external_action"
+    EMBEDDED_FILE = "embedded_file"
+    UNSUPPORTED_FILTER = "unsupported_filter"
+    DECODED_SIZE = "decoded_size"
+    PARSER_TIMEOUT = "parser_timeout"
+    PARSER_CRASHED = "parser_crashed"
+    PARSER_OUTPUT_LIMIT = "parser_output_limit"
+
+
+class QuarantineError(CareEvidenceError):
+    """Raised when a document must not go further. Retrying the same bytes does not help."""
+
+    def __init__(self, reason: QuarantineReason) -> None:
+        super().__init__(f"Document quarantined: {reason}.", code="document_quarantined")
+        self.reason = reason

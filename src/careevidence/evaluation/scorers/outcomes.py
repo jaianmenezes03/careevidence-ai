@@ -41,6 +41,8 @@ class NoScore:
 
 
 CANDIDATE_FAILED = NoScore(ResultStatus.ERROR, "candidate_failed")
+# Nobody knows what such an output used or claimed, so it is never an empty draft.
+OUTPUT_NOT_PARSED = NoScore(ResultStatus.ERROR, "output_not_parsed")
 
 
 @dataclass(frozen=True, slots=True)
