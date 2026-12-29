@@ -1,6 +1,7 @@
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 
 import { Badge, type BadgeTone } from "../shared/ui/Badge";
+import { useDocumentTitle } from "../shared/useDocumentTitle";
 
 interface ScreenMessageProps {
   title: string;
@@ -11,9 +12,7 @@ interface ScreenMessageProps {
 
 /** A whole screen that has a message instead of data. */
 export function ScreenMessage({ title, status, tone = "neutral", children }: ScreenMessageProps) {
-  useEffect(() => {
-    document.title = `${title} | CareEvidence AI`;
-  }, [title]);
+  useDocumentTitle(title);
 
   return (
     <div className="flex max-w-[640px] flex-col items-start gap-3">
