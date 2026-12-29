@@ -74,6 +74,13 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **For T4:** the search adapter also implements `SiblingPort`.
 - **For the caller (H4, H5):** the service takes ready queries. Structured records, such as coverage, go to the FHIR reader. The H4 planner already makes that split.
 
+## T3 Variant Manifests (2026-12-29)
+- **Files:** `config/retrieval/` holds R0 (BM25), R1 (dense) and R2 (hybrid). They differ only in name and legs. The pool sizes are the initial ones of ADR-005, not tuned.
+- **Code:** `retrieval/manifest.py` reads a variant, gives its hash, and builds the service only when the encoder, the splitter of the index, the scope filters and the reranker are the ones it names.
+- **Proof:** 43 tests. Each of 24 safeguards was removed once, and a test failed every time. The first round missed three, so the tests were corrected. A fourth was redundant and was deleted.
+- **Limit:** the HNSW settings are compared with the code by a test, not with a running index.
+- **Open:** R3 and R4 need the adapter of T7 and the choice of T9. Their manifests must also name the time limit of the reranker (ADR-018). The evaluation bridge does not compare `config_sha256` with the manifest yet. ADR-031 and the benchmark labels wait for request 10.
+
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.
 - T1, on 2026-12-28: 40 retrieval tests pass. Each of 20 safeguards was removed once, and a test failed every time. The first round missed one (a wrong policy revision with valid dates), so a test was added.
