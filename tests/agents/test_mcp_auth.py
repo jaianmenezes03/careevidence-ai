@@ -257,11 +257,7 @@ def library_loggers() -> Iterator[None]:
 
 
 @pytest.mark.usefixtures("library_loggers")
-def test_library_logs_keep_no_values_and_no_traceback(monkeypatch: pytest.MonkeyPatch) -> None:
-    printed: list[logging.LogRecord] = []
-    root = logging.Handler()
-    monkeypatch.setattr(root, "emit", printed.append)
-    monkeypatch.setattr(logging.getLogger(), "handlers", [root])
+def test_library_logs_keep_no_values_and_no_traceback() -> None:
     route_library_logs()
     with structlog.testing.capture_logs() as logs:
         try:
@@ -275,6 +271,20 @@ def test_library_logs_keep_no_values_and_no_traceback(monkeypatch: pytest.Monkey
         ("RuntimeError", None),
     ]
     assert "Maria" not in str(logs)
+
+
+@pytest.mark.usefixtures("library_loggers")
+def test_library_logs_do_not_reach_the_root_logger(monkeypatch: pytest.MonkeyPatch) -> None:
+    printed: list[logging.LogRecord] = []
+    root = logging.Handler()
+    monkeypatch.setattr(root, "emit", printed.append)
+    monkeypatch.setattr(logging.getLogger(), "handlers", [root])
+    route_library_logs()
+    with structlog.testing.capture_logs() as logs:
+        # Not "uvicorn.error": the test server sets its level.
+        for name in ("mcp.server.runner", "uvicorn.other"):
+            logging.getLogger(name).error("fixed text")
+    assert len(logs) == 2
     assert printed == []
 
 
