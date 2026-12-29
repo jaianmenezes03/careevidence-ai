@@ -1,16 +1,15 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T17 (pull request 92) and T19 (98) wait for the merge. T1 to T16 and T18 (95) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** T17 (pull request 92) waits for the merge. T1 to T16, T18 (95) and T19 (98) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-Merge order of the orchestrator: 95 (merged), then 98, then 92.
+Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 
-1. **When 98 is on `main`, and not before:** update the branch of 92, `feat/h6-query-slices`. Run `git fetch origin`, switch to it, and bring `origin/main` with `git merge`, never with a rebase. The conflicts are in `src/careevidence/evaluation/gates.py`, ADR-038 and this file. In `units` of `gates.py`, the query filter of T17 goes in the query part, and the whole cases of T18 are added after it. Keep the notes of both sides. Then run the quick checks and all of `tests/evaluation` with 2 workers, and push. No label and no merge.
-2. **After that, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from `main` once 92 is merged, because both touch ADR-038 and this file.
+1. **When 92 is on `main`, and not before, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from the updated `main`, because both touch ADR-038 and this file.
 
 ## Tasks
 
@@ -35,6 +34,8 @@ Merge order of the orchestrator: 95 (merged), then 98, then 92.
 - [x] T14 release gates that read results by query
 - [x] T15 source catalog from the corpus
 
+- [x] T17 wording and channel of each query
+
 ## Decisions in Force (orchestrator, 2026-12-28)
 
 - **D1:** the 24 H1 cases are contract fixtures only, with no held-out claim. The release gets a new held-out set, with labels out of the public repository until use. The protocol belongs to H6-F.
@@ -46,6 +47,7 @@ Merge order of the orchestrator: 95 (merged), then 98, then 92.
 - Thresholds stay provisional until Jaian decides D5.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
+- **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 - **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.
@@ -54,6 +56,7 @@ Merge order of the orchestrator: 95 (merged), then 98, then 92.
 
 ## Notes for Other Lanes
 
+- **Backend, for the generator (T17):** when a split lists `queries`, also write `query_kinds` with the wording and the channel of every query. All of them or none.
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
 - **H3 and H5, from T18:** when a plan lists queries, G-SCOPE and G-TEMPORAL need `score_scope` and `score_context_dates` for every query, beside the ones of the draft. Without them the gates are `inconclusive`. Fill `context` in the execution of a query when the search delivers one, or its dates are `not_applicable`.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
@@ -83,7 +86,7 @@ Merge order of the orchestrator: 95 (merged), then 98, then 92.
 
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
-- The split manifest does not say the wording or the channel of a query. Until it does, G-RETRIEVAL averages `description`, `identifier` and `paraphrase` queries, and text and structured fields, together. Decide this before the thresholds are frozen (D5).
+- `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
 - The gates now need the scope and context date scores of every query (T18). The dates of a ranking that is not delivered as context are still not judged, because no metric reads them. T20 adds the metric.
 
 ## Requests to the Orchestrator
