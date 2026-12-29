@@ -1,7 +1,7 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T6, waiting for review. **Next:** T11, CareEvidenceBench case specification
+- **Now:** T11, waiting for review. **Next:** T7, gate engine, failing candidate and ADR-038
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
 - **Merges and labels:** done by the orchestrator only
 
@@ -14,7 +14,7 @@
 - [x] T4 citation and scope scorers
 - [x] T5 temporal, schema and abstention scorers
 - [x] T6 statistics and ADR-037
-- [ ] T11 CareEvidenceBench case specification
+- [x] T11 CareEvidenceBench case specification (`docs/evaluation/case-specification.md`)
 - [ ] T7 gate engine, failing candidate and ADR-038
 - [ ] T8 Promptfoo and Pytest gate design
 - [ ] T9 calibration protocol and ADR-039, then stop for Jaian
@@ -43,12 +43,14 @@
 - A promotion should need the corrected p-value and the interval together. Pass every comparison of the family to `holm_adjust`, with `None` for the inconclusive ones, and check that its size is the one in the `ComparisonPlan`.
 - No metric says whether the claimed policy is the right one for the case, or whether late evidence was delivered but not cited. Decide if a gate needs either.
 
-## Before T11
+## Before CareEvidenceBench Is Used
 
-- **Read request 10 of `docs/plans/H3-STATE.md` first.** The case specification must require some patients with more than 50 visible chunks at `as_of` in the CareEvidenceBench generator. With fewer, the candidate pool holds everything and the retrieval variants cannot be told apart. The other needs of that request (one query per requirement, passage labels, distractors, no-answer queries, dates and splits) go into the specification too.
+Changes in `careevidence.evaluation`, from section 9 of the case specification. No task covers them yet:
 
-- **Writing styles limit the statistics.** Cases that share a style are one cluster (ADR-037), so a split never has more clusters than styles. The H1 splits have 3, 1 and 1. The specification must ask for enough styles and patients per split, or give a reason to link cases in another way.
-- Six clusters is only where the test can answer. ADR-037 shows that the interval and the test are unreliable there, and that skewed differences are still a problem at 32.
+- An identity per query. `case_scores` refuses several queries of one case.
+- Passage relevance in `score_retrieval`.
+- `AbstentionLabel` reads an explicit `must_abstain`, for out-of-scope questions.
+- `SplitManifest` accepts a dataset without `test`, and later a commitment for it.
 
 ## Requests to the Orchestrator
 
@@ -61,9 +63,11 @@ These touch files this lane does not own.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
-- **R8, after T11:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`.
+- **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
+- **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
 - **R10, not urgent:** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
 
+- **Jaian, before CareEvidenceBench is frozen:** who reviews the labels and who keeps the private `test` set
 - **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds), D6 (calibration labelers, judges and budget)
