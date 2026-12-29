@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { PageLocator } from "../../api/proposed/drafts";
+import type { PageLocator } from "../../api/evidence";
 import { Button } from "../../shared/ui/Button";
 import { openPdf, type PdfFile } from "./pdfDocument";
 import { PdfPageView } from "./PdfPageView";

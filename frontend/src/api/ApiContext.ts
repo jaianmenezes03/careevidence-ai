@@ -1,12 +1,14 @@
 import { createContext, use } from "react";
 
 import type { CasesApi } from "./cases";
+import type { EvidenceApi } from "./evidence";
 import type { DraftsApi } from "./proposed/drafts";
 import type { RunsApi } from "./proposed/runs";
 import type { WorklistApi } from "./proposed/worklist";
 
 export interface Api {
   cases: CasesApi;
+  evidence: EvidenceApi;
   /** Not in the real API yet, so only the fixture build has it. */
   drafts?: DraftsApi;
   runs?: RunsApi;
