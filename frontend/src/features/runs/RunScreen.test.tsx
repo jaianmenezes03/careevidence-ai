@@ -174,11 +174,15 @@ it("shows the tasks as a tree and the same times in a table", async () => {
     "correctionSkipped",
   ]);
   expect(within(tree).getAllByRole("list")).toHaveLength(1);
+  // The legend names only the kinds of bar on the screen.
+  const legend = screen.getAllByRole("listitem", { hidden: true }).map((item) => item.textContent);
+  expect(legend).toContain("Failed");
+  expect(legend).not.toContain("End not recorded");
 
   await userEvent.click(screen.getByText("Times of each attempt"));
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows).toHaveLength(7);
-  expect(rows[4]).toHaveTextContent(/^retrieval1Failed \(dependency_timeout\).*0\.8 s$/);
+  expect(rows[4]).toHaveTextContent(/^retrieval1Failed \(dependency_timeout\)0\.8 s/);
 });
 
 it("says that a running attempt has no end yet", async () => {
@@ -186,7 +190,7 @@ it("says that a running attempt has no end yet", async () => {
   await events();
   await userEvent.click(screen.getByText("Times of each attempt"));
   const rows = within(screen.getByRole("table")).getAllByRole("row");
-  expect(rows.at(-1)).toHaveTextContent(/^retrieval2Running.*Not yet0 s so far$/);
+  expect(rows.at(-1)).toHaveTextContent(/^retrieval2Running0 s so far.*Not yet$/);
   expect(screen.getByTestId("span-retrieval-2")).toHaveAttribute("data-kind", "open");
 });
 

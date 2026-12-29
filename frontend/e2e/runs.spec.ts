@@ -69,7 +69,10 @@ test("the tasks share one scale of time and filter the events", async ({ page },
   expect(verification.right).toBeLessThanOrEqual(run.right);
 
   await page.getByText("Times of each attempt").press("Enter");
-  await expect(page.getByRole("table").getByRole("row")).toHaveCount(7);
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(7);
+  // The times stay on one line, so the rows do not get tall on a narrow screen.
+  expect((await rows.nth(1).boundingBox())?.height).toBeLessThan(60);
   await page.getByRole("button", { name: /^retrieval/ }).press("Enter");
   await expect(page.getByRole("list", { name: "Events" }).getByRole("listitem")).toHaveCount(5);
   await expectNoOverflow(page);

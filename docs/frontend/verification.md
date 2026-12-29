@@ -205,4 +205,6 @@ Status: **fixture**. The API has no tasks yet (GAP-42). Local (Windows 11), only
 - ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
 - Vitest, 2 workers, on `src/features/runs`: 67 tests passed. They cover overlap, both attempts of a retry, an interrupted attempt, an open one before and after the end of the run, a wrong clock, a missing parent and a cycle in the tree, the table, and the events of one task with the keyboard
 
-Pending: the browser. The new test in `e2e/runs.spec.ts`, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at the timeline on a screen yet.
+In GitHub Actions, pull request 87 at `1fba24d`: 266 unit tests and 108 browser tests passed, with axe at the four widths. The screenshots at 1440, 1280 and 360 px showed two problems that no test had found: tall rows in the table on a phone, with the duration out of sight, and no explanation of the colors of the bars. Both were fixed after that, and the fix waits for its own run and screenshots.
+
+Not covered: screen readers, and a run with many tasks.

@@ -5,7 +5,7 @@ import { Badge } from "../../shared/ui/Badge";
 import { cn } from "../../shared/ui/cn";
 import { AttemptTable } from "./AttemptTable";
 import { TASK_PARAM, withTask } from "./eventFilter";
-import { TaskLane, TimeScale } from "./TaskLane";
+import { LaneLegend, TaskLane, TimeScale } from "./TaskLane";
 import { taskStatuses } from "./taskStatuses";
 import { buildTimeline, buildTree, formatDuration, type TaskNode } from "./timeline";
 
@@ -70,7 +70,12 @@ export function TaskTimeline({ run }: { run: RunSnapshot }) {
       <ul aria-labelledby="tasks" className="border-t border-line">
         {renderNodes(buildTree(run.tasks))}
       </ul>
-      {timeline.spans.length > 0 && <AttemptTable spans={timeline.spans} />}
+      {timeline.spans.length > 0 && (
+        <>
+          <LaneLegend spans={timeline.spans} />
+          <AttemptTable spans={timeline.spans} />
+        </>
+      )}
     </section>
   );
 }

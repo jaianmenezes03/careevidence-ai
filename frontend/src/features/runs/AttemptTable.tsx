@@ -17,23 +17,30 @@ export function AttemptTable({ spans }: { spans: Span[] }) {
             <TableHeader>Task</TableHeader>
             <TableHeader>Attempt</TableHeader>
             <TableHeader>Result</TableHeader>
+            <TableHeader>Duration</TableHeader>
             <TableHeader>Started</TableHeader>
             <TableHeader>Ended</TableHeader>
-            <TableHeader>Duration</TableHeader>
           </TableRow>
         </thead>
         <tbody>
           {spans.map(({ task, attempt, start, end, kind }) => (
             <TableRow key={`${task.task_id}/${String(attempt.attempt)}`}>
-              <TableHeader scope="row">{task.role}</TableHeader>
+              <TableHeader scope="row" className="py-3 align-top text-[14px] text-text">
+                {task.role}
+              </TableHeader>
               <TableCell>{attempt.attempt}</TableCell>
               <TableCell>
                 <Result span={{ attempt, kind }} />
               </TableCell>
-              <TableCell>
+              <TableCell className="whitespace-nowrap">
+                {end === null
+                  ? "Unknown"
+                  : `${formatDuration(end - start)}${kind === "open" ? " so far" : ""}`}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
                 <Timestamp value={attempt.started_at} precise />
               </TableCell>
-              <TableCell>
+              <TableCell className="whitespace-nowrap">
                 {attempt.ended_at ? (
                   <Timestamp value={attempt.ended_at} precise />
                 ) : kind === "open" ? (
@@ -41,11 +48,6 @@ export function AttemptTable({ spans }: { spans: Span[] }) {
                 ) : (
                   "Not recorded"
                 )}
-              </TableCell>
-              <TableCell>
-                {end === null
-                  ? "Unknown"
-                  : `${formatDuration(end - start)}${kind === "open" ? " so far" : ""}`}
               </TableCell>
             </TableRow>
           ))}
