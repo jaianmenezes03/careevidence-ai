@@ -8,6 +8,7 @@ import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { EventList } from "./EventList";
 import { pollingInterval, runQuery } from "./runQueries";
 import { RunSummary } from "./RunSummary";
+import { TaskTimeline } from "./TaskTimeline";
 
 interface RunDetailsProps {
   api: RunsApi;
@@ -41,6 +42,7 @@ export function RunDetails({ api, title, runId }: RunDetailsProps) {
                 {describeUpdates(pollingInterval(state.run.status))}
               </p>
             )}
+            <TaskTimeline run={state.run} />
             <EventList state={state} />
           </>
         )}
