@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NoReturn
 
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
@@ -16,6 +14,7 @@ from careevidence.domain.errors import ValidationError
 from careevidence.domain.validation import require
 from careevidence.evaluation.contracts import CaseSubject, MetricResult, ResultStatus
 from careevidence.evaluation.identity import result_key
+from careevidence.evaluation.strict_json import parse_strict
 
 _RETRIABLE = frozenset({ResultStatus.ERROR, ResultStatus.SKIPPED})
 _OUTCOME_FIELDS = (
@@ -116,17 +115,6 @@ def _outcome(result: MetricResult) -> tuple[object, ...]:
     return tuple(getattr(result, name) for name in _OUTCOME_FIELDS)
 
 
-def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    record = dict(pairs)
-    if len(record) != len(pairs):
-        raise ValueError("duplicate key")
-    return record
-
-
-def _refuse_constant(_name: str) -> NoReturn:
-    raise ValueError("numbers must be finite")
-
-
 def write_jsonl(path: Path, records: Iterable[BaseModel]) -> None:
     """Write one record per line."""
     path.write_bytes(b"".join(r.model_dump_json().encode() + b"\n" for r in records))
@@ -143,7 +131,7 @@ def read_jsonl[R: BaseModel](path: Path, record: type[R]) -> tuple[R, ...]:
 def _parse[R: BaseModel](line: bytes, number: int, record: type[R]) -> R:
     try:
         # Pydantic keeps the last of two equal keys, so the text is checked first.
-        json.loads(line, object_pairs_hook=_unique_keys, parse_constant=_refuse_constant)
+        parse_strict(line)
         return record.model_validate_json(line)
     except (PydanticValidationError, ValueError, RecursionError):
         raise ValidationError(f"Invalid {record.__name__} on line {number}.") from None
