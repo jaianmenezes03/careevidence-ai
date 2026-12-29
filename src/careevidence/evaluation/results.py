@@ -1,19 +1,20 @@
-"""Deduplicated results of one origin, and strict JSON Lines files."""
+"""Deduplicated results of one origin, and strict JSON files."""
 
 from __future__ import annotations
 
-import json
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import NoReturn
 
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
 
 from careevidence.domain.errors import ValidationError
-from careevidence.evaluation.contracts import MetricResult, ResultStatus
+from careevidence.domain.validation import require
+from careevidence.evaluation.contracts import CaseSubject, MetricResult, ResultStatus
 from careevidence.evaluation.identity import result_key
+from careevidence.evaluation.strict_json import parse_strict
 
 _RETRIABLE = frozenset({ResultStatus.ERROR, ResultStatus.SKIPPED})
 _OUTCOME_FIELDS = (
@@ -25,6 +26,19 @@ _OUTCOME_FIELDS = (
     "denominator",
     "findings",
 )
+# What two candidates must share before their scores can be compared.
+MEASUREMENT_FIELDS = (
+    "dataset_version",
+    "split",
+    "metric_id",
+    "metric_version",
+    "scorer_engine",
+    "scorer_version",
+    "scorer_config_sha256",
+    "judge_model_revision",
+    "judge_prompt_sha256",
+)
+CANDIDATE_FIELDS = ("candidate_id", "candidate_sha256")
 
 
 class ResultSet:
@@ -65,19 +79,47 @@ class ResultSet:
         return {status: found[status] for status in ResultStatus}
 
 
+@dataclass(frozen=True, slots=True)
+class CaseMean:
+    """Mean of the scores of one metric, and how many results of each status it saw."""
+
+    value: float | None
+    status_counts: Mapping[ResultStatus, int]
+
+
+def case_scores(results: Iterable[MetricResult]) -> ResultSet:
+    """Accept only results of single cases that share metric, scorer, candidate and split."""
+    unique = ResultSet(results)
+    cases = [
+        (r.subject, r.seed, r.repetition) for r in unique if isinstance(r.subject, CaseSubject)
+    ]
+    require(bool(cases) and len(cases) == len(unique), "Results of single cases are needed.")
+    same = MEASUREMENT_FIELDS + CANDIDATE_FIELDS
+    require(
+        len({tuple(getattr(r, name) for name in same) for r in unique}) == 1,
+        "Results of different metrics, scorers, candidates or splits cannot be averaged.",
+    )
+    require(
+        len({(subject.case_id, seed, repetition) for subject, seed, repetition in cases})
+        == len(cases),
+        "A case has two results for the same seed and repetition.",
+    )
+    return unique
+
+
+def case_mean(results: Iterable[MetricResult]) -> CaseMean:
+    """Average one metric of one candidate over its cases.
+
+    Only scores enter the mean. Cases without an answer, errors and skips are counted beside
+    it, so read both together. MRR is this mean over ``retrieval.reciprocal_rank``.
+    """
+    unique = case_scores(results)
+    values = [r.value for r in unique if r.value is not None]
+    return CaseMean(sum(values) / len(values) if values else None, unique.status_counts())
+
+
 def _outcome(result: MetricResult) -> tuple[object, ...]:
     return tuple(getattr(result, name) for name in _OUTCOME_FIELDS)
-
-
-def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    record = dict(pairs)
-    if len(record) != len(pairs):
-        raise ValueError("duplicate key")
-    return record
-
-
-def _refuse_constant(_name: str) -> NoReturn:
-    raise ValueError("numbers must be finite")
 
 
 def write_jsonl(path: Path, records: Iterable[BaseModel]) -> None:
@@ -93,10 +135,15 @@ def read_jsonl[R: BaseModel](path: Path, record: type[R]) -> tuple[R, ...]:
     return tuple(_parse(line, number, record) for number, line in enumerate(lines, start=1))
 
 
-def _parse[R: BaseModel](line: bytes, number: int, record: type[R]) -> R:
+def read_json[R: BaseModel](path: Path, record: type[R]) -> R:
+    """Read a file that holds one record."""
+    return _parse(path.read_bytes(), 1, record)
+
+
+def _parse[R: BaseModel](text: bytes, number: int, record: type[R]) -> R:
     try:
         # Pydantic keeps the last of two equal keys, so the text is checked first.
-        json.loads(line, object_pairs_hook=_unique_keys, parse_constant=_refuse_constant)
-        return record.model_validate_json(line)
+        parse_strict(text)
+        return record.model_validate_json(text)
     except (PydanticValidationError, ValueError, RecursionError):
         raise ValidationError(f"Invalid {record.__name__} on line {number}.") from None

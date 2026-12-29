@@ -9,13 +9,17 @@ authors = [{ name = "Jaian Menezes" }]
 dependencies = [
   "alembic>=1.14.0,<2.0.0",
   "boto3>=1.45.0,<2.0.0",
+  "cryptography>=51.0.1,<52.0.0",
   "fastapi>=0.115.0,<1.0.0",
   "httpx>=0.28.0,<1.0.0",
   "jsonschema>=4.26.0,<5.0.0",
+  "mcp>=2.4.1,<3.0.0",
   "psycopg[binary]>=3.3.0,<4.0.0",
   "pydantic>=2.10.0,<3.0.0",
   "pydantic-settings>=2.7.0,<3.0.0",
+  "pyjwt[crypto]>=2.15.1,<3.0.0",
   "pypdf>=7.4.0,<8.0.0",
+  "pyyaml>=6.0.2,<7.0.0",
   "sqlalchemy>=2.0.36,<3.0.0",
   "structlog>=24.4.0,<26.0.0",
   "temporalio==1.38.0",
@@ -32,6 +36,7 @@ docgen = [
 ]
 dev = [
   { include-group = "docgen" },
+  "httpx2==2.18.4",
   "hypothesis>=6.122.0,<7.0.0",
   "import-linter>=2.1.0,<3.0.0",
   "mypy>=1.14.0,<2.0.0",
@@ -40,7 +45,6 @@ dev = [
   "pytest>=9.0.3,<10.0.0",
   "pytest-cov>=6.0.0,<7.0.0",
   "pytest-xdist>=3.9.0,<4.0.0",
-  "pyyaml>=6.0.2,<7.0.0",
   "ruff>=0.9.0,<1.0.0",
   "types-PyYAML>=6.0.12.20241230",
   "types-jsonschema>=4.26.0,<5.0.0",
@@ -49,6 +53,7 @@ dev = [
 [project.scripts]
 careevidence = "careevidence.cli.main:app"
 careevidence-worker = "careevidence.workers.skeleton:main"
+careevidence-temporal-worker = "careevidence.workers.temporal:main"
 
 [build-system]
 requires = ["hatchling>=1.27.0"]
@@ -126,6 +131,7 @@ forbidden_modules = [
   "careevidence.workflows",
   "careevidence.workers",
   "careevidence.mcp",
+  "careevidence.agents",
   "careevidence.security",
   "careevidence.telemetry",
   "careevidence.cli",
@@ -138,6 +144,10 @@ forbidden_modules = [
   "botocore",
   "docling",
   "docling_core",
+  "langchain_core",
+  "langgraph",
+  "mcp",
+  "neo4j",
   "PIL",
   "psycopg",
   "pypdf",
@@ -153,6 +163,7 @@ source_modules = ["careevidence.application"]
 forbidden_modules = [
   "careevidence.api",
   "careevidence.adapters",
+  "careevidence.agents",
   "careevidence.workers",
   "careevidence.cli",
   "fastapi",
@@ -164,6 +175,10 @@ forbidden_modules = [
   "botocore",
   "docling",
   "docling_core",
+  "langchain_core",
+  "langgraph",
+  "mcp",
+  "neo4j",
   "PIL",
   "psycopg",
   "pypdf",
@@ -181,6 +196,7 @@ source_modules = [
   "careevidence.evidence",
   "careevidence.workflows",
   "careevidence.mcp",
+  "careevidence.agents",
   "careevidence.security",
   "careevidence.telemetry",
 ]
@@ -226,6 +242,9 @@ test-unit = "pytest -n auto --maxprocesses 8 -m 'not integration and not e2e' --
 test-contract = "pytest tests/contract"
 test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
+postgres-up = "docker compose --profile test up -d --wait postgres"
+postgres-down = "docker compose --profile test stop postgres"
+test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py -m integration -n 2 --dist loadfile"
 hooks-install = "python tools/install_hooks.py"
 data-fixture = "careevidence generate-fixture"
 data-generate = "careevidence generate-dataset"
@@ -237,6 +256,10 @@ fhir-import = "careevidence import-fhir"
 fhir-down = "docker compose --profile fhir down"
 temporal-up = "docker compose --profile temporal up -d --wait temporal-ui"
 temporal-down = "docker compose --profile temporal down"
+temporal-worker = "careevidence-temporal-worker"
+temporal-record-history = "python scripts/temporal/record_history.py"
+# The test that restarts the server runs alone, after the others
+test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py tests/integration/test_outbox_dispatch.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"
@@ -251,7 +274,7 @@ check = { sequence = ["lint", "format-check", "typecheck", "imports", "state-che
 test-e2e = { expr = "sys.exit('Planned in Phase H5 (durable workflow E2E)')" }
 index-build = { expr = "sys.exit('Planned in Phase H3 (OpenSearch hybrid index)')" }
 demo-smoke = { expr = "sys.exit('Planned in Phase H5 (full demo smoke)')" }
-eval-smoke = { expr = "sys.exit('Planned in Phase H6 (deterministic eval smoke)')" }
+eval-smoke = "python -m careevidence.evaluation.smoke"
 eval-retrieval = { expr = "sys.exit('Planned in Phase H3/H6 (retrieval evaluation)')" }
 eval-release = { expr = "sys.exit('Planned in Phase H6 (frozen release eval)')" }
 benchmark = { expr = "sys.exit('Planned in Phase H8 (local load benchmark)')" }

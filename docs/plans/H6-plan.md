@@ -91,7 +91,7 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 - **Proof:** the instant a revision starts and the instant it ends, an undated revision, a policy gap and late evidence. Malformed JSON is a schema failure, not a scorer error. Always abstaining cannot score well, because needless abstention is reported beside it.
 
 ### T6. Statistics and ADR-037
-- **Files:** `src/careevidence/evaluation/statistics.py`, `tests/evaluation/test_statistics.py`, `docs/adr/ADR-037.md`
+- **Files:** `src/careevidence/evaluation/{statistics,comparison}.py`, `tests/evaluation/{test_statistics,test_comparison}.py`, `docs/adr/ADR-037.md`
 - **Work:** paired cluster bootstrap with a fixed seed, exact sign-flip test for p-values, Holm-Bonferroni, and sample size for a paired difference. Standard library only, so no dependency is needed.
 - **Proof:** the bootstrap is compared with full enumeration on 2 and 3 clusters. Holm on 0.01, 0.04 and 0.03 gives 0.03, 0.06 and 0.06. Sample size matches the values below. Unpaired cases and too few clusters are refused.
 
@@ -120,9 +120,14 @@ ADR-036 records 1 to 5, ADR-037 records 6, ADR-038 records 7 and 8.
 - **Work:** the fields, slices, minimum clusters per split, grouping rules and quote-level gold that the backend lane needs to build the generator. It covers the missing cases of G7 and says which labels must stay out of the public repository.
 - **Proof:** every slice of spec 5.5 has a rule or a stated exclusion, and the cluster counts follow the statistics of T6. If T6 is not merged, T11 waits for it.
 
+### T12. The two temporal metrics that G-TEMPORAL lacks (approved on 2026-12-29, runs after T7)
+- **Files:** `src/careevidence/evaluation/{contracts,metrics}.py`, `src/careevidence/evaluation/scorers/{policy,temporal,abstention}.py`, `evals/gates/release.yaml`, `evals/schemas/metric_catalog.json`, `evals/fixtures/`, matching tests, ADR-036 and ADR-038
+- **Work:** `temporal.policy_applicability` says whether the draft works with the policy that governs the case. `temporal.context_validity` applies the date rules to everything delivered, cited or not. Both enter G-TEMPORAL as perfect checks and leave its `not_covered` list. No threshold changes and no paid call is made.
+- **Proof:** fixtures calculated by hand, one per reason. One simulated candidate with late context and one with the wrong policy are refused by G-TEMPORAL alone. Without the result of any of the three metrics, the gate does not pass.
+
 ## Order
 
-T1, T2, T3, T4, T5, T10, T6, T11, T7, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
+T1, T2, T3, T4, T5, T10, T6, T11, T7, T12, T8, T9. T6 depends only on T2 and can move up. T8 has no code dependency and can fill a wait.
 
 ## What the Statistics Will Allow
 

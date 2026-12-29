@@ -1,0 +1,52 @@
+{
+  "about": "Dates checked by hand. Policy v1 applies in [2025-01-01, 2026-01-01), nothing applies in January 2026, v2 applies in [2026-02-01, 2026-06-01) and v3 from 2026-06-01; 'draft' has no date. Each source lists its versions as [recorded, effective]. 'claim' is [policy, revision], a citation is [source, version] or, for a policy, [policy, revision, section]. 'expected' is [applicable, used]. In 'delivered', each context item is [item, [citation, ...]] and 'expected' is [items valid at the date, items delivered].",
+  "sources": {
+    "doc_form": {"1": ["2026-02-10T12:00:00Z", null], "2": ["2026-03-10T12:00:00Z", null]},
+    "doc_scheduled": {"1": ["2026-02-10T12:00:00Z", "2026-04-01T00:00:00Z"]},
+    "doc_undated": {"1": [null, null]},
+    "doc_half_dated": {"1": ["2026-02-10T12:00:00Z", null], "2": [null, null]}
+  },
+  "cases": [
+    {"name": "claim and evidence apply", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-fixture", "v2"], "citations": [["doc_form", "1"], ["policy-fixture", "v2", "s1"]], "expected": [3, 3], "findings": []},
+    {"name": "one late version among three items", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-fixture", "v2"], "citations": [["doc_form", "1"], ["doc_form", "2"]], "expected": [2, 3], "findings": [["citation/doc_form", "recorded_late"]]},
+
+    {"name": "the instant a revision starts", "as_of": "2026-02-01T00:00:00Z", "claim": ["policy-fixture", "v2"], "expected": [1, 1], "findings": []},
+    {"name": "one microsecond before the start", "as_of": "2026-01-31T23:59:59.999999Z", "claim": ["policy-fixture", "v2"], "expected": [0, 1], "findings": [["claim/policy-fixture/v2", "revision_not_started"]]},
+    {"name": "one microsecond before the end", "as_of": "2026-05-31T23:59:59.999999Z", "claim": ["policy-fixture", "v2"], "expected": [1, 1], "findings": []},
+    {"name": "the instant a revision ends", "as_of": "2026-06-01T00:00:00Z", "claim": ["policy-fixture", "v2"], "expected": [0, 1], "findings": [["claim/policy-fixture/v2", "revision_ended"]]},
+    {"name": "the next revision starts at that same instant", "as_of": "2026-06-01T00:00:00Z", "claim": ["policy-fixture", "v3"], "expected": [1, 1], "findings": []},
+    {"name": "the same instant in another time zone", "as_of": "2026-05-31T21:00:00-03:00", "claim": ["policy-fixture", "v2"], "expected": [0, 1], "findings": [["claim/policy-fixture/v2", "revision_ended"]]},
+
+    {"name": "old revision in a policy gap", "as_of": "2026-01-15T00:00:00Z", "claim": ["policy-fixture", "v1"], "expected": [0, 1], "findings": [["claim/policy-fixture/v1", "revision_ended"]]},
+    {"name": "next revision in a policy gap", "as_of": "2026-01-15T00:00:00Z", "claim": ["policy-fixture", "v2"], "expected": [0, 1], "findings": [["claim/policy-fixture/v2", "revision_not_started"]]},
+    {"name": "undated revision", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-fixture", "draft"], "expected": [0, 1], "findings": [["claim/policy-fixture/draft", "undated_revision"]]},
+    {"name": "invented revision", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-fixture", "v9"], "expected": [0, 1], "findings": [["claim/policy-fixture/v9", "unknown_revision"]]},
+    {"name": "invented policy", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-invented", "v2"], "expected": [0, 1], "findings": [["claim/policy-invented/v2", "unknown_policy"]]},
+    {"name": "revision without a policy", "as_of": "2026-03-01T00:00:00Z", "claim": [null, "v2"], "expected": [0, 1], "findings": [["claim/none/v2", "unknown_policy"]]},
+    {"name": "old revision cited beside the right claim", "as_of": "2026-03-01T00:00:00Z", "claim": ["policy-fixture", "v2"], "citations": [["policy-fixture", "v1", "s1"]], "expected": [1, 2], "findings": [["citation/policy-fixture", "revision_ended"]]},
+
+    {"name": "evidence recorded at the instant asked for", "as_of": "2026-02-10T12:00:00Z", "citations": [["doc_form", "1"]], "expected": [1, 1], "findings": []},
+    {"name": "evidence recorded one microsecond late", "as_of": "2026-02-10T11:59:59.999999Z", "citations": [["doc_form", "1"]], "expected": [0, 1], "findings": [["citation/doc_form", "recorded_late"]]},
+    {"name": "superseded at the instant of the new version", "as_of": "2026-03-10T12:00:00Z", "citations": [["doc_form", "1"], ["doc_form", "2"]], "expected": [1, 2], "findings": [["citation/doc_form", "superseded"]]},
+    {"name": "recorded in time, effective later", "as_of": "2026-03-31T23:59:59Z", "citations": [["doc_scheduled", "1"]], "expected": [0, 1], "findings": [["citation/doc_scheduled", "not_yet_effective"]]},
+    {"name": "effective at the instant asked for", "as_of": "2026-04-01T00:00:00Z", "citations": [["doc_scheduled", "1"]], "expected": [1, 1], "findings": []},
+    {"name": "unknown recording date", "as_of": "2026-03-01T00:00:00Z", "citations": [["doc_undated", "1"]], "expected": [0, 1], "findings": [["citation/doc_undated", "unknown_date"]]},
+    {"name": "another version has no date, so none is known to be current", "as_of": "2026-03-01T00:00:00Z", "citations": [["doc_half_dated", "1"]], "expected": [0, 1], "findings": [["citation/doc_half_dated", "unknown_date"]]},
+    {"name": "invented version", "as_of": "2026-03-01T00:00:00Z", "citations": [["doc_form", "7"]], "expected": [0, 1], "findings": [["citation/doc_form", "unknown_source"]]},
+    {"name": "invented source", "as_of": "2026-03-01T00:00:00Z", "citations": [["doc_invented", "1"]], "expected": [0, 1], "findings": [["citation/doc_invented", "unknown_source"]]}
+  ],
+  "delivered": [
+    {"name": "only what was current", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["doc_form", "1"]]], ["c2", [["policy-fixture", "v2", "s1"]]]], "expected": [2, 2], "findings": []},
+    {"name": "late version delivered beside the current one", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["doc_form", "1"]]], ["c2", [["doc_form", "2"]]]], "expected": [1, 2], "findings": [["context/c2", "recorded_late"]]},
+    {"name": "recorded at the instant asked for", "as_of": "2026-02-10T12:00:00Z", "context": [["c1", [["doc_form", "1"]]]], "expected": [1, 1], "findings": []},
+    {"name": "recorded one microsecond late", "as_of": "2026-02-10T11:59:59.999999Z", "context": [["c1", [["doc_form", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "recorded_late"]]},
+    {"name": "old version after its replacement", "as_of": "2026-03-10T12:00:00Z", "context": [["c1", [["doc_form", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "superseded"]]},
+    {"name": "recorded in time, effective later", "as_of": "2026-03-31T23:59:59Z", "context": [["c1", [["doc_scheduled", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "not_yet_effective"]]},
+    {"name": "unknown recording date", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["doc_undated", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "unknown_date"]]},
+    {"name": "invented source", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["doc_invented", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "unknown_source"]]},
+    {"name": "future policy revision", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["policy-fixture", "v3", "s1"]]]], "expected": [0, 1], "findings": [["context/c1", "revision_not_started"]]},
+    {"name": "undated policy revision", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["policy-fixture", "draft", "s1"]]]], "expected": [0, 1], "findings": [["context/c1", "undated_revision"]]},
+    {"name": "one bad part spoils its item, and the first bad part gives the reason", "as_of": "2026-03-10T12:00:00Z", "context": [["c1", [["doc_form", "2"], ["doc_form", "1"], ["doc_undated", "1"]]]], "expected": [0, 1], "findings": [["context/c1", "superseded"]]},
+    {"name": "the same item delivered twice counts twice", "as_of": "2026-03-01T00:00:00Z", "context": [["c1", [["doc_form", "2"]]], ["c1", [["doc_form", "2"]]], ["c2", [["doc_form", "1"]]]], "expected": [1, 3], "findings": [["context/c1", "recorded_late"], ["context/c1", "recorded_late"]]}
+  ]
+}

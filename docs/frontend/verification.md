@@ -64,3 +64,114 @@ Local (Windows 11, Node 24.24.0): only lint, types, the license check and the un
 Found by the tests and fixed: the current area was not marked for screen readers on inner screens, and the fixture notice was outside every landmark.
 
 Not covered: screen readers, 200% zoom, and the live build in a browser. The spacing of the header changed slightly after that run.
+
+## F1.1 Case list and details (2026-12-28)
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest on the changed areas, 2 workers: 58 tests passed. They cover loading, empty, error with retry, 401, offline, outdated data, deep link, 404, the drawer and its focus
+- The screen in jsdom against the local FastAPI, with a throwaway test: list and details of the 2 cases of `tenant_alpha`, 404 for the case of another patient, 401 without identity
+
+GitHub Actions, run 52419449888 on `8105ddd`:
+
+- `npm run check`: 121 tests passed, 0 bundle problems
+- `npm run test:e2e`: 56 tests passed at 1440, 1280, 390 and 360 px, with axe, keyboard and page width on the list and the details
+- Screenshots reviewed: list at 1440 and 360 px, details at 1280 and 360 px
+
+After a failed refresh the old data stays, marked as outdated. After a 401 or 404 it is removed, because access may have ended.
+
+Not covered: screen readers, and the live build in a real browser.
+
+## F1.2 Start run (2026-12-28)
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/cases`, 2 workers: 22 tests passed. They cover the confirmation, cancel, a second click while pending, retry with the same key after a network failure, 500 and 503, a new key after 409 and 422, and 401
+- Chromium on the live development build, against the local FastAPI, at 1280 and 360 px. The API created the run and the answer was dropped 3 times. "Try again" then sent the same key, and all 4 calls returned the same run ID
+- Screenshots of the error and of the accepted run reviewed at both widths, with no page-level horizontal scroll
+
+Pending: the full gate, and Playwright with axe on the fixture build, run in GitHub Actions after the push.
+
+Not covered: screen readers, and the `Retry-After` header of a 429, which the API does not send today.
+
+## F1.3 Queues, status, counts and filters (2026-12-28)
+
+Status: **fixture**. The API has none of this data yet (GAP-10 to GAP-13), so the live build keeps the plain list.
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only what the owner's rule allows:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/cases`, `src/api` and `src/app`, 2 workers: 85 tests passed. They cover the totals, both filters, an address with unknown values, an empty result, 503 and 401 after a refresh, a started run that changes queue, and the live list without queues
+- A contract test fails when the real OpenAPI gains one of the proposed fields or a filter on the case list
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px: list, details and filtered list without horizontal scroll or console errors. Screenshots of the list and the details reviewed at 1280 and 360 px, and of the list at 1440 px
+
+The documents column was then removed from the table, because the dates wrapped into four lines at 1280 px. Only 1280 px was opened again after that.
+
+Pending: the full gate with both builds, and Playwright with axe, run in GitHub Actions after the push.
+
+Not covered: screen readers, sorting by the user and pagination.
+
+## F2.1 Requirements and citations (2026-12-28)
+
+Status: **fixture**. The live build still shows "Not available in this profile", because the API has no draft or evidence yet.
+
+Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only quick checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence`, `src/app` and `src/api/proposed`, 2 workers: 45 tests passed. They cover missing, contradictory, a failed check, an unresolved citation, an unknown run, the draft of another case, and a missing run
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px: a requirement opens with the keyboard and keeps the focus, with no page-level horizontal scroll or console errors. Screenshots reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
+
+Not covered: screen readers, and a link from the case to its review.
+
+## F2.2 Document viewer (2026-12-28)
+
+Status: **fixture**. Local (Windows 11, Node 24.13.0, below the pinned 24.24.0), only quick checks:
+
+- `pdfjs-dist` 6.5.438, exact version. Apache-2.0 confirmed in its `LICENSE` and in the header of the shipped files; `npm run licenses`: 572 packages, 0 problems. The license text goes into every build
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers: 13 tests passed for the viewer and the fixture PDFs. With the real PDF.js, the cited text is inside its box on pages rotated by 0, 90, 180 and 270 degrees
+- Chromium on the fixture development server at 1440, 1280, 390 and 360 px, zoom 100% and 150%, on an upright page and on one stored sideways: dark pixels under the mark and none in the line below. No page-level horizontal scroll, no console errors, no request to another server
+- Screenshots reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright with axe, in GitHub Actions after a push.
+
+Not covered: screen readers, real scans, and very large files.
+
+## F2.3 Review (2026-12-29)
+
+Status: **fixture**. The API has no review or export yet (GAP-22 to GAP-24). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence`, `src/features/cases` and `src/api/proposed`: 75 tests passed. They cover the reasons of a blocked draft, a reader without decisions, no "Finalized" before the server confirms, 409 with the text kept and the new revision to read, a failed update, the same key on a retry and a new one after a change, access that ended, and the export
+- The two new browser tests, with axe, on the fixture development server at 1280 and 360 px: 4 passed. They cover a correction and a reviewed draft with its downloaded file. No page-level horizontal scroll or console errors on the blocked draft
+- Screenshots of the correction reviewed at 1280 and 360 px, and of the reviewed draft at 1280 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and real roles, because the backend decides them.
+
+## F2.4 Conflict and versions (2026-12-29)
+
+Status: **fixture**. The API has no evidence yet (GAP-20). Local (Windows 11), only quick checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest on `src/features/evidence` and `src/fixtures`: 43 tests passed. They cover two sources, two versions of one source, dates that the source does not state, a side that cannot be read, an address with evidence of another case or of another requirement, and the drawer with its focus
+- The browser tests, with axe, on the fixture development server at 1280 and 360 px: 44 passed. The new one checks that both sides stay side by side with no text cut
+- Screenshots of the comparison reviewed at 1280 and 360 px
+
+Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push.
+
+Not covered: screen readers, and a highlight of the words that differ.
+
+## F2.5 From the case to its review (2026-12-29)
+
+Status: **fixture**. The API does not say which runs a case has (GAP-16). Local (Windows 11), only light checks:
+
+- ESLint and Prettier, and `tsc --noEmit`: exit 0
+- Vitest, 1 worker, on `src/fixtures`, `src/features`, `src/app` and `src/api/proposed`: 113 tests passed. They cover the link with the exact run, a case without a draft, a reviewed case that changes queue, and the agreement between the inbox and the drafts
+
+Pending: the browser. The new test, the screenshots, axe and the four widths run only in GitHub Actions, and nobody has looked at this link on a screen yet.

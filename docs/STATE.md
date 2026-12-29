@@ -36,19 +36,19 @@
 ## Open Items
 - **LOINC:** the third-party field of the 26 codes is still unchecked, because `Loinc.csv` needs a login (`docs/data/sources-and-rights.md`).
 - **Pull requests** that touch `tools/`, workflows, `pyproject.toml` or `AGENTS.md` need the `gate-change` label. The local tag `backup/pre-public` holds the old history and must never be pushed.
-- **Not verified here:** PostgreSQL, Redis and OpenSearch in Compose.
+- **CareEvidenceBench generator** (this lane, after H6 T11; item 10 of `docs/plans/H3-STATE.md`): some patients need more than 50 chunks visible at `as_of`, because the H1 patients have at most 8 and the retrieval variants cannot be told apart. It also needs one query per requirement.
 - **H2 T14 (MongoDB) is back in the queue**, after T13: the community `mongod` and `mongot` images are under SSPL, without the limits of the Atlas image (ADR-021).
 
 ## Environment
 - Windows 11, Python 3.12.12, `uv 0.9.26`, Docker 29.1.5.
-- Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here.
+- Containers named `fraud-platform-*` belong to another project: never touch them. Their Redis uses port 6379, so `demo-lite` needs another `REDIS_PORT` here. Redis and OpenSearch were never started in Compose here.
 
 ## Next Action
-**Resume here: H2 T18 (minimal workflow and recovery), in a new branch from `main`.** The import rules for `careevidence.evaluation` (H6 request R1) are in their own pull request, from `chore/evaluation-import-contracts`, and wait for the orchestrator. Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
-1. **Merged since the last update:** 20 (typed API layer of the frontend), 21 (H4 plan), 22 (H3 plan), 23 (H6 plan), 25 (T17 local Temporal, `04f081f`) and 30 (lane session context and the coverage fix). Pull request 24 (H4 T1) is open: its `Quality Gates` failed on the unstable coverage that pull request 30 fixed. It now has that `main` merged in.
-2. **T17 result:** `poe temporal-up` starts the pinned server 1.32.4, its own PostgreSQL and a read-only UI on 127.0.0.1:7233 and 8233 (ADR-027, `VERIFICATION.md`). Containers are down; the volume `careevidence-ai_temporal_postgres_data` stays.
-3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS` and `CAREEVIDENCE_TEMPORAL_NAMESPACE` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults already match.
-4. After T18: T6, T7, T8, T19, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
+**Resume here: T10 lacks only the command and its integration test, which need the parser of T8. Tombstones, the deletion fuse and failure reasons are in `feat/h2-tombstones` (migration `0005`), waiting for review and for the live PostgreSQL tests in GitHub Actions. T8 (`feat/h2-docling-parser`) waits for the container run, after the latency measurement of H3 T2. Until then, T13 needs no Docker.** Worktree: `C:/Users/User/orca/workspaces/careevidence-ai/h2-backend`. All backend work happens there; the main folder stays on a clean `main`.
+1. **Merged since the last update:** 20 to 36, 38 (T6), 39, 43 (T7), 47 (`mcp`), 48 (T19), 51 (H4 T3 on PostgreSQL), 54 (T10, first part) and 57 (H6 requests). Among them 24 (H4 T1), 26 (H3 retrieval contracts), 32 (case list), 34 (T18, `e52ee40`), 35 (H6 metrics) and 36 (H4 graph traversal).
+2. **T18 result:** `poe test-temporal` proves retry, killed worker, server restart, repeated signal and the 72-hour wait on the real server (ADR-027, `VERIFICATION.md`). `Temporal Recovery` is now a required check. Start a worker with `poe temporal-worker`. The volume `careevidence-ai_temporal_postgres_data` stays. **T6 result:** `poe test-postgres` proves the repository and row-level security on real PostgreSQL (ADR-010, ADR-021). **T7 result:** `check_intake` and `run_sandboxed` refuse hostile files and stop a misbehaving parser (ADR-025). The T8 container must still block the network, and stopping the Docker client does not stop its container.
+3. **Pending, owner:** add `CAREEVIDENCE_TEMPORAL_ADDRESS`, `CAREEVIDENCE_TEMPORAL_NAMESPACE`, `CAREEVIDENCE_TEMPORAL_TASK_QUEUE`, `CAREEVIDENCE_MIGRATION_DATABASE_URL` and `POSTGRES_APP_PASSWORD` to `.env.example`. The deny rules in `.claude/settings.json` block the agent there. The code defaults cover the Temporal ones.
+4. Order: T8, T10, T20, T11 to T16 (`docs/plans/H2-plan.md`, approved). Summary for the owner: `docs/plans/H2-temporal-summary.pt-BR.md`.
 
 Rules from the orchestrator:
 - **Only the orchestrator applies `gate-change`.** Open the pull request without it, justify it under "Gate changes" and wait. Merge only with every check green on the current head and `--match-head-commit`; after a branch update, wait for all checks again.

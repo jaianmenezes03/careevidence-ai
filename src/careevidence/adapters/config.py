@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     object_store_secret_key: SecretStr | None = Field(default=None)
     temporal_address: str = Field(default="127.0.0.1:7233")
     temporal_namespace: str = Field(default="careevidence", min_length=1)
+    temporal_task_queue: str = Field(default="careevidence", min_length=1)
 
     @model_validator(mode="after")
     def _enforce_security_boundaries(self) -> Settings:

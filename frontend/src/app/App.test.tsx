@@ -1,23 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, type RouteObject } from "react-router";
-import { RouterProvider } from "react-router/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import screensContract from "../../../docs/frontend/handoff/contracts/screens.yaml?raw";
-import { createRoutes } from "./routes";
 import { navigation } from "./screens";
-
-function open(path: string, { fixture = false, screens }: OpenOptions = {}) {
-  const router = createMemoryRouter(createRoutes(fixture, screens), { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-  return router;
-}
-
-interface OpenOptions {
-  fixture?: boolean;
-  screens?: RouteObject[];
-}
+import { openApp as open } from "./testing";
 
 beforeEach(() => {
   // jsdom has no scrolling.
@@ -52,18 +39,21 @@ describe("routes", () => {
     expect(actual).toEqual(expected);
   });
 
-  it.each(navigation.flatMap(({ label, screens }) => screens.map((item) => ({ ...item, label }))))(
-    "open $path and say why it is unavailable",
-    ({ path, title, unavailable, label }) => {
-      open(path.replace(/:\w+/, "record_syn_1"));
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
-      expect(screen.getByText("Not available in this profile")).toBeInTheDocument();
-      expect(screen.getByText(unavailable)).toBeInTheDocument();
-      expect(document.title).toBe(`${title} | CareEvidence AI`);
-      const main = screen.getByRole("navigation", { name: "Main" });
-      expect(within(main).getByRole("link", { current: true })).toHaveTextContent(label);
-    },
-  );
+  it.each(
+    navigation.flatMap(({ label, screens }) =>
+      screens.flatMap(({ unavailable, ...item }) =>
+        unavailable ? [{ ...item, unavailable, label }] : [],
+      ),
+    ),
+  )("open $path and say why it is unavailable", ({ path, title, unavailable, label }) => {
+    open(path.replace(/:\w+/, "record_syn_1"));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
+    expect(screen.getByText("Not available in this profile")).toBeInTheDocument();
+    expect(screen.getByText(unavailable)).toBeInTheDocument();
+    expect(document.title).toBe(`${title} | CareEvidence AI`);
+    const main = screen.getByRole("navigation", { name: "Main" });
+    expect(within(main).getByRole("link", { current: true })).toHaveTextContent(label);
+  });
 
   it.each(navigation)("ask for a case or run, or open a screen, on $landing", ({ landing }) => {
     open(landing);

@@ -33,6 +33,7 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe hooks-install` | Local Git hooks: fast gates and Conventional Commits on commit, no direct commit or push to `main` | Once per clone; linked worktrees share it |
 | `uv run poe check` | Ruff lint + format check, `mypy --strict`, `import-linter`, unit/contract/security tests + coverage (>=80%) | Every PR, in GitHub Actions |
 | `uv run poe migrate-check` | Alembic `upgrade head` -> `downgrade base` -> `upgrade head` roundtrip | Every schema or migration change |
+| `uv run poe postgres-up`, `test-postgres`, `postgres-down` | Document repository contract and row-level security on real PostgreSQL (Docker) | Schema, migration, RLS or document repository changes |
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
 | `uv run poe data-generate` | Rebuild the H1 corpus, oracle, splits and manifest | Corpus, policy or template changes |
 | `uv run poe docs-generate` | Rebuild the H2 PDFs, scans, hostile samples and their truth | Renderer, scan or corpus changes |
@@ -40,7 +41,7 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
 | `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
 | `uv run poe objects-up`, `test-objects`, `objects-down` | Object store contract against real Garage (Docker) | Object store adapter or Garage config changes |
-| `uv run poe temporal-up`, `temporal-down` | Local Temporal server and read-only UI (Docker) | Temporal config or version changes |
+| `uv run poe temporal-up`, `test-temporal`, `temporal-down` | Recovery suite against real Temporal (Docker); it restarts the local server | Workflow, worker, Temporal config or version changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |
 | `npm ci` (in `frontend/`) | Reproducible frontend install, with the Node version in `frontend/.nvmrc` | Clean checkout & every frontend dependency change |
 | `npm run check` (in `frontend/`) | ESLint, Prettier, strict TypeScript, license check, Vitest + coverage (>=80%), live and fixture builds | Any change under `frontend/`, in GitHub Actions |

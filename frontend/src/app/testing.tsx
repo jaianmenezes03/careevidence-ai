@@ -1,0 +1,52 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import { createMemoryRouter, type RouteObject } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { vi } from "vitest";
+
+import { ApiContext } from "../api/ApiContext";
+import type { CasesApi } from "../api/cases";
+import type { DraftsApi } from "../api/proposed/drafts";
+import type { WorklistApi } from "../api/proposed/worklist";
+import { createQueryClient } from "../api/queries";
+import { createRoutes } from "./routes";
+
+const never = () => new Promise<never>(() => undefined);
+const silentApi: CasesApi = { list: never, get: never, createRun: never };
+
+interface OpenOptions {
+  fixture?: boolean;
+  screens?: RouteObject[];
+  /** Without one, every request stays pending. */
+  cases?: CasesApi;
+  /** As in the fixture build. Without one, the screens work as in the live build. */
+  drafts?: DraftsApi;
+  worklist?: WorklistApi;
+  desktop?: boolean;
+}
+
+/** Renders the whole application at an address, for tests. */
+export function openApp(path: string, options: OpenOptions = {}) {
+  const { fixture = false, screens, cases = silentApi, drafts, worklist, desktop = true } = options;
+  // jsdom has no media queries.
+  window.matchMedia = vi.fn(() => Object.assign(new EventTarget(), { matches: desktop }) as never);
+  const router = createMemoryRouter(createRoutes(fixture, screens), { initialEntries: [path] });
+  const client = createQueryClient();
+  // Automatic retries are tested with the queries; here they would only slow the tests.
+  client.setDefaultOptions({ queries: { retry: false } });
+  render(
+    <QueryClientProvider client={client}>
+      <ApiContext
+        value={{
+          cases,
+          workspaceId: "test",
+          ...(drafts && { drafts }),
+          ...(worklist && { worklist }),
+        }}
+      >
+        <RouterProvider router={router} />
+      </ApiContext>
+    </QueryClientProvider>,
+  );
+  return Object.assign(router, { client });
+}

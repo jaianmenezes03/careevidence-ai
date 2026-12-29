@@ -55,6 +55,9 @@ jobs:
       - name: Run Alembic roundtrip and tenant isolation on PostgreSQL
         run: uv run --with 'psycopg[binary]==3.3.11' python tools/check_postgres_integration.py
 
+      - name: Run the document contract and row-level security suites on PostgreSQL
+        run: uv run poe test-postgres
+
   hapi-fhir:
     name: HAPI FHIR R4 Contract and Validation
     runs-on: ubuntu-latest
@@ -118,3 +121,35 @@ jobs:
       - name: Stop Garage
         if: always()
         run: uv run poe objects-down
+
+  temporal-recovery:
+    name: Temporal Recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Start Temporal on localhost and wait until it is healthy
+        run: uv run poe temporal-up
+
+      - name: Run the recovery suite
+        run: uv run poe test-temporal
+
+      - name: Show Temporal logs on failure
+        if: failure()
+        run: docker compose --profile temporal logs --tail 200
+
+      - name: Stop Temporal
+        if: always()
+        run: uv run poe temporal-down

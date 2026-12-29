@@ -13,7 +13,7 @@ from careevidence.adapters.db import metadata
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = metadata
 
@@ -22,7 +22,10 @@ def _resolve_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
-    return os.environ.get("CAREEVIDENCE_DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    # Migrations own the tables, so on PostgreSQL they need another login than the application.
+    return os.environ.get("CAREEVIDENCE_MIGRATION_DATABASE_URL") or os.environ.get(
+        "CAREEVIDENCE_DATABASE_URL", "sqlite+pysqlite:///:memory:"
+    )
 
 
 def run_migrations_offline() -> None:

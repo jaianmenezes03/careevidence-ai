@@ -24,6 +24,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-12 | S01 | Request title or type, document count, requirement counts with denominator | New fields | To be agreed |
 | GAP-13 | S01 | Totals per queue for the authorized scope | New | To be agreed |
 | GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
+| GAP-15 | S01 | Policies and configurations allowed for a case. Today the UI sends the policy family as the policy ID, `baseline-hybrid-v1`, and the browser's time as `as_of`; the API does not check the first two | New | To be agreed |
+| GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | To be agreed |
 | GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | H2 (T11) |
 | GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content`, with range requests | Spec | H2 (T11); range not in that task |
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
@@ -42,6 +44,33 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
+
+## Proposal for the inbox (GAP-10 to GAP-13)
+
+`frontend/src/api/proposed/worklist.ts` has the shape the fixture build uses. It is a proposal for the backend to accept or change:
+
+- `GET /v1/cases` and `GET /v1/cases/{case_id}` add `run_status`, `requirements`, `document_count` and `updated_at` to a case. `requirements` is null until a run has checked them
+- `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
+- The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
+
+- For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
+
+Sorting by the user and keyset pagination are not part of the proposal yet.
+
+## Proposal for the evidence review (GAP-20, GAP-22)
+
+`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+
+For the comparison of two sources (F2.4), each evidence also has `recorded_at`, `effective_at` and `supersedes`, each one null when the source does not say. The names and meanings are those of `DocumentVersion` in `careevidence.domain.documents`. The screen shows them and never uses them to say which source applies.
+
+## Proposal for the review and the export (GAP-22 to GAP-24)
+
+Same file, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/reviews.ts`.
+
+- `GET /v1/runs/{run_id}/draft` adds `status` and `review`: `allowed_decisions` for this actor and revision, `blockers` (a reason, and its requirement when there is one) and `can_export`. The browser never works them out
+- `POST /v1/runs/{run_id}/review` takes `decision` (the backend enum `ReviewDecision`), `expected_draft_revision` and an `Idempotency-Key`. A correction request has a list of `requirement_id`, `reason` and `note`. A rejection has a `reason`. The four correction reasons are a proposal
+- It answers with the decision, its revision, the new status and the time. An old revision, or a decision that is not allowed now, gets 409
+- `GET /v1/runs/{run_id}/export` sends JSON, only for a reviewed draft. The screen saves the exact bytes
 
 ## Run events may change (GAP-40, GAP-42, GAP-43)
 

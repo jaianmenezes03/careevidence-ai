@@ -16,9 +16,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-careevidence}
       POSTGRES_USER: ${POSTGRES_USER:-careevidence}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-careevidence_local_dev_only}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-careevidence_app_local_dev_only}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
+      - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-careevidence} -d ${POSTGRES_DB:-careevidence}"]

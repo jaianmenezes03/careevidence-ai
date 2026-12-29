@@ -3,13 +3,26 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20)
-- **In review:** F0.5 application shell, branch `feat/fe-shell`. It changes gate files, so the coordinator reviews and merges it
-- **Next:** F1 Cases inbox. F2 to F7 need a short `docs/plans/FE-F<n>-plan.md` before code
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture")
+- **In review:** F2.5 from the case to its review, branch `feat/fe-review-link`. Status "fixture"
+- **Next:** F2 ends with F2.5, except for the live part. F3 to F7 need a short plan before code
+
+Notes for F2:
+- The source area shows one citation (`citation`) or two (`compare`, twice) from the address. `selection.ts` is the only file that reads and writes them, except for `CITATION_PARAM`
+- `?run=run_syn_fixture_ready` opens a draft that can be accepted and exported; the other one is blocked. `journey.test.ts` keeps the fixtures of the inbox and of the drafts in agreement
+- `useReview.ts` keeps what the person wrote and the revision they read, above the draft query. Leaving the screen loses the text
+- The review opens only with `?run=run_syn_fixture_review` in the address. The case details link to the run in the proposed `draft_run_id` (GAP-16)
+- Change `package-lock.json` only with the npm of `packageManager`, as in `npx npm@11.21.3 install`. An older npm drops the `libc` fields
+- `src/features/evidence/pdfDocument.ts` is the only file that imports PDF.js. Unit tests replace it, because jsdom cannot draw
 
 Notes for the next task:
-- `src/app/screens.ts` is the one source of screens, paths and navigation. Replace the unavailable message of a screen in `src/app/routes.tsx` when it is built
+- Data the API does not have goes in a client under `src/api/proposed/`, given to the screens as an optional part of `Api` that only the fixture build fills (`src/main.tsx`). See `worklist.ts` and its contract test
+- `src/fixtures/worklist.ts` holds the proposed queue rule. The browser never decides the queue of a case
+- An accepted run is shown in the case details, with a link to its run screen. The design contract asks to navigate there; do that when F3 gives that screen content
+- The start of a run is read from the mutation cache (`src/features/cases/StartRun.tsx`), so its key survives closing the case. A page reload loses it
+- `src/app/screens.ts` is the one source of screens, paths and navigation. When a screen is built, add it to `builtScreens` in `src/app/routes.tsx` and remove its `unavailable` text
 - On the owner's computer run only lint, types and the unit tests of changed files, with 2 workers at most. The full gate and Playwright run in CI, which keeps the screenshots as an artifact
 - Create the API client after MSW starts: `openapi-fetch` keeps the `fetch` it finds when created
+- Show queries with `src/shared/QueryView.tsx`: it covers loading, offline, denied, error and outdated data. Tests open the whole application with `openApp` (`src/app/testing.tsx`)
 - Every query key starts with the workspace ID (`src/api/queries.ts`)
 - Vite 8 allows one `vite preview` per project at a time

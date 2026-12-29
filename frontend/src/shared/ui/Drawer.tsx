@@ -8,8 +8,11 @@ interface DrawerProps
   extends
     Pick<ComponentProps<typeof Dialog.Root>, "open" | "onOpenChange">,
     Pick<ComponentProps<typeof Dialog.Content>, "onCloseAutoFocus"> {
-  /** The control that opens the drawer; focus returns to it on close by default. */
-  trigger: ReactNode;
+  /**
+   * The control that opens the drawer; focus returns to it on close by default.
+   * Without one, control "open" and place the focus in "onCloseAutoFocus".
+   */
+  trigger?: ReactNode;
   title: string;
   description: string;
   children: ReactNode;
@@ -25,7 +28,7 @@ export function Drawer({
 }: DrawerProps) {
   return (
     <Dialog.Root {...root}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-ink/30" />
         <Dialog.Content
@@ -33,9 +36,11 @@ export function Drawer({
           className="fixed inset-y-0 right-0 flex w-full max-w-[420px] animate-drawer-in flex-col gap-4 overflow-y-auto border-l border-line bg-surface p-5 shadow-xl"
         >
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <Dialog.Title>{title}</Dialog.Title>
-              <Dialog.Description className="text-secondary">{description}</Dialog.Description>
+              <Dialog.Description className="break-words text-secondary">
+                {description}
+              </Dialog.Description>
             </div>
             <Dialog.Close asChild>
               <Button variant="ghost" aria-label="Close" className="px-2">
