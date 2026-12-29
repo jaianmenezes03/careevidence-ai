@@ -219,10 +219,14 @@ def test_the_application_updates_only_its_columns_and_deletes_no_document(
     mine = patients.mine
     allowed = [
         update(document_table).values(projection_version=document_table.c.projection_version),
+        update(document_table).values(tombstoned_at=document_table.c.tombstoned_at),
         update(document_version_table).values(state=document_version_table.c.state),
+        update(document_version_table).values(
+            failure_reason=document_version_table.c.failure_reason
+        ),
     ]
     with scoped_transaction(postgres.app, mine) as connection:
-        assert [connection.execute(statement).rowcount for statement in allowed] == [1, 1]
+        assert [connection.execute(statement).rowcount for statement in allowed] == [1] * 4
     refused = [table.delete() for table in PATIENT_TABLES if table not in GRAPH_TABLES]
     refused += [update(table).values(patient_id=mine.patient_id) for table in PATIENT_TABLES]
     refused += [update(document_version_table).values(content_sha256="0" * 64)]

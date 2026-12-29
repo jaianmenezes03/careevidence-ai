@@ -1,8 +1,8 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T11, waiting for review. **Next:** T7, gate engine, failing candidate and ADR-038
-- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. No gate or evaluation result exists yet, and the metrics ran only on hand-written fixtures
+- **Now:** T12, waiting for review. T8 (pull request 58) and T9 (pull request 60) are also waiting. **Next:** no open task in the plan
+- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Tasks
@@ -15,7 +15,8 @@
 - [x] T5 temporal, schema and abstention scorers
 - [x] T6 statistics and ADR-037
 - [x] T11 CareEvidenceBench case specification (`docs/evaluation/case-specification.md`)
-- [ ] T7 gate engine, failing candidate and ADR-038
+- [x] T7 gate engine, failing candidate and ADR-038
+- [x] T12 the two temporal metrics that G-TEMPORAL lacked
 - [ ] T8 Promptfoo and Pytest gate design
 - [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
 
@@ -28,6 +29,8 @@
 - **Order:** T10 runs right after T3, because H3 T3 depends on its metrics. This replaces the order in the plan.
 - **One corpus generator:** the CareEvidenceBench generator, owned by the backend lane. The corpus of H3 T3 is a versioned artifact of it, and no second generator is written.
 - Thresholds stay provisional until Jaian decides D5.
+- **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
+- **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 ## Notes for Other Lanes
 
@@ -36,12 +39,14 @@
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
 - **H3 and H5:** the citation, scope and temporal scorers need a `SourceCatalog` with every source of the dataset, other tenants included, and every version with its `recorded_at`. A version without that date fails `temporal.validity`. No loader from the corpus exists yet; the first lane with real output needs one.
 
+- **H3 and H5, from T12:** `temporal.context_validity` checks every item of `context`, so superseded or future versions must not reach the generator, not even as background. An answer must name its policy and its revision, or `temporal.policy_applicability` fails.
 - **H5:** the raw output is checked against `evals/schemas/draft_output.v1.json`, owned here until H5 publishes its own schema. A draft reports a policy gap with `abstained: true`, no revision and no requirement claim.
 
-## Before T7
+## Settled in T7 (ADR-038)
 
-- A promotion should need the corrected p-value and the interval together. Pass every comparison of the family to `holm_adjust`, with `None` for the inconclusive ones, and check that its size is the one in the `ComparisonPlan`.
-- No metric says whether the claimed policy is the right one for the case, or whether late evidence was delivered but not cited. Decide if a gate needs either.
+- A promotion needs the corrected p-value, the interval and clean hard gates together (`careevidence.evaluation.promotion`).
+- G-TEMPORAL needed two facts that no metric gave: whether the claimed policy is the right one for the case, and whether late evidence was delivered but not cited. T12 added both metrics, in version 2 of `release.yaml`, so this gate can now pass.
+- `minimum_scored` is 1 in every check of `release.yaml`. Jaian sets the real numbers with D5.
 
 ## Before CareEvidenceBench Is Used
 
@@ -57,15 +62,15 @@ Changes in `careevidence.evaluation`, from section 9 of the case specification. 
 These touch files this lane does not own.
 
 - **R1, done (pull request 33):** import-linter contracts in `pyproject.toml`. `careevidence.evaluation` must not import `api`, `cli`, `workers`, `workflows` or `adapters`, and no other `careevidence` package may import `evaluation`.
-- **R2, before T7:** declare `pyyaml` outside the `dev` group. Today the runtime only gets it through `uvicorn[standard]`.
-- **R3, with T7:** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
-- **R4, with T7:** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
+- **R2, done (pull request 57):** declare `pyyaml` outside the `dev` group. `careevidence.evaluation.gate_policy` imports it, and today the runtime only gets it through `uvicorn[standard]`.
+- **R3, done (pull request 57):** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
+- **R4, done (pull request 57):** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
 - **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
-- **R10, not urgent:** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
+- **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
 

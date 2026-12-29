@@ -74,6 +74,16 @@ CATALOG = MetricCatalog(
             "The output used neither",
         ),
         MetricDefinition(
+            "temporal.context_validity",
+            "Context items valid at the date asked for / context items delivered",
+            "No context was delivered",
+        ),
+        MetricDefinition(
+            "temporal.policy_applicability",
+            "Uses of the policy that governs the case / uses of a policy",
+            "The output abstained and used no policy",
+        ),
+        MetricDefinition(
             "schema.validity",
             "1 if the raw output follows its schema, else 0",
             None,

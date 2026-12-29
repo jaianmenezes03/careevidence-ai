@@ -126,7 +126,8 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 - **Work:** parent and sibling expansion, source diversity, budget, evidence references, and an explicit no-evidence result.
 - **Proof:** expansion cannot cross patient, tenant or date; every reference resolves to its exact source version; missing evidence stays missing; with every flag off, output equals the recorded baseline.
 
-### T9. R0 to R4 report
+### T9. R0 to R4 report and reranker selection
+- **Detail:** `H3-T9-plan.md` has the candidates, the steps T9-A to T9-D and the selection rule.
 - **Files:** `reports/h3/` (path requested), `config/retrieval/`, ADR-005 status request
 - **Needs:** T3, so also G9.
 - **Work:** fix the primary metric, pool sizes and minimum effect before running. Tune on `selection`, report once on `confirmation`. Include cross-source fusion (RRF against cosine with a floor), ANN recall, latency per stage, pool ceiling, intervals grouped by patient and results per slice.
@@ -147,7 +148,7 @@ ADR numbers are this lane's: 028 for the port and engine access, 029 for models 
 ## Order
 
 - [x] T1 retrieval contracts and pure ranking
-- [ ] T2 model and engine spike
+- [x] T2 model and engine spike
 - [ ] T5 encoder and embedding cache
 - [ ] T4 OpenSearch adapter
 - [ ] T7 reranker and degradation
