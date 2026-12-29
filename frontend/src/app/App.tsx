@@ -44,12 +44,12 @@ export function App({ fixture }: { fixture: boolean }) {
       >
         Skip to content
       </a>
-      {fixture && (
-        <p role="note" className="bg-warning-bg px-4 py-2 font-medium text-warning">
-          Fixture data. Nothing on this page comes from the CareEvidence API.
-        </p>
-      )}
       <header className="border-b border-line bg-canvas">
+        {fixture && (
+          <p role="note" className="bg-warning-bg px-4 py-2 font-medium text-warning">
+            Fixture data. Nothing on this page comes from the CareEvidence API.
+          </p>
+        )}
         <div className="flex min-h-14 items-center justify-between gap-4 border-b border-line px-3.5 compact:justify-start compact:gap-10 compact:px-5 desktop:px-7">
           <Link
             to={CASES_PATH}

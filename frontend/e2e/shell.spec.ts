@@ -39,6 +39,8 @@ for (const path of new Set(paths)) {
 
 test("the keyboard reaches the content and every area", async ({ page }, testInfo) => {
   await page.goto("/cases");
+  // The page finishes loading before the fixtures start and the screen appears.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
