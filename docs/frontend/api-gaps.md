@@ -53,11 +53,15 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 - `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
 - The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
 
+- For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
+
 Sorting by the user and keyset pagination are not part of the proposal yet.
 
 ## Proposal for the evidence review (GAP-20, GAP-22)
 
 `frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+
+For the comparison of two sources (F2.4), each evidence also has `recorded_at`, `effective_at` and `supersedes`, each one null when the source does not say. The names and meanings are those of `DocumentVersion` in `careevidence.domain.documents`. The screen shows them and never uses them to say which source applies.
 
 ## Proposal for the review and the export (GAP-22 to GAP-24)
 

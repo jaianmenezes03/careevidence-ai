@@ -17,6 +17,8 @@ export interface NavigationGroup {
 
 export const CASES_PATH = "/cases";
 export const EVIDENCE_PATH = "/cases/:caseId/evidence";
+/** The run whose draft the evidence review shows. */
+export const RUN_PARAM = "run";
 export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
