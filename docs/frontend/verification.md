@@ -243,6 +243,6 @@ Status: **fixture**. The recording is hand-written, and the live build has none.
 - ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
 - Vitest, on `src/app`, `src/fixtures`, `src/api/proposed/runEvents.test.ts` and four files of `src/features/runs`: 88 tests passed. They cover the same state as the live reducer at each position, the recorded pace, no start by itself, pause, step, reset, the end, the timer stopped when the person leaves, and no call to the API
 
-Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The replay has not run in a browser yet. The new browser test runs it with reduced motion.
+In GitHub Actions, pull request 110 at `b2c20e4`: 326 unit tests and 120 browser tests passed, with both builds, and axe at the four widths. The browser test runs the replay with reduced motion. Screenshots reviewed: the start at 360 px, the pause at 360 and 1440 px, and the end at 1440 px.
 
 Not covered: screen readers, and a recording with long waits, which would play at its real pace.
