@@ -6,6 +6,7 @@ import { caseQueries } from "../../api/queries";
 import { EVIDENCE_PATH } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
+import { StartRun } from "./StartRun";
 
 export function CaseDetails({ caseId }: { caseId: string }) {
   const { cases, workspaceId } = useApi();
@@ -31,6 +32,7 @@ export function CaseDetails({ caseId }: { caseId: string }) {
           <p className="text-secondary">
             The API does not provide the status, requirements or documents of a case yet.
           </p>
+          <StartRun item={item} />
           <Link
             to={generatePath(EVIDENCE_PATH, { caseId: item.case_id })}
             className="inline-flex min-h-11 items-center text-forest underline underline-offset-4"
