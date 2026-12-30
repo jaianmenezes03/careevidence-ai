@@ -9,7 +9,7 @@ export function ReviewBlockers({ review }: { review: Draft["review"] }) {
         <p>This draft cannot be marked as reviewed yet:</p>
         <ul className="mt-2 list-disc pl-5">
           {blockers.map(({ requirement_id: id, reason }) => (
-            <li key={`${id ?? ""}: ${reason}`} className="break-words">
+            <li key={`${id ?? ""}: ${reason}`} className="wrap-anywhere">
               {id && `${id}: `}
               {reason}
             </li>

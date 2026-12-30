@@ -434,3 +434,17 @@ Not covered: screen readers, a real audit, and a run with hundreds of events.
 - ESLint and Prettier on `frontend/scripts`: exit 0. Vitest on the two scripts of the build: 7 tests passed, with the exact limit, one byte over it, and a page where nothing is found
 
 Pending: `npm run bundles` as a whole, in GitHub Actions. Fonts, CSS and the worker of the PDF viewer are not in the budget.
+
+## F7.3 Accessibility beyond axe (2026-12-30)
+
+`frontend/e2e/accessibility.spec.ts` opens the eight screens and three more states of them. Local (Windows 11, Node 24.13.0), only light checks. The spec itself runs in GitHub Actions; locally, a script used its helpers in one Chromium with the fixture server:
+
+- 640 x 400, which is 1280 x 800 at 200% zoom: no sideways scroll, axe clean, and 4 to 56 stops of the focus per page, all in sight, not covered and with an outline
+- 320 px with a word of 160 letters added to the free texts: no sideways scroll after the fixes
+- ESLint, Prettier and TypeScript: exit 0. Vitest on the two changed components: 21 passed
+
+Defects found and fixed:
+- A long word widened the evidence review (S02) and the permissions (S08) by 1,004 px at 320 px. The base style now breaks a word longer than its line, and the list of blockers does it inside flexible boxes too
+- "See why", in the checks of an evaluation (S06), had a spoken name without its visible text (WCAG 2.5.3)
+
+**Screen reader: not tested, pending Jaian.** The script is `docs/frontend/screen-reader-script.md`. The buttons, links and addresses of steps 2 to 7, 9 and 10 were found in the browser with those names; what NVDA says was not checked.
