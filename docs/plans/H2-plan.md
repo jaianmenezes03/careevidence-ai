@@ -181,7 +181,7 @@ Tick a task in the pull request that finishes it. The session start hook shows t
 - [x] T12
 - [x] T13
 - [ ] T14
-- [ ] T15
+- [x] T15
 - [ ] T16
 
 T1 is first and blocks every document route. T2 and T3 follow. Then T4, T5 and T6 can proceed in parallel. T7 depends on T4; T8 on T2, T4 and T7; T9 on T3; T10 on T5 to T9; T11 on T10; T12 on T8. T13 depends on T6, T10 and T19, and T14 on T13.
@@ -201,14 +201,16 @@ If T17 shows that the server does not fit this PC, stop and take the numbers to 
 
 ## Acceptance
 
-- [ ] An actor with no assigned patient sees no case, FHIR record, document or evidence (T1, T11).
+A ticked item is proven on `main`. The tests, the runs and what is missing are in `docs/VERIFICATION.md`, under "H2 Acceptance". T16 runs the final commands again on the closed phase.
+
+- [x] An actor with no assigned patient sees no case, FHIR record, document or evidence (T1, T11).
 - [ ] A synthetic source is ingested end to end with a visible, exact page and cell citation (T10, T11).
-- [ ] No unvalidated reference, cross-tenant read or silent parsing failure (T7, T10, T11).
-- [ ] Extraction report with clean and scan slices from a real run; VLM measured or explicitly not run (T12, T15).
-- [ ] PostgreSQL itself denies other tenants and patients on every new patient table (T6).
-- [ ] Repeated ingestion is idempotent; earlier versions and tombstones verified (T10).
-- [ ] Ingestion continues after the worker dies and after the Temporal server restarts, with no duplicated effect (T18, T20).
-- [ ] No document text, patient name or secret in the workflow history (T20).
+- [x] No unvalidated reference, cross-tenant read or silent parsing failure (T7, T10, T11).
+- [x] Extraction report with clean and scan slices from a real run; VLM measured or explicitly not run (T12, T15).
+- [x] PostgreSQL itself denies other tenants and patients on every new patient table (T6).
+- [x] Repeated ingestion is idempotent; earlier versions and tombstones verified (T10).
+- [x] Ingestion continues after the worker dies and after the Temporal server restarts, with no duplicated effect (T18, T20).
+- [x] No document text, patient name or secret in the workflow history (T20).
 - [ ] Projections converge under duplicate and out-of-order events, and the default stack runs without MongoDB (T13, T14).
 
 Final commands: `uv sync --locked`, `uv run poe check`, `uv run poe migrate-check`, `uv run poe data-generate`, `uv run poe data-validate`, `uv run poe test-integration`, `uv run poe test-documents`, `uv run poe test-temporal`.
