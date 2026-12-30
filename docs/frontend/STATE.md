@@ -16,7 +16,8 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F4.3:** comparison of two variants, branch `feat/fe-retrieval-compare` (127), on top of 122. Status "fixture". Nobody has seen its CI screenshots yet: review them when the CI runs, and before the merge
 - **Request to the backend (lane B, H3), for the orchestrator to pass on:** accept or change the two reads of the retrieval laboratory (GAP-51, "Proposal for the retrieval laboratory" in `docs/frontend/api-gaps.md`)
 - **In review, F4.4, last task of F4:** stages and passage, branch `feat/fe-retrieval-stages`. Status "fixture". Nobody has seen its CI screenshots yet. It started on 2026-12-30 on top of `feat/fe-retrieval-compare` (127) at `a0bfa79`. The owner decided not to wait for the CI, because GitHub Actions is degraded. Merge order: 101, 110, 113, 116, 122, 127 and then this one
-- **Next:** look at the CI screenshots of 127 and F4.4 when the CI runs. Then the short plan of F5, before its code
+- **F5 plan:** `docs/plans/FE-F5-plan.md`, proposed on 2026-12-30 in branch `docs/fe-f5-plan`, from `main`. It waits for the owner, with four questions. No code of F5 before the answers
+- **Next:** look at the CI screenshots of 127 and 128 when the CI runs. After the approval, F5.1 on top of 128
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
