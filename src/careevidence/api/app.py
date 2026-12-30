@@ -12,6 +12,7 @@ from careevidence.adapters.memory import (
     StaticHealthProbe,
     SystemClock,
 )
+from careevidence.adapters.projections.backends import projection_probes
 from careevidence.api.document_reads import OpenDocumentReads, lazy_document_reads
 from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
 from careevidence.api.openapi import CareEvidenceAPI
@@ -55,6 +56,7 @@ def create_app(
     probes = [
         StaticHealthProbe(name="config", ready=True),
         StaticHealthProbe(name="synthetic_fixture", ready=len(fixture.cases) > 0),
+        *projection_probes(resolved_settings),
     ]
 
     app.state.settings = resolved_settings

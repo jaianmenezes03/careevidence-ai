@@ -23,6 +23,11 @@ class ExecutionProfile(StrEnum):
     RESEARCH = "research"
 
 
+class ProjectionBackend(StrEnum):
+    POSTGRES = "postgres"
+    MONGO = "mongo"
+
+
 class Settings(BaseSettings):
     """Runtime settings for CareEvidence AI."""
 
@@ -41,6 +46,9 @@ class Settings(BaseSettings):
     database_url: str = Field(default="sqlite+pysqlite:///:memory:")
     # Login of the role careevidence_dispatcher, for the command that needs both logins.
     outbox_database_url: str | None = Field(default=None)
+    projection_backend: ProjectionBackend = Field(default=ProjectionBackend.POSTGRES)
+    # It names the database and holds the login of the application, so it is a secret.
+    mongo_url: SecretStr | None = Field(default=None)
     redis_url: str = Field(default="redis://127.0.0.1:6379/0")
     opensearch_url: str = Field(default="http://127.0.0.1:9200")
     fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")

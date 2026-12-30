@@ -69,6 +69,8 @@ None of these is redistributed here; they are installed from their own sources. 
 
 | Tool | License |
 |---|---|
+| `pymongo` (optional group `mongo`) | Apache-2.0 |
+| `dnspython`, needed by `pymongo` | ISC |
 | Docling, `docling-core`, `docling-parse`, `docling-ibm-models` | MIT |
 | Layout model `docling-layout-heron` | Apache-2.0 |
 | Table model `docling-models` | CDLA-Permissive-2.0 |
