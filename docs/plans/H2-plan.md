@@ -181,7 +181,7 @@ Tick a task in the pull request that finishes it. The session start hook shows t
 - [x] T12
 - [ ] T13
 - [ ] T14
-- [ ] T15
+- [x] T15
 - [ ] T16
 
 T1 is first and blocks every document route. T2 and T3 follow. Then T4, T5 and T6 can proceed in parallel. T7 depends on T4; T8 on T2, T4 and T7; T9 on T3; T10 on T5 to T9; T11 on T10; T12 on T8. T13 depends on T6, T10 and T19, and T14 on T13.
@@ -204,7 +204,7 @@ If T17 shows that the server does not fit this PC, stop and take the numbers to 
 - [ ] An actor with no assigned patient sees no case, FHIR record, document or evidence (T1, T11).
 - [ ] A synthetic source is ingested end to end with a visible, exact page and cell citation (T10, T11).
 - [ ] No unvalidated reference, cross-tenant read or silent parsing failure (T7, T10, T11).
-- [ ] Extraction report with clean and scan slices from a real run; VLM measured or explicitly not run (T12, T15).
+- [x] Extraction report with clean and scan slices from a real run; VLM measured or explicitly not run (T12, T15).
 - [ ] PostgreSQL itself denies other tenants and patients on every new patient table (T6).
 - [ ] Repeated ingestion is idempotent; earlier versions and tombstones verified (T10).
 - [ ] Ingestion continues after the worker dies and after the Temporal server restarts, with no duplicated effect (T18, T20).
