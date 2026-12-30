@@ -398,3 +398,16 @@ Status: **fixture**. The API has no permissions of a run (GAP-80). The tools, li
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real answer of the backend, and a role that may use no tool.
+
+## F6.2 State of the review gate (2026-12-30)
+
+Status: **fixture**. The API has no draft of a run (GAP-22). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the review panel and the evidence screen: 38 tests passed. After two small changes, `src/features/governance` and `src/app` ran again and passed
+- They cover the same blockers in S02 and S08 for one draft, a new revision that replaces the old one, a run without a draft, a failure not taken for a missing draft, each way a draft can end, a person who may not accept, access that ended, and no button in the gate
+- One look in Chromium with the fixture development server, on a blocked draft at 360, 390, 1280 and 1440 px, and at 360 px on a finalized draft and a run without one: no sideways scroll and no axe violation. The only console error was the expected 404 of the run without a draft. The link opened the evidence review with its buttons. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, and a real draft.

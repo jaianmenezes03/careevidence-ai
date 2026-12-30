@@ -188,7 +188,9 @@ test("a run leads to its permissions, which nothing can change", async ({ page }
     "Tools of the run",
     "Only a person",
     "Always blocked",
+    "Review gate",
   ]);
+  await expect(page.getByText("This draft cannot be marked as reviewed yet:")).toBeVisible();
   await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
   const isCut = await page
     .getByRole("region", { name: "Tools and their permission" })
@@ -197,4 +199,9 @@ test("a run leads to its permissions, which nothing can change", async ({ page }
   await expectAccessible(page);
   await expectNoOverflow(page);
   await page.screenshot({ path: testInfo.outputPath("permissions.png"), fullPage: true });
+
+  // The decision is taken beside the sources, never here.
+  await page.getByRole("link", { name: "Open the evidence review" }).press("Enter");
+  await expect(page).toHaveURL("/cases/case_syn_fixture_01/evidence?run=run_syn_fixture_review");
+  await expect(page.getByRole("button", { name: "Reject draft" })).toBeVisible();
 });

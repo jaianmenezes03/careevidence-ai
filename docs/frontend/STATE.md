@@ -32,7 +32,8 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Authorization for F6:** on 2026-12-30 the owner allowed push and pull request for the plan and the tasks of F6, with the `jaianmenezes03` account per command. **F6.1 is pushed only after 101 has its CI result.** If 101 fails, fix that base first
 - **Request to the backend (H5), for the orchestrator to pass on:** accept or change the two reads of S08 (GAP-80 and GAP-81, in `docs/frontend/api-gaps.md`)
 - **F6.1, done and only local:** what a run may do, branch `feat/fe-run-permissions`, on top of the plan (144). Status "fixture". Push it and open its pull request after 101 has its CI result
-- **Next:** the CI of 101, then the push of F6.1, then F6.2 (state of the review gate, read only, with a link to S02). At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
+- **F6.2, done and only local:** state of the review gate, branch `feat/fe-review-gate`, on top of F6.1. Status "fixture". It has the same rule: no push before the CI result of 101
+- **Next:** the CI of 101, then the push of F6.1 and F6.2, one pull request each. Then F6.3 (audit of one run), the last task of F6. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
 - **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
@@ -44,6 +45,8 @@ Notes for the evidence reads:
 Notes for F6:
 - S08 is at `/governance/permissions?run=`, reached from the run screen. `permissions.ts` in `src/api/proposed/` takes any state other than `allowed` for denied, and refuses a tool that writes
 - `labels.ts` in `src/features/governance/` names the known codes. A new code is shown as it is
+- `ReviewGate.tsx` only shows the draft and links to S02. `ReviewBlockers.tsx`, `ReviewOutcome.tsx` and `requirementCounts.ts` are in `src/shared/`, so S02 and S08 say the same
+- A draft that was never on screen and answers 404 is "no draft". One that was on screen and answers 404 is lost access. The API gives the same 404 for both
 - `src/fixtures/permissions.ts` copies the tools, limits and hashes that the backend pins in `tests/agents/`. No test compares them
 
 Notes for F5:

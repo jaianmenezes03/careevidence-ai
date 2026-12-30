@@ -10,7 +10,7 @@ import { inlineLink } from "../../shared/ui/inlineLink";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RequirementChecklist } from "./RequirementChecklist";
 import { ReviewPanel } from "./ReviewPanel";
-import { countByStatus } from "./requirementCounts";
+import { countByStatus } from "../../shared/requirementCounts";
 import { SourceArea } from "./SourceArea";
 import { useReview } from "./useReview";
 

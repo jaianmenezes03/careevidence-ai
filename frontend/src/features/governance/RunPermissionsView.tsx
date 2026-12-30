@@ -10,6 +10,7 @@ import { Timestamp } from "../../shared/ui/Timestamp";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { ActionList } from "./ActionList";
 import { describeCode } from "./labels";
+import { ReviewGate } from "./ReviewGate";
 import { ToolTable } from "./ToolTable";
 
 interface RunPermissionsViewProps {
@@ -39,6 +40,7 @@ export function RunPermissionsView({ api, title, runId }: RunPermissionsViewProp
 }
 
 function Permissions({ permissions }: { permissions: RunPermissions }) {
+  const { drafts } = useApi();
   const { run_id, case_id, roles, observed_at, tools, human_only, always_blocked } = permissions;
   return (
     <>
@@ -77,6 +79,7 @@ function Permissions({ permissions }: { permissions: RunPermissions }) {
           codes={always_blocked}
         />
       </div>
+      {drafts && <ReviewGate api={drafts} caseId={case_id} runId={run_id} />}
     </>
   );
 }
