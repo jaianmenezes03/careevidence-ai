@@ -1,0 +1,245 @@
+{
+  "realm": "careevidence",
+  "enabled": true,
+  "displayName": "CareEvidence AI (synthetic data only)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "defaultSignatureAlgorithm": "RS256",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "client": {
+      "careevidence-api": [
+        {
+          "name": "reviewer"
+        },
+        {
+          "name": "ingestion_operator"
+        },
+        {
+          "name": "eval_engineer"
+        },
+        {
+          "name": "admin"
+        },
+        {
+          "name": "public_demo"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "careevidence-api",
+      "name": "API, which only receives tokens",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true
+    },
+    {
+      "clientId": "careevidence-web",
+      "name": "Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://127.0.0.1:5173/auth/callback"
+      ],
+      "webOrigins": [
+        "http://127.0.0.1:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:5173/"
+      },
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "careevidence-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "careevidence-api",
+            "claim.name": "careevidence_roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "tenant",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "careevidence_tenant",
+            "claim.name": "careevidence_tenant",
+            "jsonType.label": "String",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "patients",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "careevidence_patients",
+            "claim.name": "careevidence_patients",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clientScopeMappings": {
+    "careevidence-api": [
+      {
+        "client": "careevidence-web",
+        "roles": [
+          "reviewer",
+          "ingestion_operator",
+          "eval_engineer",
+          "admin",
+          "public_demo"
+        ]
+      }
+    ]
+  },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"unmanagedAttributePolicy\":\"DISABLED\",\"attributes\":[{\"name\":\"username\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"email\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"careevidence_tenant\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false},{\"name\":\"careevidence_patients\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":true}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "id": "c0000000-0000-4000-8000-000000000001",
+      "username": "reviewer-alpha",
+      "enabled": true,
+      "attributes": {
+        "careevidence_tenant": [
+          "tenant_alpha"
+        ],
+        "careevidence_patients": [
+          "patient_syn_01",
+          "patient_syn_02",
+          "patient_syn_03",
+          "patient_syn_04",
+          "patient_syn_05",
+          "patient_syn_06"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${REALM_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "careevidence-api": [
+          "reviewer"
+        ]
+      }
+    },
+    {
+      "id": "c0000000-0000-4000-8000-000000000002",
+      "username": "reviewer-beta",
+      "enabled": true,
+      "attributes": {
+        "careevidence_tenant": [
+          "tenant_beta"
+        ],
+        "careevidence_patients": [
+          "patient_syn_07",
+          "patient_syn_08",
+          "patient_syn_09",
+          "patient_syn_10",
+          "patient_syn_11",
+          "patient_syn_12"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${REALM_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "careevidence-api": [
+          "reviewer"
+        ]
+      }
+    },
+    {
+      "id": "c0000000-0000-4000-8000-000000000003",
+      "username": "demo-alpha",
+      "enabled": true,
+      "attributes": {
+        "careevidence_tenant": [
+          "tenant_alpha"
+        ],
+        "careevidence_patients": [
+          "patient_syn_01"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${REALM_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "careevidence-api": [
+          "public_demo"
+        ]
+      }
+    }
+  ]
+}

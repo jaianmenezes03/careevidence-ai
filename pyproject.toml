@@ -301,6 +301,9 @@ temporal-record-history = "python scripts/temporal/record_history.py"
 test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py tests/integration/test_outbox_dispatch.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
 # One at a time: the document queue has a fixed name, and one test restarts the server
 test-ingestion = { cmd = "pytest tests/integration/test_ingestion_workflow.py -m integration", help = "Ingestion workflow on real Temporal, PostgreSQL and Garage; run temporal-up, postgres-up and objects-up first. Restarts the local server" }
+identity-up = "docker compose --profile identity up -d --wait keycloak"
+identity-down = "docker compose --profile identity down"
+test-identity = { cmd = "pytest tests/integration/test_identity.py -m integration", help = "Login on real Keycloak, from the form to the API; run identity-up first" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"
