@@ -16,14 +16,21 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F4.3:** comparison of two variants, branch `feat/fe-retrieval-compare` (127), on top of 122. Status "fixture". Nobody has seen its CI screenshots yet: review them when the CI runs, and before the merge
 - **Request to the backend (lane B, H3), for the orchestrator to pass on:** accept or change the two reads of the retrieval laboratory (GAP-51, "Proposal for the retrieval laboratory" in `docs/frontend/api-gaps.md`)
 - **In review, F4.4, last task of F4:** stages and passage, branch `feat/fe-retrieval-stages`. Status "fixture". Nobody has seen its CI screenshots yet. It started on 2026-12-30 on top of `feat/fe-retrieval-compare` (127) at `a0bfa79`. The owner decided not to wait for the CI, because GitHub Actions is degraded. Merge order: 101, 110, 113, 116, 122, 127 and then this one
-- **F5 plan:** `docs/plans/FE-F5-plan.md`, proposed on 2026-12-30 in branch `docs/fe-f5-plan`, from `main`. It waits for the owner, with four questions. No code of F5 before the answers
-- **Next:** look at the CI screenshots of 127 and 128 when the CI runs. After the approval, F5.1 on top of 128
+- **F5 plan:** `docs/plans/FE-F5-plan.md` (129), approved by the owner on 2026-12-30. Decisions: only the cost of one run (F5.4) from S07, no chart library, the server computes the comparison (GAP-60), and the `test` split shows only the decision and the means
+- **In review, F5.1:** decision of one candidate, branch `feat/fe-evaluation-decision`, on top of 128 and with the plan of 129 in it. Status "fixture". Nobody has seen its CI screenshots yet
+- **Request to the backend (H6), for the orchestrator to pass on:** accept or change the reads of the evaluation studio (GAP-60, "Proposal for the evaluation studio" in `docs/frontend/api-gaps.md`), above all the rule that no answer names a case of the `test` split
+- **Next:** look at the CI screenshots of 127, 128 and F5.1 when the CI runs. Then F5.2, the comparison of two candidates, on top of F5.1
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
 - `src/api/evidence.ts` is the real contract. `src/api/proposed/recordEvidence.ts` adds the citations of records and policies (GAP-25), which only the fixture build accepts
 - `Api` always has `evidence`, so the components of the review take it from `useApi`, not from the drafts client
 - The API gives no title, so `sourceName.ts` shows the ID of the source instead
+
+Notes for F5:
+- The decision is at `/ai-lab/evaluations?evaluation=`. The list is the same address without it. The gates and their names come from the answer, never from a list in the code
+- `src/fixtures/evaluations/*.json` is the output of the release command for two simulated candidates. The command to write them again is in `src/fixtures/evaluations.ts`
+- `formatScore` in `labels.ts` does not round, so a value just below its target never looks equal to it
 
 Notes for F4:
 - The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. The table and the graph draw the same `Relation[]`
