@@ -218,6 +218,13 @@ def test_files_that_disagree_are_refused(tmp_path: Path, second: dict[str, Any])
         load_recorded_results(_write(tmp_path, _result(), second), VARIANTS)
 
 
+@pytest.mark.security
+def test_the_text_of_a_result_stays_out_of_its_repr(tmp_path: Path) -> None:
+    (result,) = load_recorded_results(_write(tmp_path, _result()), VARIANTS)
+    assert QUOTE not in repr(result)
+    assert "signed referral" not in repr(result)
+
+
 def test_a_repeated_key_is_refused(tmp_path: Path) -> None:
     folder = _write(tmp_path)
     text = json.dumps(_result()).replace('{"schema_version"', '{"variant": "x", "schema_version"')

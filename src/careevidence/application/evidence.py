@@ -8,12 +8,12 @@ gives the same ``NotFoundError``. One that no longer matches its document is an
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 from careevidence.application.audit import AuditedReader, audit_reference
+from careevidence.application.scopes import first_visible, is_domain_id, readable_version
 from careevidence.domain.audit import AuditAction
-from careevidence.domain.documents import CITABLE_STATES, DocumentVersion
+from careevidence.domain.documents import DocumentVersion
 from careevidence.domain.entities import ActorContext, SyntheticCase
 from careevidence.domain.errors import NotFoundError, UpstreamDataError, ValidationError
 from careevidence.domain.evidence import CitedSource, EvidenceRef, FhirLocator, PageLocator
@@ -24,7 +24,6 @@ from careevidence.domain.ports import (
     PolicyCitationPort,
     RecordCitationPort,
 )
-from careevidence.domain.validation import require_domain_id
 from careevidence.evidence.verification import require_same_source, require_verified
 
 _EVIDENCE_ID = re.compile(r"ev_[0-9a-f]{40}")
@@ -76,7 +75,7 @@ class ReadEvidenceUseCase:
         def read() -> VerifiedEvidence:
             if not known_form:
                 raise NotFoundError
-            return _first_visible(actor, lambda scope: self._read(scope, evidence_id))
+            return first_visible(actor, lambda scope: self._read(scope, evidence_id))
 
         # An unexpected ID is text from the caller, so it stays out of the audit.
         resource = evidence_id if known_form else _INVALID_ID
@@ -96,7 +95,7 @@ class ReadEvidenceUseCase:
 
     def _read_page(self, scope: FhirScope, evidence: EvidenceRef) -> CitedSource:
         key = (scope, evidence.source_id, evidence.source_version)
-        version = _readable_version(self._repository, *key)
+        version = readable_version(self._repository, *key)
         locator = require_verified(evidence, version, self._repository.get_parsed(*key))
         return CitedSource(
             sha256=version.content_sha256,
@@ -145,55 +144,19 @@ class ReadDocumentUseCase:
         self._reader = reader
 
     def execute(self, actor: ActorContext, document_id: str, version_id: str) -> DocumentContent:
-        known_form = _is_domain_id(document_id) and _is_domain_id(version_id)
+        known_form = is_domain_id(document_id) and is_domain_id(version_id)
 
         def read() -> DocumentContent:
             if not known_form:
                 raise NotFoundError
-            return _first_visible(actor, lambda scope: self._read(scope, document_id, version_id))
+            return first_visible(actor, lambda scope: self._read(scope, document_id, version_id))
 
         resource = audit_reference(document_id, version_id) if known_form else _INVALID_ID
         return self._reader.read(actor, AuditAction.READ_DOCUMENT, resource, read)
 
     def _read(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentContent:
-        version = _readable_version(self._repository, scope, document_id, version_id)
+        version = readable_version(self._repository, scope, document_id, version_id)
         try:
             return DocumentContent(version, self._objects.read(version))
         except NotFoundError:
             raise UpstreamDataError("The stored document has no content.") from None
-
-
-def _first_visible[T](actor: ActorContext, read: Callable[[FhirScope], T]) -> T:
-    """Try each assigned patient, because the address of a citation does not name one."""
-    for scope in _scopes(actor):
-        try:
-            return read(scope)
-        except NotFoundError:
-            continue
-        except (ValidationError, ValueError) as error:
-            # The IDs were checked before, so the stored record is what cannot be read.
-            raise UpstreamDataError from error
-    raise NotFoundError
-
-
-def _scopes(actor: ActorContext) -> Iterator[FhirScope]:
-    if _is_domain_id(actor.tenant_id):
-        for patient_id in sorted(filter(_is_domain_id, actor.assigned_patient_ids)):
-            yield FhirScope.for_actor(actor, patient_id)
-
-
-def _readable_version(
-    repository: DocumentRepository, scope: FhirScope, document_id: str, version_id: str
-) -> DocumentVersion:
-    """A withdrawn document stays readable, because older citations must still resolve."""
-    if repository.get_state(scope, document_id, version_id) not in CITABLE_STATES:
-        raise NotFoundError
-    return repository.get_version(scope, document_id, version_id)
-
-
-def _is_domain_id(value: str) -> bool:
-    try:
-        require_domain_id(value)
-    except ValidationError:
-        return False
-    return True

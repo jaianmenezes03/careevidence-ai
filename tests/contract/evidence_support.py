@@ -16,12 +16,17 @@ from careevidence.adapters.config import Settings
 from careevidence.adapters.db import audit_event_table, build_engine, metadata
 from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.fhir import build_fixture_reader
+from careevidence.adapters.memory import SystemClock
 from careevidence.adapters.objects import FilesystemObjectStore
 from careevidence.adapters.parsing.recorded import RecordedParser
 from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.api.app import create_app
 from careevidence.api.document_reads import DocumentReads, recorded_results
 from careevidence.application.audit import AuditedReader
+from careevidence.application.document_versions import (
+    CompareVersionsUseCase,
+    ListDocumentVersionsUseCase,
+)
 from careevidence.application.evidence import (
     ListCaseEvidenceUseCase,
     ReadDocumentUseCase,
@@ -108,6 +113,8 @@ def open_api(
         ListCaseEvidenceUseCase(repository, reader),
         ReadEvidenceUseCase(repository, RECORDS, RegistryCitations(POLICIES), reader),
         ReadDocumentUseCase(repository, objects, reader),
+        ListDocumentVersionsUseCase(repository, reader, SystemClock()),
+        CompareVersionsUseCase(repository, reader),
         ReadRunGraphUseCase(RECORDS, reader),
         ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
     )

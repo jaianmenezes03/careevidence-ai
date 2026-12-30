@@ -20,7 +20,7 @@ from careevidence.retrieval.contracts import Leg
 from careevidence.retrieval.manifest import RetrievalManifest, load_manifest
 
 type Name = Annotated[str, Field(min_length=1, max_length=200)]
-type Text = Annotated[str, Field(min_length=1, repr=False)]
+type Text = Annotated[str, Field(min_length=1)]
 type Size = Annotated[int, Field(ge=1)]
 
 
@@ -33,7 +33,7 @@ class RecordedInputs(_Section):
 
     case_id: Name
     query_id: Name
-    query_text: Text
+    query_text: Text = Field(repr=False)
     as_of: AwareDatetime
     backend: Name
     index_version: Name
@@ -49,9 +49,9 @@ class RecordedCandidate(_Section):
     rank: Size
     score: Annotated[float, Field(allow_inf_nan=False)] | None
     source_id: Name
-    source_title: Text | None
+    source_title: Text | None = Field(repr=False)
     source_version: Name
-    quote: Text
+    quote: Text = Field(repr=False)
 
 
 class RecordedResult(_Section):

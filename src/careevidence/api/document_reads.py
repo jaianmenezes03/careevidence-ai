@@ -15,6 +15,10 @@ from careevidence.adapters.memory import SystemClock
 from careevidence.adapters.objects import open_s3_object_store
 from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.application.audit import AuditedReader
+from careevidence.application.document_versions import (
+    CompareVersionsUseCase,
+    ListDocumentVersionsUseCase,
+)
 from careevidence.application.evidence import (
     ListCaseEvidenceUseCase,
     ReadDocumentUseCase,
@@ -36,6 +40,8 @@ class DocumentReads:
     case_evidence: ListCaseEvidenceUseCase
     evidence: ReadEvidenceUseCase
     document: ReadDocumentUseCase
+    versions: ListDocumentVersionsUseCase
+    comparison: CompareVersionsUseCase
     run_graph: ReadRunGraphUseCase
     retrieval: ReadRecordedRetrievalUseCase
 
@@ -61,6 +67,8 @@ def open_document_reads(settings: Settings) -> DocumentReads:
         ListCaseEvidenceUseCase(repository, reader),
         ReadEvidenceUseCase(repository, records, policies, reader),
         ReadDocumentUseCase(repository, objects, reader),
+        ListDocumentVersionsUseCase(repository, reader, clock),
+        CompareVersionsUseCase(repository, reader),
         ReadRunGraphUseCase(records, reader),
         ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
     )
