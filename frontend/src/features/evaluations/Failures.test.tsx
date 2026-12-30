@@ -55,7 +55,9 @@ it("tells an error from a low score", async () => {
 
 it("goes from a failed check to the failures of its metric", async () => {
   const { router } = open(base);
-  await userEvent.click(await screen.findByRole("link", { name: "See why, failures of schema.validity" }));
+  await userEvent.click(
+    await screen.findByRole("link", { name: "See why, failures of schema.validity" }),
+  );
   expect(await rows()).toHaveLength(1);
   expect(router.state.location.search).toBe(
     `?evaluation=${partialId}&view=failures&metric=schema.validity`,
