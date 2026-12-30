@@ -11,21 +11,29 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select
 
 from careevidence.adapters.audit import SqlAuditLog
+from careevidence.adapters.citations import RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import audit_event_table, build_engine, metadata
 from careevidence.adapters.documents import SqlDocumentRepository
+from careevidence.adapters.fhir import build_fixture_reader
 from careevidence.adapters.objects import FilesystemObjectStore
 from careevidence.adapters.parsing.recorded import RecordedParser
+from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.api.app import create_app
 from careevidence.api.document_reads import DocumentReads
 from careevidence.application.audit import AuditedReader
-from careevidence.application.evidence import ReadDocumentUseCase, ReadEvidenceUseCase
+from careevidence.application.evidence import (
+    ListCaseEvidenceUseCase,
+    ReadDocumentUseCase,
+    ReadEvidenceUseCase,
+)
 from careevidence.domain.documents import DocumentState, DocumentVersion
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.ports import AuditLogPort
 from careevidence.evidence.locator import cite_chunk
 from careevidence.ingestion.chunking import split_document
+from careevidence.ingestion.policies import load_policy_registry
 from tests.contract.document_repository_contract import FixedClock, seed_tenants
 
 PATIENT = "patient_syn_02"
@@ -33,6 +41,8 @@ QUOTE = "74.51"  # the glucose result, in row 1 and column 1
 SCOPE = FhirScope("actor_1", "tenant_alpha", PATIENT)
 DOCUMENTS = Path("data/fixtures/h2/documents/tenant_alpha/patient_syn_02")
 CONTENT = (DOCUMENTS / "labdoc_syn_02.v1.r1.pdf").read_bytes()
+RECORDS = build_fixture_reader(Path("data/fixtures/h1/fhir"))
+POLICIES = load_policy_registry(Path("data/policies"))
 PARSED = RecordedParser.from_directory(Path("tests/fixtures/parser")).parse(
     CONTENT, "application/pdf"
 )
@@ -91,7 +101,10 @@ def open_api(directory: Path, audit: AuditLogPort | None = None) -> EvidenceApi:
     version, citations = store_document(repository, objects)
     reader = AuditedReader(audit or SqlAuditLog(engine), FixedClock())
     reads = DocumentReads(
-        ReadEvidenceUseCase(repository, reader), ReadDocumentUseCase(repository, objects, reader)
+        ListCaseEvidenceUseCase(repository, reader),
+        ReadEvidenceUseCase(repository, RECORDS, RegistryCitations(POLICIES), reader),
+        ReadDocumentUseCase(repository, objects, reader),
+        ReadRunGraphUseCase(RECORDS, reader),
     )
     client = TestClient(create_app(Settings(), lambda: reads), raise_server_exceptions=False)
     return EvidenceApi(engine, root, repository, client, version, citations)

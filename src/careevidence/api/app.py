@@ -19,9 +19,11 @@ from careevidence.api.routes.cases import router as cases_router
 from careevidence.api.routes.documents import router as documents_router
 from careevidence.api.routes.evidence import router as evidence_router
 from careevidence.api.routes.health import router as health_router
+from careevidence.api.routes.runs import router as runs_router
 from careevidence.application.cases import (
     CreateRunUseCase,
     GetCaseUseCase,
+    GetRunUseCase,
     ListCasesUseCase,
 )
 from careevidence.application.health import CheckHealthUseCase
@@ -64,6 +66,7 @@ def create_app(
     )
     app.state.list_cases_use_case = ListCasesUseCase(case_repo)
     app.state.get_case_use_case = GetCaseUseCase(case_repo)
+    app.state.get_run_use_case = GetRunUseCase(case_repo, run_repo)
     app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)
     app.state.open_document_reads = document_reads or lazy_document_reads(resolved_settings)
 
@@ -74,4 +77,5 @@ def create_app(
     app.include_router(cases_router)
     app.include_router(evidence_router)
     app.include_router(documents_router)
+    app.include_router(runs_router)
     return app

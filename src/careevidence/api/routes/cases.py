@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Header, Request, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
+from careevidence.api.document_reads import OpenDocumentReads
 from careevidence.api.identity import resolve_actor
 from careevidence.api.problems import DOMAIN_VALIDATION, problem_responses
 from careevidence.application.cases import (
@@ -16,6 +18,7 @@ from careevidence.application.cases import (
     ListCasesUseCase,
 )
 from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.domain.evidence import EvidenceRef, FhirLocator, PageLocator
 from careevidence.telemetry.logging import get_correlation_id
 
 router = APIRouter(prefix="/v1/cases", tags=["cases"])
@@ -33,6 +36,26 @@ class CaseDTO(BaseModel):
 class CaseListResponse(BaseModel):
     items: list[CaseDTO]
     count: int
+
+
+class CaseEvidenceItem(BaseModel):
+    """Enough to open a citation with ``GET /v1/evidence/{evidence_id}``. It has no quote."""
+
+    evidence_id: str
+    kind: Literal["page", "fhir", "policy"]
+    source_id: str
+    source_version: str
+
+
+class CaseEvidenceResponse(BaseModel):
+    """Citations of the patient of the case, in ID order.
+
+    A run does not link them to the case yet. ``next_after`` is null on the last page.
+    """
+
+    case_id: str
+    items: list[CaseEvidenceItem]
+    next_after: str | None
 
 
 class CreateRunRequest(BaseModel):
@@ -93,6 +116,46 @@ def get_case(case_id: str, request: Request) -> CaseDTO:
     actor = resolve_actor(request)
     use_case: GetCaseUseCase = request.app.state.get_case_use_case
     return _to_case_dto(use_case.execute(actor, case_id))
+
+
+def _to_item(evidence: EvidenceRef) -> CaseEvidenceItem:
+    kind: Literal["page", "fhir", "policy"] = "policy"
+    if isinstance(evidence.locator, PageLocator):
+        kind = "page"
+    elif isinstance(evidence.locator, FhirLocator):
+        kind = "fhir"
+    return CaseEvidenceItem(
+        evidence_id=evidence.evidence_id,
+        kind=kind,
+        source_id=evidence.source_id,
+        source_version=evidence.source_version,
+    )
+
+
+@router.get(
+    "/{case_id}/evidence",
+    response_model=CaseEvidenceResponse,
+    responses=problem_responses(401, 404, 502),
+)
+def list_case_evidence(
+    case_id: str,
+    request: Request,
+    response: Response,
+    after: Annotated[str | None, Query(pattern=r"^ev_[0-9a-f]{40}$")] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+) -> CaseEvidenceResponse:
+    """List the stored citations of the patient of the case."""
+    actor = resolve_actor(request)
+    use_case: GetCaseUseCase = request.app.state.get_case_use_case
+    case = use_case.execute(actor, case_id)
+    open_reads: OpenDocumentReads = request.app.state.open_document_reads
+    page = open_reads().case_evidence.execute(actor, case, after, limit)
+    response.headers["Cache-Control"] = "private, no-store"
+    return CaseEvidenceResponse(
+        case_id=case.case_id,
+        items=[_to_item(evidence) for evidence in page.items],
+        next_after=page.items[-1].evidence_id if page.has_more else None,
+    )
 
 
 @router.post(
