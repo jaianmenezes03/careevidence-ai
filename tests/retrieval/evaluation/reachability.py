@@ -82,9 +82,8 @@ def _holds(
     """Search for the chunk by its own text, and let the scorer look for the quote in it."""
     engine: ExactRetriever[PatientSearchScope] = ExactRetriever([item])
     text = item.chunk.text[:MAX_QUERY_CHARS]
-    found = RetrievalService(engine, engine).retrieve(
-        scope, text, {"chunk": SearchQuery(text)}, patient=scope.patient
-    )
+    service = RetrievalService(engine, engine, config_sha256=_RUN.candidate.config_sha256)
+    found = service.retrieve(scope, text, {"chunk": SearchQuery(text)}, patient=scope.patient)
     label = RelevanceLabel(
         case_id=question.label.case_id,
         split=question.label.split,
