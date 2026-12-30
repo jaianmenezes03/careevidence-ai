@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from itertools import product
 from pathlib import Path
+from time import process_time
 from typing import Any
 
 import httpx
@@ -172,9 +174,15 @@ def test_versions_too_long_to_compare_are_an_error_and_audited(
     assert [row[3] for row in api.audit()] == ["allowed"]
 
 
+def _line(number: int) -> NormalizedBox:
+    """A box of its own for each passage, so a test can tell two equal texts apart."""
+    top = number / (MAX_PASSAGES + 2)
+    return NormalizedBox(0.1, top, 0.2, top + 0.0001)
+
+
 def _document(texts: list[str]) -> ParsedDocument:
     blocks = tuple(
-        DocumentBlock(f"block_{number}", BlockKind.PARAGRAPH, 1, BOX, text)
+        DocumentBlock(f"block_{number}", BlockKind.PARAGRAPH, 1, _line(number), text)
         for number, text in enumerate(texts)
     )
     return replace(PARSED, blocks=blocks)
@@ -186,6 +194,50 @@ def test_the_limit_is_the_longest_side() -> None:
     for pair in ((full, over), (over, full)):
         with pytest.raises(ComparisonLimitError):
             compare_documents(*pair)
+
+
+def test_a_repeated_text_does_not_make_the_comparison_slow() -> None:
+    """A row repeated between rows that differ took about a minute with ``difflib``."""
+    before, after = (
+        _document([text for n in range(MAX_PASSAGES // 2) for text in ("same", f"{side} {n}")])
+        for side in ("old", "new")
+    )
+    started = process_time()
+    found = compare_documents(before, after)
+    assert process_time() - started < 5
+    assert (found.unchanged, len(found.changes)) == (MAX_PASSAGES // 2, MAX_PASSAGES // 2)
+
+
+def _longest(old: str, new: str) -> int:
+    row = [0] * (len(new) + 1)
+    for left in old:
+        above = row
+        row = [0]
+        for j, right in enumerate(new):
+            row.append(above[j] + 1 if left == right else max(above[j + 1], row[j]))
+    return row[-1]
+
+
+def test_the_comparison_keeps_the_most_and_loses_nothing() -> None:
+    """Every pair of up to four passages over three texts, against the plain definition."""
+    sides = ["".join(letters) for size in range(5) for letters in product("abc", repeat=size)]
+    documents = {side: _document(list(side)) for side in sides if side}
+    for (old, before), (new, after) in product(documents.items(), repeat=2):
+        found = compare_documents(before, after)
+        assert found.unchanged == _longest(old, new)
+        assert sum(len(c.before) for c in found.changes) == len(old) - found.unchanged
+        assert sum(len(c.after) for c in found.changes) == len(new) - found.unchanged
+        assert all(c.before or c.after for c in found.changes)
+        # What is left on each side must be the same text in the same order.
+        assert _without(before, [p for c in found.changes for p in c.before]) == _without(
+            after, [p for c in found.changes for p in c.after]
+        )
+
+
+def _without(document: ParsedDocument, changed: list[comparison.Passage]) -> list[str]:
+    """The texts that were not reported, found by the box that each block has alone."""
+    boxes = {passage.box for passage in changed}
+    return [block.text for block in document.blocks if block.box not in boxes]
 
 
 @pytest.mark.security

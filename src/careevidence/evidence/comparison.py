@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
-from difflib import SequenceMatcher
 from itertools import groupby
 
 from careevidence.domain.documents import (
@@ -60,15 +59,44 @@ def compare_documents(before: ParsedDocument, after: ParsedDocument) -> Comparis
     old, new = _passages(before), _passages(after)
     if max(len(old), len(new)) > MAX_PASSAGES:
         raise ComparisonLimitError
-    matcher = SequenceMatcher(None, [p.text for p in old], [p.text for p in new], autojunk=False)
+    kept = _common([p.text for p in old], [p.text for p in new])
     changes: list[Change] = []
-    unchanged = 0
-    for kind, old_start, old_end, new_start, new_end in matcher.get_opcodes():
-        if kind == "equal":
-            unchanged += old_end - old_start
-        else:
+    old_start = new_start = 0
+    for old_end, new_end in (*kept, (len(old), len(new))):
+        if old_start < old_end or new_start < new_end:
             changes.append(Change(old[old_start:old_end], new[new_start:new_end]))
-    return Comparison(tuple(changes), unchanged)
+        old_start, new_start = old_end + 1, new_end + 1
+    return Comparison(tuple(changes), len(kept))
+
+
+def _common(old: Sequence[str], new: Sequence[str]) -> list[tuple[int, int]]:
+    """Return the positions of a longest common subsequence, in order.
+
+    ``difflib`` takes cubic time when a text repeats between texts that differ, so a file could
+    be made to hold the API for a minute. This is the bit-parallel method of Hyyro (2004), with
+    the same time for every pair of a given size. Bit ``i`` of a row is 0 when ``old[i]`` makes
+    the common part longer.
+    """
+    places: dict[str, int] = {}
+    for index, text in enumerate(old):
+        places[text] = places.get(text, 0) | 1 << index
+    full = (1 << len(old)) - 1
+    rows = [full]
+    for text in new:
+        row = rows[-1]
+        matched = row & places.get(text, 0)
+        rows.append((row + matched | row - matched) & full)
+    pairs: list[tuple[int, int]] = []
+    i, j = len(old), len(new)
+    while i and j:
+        if rows[j] >> i - 1 & 1:
+            i -= 1
+        elif not rows[j - 1] >> i - 1 & 1:
+            j -= 1
+        else:
+            i, j = i - 1, j - 1
+            pairs.append((i, j))
+    return pairs[::-1]
 
 
 def _passages(document: ParsedDocument) -> tuple[Passage, ...]:
