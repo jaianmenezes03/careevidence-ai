@@ -53,6 +53,13 @@ class FusionSection(_Section):
     rank_constant: Size
 
 
+class RerankerSection(_Section):
+    """The time limit decides which requests keep the fused order, so it is part of a variant."""
+
+    model_id: Name
+    timeout_seconds: Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
 class ContextSection(_Section):
     max_chunks: Size
     max_tokens: Size
@@ -73,7 +80,7 @@ class RetrievalManifest(_Section):
     leg_limit: Size
     pool_limit: Size
     fusion: FusionSection
-    reranker_model_id: Name | None
+    reranker: RerankerSection | None
     context: ContextSection
 
     @model_validator(mode="after")
@@ -133,11 +140,23 @@ def build_service[S: (PatientSearchScope, PolicySearchScope)](
         index.splitter_versions == (manifest.splitter_version,),
         "The manifest names another splitter than the one of the index.",
     )
+    named = manifest.reranker
     require(
-        (None if reranker is None else reranker.model_id) == manifest.reranker_model_id,
+        (None if reranker is None else reranker.model_id)
+        == (None if named is None else named.model_id),
         "The manifest names another reranker.",
     )
-    return RetrievalService(retriever, siblings, reranker=reranker, config=manifest.config())
+    require(
+        reranker is None or named is None or reranker.timeout_seconds == named.timeout_seconds,
+        "The manifest names another time limit for the reranker.",
+    )
+    return RetrievalService(
+        retriever,
+        siblings,
+        reranker=reranker,
+        config=manifest.config(),
+        config_sha256=manifest.sha256(),
+    )
 
 
 def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
