@@ -15,27 +15,67 @@ from careevidence.application.cases import (
     CreateRunInput,
     CreateRunUseCase,
     GetCaseUseCase,
-    ListCasesUseCase,
 )
-from careevidence.domain.entities import CaseRun, SyntheticCase
+from careevidence.application.worklist import (
+    CaseWork,
+    GetCaseWorkUseCase,
+    ListWorklistUseCase,
+    Queue,
+    RequirementCounts,
+)
+from careevidence.domain.entities import CaseRun, RequirementStatus, RunStatus
 from careevidence.domain.evidence import EvidenceRef, FhirLocator, PageLocator
 from careevidence.telemetry.logging import get_correlation_id
 
 router = APIRouter(prefix="/v1/cases", tags=["cases"])
 
 
+class RequirementCountsDTO(BaseModel):
+    present: int
+    missing: int
+    contradictory: int
+    unverified: int
+
+
 class CaseDTO(BaseModel):
+    """``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.
+
+    ``document_count`` is about the patient, so two cases of one patient have the same number.
+    """
+
     case_id: str
     tenant_id: str
     patient_id: str
     service_request_ref: str
     policy_family: str
     created_at: datetime
+    latest_run_id: str | None
+    run_status: RunStatus | None
+    requirements: RequirementCountsDTO | None
+    document_count: int
+    draft_run_id: str | None
+    updated_at: datetime
+
+
+class QueueTotalsDTO(BaseModel):
+    all: int
+    needs_run: int
+    running: int
+    needs_evidence: int
+    awaiting_review: int
+    closed: int
 
 
 class CaseListResponse(BaseModel):
+    """The most recently updated case first. ``count`` is the number of items.
+
+    ``totals`` follow only the policy filter, and ``policy_families`` follow no filter.
+    """
+
     items: list[CaseDTO]
     count: int
+    totals: QueueTotalsDTO
+    policy_families: list[str]
 
 
 class CaseEvidenceItem(BaseModel):
@@ -76,7 +116,17 @@ class RunAcceptedResponse(BaseModel):
     warnings: list[str]
 
 
-def _to_case_dto(case: SyntheticCase) -> CaseDTO:
+def _to_counts(counts: RequirementCounts) -> RequirementCountsDTO:
+    return RequirementCountsDTO(
+        present=counts.get(RequirementStatus.PRESENT, 0),
+        missing=counts.get(RequirementStatus.MISSING, 0),
+        contradictory=counts.get(RequirementStatus.CONTRADICTORY, 0),
+        unverified=counts.get(RequirementStatus.UNVERIFIED, 0),
+    )
+
+
+def _to_case_dto(work: CaseWork) -> CaseDTO:
+    case, latest, draft = work.case, work.latest_run, work.draft_run
     return CaseDTO(
         case_id=case.case_id,
         tenant_id=case.tenant_id,
@@ -84,6 +134,12 @@ def _to_case_dto(case: SyntheticCase) -> CaseDTO:
         service_request_ref=case.service_request_ref,
         policy_family=case.policy_family,
         created_at=case.created_at,
+        latest_run_id=None if latest is None else latest.run_id,
+        run_status=None if latest is None else latest.status,
+        requirements=None if work.requirements is None else _to_counts(work.requirements),
+        document_count=case.document_count,
+        draft_run_id=None if draft is None else draft.run_id,
+        updated_at=work.updated_at,
     )
 
 
@@ -102,19 +158,29 @@ def _to_run_dto(run: CaseRun) -> RunAcceptedResponse:
 
 
 @router.get("", response_model=CaseListResponse, responses=problem_responses(401))
-def list_cases(request: Request) -> CaseListResponse:
-    """List synthetic cases authorized for the caller."""
+def list_cases(
+    request: Request,
+    queue: Queue | None = None,
+    policy_family: Annotated[str | None, Query(min_length=1, max_length=128)] = None,
+) -> CaseListResponse:
+    """List synthetic cases authorized for the caller, with the work left on each one."""
     actor = resolve_actor(request)
-    use_case: ListCasesUseCase = request.app.state.list_cases_use_case
-    cases = use_case.execute(actor)
-    return CaseListResponse(items=[_to_case_dto(c) for c in cases], count=len(cases))
+    use_case: ListWorklistUseCase = request.app.state.list_worklist_use_case
+    found = use_case.execute(actor, queue, policy_family)
+    totals = {name.value: found.totals.get(name, 0) for name in Queue}
+    return CaseListResponse(
+        items=[_to_case_dto(work) for work in found.items],
+        count=len(found.items),
+        totals=QueueTotalsDTO(all=sum(totals.values()), **totals),
+        policy_families=list(found.policy_families),
+    )
 
 
 @router.get("/{case_id}", response_model=CaseDTO, responses=problem_responses(401, 404))
 def get_case(case_id: str, request: Request) -> CaseDTO:
     """Return authorized case context and metadata."""
     actor = resolve_actor(request)
-    use_case: GetCaseUseCase = request.app.state.get_case_use_case
+    use_case: GetCaseWorkUseCase = request.app.state.get_case_work_use_case
     return _to_case_dto(use_case.execute(actor, case_id))
 
 

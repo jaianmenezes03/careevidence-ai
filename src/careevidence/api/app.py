@@ -29,10 +29,10 @@ from careevidence.application.cases import (
     CreateRunUseCase,
     GetCaseUseCase,
     GetRunUseCase,
-    ListCasesUseCase,
 )
 from careevidence.application.health import CheckHealthUseCase
 from careevidence.application.retrieval import ListRecordedRetrievalUseCase
+from careevidence.application.worklist import GetCaseWorkUseCase, ListWorklistUseCase
 from careevidence.ingestion.cases import load_corpus_cases
 from careevidence.telemetry.logging import configure_logging
 
@@ -70,7 +70,8 @@ def create_app(
         profile=resolved_settings.profile.value,
         probes=probes,
     )
-    app.state.list_cases_use_case = ListCasesUseCase(case_repo)
+    app.state.list_worklist_use_case = ListWorklistUseCase(case_repo, run_repo)
+    app.state.get_case_work_use_case = GetCaseWorkUseCase(case_repo, run_repo)
     app.state.get_case_use_case = GetCaseUseCase(case_repo)
     app.state.get_run_use_case = GetRunUseCase(case_repo, run_repo)
     app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)

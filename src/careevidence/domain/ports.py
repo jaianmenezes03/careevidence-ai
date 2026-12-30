@@ -68,6 +68,10 @@ class RunRepository(Protocol):
 
     def save(self, run: CaseRun) -> None: ...
 
+    def list_by_cases(self, *, tenant_id: str, case_ids: frozenset[str]) -> list[CaseRun]:
+        """Return the runs of those cases, in the order they were created."""
+        ...
+
     def get_by_id(self, *, tenant_id: str, run_id: str) -> CaseRun | None: ...
 
 

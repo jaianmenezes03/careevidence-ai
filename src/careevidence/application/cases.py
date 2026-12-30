@@ -43,17 +43,6 @@ def compute_request_fingerprint(data: CreateRunInput) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-class ListCasesUseCase:
-    """Returns only synthetic cases authorized for the caller's tenant and patient scope."""
-
-    def __init__(self, case_repo: CaseRepository) -> None:
-        self._case_repo = case_repo
-
-    def execute(self, actor: ActorContext) -> list[SyntheticCase]:
-        cases = self._case_repo.list_by_tenant(actor.tenant_id)
-        return [c for c in cases if actor.can_access_patient(c.tenant_id, c.patient_id)]
-
-
 class GetCaseUseCase:
     """Fetches a single case, returning consistent 404 on cross-tenant/unauthorized access."""
 
