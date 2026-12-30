@@ -10,6 +10,7 @@ import type { EvidenceApi } from "../api/evidence";
 import type { DraftsApi } from "../api/proposed/drafts";
 import type { EvaluationsApi } from "../api/proposed/evaluations";
 import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
+import type { PermissionsApi } from "../api/proposed/permissions";
 import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
 import type { UsageApi } from "../api/proposed/usage";
@@ -43,6 +44,7 @@ interface OpenOptions {
   drafts?: DraftsApi;
   evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;
+  permissions?: PermissionsApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;
   usage?: UsageApi;
@@ -61,6 +63,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     drafts,
     evaluations,
     evidenceGraph,
+    permissions,
     retrieval,
     runs,
     usage,
@@ -84,6 +87,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           ...(drafts && { drafts }),
           ...(evaluations && { evaluations }),
           ...(evidenceGraph && { evidenceGraph }),
+          ...(permissions && { permissions }),
           ...(retrieval && { retrieval }),
           ...(runs && { runs }),
           ...(usage && { usage }),

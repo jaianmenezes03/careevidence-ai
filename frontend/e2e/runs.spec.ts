@@ -180,3 +180,21 @@ test("a run leads to its cost, component by component", async ({ page }, testInf
   await expectNoOverflow(page);
   await page.screenshot({ path: testInfo.outputPath("cost.png"), fullPage: true });
 });
+
+test("a run leads to its permissions, which nothing can change", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_review");
+  await page.getByRole("link", { name: "Permissions of this run" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Tools of the run",
+    "Only a person",
+    "Always blocked",
+  ]);
+  await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+  const isCut = await page
+    .getByRole("region", { name: "Tools and their permission" })
+    .evaluate((region) => region.scrollWidth > region.clientWidth);
+  expect(isCut).toBe(false);
+  await expectAccessible(page);
+  await expectNoOverflow(page);
+  await page.screenshot({ path: testInfo.outputPath("permissions.png"), fullPage: true });
+});

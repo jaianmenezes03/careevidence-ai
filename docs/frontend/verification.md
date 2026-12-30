@@ -385,3 +385,16 @@ Status: **fixture**. The API has no usage ledger (GAP-70). The calls and the pri
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real ledger, and a run with hundreds of calls.
+
+## F6.1 What a run may do (2026-12-30)
+
+Status: **fixture**. The API has no permissions of a run (GAP-80). The tools, limits and hashes copy the definitions on `main`. The rest is illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the run screen, the client of the permissions and its list of operations, `src/app` and `src/fixtures`: 100 tests passed. After a last change of text, the tests of `src/features/governance` ran again and passed
+- They cover an unknown state taken for denied, a tool that writes and seven other answers that the client refuses, a new code shown as it is, empty lists that are not shown as a permission, no control on the screen, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px: no sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real answer of the backend, and a role that may use no tool.

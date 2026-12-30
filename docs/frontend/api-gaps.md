@@ -174,7 +174,7 @@ The backend enums win.
 
 ## Proposal for the permissions of a run (GAP-80)
 
-For the backend to accept or change. The backend has not seen it yet. The names follow `ToolDefinition` and ADR-033.
+`frontend/src/api/proposed/permissions.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The names follow `ToolDefinition` and ADR-033.
 
 - `GET /v1/runs/{run_id}/permissions` answers with `run_id`, `case_id`, `observed_at` (server time), the `roles` of the caller, `tools`, `human_only` and `always_blocked`
 - Each tool has `name`, `version`, `description`, `definition_sha256`, `access`, `limits` (`records`, `bytes`, `seconds`), `state` and `denied_reason`

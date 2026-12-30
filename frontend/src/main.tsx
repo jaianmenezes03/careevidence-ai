@@ -24,6 +24,7 @@ const proposed: Partial<
     | "evidence"
     | "evaluations"
     | "evidenceGraph"
+    | "permissions"
     | "recording"
     | "retrieval"
     | "runs"
@@ -44,6 +45,8 @@ if (import.meta.env.MODE === "fixture") {
   proposed.evaluations = createEvaluationsApi(window.location.origin);
   const { createEvidenceGraphApi } = await import("./api/proposed/evidenceGraph");
   proposed.evidenceGraph = createEvidenceGraphApi(window.location.origin);
+  const { createPermissionsApi } = await import("./api/proposed/permissions");
+  proposed.permissions = createPermissionsApi(window.location.origin);
   const { createRetrievalApi } = await import("./api/proposed/retrieval");
   proposed.retrieval = createRetrievalApi(window.location.origin);
   const { createRunsApi } = await import("./api/proposed/runs");

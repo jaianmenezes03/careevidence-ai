@@ -38,6 +38,9 @@ export const RETRIEVAL_PATH = "/ai-lab/retrieval";
 /** With RUN_PARAM, the cost of that run. */
 export const ROUTING_PATH = "/ai-lab/routing";
 
+/** With RUN_PARAM, what that run may do. */
+export const PERMISSIONS_PATH = "/governance/permissions";
+
 export const navigation: NavigationGroup[] = [
   {
     label: "Cases",
@@ -106,12 +109,12 @@ export const navigation: NavigationGroup[] = [
   },
   {
     label: "Governance",
-    landing: "/governance/permissions",
+    landing: PERMISSIONS_PATH,
     links: [],
     screens: [
       {
         title: "Permissions & human review",
-        path: "/governance/permissions",
+        path: PERMISSIONS_PATH,
         unavailable: "The API does not provide permissions, reviews or audit events yet.",
       },
     ],

@@ -6,6 +6,7 @@ import type { EvidenceApi } from "./evidence";
 import type { DraftsApi } from "./proposed/drafts";
 import type { EvaluationsApi } from "./proposed/evaluations";
 import type { EvidenceGraphApi } from "./proposed/evidenceGraph";
+import type { PermissionsApi } from "./proposed/permissions";
 import type { RetrievalApi } from "./proposed/retrieval";
 import type { RunsApi } from "./proposed/runs";
 import type { UsageApi } from "./proposed/usage";
@@ -18,6 +19,7 @@ export interface Api {
   drafts?: DraftsApi;
   evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;
+  permissions?: PermissionsApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;
   usage?: UsageApi;

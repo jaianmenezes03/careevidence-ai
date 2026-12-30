@@ -71,6 +71,20 @@ it("leads to the cost of the run only when there is one to read", async () => {
   );
 });
 
+it("leads to the permissions of the run only when there are some to read", async () => {
+  const name = "Permissions of this run";
+  open(REVIEW_RUN);
+  await events();
+  expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+  cleanup();
+  const permissions = { get: () => new Promise<never>(() => undefined) };
+  openApp(REVIEW_RUN, { runs, fixture: true, permissions });
+  expect(await screen.findByRole("link", { name })).toHaveAttribute(
+    "href",
+    `/governance/permissions?run=${fixtureDraft.run_id}`,
+  );
+});
+
 it("filters the events in the address and keeps the total", async () => {
   const router = open(REVIEW_RUN);
   await events();
