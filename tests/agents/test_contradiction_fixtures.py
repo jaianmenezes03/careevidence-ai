@@ -111,6 +111,7 @@ def test_the_labeler_of_h1_gives_the_same_answer(name: str) -> None:
     own = tuple(as_resource(s) for s in case["sources"] if s["patient"] == case["patient"])
     review = oracle.Review(
         request_reference=case["request"],
+        encounter={"reference": "Encounter/enc.fix"},  # no source names it, only the request
         service=case["service"],
         requested_at=datetime.fromisoformat(case["requested_at"]),
         records=state_at(CorpusBundle("tenant_fix", case["patient"], own), as_of),

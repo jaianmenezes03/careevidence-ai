@@ -11,6 +11,7 @@ from careevidence.ingestion.bench.styles import Language
 from careevidence.ingestion.scenarios import ServiceFamily
 
 SEED = "careevidence-bench-open-1"
+PEOPLE_PER_CLUSTER = 12
 
 
 def _words(text: str) -> tuple[str, ...]:
@@ -119,8 +120,8 @@ def _pick(pool: tuple[str, ...], index: int) -> str:
 
 def person_name(cluster: int, position: int) -> tuple[str, str]:
     """Return a given and a family name. No two people of the bench share both."""
-    require(position < 8, "A cluster has at most eight people.")
-    index = cluster * 8 + position
+    require(position < PEOPLE_PER_CLUSTER, "A cluster has too many people.")
+    index = cluster * PEOPLE_PER_CLUSTER + position
     return _pick(_GIVEN, index), _pick(_FAMILY, index)
 
 

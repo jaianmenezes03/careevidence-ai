@@ -1,8 +1,8 @@
 # Frontend API Gaps
 
-What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `ed44499` on 2026-12-28, kept in `frontend/openapi/openapi.json`.
+What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `f879222` on 2026-12-29, kept in `frontend/openapi/openapi.json`.
 
-**Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`.
+**Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`, `GET /v1/evidence/{evidence_id}`, `GET /v1/documents/{document_id}/versions/{version_id}/content`.
 
 "Phase" is when the backend is expected to deliver, taken from the spec and the H2 plan. It is not a commitment. "Spec" means the endpoint is proposed in spec section 10.2; "New" means no contract has been proposed and the backend must decide.
 
@@ -26,11 +26,13 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
 | GAP-15 | S01 | Policies and configurations allowed for a case. Today the UI sends the policy family as the policy ID, `baseline-hybrid-v1`, and the browser's time as `as_of`; the API does not check the first two | New | To be agreed |
 | GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | To be agreed |
-| GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | H2 (T11) |
-| GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content`, with range requests | Spec | H2 (T11); range not in that task |
+| GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | Closed by pull request 94, for citations of a page |
+| GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content` | Spec | Closed by pull request 94, without range requests: the viewer downloads the whole file |
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
 | GAP-23 | S02, S08 | `POST /v1/runs/{run_id}/review` with the expected draft revision | Spec | H5 |
 | GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
+| GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}`. The real answer has only citations of a page, and its title is always null | Spec for the records | To be agreed |
+| GAP-26 | S02 | The evidence IDs of a case. Until the draft exists (GAP-22), the live build opens a citation only from an address with its ID | New | To be agreed |
 | GAP-30 | S03 | Authorized graph of claims, evidence and sources | New | H4 |
 | GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
 | GAP-32 | S03 | `GET /v1/admin/indexes` | Spec | H3 |
@@ -59,9 +61,9 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 
 Sorting by the user and keyset pagination are not part of the proposal yet.
 
-## Proposal for the evidence review (GAP-20, GAP-22)
+## Proposal for the evidence review (GAP-22, GAP-25)
 
-`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+`frontend/src/api/proposed/drafts.ts` and `recordEvidence.ts` have the shapes the fixture build uses. Citations of a page use the real contract, in `frontend/src/api/evidence.ts`. The proposed shapes follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
 
 For the comparison of two sources (F2.4), each evidence also has `recorded_at`, `effective_at` and `supersedes`, each one null when the source does not say. The names and meanings are those of `DocumentVersion` in `careevidence.domain.documents`. The screen shows them and never uses them to say which source applies.
 

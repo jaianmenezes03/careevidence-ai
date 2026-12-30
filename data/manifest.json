@@ -16,7 +16,7 @@
   },
   {
    "source_id": "careevidence-bench",
-   "title": "Writing styles of CareEvidenceBench, written for this repository",
+   "title": "Styles, policies and public texts of CareEvidenceBench, written for this repository",
    "uri": "https://careevidence.example",
    "license": "MIT",
    "version": "bench-0.1",
@@ -71,6 +71,30 @@
   }
  ],
  "files": [
+  {
+   "path": "bench/policies/device_plan_two.json",
+   "sha256": "a4f28c31d67d019fed21d2b849dc70cfd26f3c44774c1f0737654d2269d8bb14",
+   "bytes": 1468,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/policies/imaging_plan_two.json",
+   "sha256": "5def68c3a49645af568a8ab0ec5a1fc3fac2bb7b1c140c4df1deba470d01143d",
+   "bytes": 1140,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/policies/referral_plan_two.json",
+   "sha256": "ee4f8be1d1d5ba7343cada42d9fefc8a574aa22da44cd40133e3a7d72c41b415",
+   "bytes": 912,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/public_texts.json",
+   "sha256": "41866a6c9f237bd848e2fe47d8090ba55ff35d669ade4a58c18ef7a2bc538e38",
+   "bytes": 1498,
+   "source": "careevidence-bench"
+  },
   {
    "path": "bench/styles/cbs_01.json",
    "sha256": "4255bb403791773092b8720c853073f084219e52c99188fb522700a9ee9536d0",
@@ -1021,8 +1045,8 @@
   },
   {
    "path": "sources.json",
-   "sha256": "95f721243abad5dc90472a4f13fed73ec2e5df20f5138041ebe9b3abd6953042",
-   "bytes": 3162,
+   "sha256": "004cc72e850306e29b49e1fbb6f44f1e5172b5a8267feee61568542b6ff0b07c",
+   "bytes": 3181,
    "source": "careevidence-authored"
   },
   {

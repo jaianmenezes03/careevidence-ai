@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "disclaimer": "Fictional administrative policy written for CareEvidence AI. Not a real coverage rule.",
+  "policy_id": "fictional-policy-referral-plan-two",
+  "title": "Fictional specialist referral documentation of the second health plan",
+  "revisions": [
+    {
+      "revision": "v1",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_to": null,
+      "requirements": [
+        {
+          "requirement_id": "signed-referral",
+          "description": "Referral form for the requested service, signed by any clinician of the clinic.",
+          "evidence_kind": "referral",
+          "signature_required": true
+        },
+        {
+          "requirement_id": "intake-questionnaire",
+          "description": "Completed administrative intake questionnaire of the member.",
+          "evidence_kind": "questionnaire"
+        }
+      ]
+    }
+  ]
+}

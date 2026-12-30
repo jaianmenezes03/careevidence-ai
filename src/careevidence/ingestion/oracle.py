@@ -53,6 +53,7 @@ class Review:
     """Records visible when one request is reviewed."""
 
     request_reference: str
+    encounter: dict[str, str]
     service: str
     requested_at: datetime
     records: list[Resource]
@@ -114,13 +115,20 @@ def _documents(review: Review, type_code: str) -> list[Resource]:
     ]
 
 
+def _is_about(document: Resource, review: Review) -> bool:
+    """A form names its request, or it only names the encounter in which the request was made."""
+    context = document.get("context", {})
+    if "related" in context:
+        return {"reference": review.request_reference} in context["related"]
+    return review.encounter in context.get("encounter", [])
+
+
 def _request_form(type_code: str) -> Callable[[Review, PolicyRequirement], list[Candidate]]:
     def find(review: Review, requirement: PolicyRequirement) -> list[Candidate]:
         return [
             Candidate(r, DOCUMENT_TEXT_PATH, claim=str(r["description"]).split(": ", 1)[1])
             for r in _documents(review, type_code)
-            if {"reference": review.request_reference} in r.get("context", {}).get("related", [])
-            and (not requirement.signature_required or "authenticator" in r)
+            if _is_about(r, review) and (not requirement.signature_required or "authenticator" in r)
         ]
 
     return find
@@ -172,6 +180,7 @@ def review_request(records: list[Resource], request_id: str) -> Review:
     )
     return Review(
         request_reference=f"ServiceRequest/{request['id']}",
+        encounter=request["encounter"],
         service=str(request["code"]["text"]),
         requested_at=datetime.fromisoformat(request["authoredOn"]),
         records=records,

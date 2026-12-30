@@ -15,6 +15,7 @@ from enum import StrEnum
 from pathlib import Path
 from string import Template
 
+from careevidence.domain.bench import CellRange
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.validation import require, require_domain_id
 
@@ -24,6 +25,13 @@ MINIMUM_REMARKS = 10
 class Language(StrEnum):
     ENGLISH = "en"
     PORTUGUESE = "pt"
+
+
+# What the text of a record says where the page cannot be read.
+ILLEGIBLE: Mapping[Language, str] = {
+    Language.ENGLISH: "[illegible]",
+    Language.PORTUGUESE: "[ilegível]",
+}
 
 
 class TextKind(StrEnum):
@@ -123,11 +131,13 @@ class WritingStyle:
         values: DocumentValues,
         *,
         signed: bool = False,
+        illegible: bool = False,
         remarks: Sequence[int] = (),
     ) -> str:
         """Write one document. Only a form can be signed, and only a daily entry has remarks."""
         form = "signature" in _SLOTS[kind]
-        require(form or not signed, "Only a form can be signed.")
+        require(form or not (signed or illegible), "Only a form can be signed.")
+        require(not (signed and illegible), "A signature is readable or not.")
         require(
             bool(remarks) == (kind is TextKind.DAILY_ENTRY),
             "A daily entry, and nothing else, has remarks.",
@@ -139,10 +149,35 @@ class WritingStyle:
             "service": values.service,
             "date": self.format_date(values.written_on),
             "reference": Template(self.reference).substitute(number=values.number),
-            "signature": self.signature(values, signed=signed),
+            "signature": (
+                ILLEGIBLE[self.language] if illegible else self.signature(values, signed=signed)
+            ),
             "body": self._body(remarks),
         }
         return Template(self.texts[kind]).substitute(slots)
+
+    def table_of(self, kind: TextKind, text: str) -> tuple[CellRange, ...]:
+        """Read a written form as a table of two columns: what the style prints, and the value.
+
+        Every line with a value is a row. The other lines stay outside of the table.
+        """
+        templates, lines = self.texts[kind].split("\n"), text.split("\n")
+        require(len(templates) == len(lines), "A value has more than one line.")
+        filled = [index for index, line in enumerate(templates) if "$" in line]
+        first, last = filled[0], filled[-1]
+        between = set(range(first, last)) - set(filled)
+        require(not any(lines[i].strip() for i in between), "The rows of a table are together.")
+        cells = []
+        for row, index in enumerate(filled):
+            start = sum(len(line) + 1 for line in lines[:index])
+            label = templates[index].split("$", 1)[0]
+            require(lines[index].startswith(label), "The text was not written by its style.")
+            for column, (begin, end) in enumerate(((0, len(label)), (len(label), None))):
+                piece = lines[index][begin:end]
+                if piece.strip():
+                    at = start + begin + len(piece) - len(piece.lstrip())
+                    cells.append(CellRange(row, column, piece.strip(), at, at + len(piece.strip())))
+        return tuple(cells)
 
     def _body(self, remarks: Sequence[int]) -> str:
         chosen = [self.remarks[index] for index in remarks]

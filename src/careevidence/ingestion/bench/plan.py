@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
+from enum import StrEnum
 
 from careevidence.domain.bench import QuestionKind, SliceTag
 from careevidence.domain.dataset import DatasetSplit
@@ -20,6 +21,20 @@ from careevidence.ingestion.scenarios import TENANTS, ServiceFamily
 ALPHA, BETA = TENANTS
 DENSE_ENTRIES = 64
 _REQUEST_TIME = time(14, 0, tzinfo=UTC)
+
+
+class PageLayout(StrEnum):
+    """How the page of a document looks. The text of the record is the same in all of them.
+
+    Only ``UNREADABLE`` changes the text: nobody can read the signature line.
+    """
+
+    PLAIN = "plain"
+    TABLE = "table"
+    ROTATED = "rotated"
+    POOR_SCAN = "poor_scan"
+    PARTIAL_SCAN = "partial_scan"
+    UNREADABLE = "unreadable"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +49,10 @@ class Imitation:
 
 @dataclass(frozen=True, slots=True)
 class DocumentPlan:
-    """One document of a request. ``same_as`` gives equal text to documents that share it."""
+    """One document of a request. ``same_as`` gives equal text to documents that share it.
+
+    A form ``by_encounter`` does not name its request, only the encounter of the request.
+    """
 
     kind: TextKind
     days_before: int = 0
@@ -43,10 +61,21 @@ class DocumentPlan:
     copies: int = 1
     signed_after: timedelta | None = None
     same_as: str | None = None
+    by_encounter: bool = False
     imitates: tuple[Imitation, ...] = ()
+    layout: PageLayout = PageLayout.PLAIN
 
     def __post_init__(self) -> None:
         require(self.copies >= 1, "A document has at least one copy.")
+        require(
+            self.layout is PageLayout.PLAIN
+            or self.kind in (TextKind.REFERRAL_FORM, TextKind.ORDER_FORM),
+            "Only a form has a page of its own kind.",
+        )
+        require(
+            self.layout is not PageLayout.UNREADABLE or not (self.signed or self.signed_after),
+            "Nobody can tell whether an unreadable form is signed.",
+        )
         require(not (self.signed and self.signed_after), "A document is signed only once.")
 
 
@@ -85,13 +114,17 @@ class RequestPlan:
 
 @dataclass(frozen=True, slots=True)
 class PatientPlan:
-    """``same_name`` copies the name of another patient, ``same_person`` the birth date too."""
+    """``same_name`` copies the name of another patient, ``same_person`` the birth date too.
+
+    A member of the second health plan is reviewed with the policies of that plan.
+    """
 
     key: str
     tenant: str
     same_name: str | None = None
     same_person: str | None = None
     entries: int = 0
+    second_plan: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +157,9 @@ class ClusterPlan:
         tenants = {p.tenant for p in self.patients if p.key in {r.patient for r in self.cases}}
         require(tenants == set(TENANTS), "Both tenants have a case in every cluster.")
 
+    def patient_of(self, request: RequestPlan) -> PatientPlan:
+        return next(patient for patient in self.patients if patient.key == request.patient)
+
     @property
     def cases(self) -> tuple[RequestPlan, ...]:
         return tuple(request for request in self.requests if request.has_case)
@@ -151,7 +187,7 @@ def _notice(case: str, evidence: EvidenceKind) -> DocumentPlan:
     return DocumentPlan(TextKind.PENDING_NOTICE, days_before=1, imitates=(imitation,))
 
 
-_CLUSTER_1 = ClusterPlan(
+CLUSTER_1 = ClusterPlan(
     number=1,
     style_id="cbs_01",
     split=DatasetSplit.TRAIN,
@@ -309,5 +345,3 @@ _CLUSTER_1 = ClusterPlan(
         ),
     ),
 )
-
-CLUSTERS: tuple[ClusterPlan, ...] = (_CLUSTER_1,)
