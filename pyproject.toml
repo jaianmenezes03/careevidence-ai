@@ -295,16 +295,20 @@ fhir-down = "docker compose --profile fhir down"
 temporal-up = "docker compose --profile temporal up -d --wait temporal-ui"
 temporal-down = "docker compose --profile temporal down"
 temporal-worker = "careevidence-temporal-worker"
+document-worker = "python -m careevidence.workers.documents"
 temporal-record-history = "python scripts/temporal/record_history.py"
 # The test that restarts the server runs alone, after the others
 test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py tests/integration/test_outbox_dispatch.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
+# One at a time: the document queue has a fixed name, and one test restarts the server
+test-ingestion = { cmd = "pytest tests/integration/test_ingestion_workflow.py -m integration", help = "Ingestion workflow on real Temporal, PostgreSQL and Garage; run temporal-up, postgres-up and objects-up first. Restarts the local server" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"
 test-integration = { sequence = [{ ref = "fhir-import" }, { cmd = "pytest tests/integration/test_fhir_hapi.py -m integration" }], help = "Real HAPI suite; run fhir-up first. Fails when the server is unreachable" }
 parser-models = "python scripts/parser/fetch_models.py"
 parser-build = "docker build -f deploy/parser/Dockerfile -t careevidence-parser:local ."
-test-documents = { cmd = "pytest tests/integration/test_docling.py tests/integration/test_ingestion.py -m integration", help = "Real parser in its container without network, alone and in the whole ingestion; run parser-models, parser-build, postgres-up and objects-up first" }
+extraction-report = { cmd = "python scripts/eval/extraction_report.py score", help = "Write the H2 extraction report again from the committed answers of the parser" }
+test-documents = { cmd = "pytest tests/integration/test_docling.py tests/integration/test_ingestion.py tests/integration/test_ingestion_container.py -m integration", help = "Real parser in its container without network, alone and in the whole ingestion; run parser-models, parser-build, postgres-up, objects-up and temporal-up first" }
 search-up = "docker compose --profile search up -d --wait opensearch"
 search-down = "docker compose --profile search down"
 test-search = { cmd = "pytest tests/integration/test_search_engine.py tests/retrieval -m integration", help = "Real OpenSearch suite; run search-up first. Live tests of tests/retrieval join by their marker" }

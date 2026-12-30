@@ -246,3 +246,18 @@ Status: **fixture**. The recording is hand-written, and the live build has none.
 Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The replay has not run in a browser yet. The new browser test runs it with reduced motion.
 
 Not covered: screen readers, and a recording with long waits, which would play at its real pace.
+
+## Evidence reads on the real API (2026-12-29)
+
+Status: **live** for one citation of a page and its document. The review around it is still **fixture**, because there is no draft (GAP-22). Local (Windows 11):
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/app`, `src/features/evidence` and `src/fixtures/journey.test.ts`: 113 tests passed. They cover the real shape without a title, an answer outside the contract, 404 and 502, one download for each version, and a document that leaves the screen when the access ends
+- The live development build in Chromium, at 1440 and 360 px, against the real FastAPI application. It had one H2 document in SQLite and the file system, stored by `tests/contract/evidence_support.py`. The citation and the document answered 200, the mark was over the drawn text "74.51", an unknown ID answered 404 and showed no data, axe found no problem and there was no sideways scroll. Both screenshots were reviewed
+- The screenshots showed 491 px of empty space under the page at 1440 px, from the hidden words of the document. After the fix it is 0, and a browser test covers it
+
+This proof is local only, because no workflow starts the API for the frontend.
+
+Pending: the full gate, both builds and Playwright at the four widths, in GitHub Actions.
+
+Not covered: PostgreSQL and Garage behind the screen, a document of many pages from the API, and screen readers.

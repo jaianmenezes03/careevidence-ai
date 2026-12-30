@@ -17,6 +17,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
+from careevidence.domain.bench import CellRange
 from careevidence.domain.documents import NormalizedBox
 from careevidence.ingestion.render_truth import (
     CellTruth,
@@ -35,6 +36,8 @@ CHARACTERS_PER_LINE = 62
 ROWS_PER_PAGE = 6
 COLUMN_WIDTHS = (303.0, 70.0, 70.0, 80.0)
 CELL_PADDING = 4.0
+_FORM_COLUMNS = (170.0, 353.0)
+_SMUDGE_WIDTH = 190.0
 _TITLE = "Synthetic document"
 
 
@@ -109,28 +112,112 @@ class _Document:
         return self._buffer.getvalue()
 
 
-def render_text(text: str, fields: Sequence[TextField]) -> tuple[bytes, PageTruth]:
-    """Draw plain text and return the file with the boxes of its fields."""
-    document = _Document(A5)
+@dataclass(slots=True)
+class _FieldBoxes:
+    """Collects the boxes of the fields while the text is drawn piece by piece."""
+
+    text: str
+    fields: Sequence[TextField]
+    boxes: dict[int, list[PlacedBox]] = field(default_factory=dict)
+
+    def add(self, page: _Page, x: float, baseline: float, start: int, end: int) -> None:
+        """Note the fields inside ``[start, end)``, which was drawn at this place."""
+        for index, item in enumerate(self.fields):
+            left, right = max(start, item.start), min(end, item.end)
+            if left < right:
+                offset = pdfmetrics.stringWidth(self.text[start:left], FONT, FONT_SIZE)
+                place = page.box(x + offset, baseline, self.text[left:right])
+                self.boxes.setdefault(index, []).append(place)
+
+    def truth(self) -> tuple[FieldTruth, ...]:
+        return tuple(
+            FieldTruth(
+                item.name, self.text[item.start : item.end], tuple(self.boxes.get(index, ()))
+            )
+            for index, item in enumerate(self.fields)
+        )
+
+
+def render_text(
+    text: str,
+    fields: Sequence[TextField],
+    *,
+    rotated: bool = False,
+    smudged: tuple[int, int] | None = None,
+) -> tuple[bytes, PageTruth]:
+    """Draw plain text and return the file with the boxes of its fields.
+
+    A dark mark replaces the ``smudged`` characters, which are not in the file at all.
+    """
+    document = _Document(A5, rotated)
     page = document.new_page()
-    boxes: dict[int, list[PlacedBox]] = {index: [] for index in range(len(fields))}
+    found = _FieldBoxes(text, fields)
     baseline = page.height - MARGIN
     for start, end in wrap_ranges(text.rstrip("\n"), CHARACTERS_PER_LINE):
         baseline -= LINE_HEIGHT
         if baseline < MARGIN:
             page = document.new_page()
             baseline = page.height - MARGIN - LINE_HEIGHT
-        page.text(MARGIN, baseline, text[start:end])
-        for index, item in enumerate(fields):
-            left, right = max(start, item.start), min(end, item.end)
-            if left < right:
-                offset = pdfmetrics.stringWidth(text[start:left], FONT, FONT_SIZE)
-                boxes[index].append(page.box(MARGIN + offset, baseline, text[left:right]))
-    truth = tuple(
-        FieldTruth(item.name, text[item.start : item.end], tuple(boxes[index]))
-        for index, item in enumerate(fields)
-    )
-    return document.finish(), PageTruth(truth, (), document.pages)
+        if smudged is not None and start <= smudged[0] < end:
+            before = text[start : smudged[0]]
+            page.text(MARGIN, baseline, before)
+            left = MARGIN + pdfmetrics.stringWidth(before, FONT, FONT_SIZE)
+            page.canvas.rect(left, baseline - 3, _SMUDGE_WIDTH, LINE_HEIGHT - 3, stroke=0, fill=1)
+            end = smudged[0]
+        else:
+            page.text(MARGIN, baseline, text[start:end])
+        found.add(page, MARGIN, baseline, start, end)
+    return document.finish(), PageTruth(found.truth(), (), document.pages)
+
+
+def render_form_table(
+    text: str, table: Sequence[CellRange], fields: Sequence[TextField]
+) -> tuple[bytes, PageTruth]:
+    """Draw a short form on one page, with the lines of ``table`` as a ruled table."""
+    document = _Document(A4)
+    page = document.new_page()
+    found = _FieldBoxes(text, fields)
+    first, last = table[0].start, table[-1].end
+    edges = [MARGIN]
+    for width in _FORM_COLUMNS:
+        edges.append(edges[-1] + width)
+    baseline = page.height - MARGIN
+    cells: list[CellTruth] = []
+
+    def draw_lines(start: int, end: int) -> None:
+        nonlocal baseline
+        for left, right in wrap_ranges(text[start:end], CHARACTERS_PER_LINE):
+            baseline -= LINE_HEIGHT
+            page.text(MARGIN, baseline, text[start + left : start + right])
+            found.add(page, MARGIN, baseline, start + left, start + right)
+
+    before = text.rfind("\n", 0, first) + 1
+    if before:
+        draw_lines(0, before - 1)
+    top = baseline - 0.5 * LINE_HEIGHT
+    rows = table[-1].row + 1
+    for cell in table:
+        if pdfmetrics.stringWidth(cell.text, FONT, FONT_SIZE) > (
+            _FORM_COLUMNS[cell.column] - 2 * CELL_PADDING
+        ):
+            raise ValueError(f"Table text does not fit its column: {cell.text}")
+        x = edges[cell.column] + CELL_PADDING
+        line = top - (cell.row + 0.7) * LINE_HEIGHT
+        page.text(x, line, cell.text)
+        found.add(page, x, line, cell.start, cell.end)
+        place = page.box(x, line, cell.text)
+        cells.append(CellTruth(cell.row, cell.column, cell.text, False, place))
+    bottom = top - rows * LINE_HEIGHT
+    page.canvas.setLineWidth(0.5)
+    for row in range(rows + 1):
+        page.canvas.line(MARGIN, top - row * LINE_HEIGHT, edges[-1], top - row * LINE_HEIGHT)
+    for edge in edges:
+        page.canvas.line(edge, top, edge, bottom)
+    baseline = bottom
+    rest = text[last:].rstrip("\n")
+    if rest.strip():
+        draw_lines(text.index("\n", last) + 1, last + len(rest))
+    return document.finish(), PageTruth(found.truth(), tuple(cells), document.pages)
 
 
 def _rule_table(page: _Page, style: TableStyle, top: float, rows: int) -> None:
