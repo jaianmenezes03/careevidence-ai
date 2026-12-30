@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
-from careevidence.domain.audit import AuditEvent
+from careevidence.domain.audit import AuditEvent, AuditFilter, AuditPosition
 from careevidence.domain.documents import (
     DocumentState,
     DocumentSummary,
@@ -107,6 +107,21 @@ class AuditLogPort(Protocol):
     """Appends access events. It returns only when the event is stored, and raises otherwise."""
 
     def record(self, event: AuditEvent) -> None: ...
+
+
+class AuditTrailPort(Protocol):
+    """Reads the access events of one run, the newest first."""
+
+    def list_run(
+        self,
+        tenant_id: str,
+        run_id: str,
+        chosen: AuditFilter,
+        after: AuditPosition | None,
+        limit: int,
+    ) -> tuple[AuditEvent, ...]:
+        """Return at most ``limit`` events that are older than ``after``."""
+        ...
 
 
 class ObjectStorePort(Protocol):
