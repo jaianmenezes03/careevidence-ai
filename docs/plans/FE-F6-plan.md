@@ -1,6 +1,6 @@
 # F6 Plan: Permissions and review (S08)
 
-**Status:** Proposed on 2026-12-30. No code starts before the owner approves the four decisions below.
+**Status:** Approved by the owner on 2026-12-30, with the four recommended answers below.
 **Base:** `feat/fe-run-costs` (F5.4, pull request 143) at `e2b11e0`, which contains `main` at `ace64c9`
 **Sources:** `FE-plan.md`, S08 in `docs/frontend/handoff/`, ADR-010, ADR-023, ADR-033, GAP-22, GAP-23, GAP-80 and GAP-81, `H5-plan.md` (proposed, pull request 59)
 
@@ -20,11 +20,11 @@
 - **F6.3 Audit of a run.** A table of events with time, person, action, resource, outcome and request ID, filtered by action and outcome in the address. *Files:* `src/api/proposed/audit.ts`, `src/features/governance/`, `src/fixtures/audit.ts`. *Proof:* denied and invalid are told apart, a new action code is shown as it is, an extra field with text is never shown, a partial list says so, an empty list is not shown as "no access happened", keyboard, 360 px
 - **Live:** each part moves to the generated client after H5 gives its endpoint. Until then the status is "fixture"
 
-## Decisions for the owner
-1. **No choice of agent and no autonomy mode.** The backend has neither, and a selector would suggest that someone can loosen the control. Recommended: leave both out until a backend contract exists
-2. **The decision stays only in the evidence review (S02).** The handoff asks for the same buttons here too. Here the source is not beside the requirement, so a person could approve without reading it. Recommended: show the state and a link. The alternative is to reuse the panel of S02 with its buttons
-3. **Audit of one run only, for whoever may open that run.** The spec asks for restricted access to the audit. Recommended: no list of the whole workspace now, because who may read it is a decision of the backend (H5)
-4. **Two proposed endpoints:** `GET /v1/runs/{run_id}/permissions` (GAP-80) and `GET /v1/runs/{run_id}/audit-events`, in pages (GAP-81). The second needs the backend to link each event to a run and to let the application read the table
+## Decisions approved by the owner (2026-12-30)
+1. **No choice of agent and no autonomy mode.** The backend has neither, and a selector would suggest that someone can loosen the control. "Bounded autonomy" does not appear
+2. **The decision stays only in the evidence review (S02).** S08 shows the state of the gate and a link. Here the source is not beside the requirement, so a person could approve without reading it. This differs from the handoff, which repeats the buttons
+3. **Audit of one run at a time, for whoever may open that run.** Who may read the audit of the whole workspace is a decision of the backend (H5)
+4. **Two endpoints are proposed to the backend:** `GET /v1/runs/{run_id}/permissions` (GAP-80) and `GET /v1/runs/{run_id}/audit-events` (GAP-81). Both are described in `docs/frontend/api-gaps.md`
 
 ## Fixtures
 Written by hand and marked as illustrative. The tools, roles and limits copy the definitions on `main`. Names, versions and hashes of the backend are checked when the endpoint is real, not before.

@@ -45,8 +45,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
-| GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
-| GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
+| GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | H5 |
+| GAP-81 | S08 | `GET /v1/runs/{run_id}/audit-events`, authorized and sanitized, for one run | New | H5 |
 
 ## Proposal for the inbox (GAP-10 to GAP-13)
 
@@ -171,3 +171,25 @@ The backend enums win.
 | `canceled` | `CANCELLED` |
 | Conflict | `CONTRADICTORY` |
 | not present | `REJECTED` |
+
+## Proposal for the permissions of a run (GAP-80)
+
+For the backend to accept or change. The backend has not seen it yet. The names follow `ToolDefinition` and ADR-033.
+
+- `GET /v1/runs/{run_id}/permissions` answers with `run_id`, `case_id`, `observed_at` (server time), the `roles` of the caller, `tools`, `human_only` and `always_blocked`
+- Each tool has `name`, `version`, `description`, `definition_sha256`, `access`, `limits` (`records`, `bytes`, `seconds`), `state` and `denied_reason`
+- `access` is always `read`. The UI refuses an answer with any other value
+- `state` is `allowed` or `denied`. The UI treats any other value as denied. `denied_reason` is a code, such as `role` or `not_registered`, and is null for an allowed tool
+- `human_only` and `always_blocked` are lists of codes. The UI shows a code it does not know as it is. The same code in both lists is refused
+- It is a read. Nothing in the UI changes a permission. What the person may decide now stays in `review.allowed_decisions` of the draft (GAP-22)
+- A run without access gets the usual 404
+
+## Proposal for the audit of a run (GAP-81)
+
+For the backend to accept or change. The backend has not seen it yet. The names follow the table `audit_event`.
+
+- `GET /v1/runs/{run_id}/audit-events?limit=&after=&action=&outcome=` answers with `run_id`, `items`, newest first, and `next_after`, null on the last page. The server applies the filters, so a page is never short because of the browser
+- Each event has `audit_id`, `created_at`, `actor_id`, `action`, `resource_ref`, `outcome`, `reason` and `correlation_id`. `reason` is a code or null. There is never a quote, a name, an argument or an error message
+- `outcome` is `allowed`, `denied` or `invalid`. `action` is an open code
+- The backend has to link each event to a run, and to let the application read the table. Today it may only insert, and an event has no run ID
+- Whoever may open the run may read its events. A run without access gets the usual 404. There is no list of the whole workspace
