@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from careevidence.domain.documents import ChildChunk, ParentChunk, RowSpan, TextSpan
+from careevidence.domain.errors import NotFoundError, UpstreamDataError, ValidationError
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.ports import (
     DocumentSnapshotSource,
@@ -28,24 +29,33 @@ from careevidence.domain.projections import (
     ProjectionRecord,
     VersionSnapshot,
 )
+from careevidence.telemetry.logging import get_logger
 
 PAGE_SIZE = 100
 _ACTOR = "projection_consumer"
+# The fault of one document, which must not stop the others. An outage still ends the run.
+_DOCUMENT_ERRORS = (NotFoundError, UpstreamDataError, ValidationError)
+_log = get_logger("careevidence.projections")
 
 
 @dataclass(slots=True)
 class ProjectionReport:
-    """``current`` events changed nothing, because the backend was already as new."""
+    """``current`` events changed nothing, because the backend was already as new.
+
+    ``failed`` events wait for the next run, because their document could not be copied.
+    """
 
     applied: int = 0
     current: int = 0
     unreadable: int = 0
+    failed: int = 0
 
 
 @dataclass(slots=True)
 class ReconciliationReport:
     checked: int = 0
     repaired: int = 0
+    failed: int = 0
 
 
 class ProjectDocumentsUseCase:
@@ -68,7 +78,13 @@ class ProjectDocumentsUseCase:
             if event.key is None:
                 report.unreadable += 1
                 continue
-            if self._apply(event, event.key):
+            try:
+                applied = self._apply(event, event.key)
+            except _DOCUMENT_ERRORS as error:
+                _log.error("projection_event_failed", event_id=event.event_id, error=error.code)
+                report.failed += 1
+                continue
+            if applied:
                 report.applied += 1
             else:
                 report.current += 1
@@ -112,12 +128,20 @@ class ReconcileProjectionUseCase:
     def execute(self) -> ReconciliationReport:
         report = ReconciliationReport()
         for key in self._keys():
-            scope = _scope(key)
-            expected = project_document(self._documents.read_snapshot(scope, key.document_id))
             report.checked += 1
-            if self._store.get(scope, key.document_id) != expected:
-                report.repaired += self._store.repair(scope, expected)
+            try:
+                report.repaired += self._repair(key)
+            except _DOCUMENT_ERRORS as error:
+                _log.error("projection_repair_failed", error=error.code)
+                report.failed += 1
         return report
+
+    def _repair(self, key: DocumentKey) -> bool:
+        scope = _scope(key)
+        expected = project_document(self._documents.read_snapshot(scope, key.document_id))
+        if self._store.get(scope, key.document_id) == expected:
+            return False
+        return self._store.repair(scope, expected)
 
     def _keys(self) -> Iterator[DocumentKey]:
         last: DocumentKey | None = None
