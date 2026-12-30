@@ -23,7 +23,7 @@
     "method": "rrf",
     "rank_constant": 60
   },
-  "reranker_model_id": null,
+  "reranker": null,
   "context": {
     "max_chunks": 8,
     "max_tokens": 4000,

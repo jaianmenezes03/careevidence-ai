@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
+import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
 import { RunScreen } from "../features/runs/RunScreen";
 import { App } from "./App";
@@ -11,6 +12,7 @@ import {
   CASES_PATH,
   CHOOSE_CASE_PATH,
   CHOOSE_RUN_PATH,
+  CITATION_PATH,
   EVIDENCE_PATH,
   navigation,
   RUN_PATH,
@@ -21,6 +23,7 @@ import { UnavailableScreen } from "./UnavailableScreen";
 /** Screens with real content. Every other one says why it is unavailable. */
 const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
+  [CITATION_PATH]: CitationScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
   [RUN_PATH]: RunScreen,
@@ -33,7 +36,7 @@ const goToCases = (
 );
 
 const screenRoutes: RouteObject[] = navigation
-  .flatMap((group) => group.screens)
+  .flatMap(({ screens, extraScreens = [] }) => [...screens, ...extraScreens])
   .map((screen) => {
     const BuiltScreen = builtScreens[screen.path] ?? UnavailableScreen;
     return { path: screen.path, element: <BuiltScreen {...screen} /> };

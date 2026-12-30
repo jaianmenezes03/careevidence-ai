@@ -92,7 +92,7 @@ Split in three, because one pull request would be too large to review.
 - **Proof:** two builds give the same bytes, and H3 can read the artifact.
 - **Files:** `ingestion/bench/artifact.py`, `cli/main.py`, `data/bench/artifact/`, `tests/unit/test_bench_artifact.py`, `pyproject.toml`, `.github/workflows/pr.yml`
 - **Result:** `poe bench-generate` writes 18 files (1.2 MB): the labels, `splits.json`, `manifest.json`, the table cells, one hash for each of the 2,359 records and pages, and a sample with one page of each layout. `--output <folder>` also writes those records and pages (79 MB), in the layout that the H3 reader opens. `poe bench-check` builds everything again and compares, in CI too.
-- **Blocks the use by H3 and H6:** `SplitManifest` accepts version 2 only with all three open splits, and version 0.1 has no `confirmation`. It is request R13 in `H6-STATE.md`. With an invented `confirmation` entry, the readers of both lanes accept the artifact.
+- **Unblocked by pull request 121:** `SplitManifest` accepted version 2 only with all three open splits, and version 0.1 has no `confirmation`. The reader now takes the splits that the dataset has (request R16 in `H6-STATE.md`).
 - **Choices to review:** `manifest.json` names the command and not the generator commit, because a file cannot hold the hash of its own commit. CI proves that the current commit builds the same bytes. `max_cross_split_similarity` compares splits, and `max_cluster_similarity` compares clusters. `patients` in `splits.json` are the ones with a case; background patients are in `manifest.json`.
 
 ### B7. `confirmation`, version 0.2

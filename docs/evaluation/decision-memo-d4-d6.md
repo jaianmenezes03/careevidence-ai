@@ -57,7 +57,7 @@ Clusters needed, from `required_clusters` with alpha 0.05, power 0.80 and one co
 | `schema.validity` | 64 | It applies to every case |
 | `abstention.needless` | 40 | At most 24 cases must abstain, so at least 40 can be answered |
 | `abstention.missed` | 16 | The abstention slices cover at least 16 clusters |
-| Scope, citation, the three temporal checks, Recall and nDCG | 32 | Every cluster has at least one answerable text query |
+| Scope, citation, the four temporal checks, Recall and nDCG | 32 | Every cluster has at least one answerable text query |
 | `requirements.*` | 1 | They score the whole set once. Any larger number could never pass |
 
 - **Mean over cases or clusters** (left open by ADR-038): keep cases. `test` has 2 cases per cluster, so the two are close.
