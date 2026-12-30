@@ -4,7 +4,7 @@
 
 > **Safety & scope notice:** CareEvidence AI is an administrative prior-authorization documentation preparation reference implementation evaluated exclusively on synthetic data. It is **not** a medical device, **not** HIPAA/SOC 2 certified, **not** a certified FHIR implementation, and does **not** make clinical decisions, determine coverage, or submit requests to real payers. Every generated draft requires human review.
 
-## Current Status: Phase H1 Completed Locally (Synthetic Data & FHIR Interoperability)
+## Current Status: Phase H2 Closing (Document Intelligence & Evidence Lineage)
 
 | Capability | Phase | Status |
 |---|---|---|
@@ -15,8 +15,12 @@
 | Deterministic synthetic fixture generator & worker heartbeat CLI | H0 | Implemented |
 | GitHub Actions CI (`pr.yml`, `integration.yml`) & Gitleaks secret scanning | H0 / H1 | Implemented; required on every pull request |
 | Synthetic corpus (pinned Synthea seed, 2 tenants, 12 patients, 24 requests), fictional policies, case oracle and grouped splits | H1 | Implemented |
-| Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; no API route uses it yet |
-| Synthetic PDFs, scans and tables with separate truth, immutable object store, document contracts and chunking | H2 | Implemented; parsing, intake and storage of metadata are next |
+| Scoped, version-aware, read-only FHIR R4 reader over fixtures and HAPI FHIR, plus a local-only importer | H1 | Implemented; the API reads citations of records and the evidence graph of a run from HAPI |
+| Synthetic PDFs, scans and tables with separate truth, immutable object store, document contracts and chunking | H2 | Implemented |
+| Intake checks, parsing with OCR in a container without network, and durable ingestion on self-hosted Temporal | H2 | Implemented; measured in `reports/h2/extraction-report.md` |
+| Exact page and cell citations, access audit and row-level security on the patient tables | H2 | Implemented; citations are created with the drafts, in H5 |
+| Rebuildable projections in PostgreSQL, or in the optional MongoDB | H2 | Implemented; the live suites have not run yet |
+| Login with OIDC and a local Keycloak | H2 | Implemented; the live suite has not run yet |
 | Hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H3–H10 | Planned |
 
 ## Architecture Overview
@@ -67,7 +71,7 @@ uv run poe api
 - `docs/STATE.md` — Current phase, verified evidence, and next action.
 - `docs/ROADMAP.md` — Phase-by-phase delivery plan (H0–H10).
 - `docs/VERIFICATION.md` — Consolidated acceptance matrix (REQ-01..REQ-18) and recorded command proof.
-- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-027).
+- `docs/adr/README.md` — Architecture Decision Records (ADR-001 through ADR-041).
 - `docs/data/dataset-card.md` and `docs/data/sources-and-rights.md` — Dataset contents, limits, licenses and rights review.
 - `NOTICE.md` — Third-party notices for LOINC, UCUM, HL7, Synthea and the Bitstream Vera font.
 - `docs/security/threat-model.md` — STRIDE + OWASP LLM Top 10 threat model.

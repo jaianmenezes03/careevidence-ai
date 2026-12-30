@@ -50,6 +50,23 @@ def test_healthz_and_readyz_and_correlation_id() -> None:
 
 
 @pytest.mark.contract
+def test_a_chosen_projection_that_is_down_makes_the_api_not_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    down = StaticHealthProbe(name="projection", ready=False)
+    monkeypatch.setattr("careevidence.api.app.projection_probes", lambda _settings: [down])
+
+    ready = TestClient(create_app(Settings())).get("/readyz")
+
+    assert ready.status_code == 503
+    assert ready.json()["checks"] == {
+        "config": True,
+        "synthetic_fixture": True,
+        "projection": False,
+    }
+
+
+@pytest.mark.contract
 def test_cases_and_idempotent_run_creation_vertical_slice() -> None:
     client = TestClient(create_app(Settings()))
 
