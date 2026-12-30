@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from careevidence.domain.errors import (
+    ProcessingStoppedError,
     QuarantineError,
     QuarantineReason,
     UpstreamUnavailableError,
@@ -134,6 +136,32 @@ def test_no_descendant_survives(
     assert refusal(code, limits=limits) in expected
 
     assert path.stat().st_size > 0
+    time.sleep(0.3)
+    size = path.stat().st_size
+    time.sleep(0.5)
+    assert path.stat().st_size == size
+
+
+@pytest.mark.parametrize("ready", [b"", b"never written"])
+def test_a_stopped_parser_ends_with_its_descendants_and_blames_nobody(
+    ready: bytes, tmp_path: Path
+) -> None:
+    path = tmp_path / "heartbeat"
+    code = START_HEARTBEAT.format(heartbeat=HEARTBEAT.format(path=str(path)), path=str(path))
+    command = [sys.executable, "-I", "-c", code + "time.sleep(60)"]
+    stop = threading.Event()
+
+    def stop_when_it_runs() -> None:
+        while not path.exists():
+            time.sleep(0.02)
+        stop.set()
+
+    threading.Thread(target=stop_when_it_runs, daemon=True).start()
+    started = time.monotonic()
+    with pytest.raises(ProcessingStoppedError):
+        run_sandboxed(command, b"", SandboxLimits(50, 1000), ready, stop)
+    assert time.monotonic() - started < 30
+
     time.sleep(0.3)
     size = path.stat().st_size
     time.sleep(0.5)

@@ -8,6 +8,7 @@ import { RouterProvider } from "react-router/dom";
 
 import { type Api, ApiContext } from "./api/ApiContext";
 import { createCasesApi } from "./api/cases";
+import { createEvidenceApi } from "./api/evidence";
 import { createQueryClient } from "./api/queries";
 import { createRoutes } from "./app/routes";
 
@@ -16,7 +17,7 @@ if (!container) {
   throw new Error("Missing #root element");
 }
 
-const proposed: Pick<Api, "drafts" | "recording" | "runs" | "worklist"> = {};
+const proposed: Partial<Pick<Api, "drafts" | "evidence" | "recording" | "runs" | "worklist">> = {};
 
 // Vite replaces MODE at build time, so the live build drops this import entirely.
 if (import.meta.env.MODE === "fixture") {
@@ -24,6 +25,8 @@ if (import.meta.env.MODE === "fixture") {
   await startFixtures();
   const { createDraftsApi } = await import("./api/proposed/drafts");
   proposed.drafts = createDraftsApi(window.location.origin);
+  const { anyEvidenceSchema } = await import("./api/proposed/recordEvidence");
+  proposed.evidence = createEvidenceApi(window.location.origin, { schema: anyEvidenceSchema });
   const { createRunsApi } = await import("./api/proposed/runs");
   proposed.runs = createRunsApi(window.location.origin);
   proposed.recording = (await import("./fixtures/runEvents")).recording;
@@ -37,6 +40,7 @@ const router = createBrowserRouter(createRoutes(import.meta.env.MODE === "fixtur
 // session endpoint yet (GAP-04), so one page load is one workspace.
 const api: Api = {
   cases: createCasesApi(window.location.origin),
+  evidence: createEvidenceApi(window.location.origin),
   workspaceId: "current",
   ...proposed,
 };

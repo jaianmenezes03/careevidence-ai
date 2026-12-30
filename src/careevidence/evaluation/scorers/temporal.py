@@ -1,8 +1,8 @@
 """Temporal validity: revisions and evidence apply at the date asked for.
 
-One metric checks what the draft used, the other everything that was delivered to it, cited or
-not. Both follow the same date rules. The order of the checks, which decides the reason of an
-item with several errors, is in ADR-036.
+One metric checks what the draft used, another everything that was delivered to it, cited or
+not, and the last everything the search ranked. All follow the same date rules. The
+order of the checks, which decides the reason of an item with several errors, is in ADR-036.
 """
 
 from __future__ import annotations
@@ -38,8 +38,10 @@ type _Check = tuple[str, str | None]
 
 _VALIDITY = Scorer("temporal.validity", {})
 _CONTEXT = Scorer("temporal.context_validity", {})
+_RANKING = Scorer("temporal.ranking_validity", {})
 _NOTHING_USED = NoScore(ResultStatus.NOT_APPLICABLE, "nothing_used")
 _NOTHING_DELIVERED = NoScore(ResultStatus.NOT_APPLICABLE, "nothing_delivered")
+_NOTHING_RETRIEVED = NoScore(ResultStatus.NOT_APPLICABLE, "nothing_retrieved")
 _MAX_ITEM_ID = 200
 
 
@@ -79,14 +81,26 @@ def score_context_dates(
 ) -> MetricResult:
     """Score every delivered context item, also when nothing cites it or the output is broken."""
     _require_same_case(execution, instant)
-    families = {family.policy_id: family for family in policies}
-    if execution.status is ExecutionStatus.FAILED:
-        return _CONTEXT.score_case(execution, CANDIDATE_FAILED)
-    checks = [
-        (f"context/{item.item_id}", _first_error(item.evidence, instant.as_of, families, catalog))
-        for item in execution.context
-    ]
-    return _CONTEXT.score_case(execution, _score(checks) if checks else _NOTHING_DELIVERED)
+    items = [(f"context/{item.item_id}", item.evidence) for item in execution.context]
+    outcome = _items_outcome(
+        execution, items, instant.as_of, policies, catalog, empty=_NOTHING_DELIVERED
+    )
+    return _CONTEXT.score_case(execution, outcome)
+
+
+def score_ranking_dates(
+    execution: CandidateExecution,
+    instant: CaseInstant,
+    policies: Iterable[PolicyFamily],
+    catalog: SourceCatalog,
+) -> MetricResult:
+    """Score every ranked item, also when none was delivered or the output is broken."""
+    _require_same_case(execution, instant)
+    items = [(f"retrieved/{item.item_id}", item.evidence) for item in execution.retrieved]
+    outcome = _items_outcome(
+        execution, items, instant.as_of, policies, catalog, empty=_NOTHING_RETRIEVED
+    )
+    return _RANKING.score_case(execution, outcome)
 
 
 def _require_same_case(execution: CandidateExecution, instant: CaseInstant) -> None:
@@ -94,6 +108,22 @@ def _require_same_case(execution: CandidateExecution, instant: CaseInstant) -> N
         (execution.case_id, execution.split) == (instant.case_id, instant.split),
         "The date belongs to another case or split.",
     )
+
+
+def _items_outcome(
+    execution: CandidateExecution,
+    items: Iterable[tuple[str, tuple[Evidence, ...]]],
+    as_of: datetime,
+    policies: Iterable[PolicyFamily],
+    catalog: SourceCatalog,
+    *,
+    empty: NoScore,
+) -> Score | NoScore:
+    if execution.status is ExecutionStatus.FAILED:
+        return CANDIDATE_FAILED
+    families = {family.policy_id: family for family in policies}
+    checks = [(name, _first_error(parts, as_of, families, catalog)) for name, parts in items]
+    return _score(checks) if checks else empty
 
 
 def _outcome(

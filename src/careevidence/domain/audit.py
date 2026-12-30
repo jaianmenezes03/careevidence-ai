@@ -1,0 +1,52 @@
+"""Access audit records (ADR-010, pure stdlib)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+from careevidence.domain.validation import require, require_aware
+
+
+class AuditAction(StrEnum):
+    """What the caller tried to read."""
+
+    READ_EVIDENCE = "evidence.read"
+    READ_DOCUMENT = "document.read_content"
+
+
+class AuditOutcome(StrEnum):
+    """How it ended. ``INVALID`` means that the stored record failed its own checks."""
+
+    ALLOWED = "allowed"
+    DENIED = "denied"
+    INVALID = "invalid"
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEvent:
+    """One access, described only by opaque IDs. It never holds a quote or a name."""
+
+    audit_id: str
+    tenant_id: str
+    actor_id: str
+    action: AuditAction
+    resource_ref: str
+    outcome: AuditOutcome
+    correlation_id: str
+    created_at: datetime
+
+    def __post_init__(self) -> None:
+        limits = (
+            (self.audit_id, 64),
+            (self.tenant_id, 64),
+            (self.actor_id, 64),
+            (self.resource_ref, 128),
+            (self.correlation_id, 64),
+        )
+        require(
+            all(0 < len(value) <= limit for value, limit in limits),
+            "An audit field is empty or too long.",
+        )
+        require_aware(self.created_at, "created_at")
