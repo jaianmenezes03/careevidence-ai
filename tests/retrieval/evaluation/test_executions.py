@@ -257,7 +257,7 @@ def test_a_manifest_of_another_index_or_model_is_refused(wrong: RunIdentity) -> 
 def test_a_result_of_another_configuration_or_of_none_is_refused(ran: str | None) -> None:
     result = search([indexed("a", SOURCE)], "signed", config_sha256=ran)
     with pytest.raises(ValidationError, match="another retrieval configuration"):
-        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_starts=KNOWN)
+        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_places=KNOWN)
 
 
 def test_a_policy_is_scored_by_its_section_and_needs_no_passage() -> None:
