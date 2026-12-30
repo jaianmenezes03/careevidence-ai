@@ -461,3 +461,16 @@ Defects found and fixed:
 - TypeScript and ESLint: exit 0. Vitest in `src/api`: 165 passed. Planted lines with `innerHTML`, `dangerouslySetInnerHTML` and a direct import of Zod: all refused by the lint
 
 Found on the way: the strict policy stopped the scroll lock of the dialogs and the compiled schemas of Zod. Setting Zod in `main.tsx` was not enough, because the build puts the schemas in a file that runs before it.
+
+## F7.4 A lot of data (2026-12-30)
+
+`frontend/e2e/large-data.spec.ts` opens four screens with 1,000 events, 200 graph records, 500 calls and 500 accesses, all generated in the test. **It has not run yet.** It waits for GitHub Actions, where it also prints the times, the memory and the number of nodes. Locally only ESLint, Prettier and TypeScript: exit 0.
+
+Preliminary numbers, from a script on the built fixtures (Chromium 161, Ryzen 5 7535HS, 32 GB, median of three, no CPU limit). Another lane was using the CPU, so the times are only an order of size. The normal data took 522 to 1,100 ms to open:
+
+- 1,000 events: 736 ms to open, longest block 126 ms, 10 MB of heap
+- 200 records: 1,114 ms in the graph, longest block 118 ms, 16 MB. 737 ms in the table, 60 ms, 9 MB
+- 500 calls: 748 ms, longest block 71 ms, 9 MB
+- 500 accesses: no valid number, because the script stopped before the last page
+
+Nothing here asks for a virtualized list. The decision waits for the numbers of the CI. They come from fixtures and say nothing about the API.
