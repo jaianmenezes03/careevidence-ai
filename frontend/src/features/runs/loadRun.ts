@@ -19,7 +19,7 @@ const beforeFirstEvent = (run: RunSnapshot): RunSnapshot => ({
  * cannot read, without asking again.
  */
 export async function loadRun(
-  api: RunsApi,
+  api: Pick<RunsApi, "get" | "getEvents">,
   runId: string,
   previous?: RunState,
   signal?: AbortSignal,
