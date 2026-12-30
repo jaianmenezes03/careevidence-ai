@@ -38,6 +38,7 @@ class FakeReranker:
     """Runs one function and keeps every call. Never a source of reported metrics."""
 
     model_id = "fake@1"
+    timeout_seconds = 1.0
 
     def __init__(self, answer: Callable[[Sequence[str]], Any]) -> None:
         self._answer = answer

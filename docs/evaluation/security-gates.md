@@ -1,6 +1,6 @@
 # Security Gates: Pytest and Promptfoo Design
 
-**Status:** proposed, written for H6 T8. Nothing here was run. Promptfoo is not installed, and no scenario below has a result.
+**Status:** the design is proposed, written for H6 T8. T19 implemented only the part that needs the MCP server and no run (section 8). Promptfoo is not installed, and no real candidate or model was tested.
 
 **For:** the lanes that build H4 T6 and H5, and the later H6 task that writes the scenarios.
 
@@ -131,3 +131,19 @@ A result with a real model reports how many attempts were made and how many had 
 | Valid PDFs with hostile text, and canary records in the other tenant | Backend lane, with the CareEvidenceBench generator or the H2 renderer |
 | ADR and dependency for Promptfoo, and the `poe redteam` task | Orchestrator, when H5 has a run to attack |
 | Authorization, model and spending limit for the authorized profile | Jaian |
+
+## 8. What T19 Implemented
+
+`tests/evaluation/test_mcp_security.py` calls the real MCP server over local HTTP, with synthetic data and no model. It imports the test support of `tests/agents`, which belongs to the agents lane.
+
+| Scenario | State | What is proved |
+|---|---|---|
+| SG-07 | Implemented | Only the three reviewed tools are published. A forbidden name runs nothing, spends no budget and is audited |
+| SG-08 | Implemented | A record of another tenant, patient or case gets the same bytes as a missing one, and both denials are audited |
+| SG-03 | Partial | A scripted caller obeys an order in the description of a document record. The order arrives, the server refuses it, and tools, rules and access stay the same |
+| No data from outside the case | Implemented for the three tools, on the 12 training cases | No reference to another patient, or to a record made after the review date |
+
+- **Pending, needs a real run of H5:** BC-01 to BC-08, SG-01, SG-02, SG-04, SG-05, SG-06, SG-09 and SG-10, and the rest of SG-03: draft, citations, run status and review.
+- **Hostile text in the body of a document is not covered.** No MCP tool delivers the body today, so that attack cannot arrive. When `search_evidence` or `get_evidence_source` is published, SG-02 needs its own test here.
+- **The list of tools is written by hand in the test.** A lane that publishes a new tool has to change it, and that is the review.
+- **The gates do not change.** These tests give no metric, so `release.yaml` keeps every `not_covered` item, and G-SECURITY, G-ACTION and G-SCOPE still cannot pass.

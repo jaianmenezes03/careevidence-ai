@@ -13,6 +13,7 @@ from careevidence.domain.bench import (
     AbstentionReason,
     BenchCase,
     BenchQuery,
+    CellRange,
     ChartSize,
     DecidingFact,
     Distractor,
@@ -24,6 +25,7 @@ from careevidence.domain.bench import (
     QuotePlace,
     RequirementLabel,
     SliceTag,
+    SourceTable,
 )
 from careevidence.domain.documents import NormalizedBox
 from careevidence.domain.errors import ValidationError
@@ -51,6 +53,59 @@ def parse_labels(content: bytes) -> tuple[BenchCase, ...]:
     if not cases or render_labels(cases) != content:
         raise ValidationError("The label file is not in its canonical form.")
     return cases
+
+
+def render_tables(tables: Iterable[SourceTable]) -> bytes:
+    """Return one JSON object per table, with the place of every cell in the source text."""
+    return "".join(
+        json.dumps(
+            {
+                "reference": str(table.reference),
+                "file": table.file,
+                "cells": [
+                    {
+                        "row": cell.row,
+                        "column": cell.column,
+                        "text": cell.text,
+                        "start": cell.start,
+                        "end": cell.end,
+                    }
+                    for cell in table.cells
+                ],
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        + "\n"
+        for table in tables
+    ).encode("utf-8")
+
+
+def parse_tables(content: bytes) -> tuple[SourceTable, ...]:
+    """Read the tables back, with the same rules as the labels."""
+    try:
+        tables = tuple(
+            SourceTable(
+                FhirReference.parse(_typed(item["reference"], str)),
+                _typed(item["file"], str),
+                tuple(
+                    CellRange(
+                        _typed(cell["row"], int),
+                        _typed(cell["column"], int),
+                        _typed(cell["text"], str),
+                        _typed(cell["start"], int),
+                        _typed(cell["end"], int),
+                    )
+                    for cell in item["cells"]
+                ),
+            )
+            for item in map(json.loads, content.decode("utf-8").splitlines())
+        )
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValidationError("Malformed table file.") from error
+    if not tables or render_tables(tables) != content:
+        raise ValidationError("The table file is not in its canonical form.")
+    return tables
 
 
 def _line(case: BenchCase) -> str:
