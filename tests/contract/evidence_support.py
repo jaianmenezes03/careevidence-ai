@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select
 
-from careevidence.adapters.audit import SqlAuditLog
+from careevidence.adapters.audit import SqlAuditLog, SqlAuditTrail
 from careevidence.adapters.citations import RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import audit_event_table, build_engine, metadata
@@ -33,6 +33,7 @@ from careevidence.application.evidence import (
     ReadEvidenceUseCase,
 )
 from careevidence.application.retrieval import ReadRecordedRetrievalUseCase
+from careevidence.application.run_audit import ReadRunAuditUseCase
 from careevidence.domain.documents import DocumentState, DocumentVersion
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
@@ -117,6 +118,7 @@ def open_api(
         CompareVersionsUseCase(repository, reader),
         ReadRunGraphUseCase(RECORDS, reader),
         ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
+        ReadRunAuditUseCase(SqlAuditTrail(engine), reader),
     )
     client = TestClient(create_app(settings, lambda: reads), raise_server_exceptions=False)
     return EvidenceApi(engine, root, repository, client, version, citations)

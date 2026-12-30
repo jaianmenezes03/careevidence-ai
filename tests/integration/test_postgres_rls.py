@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import Connection, Engine, Table, create_engine, func, insert, select, text, update
 from sqlalchemy.exc import ProgrammingError
 
-from careevidence.adapters.audit import SqlAuditLog
+from careevidence.adapters.audit import SqlAuditLog, SqlAuditTrail
 from careevidence.adapters.db import (
     PATIENT_TABLES,
     audit_event_table,
@@ -29,7 +29,13 @@ from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.graph import SqlCaseGraphWriter
 from careevidence.adapters.projections.postgres import SqlProjectionStore
 from careevidence.agents.graph.ports import CaseScope
-from careevidence.domain.audit import AuditAction, AuditEvent, AuditOutcome
+from careevidence.domain.audit import (
+    AuditAction,
+    AuditEvent,
+    AuditFilter,
+    AuditOutcome,
+    AuditPosition,
+)
 from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import FhirScope
 from tests.agents.graph_store_contract import graph_of
@@ -288,6 +294,22 @@ def test_the_application_reads_the_audit_of_one_run_at_a_time(postgres: Postgres
             assert visible(engine, *scope) == set()
         with engine.connect() as connection:
             assert connection.execute(select(audit_event_table)).all() == []
+
+
+def test_the_audit_of_a_run_is_read_in_pages(postgres: PostgresDatabase) -> None:
+    """The events share one moment, so the database has to order and cut them by ID."""
+    run_id = f"run_{uuid.uuid4().hex}"
+    events = [_audit_event(run_id) for _ in range(5)]
+    for event in events:
+        SqlAuditLog(postgres.app).record(event)
+    trail, found = SqlAuditTrail(postgres.app), list[AuditEvent]()
+    after: AuditPosition | None = None
+    while page := trail.list_run("tenant_alpha", run_id, AuditFilter(), after, 2):
+        found += page
+        after = AuditPosition.of(page[-1])
+    assert found == sorted(events, key=lambda event: event.audit_id, reverse=True)
+    denied = AuditFilter(outcome=AuditOutcome.DENIED)
+    assert trail.list_run("tenant_alpha", run_id, denied, None, 2) == ()
 
 
 def test_the_application_updates_only_its_columns_and_deletes_no_document(

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from threading import Lock
 
-from careevidence.adapters.audit import SqlAuditLog
+from careevidence.adapters.audit import SqlAuditLog, SqlAuditTrail
 from careevidence.adapters.citations import HapiRecords, RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import UnsafeDatabaseRoleError
@@ -25,6 +25,7 @@ from careevidence.application.evidence import (
     ReadEvidenceUseCase,
 )
 from careevidence.application.retrieval import LoadResults, ReadRecordedRetrievalUseCase
+from careevidence.application.run_audit import ReadRunAuditUseCase
 from careevidence.domain.errors import CareEvidenceError, UpstreamUnavailableError
 from careevidence.ingestion.policies import load_policy_registry
 from careevidence.retrieval.recorded import load_recorded_results
@@ -44,6 +45,7 @@ class DocumentReads:
     comparison: CompareVersionsUseCase
     run_graph: ReadRunGraphUseCase
     retrieval: ReadRecordedRetrievalUseCase
+    run_audit: ReadRunAuditUseCase
 
 
 type OpenDocumentReads = Callable[[], DocumentReads]
@@ -71,6 +73,7 @@ def open_document_reads(settings: Settings) -> DocumentReads:
         CompareVersionsUseCase(repository, reader),
         ReadRunGraphUseCase(records, reader),
         ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
+        ReadRunAuditUseCase(SqlAuditTrail(engine), reader),
     )
 
 

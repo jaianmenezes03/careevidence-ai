@@ -21,11 +21,14 @@ from careevidence.adapters.config import Environment, Settings
 from careevidence.adapters.db import case_table
 from careevidence.adapters.fhir import build_fixture_reader
 from careevidence.adapters.graph import SqlCaseGraphStore
+from careevidence.adapters.memory import InMemoryCaseRepository, InMemoryRunRepository
 from careevidence.agents.graph.derive import derive_case_graph
 from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
+from careevidence.agents.policy.permissions import CASE_TOOLS, ReadRunPermissionsUseCase
 from careevidence.agents.tools.aggregate_tool import GetAggregateMetrics
 from careevidence.agents.tools.case_tools import build_case_tools
 from careevidence.application.audit import AuditedReader
+from careevidence.application.cases import GetRunUseCase
 from careevidence.domain.entities import CaseRun, RunStatus, SyntheticCase
 from careevidence.ingestion.policies import load_policy_registry
 from careevidence.mcp import __main__ as program
@@ -69,7 +72,7 @@ def run(folder: Path) -> None:
             created_before=None,
         )
         assert json.loads(counted.content)["groups"] == [{"name": "imaging", "count": 1}]
-        read_run_graph(engine)
+        read_run(engine)
     finally:
         engine.dispose()
     # uvloop and the default loop of Windows connect in C code, where the guard sees nothing.
@@ -82,8 +85,8 @@ def run(folder: Path) -> None:
     assert [json.loads(line)["tool"] for line in audit] == list(ARGUMENTS)
 
 
-def read_run_graph(engine: Engine) -> None:
-    """The graph that the API serves for a run of this case."""
+def read_run(engine: Engine) -> None:
+    """The graph and the permissions that the API serves for a run of this case."""
     case = SyntheticCase(
         "case_1",
         BINDING.tenant_id,
@@ -108,6 +111,12 @@ def read_run_graph(engine: Engine) -> None:
     reader = AuditedReader(SqlAuditLog(engine), Clock())
     graph = ReadRunGraphUseCase(build_fixture_reader(FHIR), reader).execute(REVIEWER, run, case)
     assert graph.links == derive_case_graph(CASE).edges
+    runs = InMemoryRunRepository()
+    runs.save(run)
+    get_run = GetRunUseCase(InMemoryCaseRepository([case]), runs)
+    permissions = ReadRunPermissionsUseCase(get_run, Clock()).execute(REVIEWER, run.run_id)
+    allowed = [tool.definition for tool in permissions.tools if tool.denied is None]
+    assert allowed == list(CASE_TOOLS)
 
 
 def local_app(folder: Path) -> Starlette:

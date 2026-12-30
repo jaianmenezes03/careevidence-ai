@@ -19,6 +19,7 @@ class AuditAction(StrEnum):
     LIST_VERSIONS = "document.list_versions"
     COMPARE_VERSIONS = "document.compare_versions"
     READ_DOCUMENT = "document.read_content"
+    READ_AUDIT = "run_audit.read"
 
 
 class AuditOutcome(StrEnum):
@@ -60,3 +61,23 @@ class AuditEvent:
             "An audit field is empty or too long.",
         )
         require_aware(self.created_at, "created_at")
+
+
+@dataclass(frozen=True, slots=True)
+class AuditFilter:
+    """An action is free text, so one that this version does not know finds nothing."""
+
+    action: str | None = None
+    outcome: AuditOutcome | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AuditPosition:
+    """Where a page ended. The ID separates events of the same moment."""
+
+    at: datetime
+    audit_id: str
+
+    @classmethod
+    def of(cls, event: AuditEvent) -> AuditPosition:
+        return cls(event.created_at, event.audit_id)

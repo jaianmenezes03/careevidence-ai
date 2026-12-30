@@ -12,6 +12,7 @@ from careevidence.adapters.memory import (
     StaticHealthProbe,
     SystemClock,
 )
+from careevidence.agents.policy.permissions import ReadRunPermissionsUseCase
 from careevidence.api.document_reads import (
     OpenDocumentReads,
     lazy_document_reads,
@@ -73,7 +74,9 @@ def create_app(
     app.state.list_worklist_use_case = ListWorklistUseCase(case_repo, run_repo)
     app.state.get_case_work_use_case = GetCaseWorkUseCase(case_repo, run_repo)
     app.state.get_case_use_case = GetCaseUseCase(case_repo)
-    app.state.get_run_use_case = GetRunUseCase(case_repo, run_repo)
+    get_run = GetRunUseCase(case_repo, run_repo)
+    app.state.get_run_use_case = get_run
+    app.state.read_run_permissions_use_case = ReadRunPermissionsUseCase(get_run, clock)
     app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)
     app.state.list_recorded_retrieval_use_case = ListRecordedRetrievalUseCase(
         recorded_results(resolved_settings)
