@@ -1,3 +1,3 @@
-"""Deterministic evidence locator verification and requirement compilation (Phase H2/H5)."""
+"""Deterministic evidence locators and their verification. Requirements come in H5."""
 
 __all__: list[str] = []

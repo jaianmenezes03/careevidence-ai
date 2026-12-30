@@ -40,8 +40,8 @@ describe("routes", () => {
   });
 
   it.each(
-    navigation.flatMap(({ label, screens }) =>
-      screens.flatMap(({ unavailable, ...item }) =>
+    navigation.flatMap(({ label, screens, extraScreens = [] }) =>
+      [...screens, ...extraScreens].flatMap(({ unavailable, ...item }) =>
         unavailable ? [{ ...item, unavailable, label }] : [],
       ),
     ),

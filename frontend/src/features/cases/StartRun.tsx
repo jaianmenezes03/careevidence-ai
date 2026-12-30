@@ -2,22 +2,26 @@ import {
   type MutationState,
   useMutation,
   useMutationState,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { generatePath, Navigate } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
 import type { Case, RunAccepted } from "../../api/cases";
 import { type ApiErrorKind, errorKind } from "../../api/errors";
-import { worklistKeys } from "../../api/proposed/worklistQueries";
+import { worklistKeys, worklistQueries } from "../../api/proposed/worklistQueries";
 import {
   caseKeys,
   type CreateRunCommand,
   createRunMutation,
   newRunCommand,
 } from "../../api/queries";
+import { RUN_PATH } from "../../app/screens";
 import { CommandFailure } from "../../shared/CommandFailure";
 import { isDenied, isRefused } from "../../shared/QueryView";
+import { hasEnded } from "../../shared/runStatuses";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Timestamp } from "../../shared/ui/Timestamp";
@@ -35,12 +39,12 @@ const startMessages: Partial<Record<ApiErrorKind, string>> = {
 
 /** The last command, while its result is unknown. Sending it again cannot create a second run. */
 function unansweredCommand(last: StartState | undefined): CreateRunCommand | undefined {
-  const refused = last?.error && isRefused(errorKind(last.error));
-  return refused ? undefined : last?.variables;
+  const answered = last?.data ?? (last?.error && isRefused(errorKind(last.error)));
+  return answered ? undefined : last?.variables;
 }
 
 export function StartRun({ item }: { item: Case }) {
-  const { cases, workspaceId } = useApi();
+  const { cases, runs, worklist, workspaceId } = useApi();
   const client = useQueryClient();
   const { mutate } = useMutation({
     ...createRunMutation(cases, workspaceId, item.case_id),
@@ -65,10 +69,18 @@ export function StartRun({ item }: { item: Case }) {
   const startButton = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLElement>(null);
 
-  const run = last?.data;
+  const { data: progress } = useQuery(worklistQueries.detail(worklist, workspaceId, item.case_id));
+  const accepted = last?.data;
+  const isOver =
+    accepted !== undefined &&
+    progress?.latest_run_id === accepted.run_id &&
+    progress.run_status !== null &&
+    hasEnded(progress.run_status);
+  /** The accepted run, until it ends and the case can have another one. */
+  const run = isOver ? undefined : accepted;
   const pending = last?.status === "pending";
-  const error =
-    last?.variables?.idempotencyKey === command?.idempotencyKey ? last?.error : undefined;
+  const isCurrent = last?.variables?.idempotencyKey === command?.idempotencyKey;
+  const error = isCurrent ? last?.error : undefined;
   const refused = error ? isRefused(errorKind(error)) : false;
 
   const openDialog = () => {
@@ -83,10 +95,15 @@ export function StartRun({ item }: { item: Case }) {
     );
   };
 
+  // Only from the open dialog: a person who closed it stays where they are.
+  if (runs && command && run && isCurrent) {
+    return <Navigate to={generatePath(RUN_PATH, { runId: run.run_id })} />;
+  }
+
   return (
     <div aria-live="polite" className="w-full">
       {run ? (
-        <AcceptedRun ref={result} run={run} />
+        <AcceptedRun ref={result} run={run} hasUpdates={runs !== undefined} />
       ) : (
         <Button ref={startButton} variant="primary" onClick={openDialog}>
           {pending ? "Starting the run…" : "Start run"}
@@ -133,10 +150,12 @@ export function StartRun({ item }: { item: Case }) {
             <dd>{command.request.configuration_id}</dd>
           </dl>
         )}
-        <p className="text-secondary">
-          Runs started before this page was loaded are not shown, because the API does not list them
-          yet.
-        </p>
+        {!worklist && (
+          <p className="text-secondary">
+            Runs started before this page was loaded are not shown, because the API does not list
+            them yet.
+          </p>
+        )}
         {error && (
           <CommandFailure
             error={error}

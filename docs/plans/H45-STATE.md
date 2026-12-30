@@ -1,9 +1,10 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-29
-- **Now:** H4 T9 is done on `feat/h4-graph-evaluation`, in review in pull request 86. T8 is merged (pull request 83). The result is in `H4-plan.md`: the graph helps only in questions with more than one hop.
-- **Next:** H4 closes when pull request 86 is merged and request R13 is done. H5 starts when its plan is approved (pull request 59).
-- **Mutation tests:** done for T3 to T7 on 2026-12-29. Heavy work still uses at most 2 workers.
+- **Now:** H4 is complete. T9 is merged (pull request 86). H5 has not started: its plan (pull request 59) waits for Jaian on D2 and D4.
+- **Meanwhile:** contradiction fixtures written by hand, on `test/h5-contradiction-fixtures`. They depend on neither decision and add no production code.
+- **Next:** H5 T1 and T2, only after both decisions. The shared documents still need the text of R13.
+- **Mutation tests:** done for T3 to T7 and T9 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
 ## Tasks
@@ -19,8 +20,9 @@
 | H4 T6 | Merged (pull request 61) |
 | H4 T7 | Merged (pull request 76) |
 | H4 T8 | Merged (pull request 83) |
-| H4 T9 | In review (pull request 86) |
-| H5 plan | In review (pull request 59) |
+| H4 T9 | Merged (pull request 86) |
+| H5 plan | In review (pull request 59), waiting for D2 and D4 |
+| Contradiction fixtures for H5 T4 | In review |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
@@ -69,7 +71,8 @@ None blocks T6 or T7.
 
 - The bounded corrective search comes from H4 (D4). It needs H3 retrieval and uses the H4 budget.
 - `RequirementStatus` has no value for `NOT_APPLICABLE` or `UNKNOWN`, and `RunStatus` differs from spec section 9.2 (`FINALIZED` instead of `COMPLETED`, and no `RETRY_WAIT`). The owner of `domain` decides.
-- Every contradiction in H1 is in the `test` split. H5 needs contradiction fixtures written by hand.
+- Every contradiction in H1 is in the `test` split. `tests/agents/fixtures/contradictions.json` has 14 cases written by hand: 4 contradictions and 10 others, 9 of them one change away from a contradiction. H5 T4 can run its verifier on them. They test rules and are not a sample, so they give no rate.
+- Three choices in those cases need a check in H5 T4. One source that disagrees with itself is `UNVERIFIED`, which is our reading of "unresolved" in ADR-012. Forms that agree on a service nobody requested are `MISSING`, as in H1. A service written in other words is not covered, because no rule says when two names are the same.
 - `langchain-core` depends on `langsmith`. Its tracing must be proven off, because we do not send data to it.
 - `temporalio-langgraph` 1.0.0 resolves with our dependencies. Its compatibility test still waits for H2 T17 and T18.
 
@@ -86,3 +89,4 @@ None blocks T6 or T7.
 - H4 T7, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally, on SQLite. PostgreSQL is not verified. Eighteen changes that remove or break a safeguard were tried one at a time: 11 made a test fail and 7 did not. The code was right, but no test covered the interval and the metric through the tool, dates east of UTC, an end date without offset and the order of the groups. With the tests added for them, all 18 make a test fail.
 - H4 T8, 2026-12-29: `T8_WINDOW=open bash run_window.sh trial` and then `measure`, both with exit 0, in `C:/Users/User/Documents/careevidence-lab/h4-t8-neo4j`, outside the repository. The T2 suite passes on Neo4j (27 tests, with 3 that need no server). No wrong answer in 2,808 questions on either database. Other work was running on the PC, and `results/load.txt` shows how much. The numbers and their limits are in ADR-032.
 - H4 T9, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Eight changes that break a rule of the comparison were tried one at a time, and all made a test fail. `confirmation` was read once with the fixed methods. After that, its one wrong answer was opened to explain it, and no rule changed.
+- Contradiction fixtures, 2026-12-29: `pytest -n 2 tests/agents/test_contradiction_fixtures.py`, 67 passed. The H1 labeler gives the expected answer in 13 of the 14 cases. The other one has two claims in one document, which it cannot express. Eighteen changes were tried one at a time, 11 in the rules of the labeler, 1 in the patient filter of the test and 6 in the fixtures, and all made a test fail. The labels were written with the H1 rules already read, so the agreement shows consistency, not an independent opinion.

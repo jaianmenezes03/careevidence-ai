@@ -3,7 +3,8 @@
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78) and T6 (82).
-- **Now:** the adapter part of T7, in `feat/h3-reranker-adapter`.
+- **Also merged:** the adapter of T7 (88), the evaluation bridge (90) and the variant manifests (91) of T3.
+- **Now:** the variant guards, in `feat/h3-variant-guards` (pull request 99). It was stacked on those three and now has `main` merged in.
 - **Next:** T3 and T9 wait for request 10. T10 waits for request 8.
 - **Waiting for other lanes:** T3 and T9 (request 10).
 
@@ -19,6 +20,8 @@
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
 - **D3, OpenSearch version:** settled. 2.19.9 passed the T2 probe on 2026-12-29 and replaced 2.18.0 in Compose, in CI and in the version test (ADR-028).
 - **T4 (owner, 2026-12-29):** the download of OpenSearch 2.19.9 was approved: free, pinned by digest, outside the repository, on 127.0.0.1 only and with a memory limit. The container runs only when nothing else heavy does, and is removed at the end.
+- **Variant guards (2026-12-29):** done as a stacked branch, without waiting for the merges. This is an exception to starting from `main`.
+- **Real reranker weights (2026-12-29):** not on the PC for now, because of the CPU rule. `reranker_check.py --real` stays pending.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
 
@@ -36,7 +39,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
    - The `index-build` command also belongs here. It needs a reader of stored chunks from H2, with `superseded_at` set to the withdrawal time for withdrawn documents.
    - Whoever calls `IndexPublisher` (H2 or H5) must run one operation per alias at a time, and send each withdrawal to it (ADR-030).
-8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8).
+8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8). H2 T6 is merged, so nothing blocks it. The orchestrator passes it to the backend (2026-12-29).
 9. **Done in pull request 30:** the random coverage failure of `poe check`. `test-unit` now names `pyproject.toml` as its coverage configuration.
 10. **H6 T11, then the backend generator:** what retrieval needs from CareEvidenceBench. Needed by T3 and T9.
     - Some patients with more than 50 visible chunks at `as_of`. With fewer, the candidate pool holds everything and the variants cannot be told apart. The H1 patients have at most 8.
@@ -53,7 +56,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Proof in the gate:** 21 tests with a fake model. Each of 25 safeguards was removed once, and a test failed every time.
 - **Proof outside the gate:** `tests/retrieval/reranker_check.py --tiny` compares the adapter with the usual code of each model, on small models with random weights and the real tokenizers. All five agree within 1e-7. Eight more safeguards were removed once there, and the check failed every time.
 - **Found on the way:** a document with `</s>` in its text could forge the separator of BGE v2 M3 and GTE Multilingual. The adapter drops such markers.
-- **Not run:** the real weights with this adapter (`--real`), and the GPU. Both need a free PC. Nothing was measured about quality or speed.
+- **Not run:** the real weights with this adapter (`--real`), and the GPU. **Pending** by decision of the orchestrator on 2026-12-29. Nothing was measured about quality or speed.
 - **Open, so T7 stays unticked:** degraded runs counted apart in the report, which is T9.
 
 ## T6 Result (2026-12-29)
@@ -100,7 +103,14 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Code:** `retrieval/manifest.py` reads a variant, gives its hash, and builds the service only when the encoder, the splitter of the index, the scope filters and the reranker are the ones it names.
 - **Proof:** 43 tests. Each of 24 safeguards was removed once, and a test failed every time. The first round missed three, so the tests were corrected. A fourth was redundant and was deleted.
 - **Limit:** the HNSW settings are compared with the code by a test, not with a running index.
-- **Open:** R3 and R4 need the adapter of T7 and the choice of T9. Their manifests must also name the time limit of the reranker (ADR-018). The evaluation bridge does not compare `config_sha256` with the manifest yet. ADR-031 and the benchmark labels wait for request 10.
+- **Open:** R3 and R4 need the adapter of T7 and the choice of T9. ADR-031 and the benchmark labels wait for request 10.
+
+## Variant Guards (2026-12-29)
+- **Time limit:** a manifest names the reranker and its time limit together, in `reranker`. `build_service` refuses a reranker with another limit, so `RerankerPort` now shows its own.
+- **Configuration hash:** a retrieval result carries the hash of its manifest. The evaluation bridge refuses a result of another configuration, or one made without a manifest.
+- **Format:** `reranker` replaces `reranker_model_id`, and `schema_version` stays 1, because no run was recorded with the old files. The hashes of R0, R1 and R2 change.
+- **Proof:** 142 tests of the changed files pass on the PC. Seven changes that weaken these checks were tried, and a test failed every time.
+- **Open:** the manifest does not name the batch size or the device of the reranker, which also change how often it reaches its limit. T9 must record them.
 
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.

@@ -1,4 +1,4 @@
-import type { Locator } from "../../api/proposed/drafts";
+import type { Locator } from "../../api/proposed/recordEvidence";
 import { Timestamp } from "../../shared/ui/Timestamp";
 
 /** Where the quote is, in words. Only a page has a position that can be drawn. */

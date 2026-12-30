@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-import type { Evidence } from "../../api/proposed/drafts";
+import type { Evidence } from "../../api/proposed/recordEvidence";
 import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
+import { sourceName } from "./sourceName";
 
 const date = (value: string | null) => (value ? <Timestamp value={value} /> : "Not stated");
 
@@ -18,7 +19,6 @@ const rows: { label: string; value: (evidence: Evidence) => ReactNode }[] = [
   },
   { label: "Effective date", value: ({ effective_at: value }) => date(value) },
   { label: "Recorded", value: ({ recorded_at: value }) => date(value) },
-  { label: "Retrieved", value: ({ retrieved_at: value }) => date(value) },
 ];
 
 const cell = "w-1/2 px-2 pb-3 align-top break-words first:pl-0 last:pr-0";
@@ -46,7 +46,7 @@ export function ComparisonTable({ sides, onShow }: ComparisonTableProps) {
           <tr className="border-b border-control">
             {sides.map((side) => (
               <th key={side.evidence_id} scope="col" className={cell}>
-                {side.source_title}, version {side.source_version}
+                {sourceName(side)}, version {side.source_version}
               </th>
             ))}
           </tr>
@@ -74,24 +74,24 @@ export function ComparisonTable({ sides, onShow }: ComparisonTableProps) {
       </table>
       {hasPage && (
         <div className="grid grid-cols-2 gap-4">
-          {sides.map(
-            ({ evidence_id: id, source_title: title, source_version: version, locator }) =>
-              locator.kind === "page" ? (
-                <Button
-                  key={id}
-                  aria-label={`Show in document: ${title}, version ${version}`}
-                  onClick={() => {
-                    onShow(id);
-                  }}
-                >
-                  Show in document
-                </Button>
-              ) : (
-                <p key={id} className="text-secondary">
-                  A record, not a document.
-                </p>
-              ),
-          )}
+          {sides.map((side) => {
+            const { evidence_id: id, source_version: version, locator } = side;
+            return locator.kind === "page" ? (
+              <Button
+                key={id}
+                aria-label={`Show in document: ${sourceName(side)}, version ${version}`}
+                onClick={() => {
+                  onShow(id);
+                }}
+              >
+                Show in document
+              </Button>
+            ) : (
+              <p key={id} className="text-secondary">
+                A record, not a document.
+              </p>
+            );
+          })}
         </div>
       )}
     </>

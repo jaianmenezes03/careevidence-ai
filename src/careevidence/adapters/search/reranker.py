@@ -133,6 +133,10 @@ class LocalReranker:
     def model_id(self) -> str:
         return self._spec.model_id
 
+    @property
+    def timeout_seconds(self) -> float:
+        return self._timeout
+
     def score(self, query: str, passages: Sequence[str]) -> tuple[float, ...]:
         deadline = self._clock() + self._timeout
         if not self._turn.acquire(timeout=self._timeout):
