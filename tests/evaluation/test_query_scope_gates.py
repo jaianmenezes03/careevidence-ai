@@ -38,13 +38,19 @@ from careevidence.evaluation.gates import (
 )
 from careevidence.evaluation.identity import candidate_sha256
 from careevidence.evaluation.scorers.scope import CaseScope, score_scope
-from careevidence.evaluation.scorers.temporal import CaseInstant, score_context_dates
+from careevidence.evaluation.scorers.temporal import (
+    CaseInstant,
+    score_context_dates,
+    score_ranking_dates,
+)
 from careevidence.evaluation.sources import Owner, Source, SourceCatalog
 from tests.evaluation.builders import SHA_A, evidence, execution, manifest
 from tests.evaluation.sources import CASE, FOREIGN, form
 
 SCOPE, DATES = "scope.validity", "temporal.context_validity"
+RANKING = "temporal.ranking_validity"
 GATES = {"G-SCOPE": SCOPE, "G-TEMPORAL": DATES}
+WITH_RANKING = GATES | {"G-RANKING": RANKING}
 PAGE = PageLocation(
     kind="page", page=1, box=(0.1, 0.1, 0.9, 0.2), quote="Signed", span_start=6, span_end=12
 )
@@ -79,7 +85,11 @@ PLAN = EvaluationPlan(
 )
 
 
-def policy(rule: Rule = Rule.PERFECT, threshold: float | None = None) -> GatePolicy:
+def policy(
+    rule: Rule = Rule.PERFECT,
+    threshold: float | None = None,
+    gates: dict[str, str] = GATES,
+) -> GatePolicy:
     return GatePolicy(
         schema_version=1,
         policy_id="fixture",
@@ -102,7 +112,7 @@ def policy(rule: Rule = Rule.PERFECT, threshold: float | None = None) -> GatePol
                     ),
                 ),
             )
-            for gate_id, metric_id in GATES.items()
+            for gate_id, metric_id in gates.items()
         ),
     )
 
@@ -216,3 +226,50 @@ def test_the_mean_gives_every_case_the_same_weight() -> None:
     decision = judge(scores(run("case_1", "q_1", "doc_foreign")), rule=Rule.MEAN, threshold=0.8)
     assert checks(decision)["G-SCOPE"].value == pytest.approx(5 / 6)
     assert checks(decision)["G-SCOPE"].status is GateStatus.PASS
+
+
+# --- Dates of the ranking ----------------------------------------------------
+
+
+def ranking_scores(*changed: CandidateExecution) -> list[MetricResult]:
+    """The scores of ``scores``, and the dates of the ranking of the same runs."""
+    runs = {unit: run(*unit, "doc_own") for unit in UNITS}
+    runs |= {(found.case_id, found.query_id): found for found in changed}
+    return scores(*changed) + [
+        score_ranking_dates(found, CaseInstant(found.case_id, found.split, AS_OF), (), CATALOG)
+        for found in runs.values()
+    ]
+
+
+@pytest.mark.parametrize("unit", UNITS)
+def test_a_late_ranking_without_context_is_refused_only_by_a_check_that_reads_it(
+    unit: tuple[str, str | None],
+) -> None:
+    found = ranking_scores(run(*unit, "doc_own", "doc_late", context=()))
+
+    decision = judge(found, gates=WITH_RANKING)
+    assert decision.refused_by == ("G-RANKING",)
+    assert checks(decision)["G-RANKING"].imperfect == (unit[1] or unit[0],)
+    # Without that check every gate passes, which is the gap this metric closes.
+    assert {c.status for c in checks(judge(found)).values()} == {GateStatus.PASS}
+
+
+@pytest.mark.parametrize("unit", UNITS)
+def test_a_missing_ranking_score_leaves_its_gate_inconclusive(unit: tuple[str, str | None]) -> None:
+    clean = ranking_scores()
+    passed = checks(judge(clean, gates=WITH_RANKING))
+    assert {c.status for c in passed.values()} == {GateStatus.PASS}
+
+    def is_absent(score: MetricResult) -> bool:
+        subject = score.subject
+        assert subject.kind == "case"
+        return score.metric_id == RANKING and (subject.case_id, subject.query_id) == unit
+
+    decision = judge([s for s in clean if not is_absent(s)], gates=WITH_RANKING)
+    assert (decision.status, decision.undecided) == (GateStatus.INCONCLUSIVE, ("G-RANKING",))
+    assert checks(decision)["G-RANKING"].reason is Reason.MISSING_RESULTS
+
+
+def test_ranking_scores_do_not_change_the_gates_that_do_not_read_them() -> None:
+    late = run("case_1", "q_1", "doc_late", context=())
+    assert judge(ranking_scores(late)).gates == judge(scores(late)).gates

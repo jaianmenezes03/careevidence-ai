@@ -2,6 +2,7 @@ import { mutationOptions, QueryClient, queryOptions } from "@tanstack/react-quer
 
 import type { CasesApi, RunRequest } from "./cases";
 import { ApiError } from "./errors";
+import type { EvidenceApi } from "./evidence";
 
 const MAX_RETRIES = 2;
 
@@ -32,6 +33,22 @@ export const caseQueries = {
     queryOptions({
       queryKey: caseKeys.detail(workspaceId, caseId),
       queryFn: ({ signal }) => api.get(caseId, signal),
+    }),
+};
+
+export const evidenceQueries = {
+  detail: (api: EvidenceApi, workspaceId: string, evidenceId: string) =>
+    queryOptions({
+      queryKey: [workspaceId, "evidence", evidenceId] as const,
+      queryFn: ({ signal }) => api.get(evidenceId, signal),
+    }),
+  content: (api: EvidenceApi, workspaceId: string, documentId: string, versionId: string) =>
+    queryOptions({
+      queryKey: [workspaceId, "document", documentId, versionId] as const,
+      queryFn: ({ signal }) => api.getContent(documentId, versionId, signal),
+      // A version never changes, and each read of it is a download and an audit record. Lost access
+      // is still noticed, because the document is shown only inside its evidence.
+      staleTime: Infinity,
     }),
 };
 

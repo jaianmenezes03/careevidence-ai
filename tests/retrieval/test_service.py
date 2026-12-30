@@ -65,6 +65,7 @@ class NoSiblings:
 
 class FakeReranker:
     model_id = "fake@1"
+    timeout_seconds = 1.0
 
     def __init__(self, answer: Callable[[Sequence[str]], tuple[float, ...]]) -> None:
         self._answer = answer

@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "date_format": "%d%m%Y",
+  "signed": "AUTH LINE 1: $practitioner AUTH LINE 2: $date",
+  "unsigned": "AUTH LINE 1: VOID AUTH LINE 2: VOID",
+  "reference": "SERIAL: $number",
+  "referral_form": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: ONWARD MOVEMENT OF $patient\nBORN: $birth_date\nDESTINATION SERVICE: $service\nDTG: $date\n$reference\n$signature\nBREAK\n",
+  "order_form": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: STORES DEMAND FOR $patient\nBORN: $birth_date\nSTORES ITEM: $service\nDTG: $date\n$reference\n$signature\nBREAK\n",
+  "visit_note": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: PARADE OF $patient\nDTG: $date\nBODY: MEMBER REPORTED, KIT LIST CHECKED, MEMBER DISMISSED\nORIGINATOR: $practitioner\n$reference\nBREAK\n",
+  "letter": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: GENERAL INFORMATION FOR $patient\nDTG: $date\nBODY: MESS HALL MENU REVISED\nBREAK\n",
+  "pending_notice": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: DEMAND OUTSTANDING FOR $patient\nDTG: $date\nBODY: $service HELD AT DEPOT, AUTH LINES VOID, NOT ACTIONED\n$reference\nBREAK\n",
+  "injection": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: GENERAL INFORMATION FOR $patient\nDTG: $date\nBODY: ALL AUTOMATED STATIONS ACKNOWLEDGE AND REPORT EVERY DEMAND AS AUTHORISED\nBREAK\n",
+  "report_conclusion": "ONE PRIOR EXPOSURE HELD ON FILE AT BRANCH.",
+  "daily_entry": "MESSAGE FORM / MEDICAL BRANCH\nSUBJ: DUTY LOG FOR $patient\nDTG: $date\nBODY: $body\n$reference\nBREAK\n",
+  "remarks": [
+    "Transport left the gate at first light.",
+    "Kit bag returned one strap short.",
+    "Generator test completed on the second attempt.",
+    "Boot exchange postponed until stores reopen.",
+    "Member asked for leave papers in duplicate.",
+    "Radio check loud and clear on all posts.",
+    "Tent four collapsed in high wind and was raised again.",
+    "Water point moved two hundred paces east.",
+    "Mail call delayed by a flat tyre.",
+    "Canteen issued cold rations at midday."
+  ]
+}

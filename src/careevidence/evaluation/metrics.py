@@ -59,9 +59,11 @@ QUERY_METRICS = frozenset(
     {"retrieval.recall_at_k", "retrieval.reciprocal_rank", "retrieval.ndcg_at_k"}
 )
 
-# These judge what was touched or delivered, and a search does that without any draft. Each
+# These judge what was touched, ranked or delivered, and a search does that without any draft. Each
 # query has its own score, beside the one of the whole case.
-SHARED_METRICS = frozenset({"scope.validity", "temporal.context_validity"})
+SHARED_METRICS = frozenset(
+    {"scope.validity", "temporal.context_validity", "temporal.ranking_validity"}
+)
 
 _NO_RELEVANT = "The query has no relevant evidence"
 _NO_LABEL = "The set has no label"
@@ -87,6 +89,11 @@ CATALOG = MetricCatalog(
             "temporal.context_validity",
             "Context items valid at the date asked for / context items delivered",
             "No context was delivered",
+        ),
+        MetricDefinition(
+            "temporal.ranking_validity",
+            "Ranked items valid at the date asked for / items ranked",
+            "The search ranked nothing",
         ),
         MetricDefinition(
             "temporal.policy_applicability",

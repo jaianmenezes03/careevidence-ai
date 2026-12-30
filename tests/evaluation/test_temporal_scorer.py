@@ -21,6 +21,7 @@ from careevidence.domain.policy import (
 )
 from careevidence.evaluation.cases import OPEN_SPLITS, load_cases
 from careevidence.evaluation.contracts import (
+    CandidateExecution,
     ContextItem,
     Draft,
     Evidence,
@@ -28,11 +29,13 @@ from careevidence.evaluation.contracts import (
     PageLocation,
     PolicyLocation,
     ResultStatus,
+    RetrievedItem,
     Task,
 )
 from careevidence.evaluation.scorers.temporal import (
     CaseInstant,
     score_context_dates,
+    score_ranking_dates,
     score_temporal,
 )
 from careevidence.evaluation.sources import Source, SourceCatalog
@@ -240,3 +243,87 @@ def test_context_date_of_another_case_or_split_is_refused(change: dict[str, Any]
 def test_a_long_item_name_still_gives_a_finding() -> None:
     run = execution(context=deliver(("c" * 200, [["doc_form", "7"]])))
     assert score_context_dates(run, at(V2_START), [FAMILY], catalog()).value == 0
+
+
+# --- Ranking of a search ----------------------------------------------------
+
+
+def rank(*items: tuple[str, list[list[str]]]) -> tuple[RetrievedItem, ...]:
+    return tuple(
+        RetrievedItem(
+            item_id=name, rank=n, score=0.5, evidence=tuple(cite(*part) for part in parts)
+        )
+        for n, (name, parts) in enumerate(items, start=1)
+    )
+
+
+def search(**change: Any) -> CandidateExecution:
+    """A search that delivered no context."""
+    fields = {"task": Task.RETRIEVAL, "output": None, "draft": None, "context": ()}
+    return execution(**(fields | change))
+
+
+@pytest.mark.parametrize("newest_first", [False, True])
+@pytest.mark.parametrize("case", FIXTURE["delivered"], ids=lambda case: case["name"])
+def test_ranking_follows_the_date_rules_of_the_context(
+    case: dict[str, Any], newest_first: bool
+) -> None:
+    as_of = at(datetime.fromisoformat(case["as_of"]))
+    result = score_ranking_dates(
+        search(retrieved=rank(*case["context"])),
+        as_of,
+        [FAMILY],
+        catalog(newest_first=newest_first),
+    )
+
+    assert result.metric_id == "temporal.ranking_validity"
+    assert [result.numerator, result.denominator] == case["expected"]
+    assert [[f.item_id, f.reason_code] for f in result.findings] == [
+        [item_id.replace("context/", "retrieved/"), reason] for item_id, reason in case["findings"]
+    ]
+
+
+def test_ranking_and_context_are_judged_apart() -> None:
+    late, current = ("c2", [["doc_form", "2"]]), ("c1", [["doc_form", "1"]])
+    as_of = at(datetime(2026, 3, 1, tzinfo=UTC))
+
+    filtered = search(retrieved=rank(current, late), context=deliver(current))
+    assert score_ranking_dates(filtered, as_of, [FAMILY], catalog()).value == 0.5
+    assert score_context_dates(filtered, as_of, [FAMILY], catalog()).value == 1
+    assert score_temporal(filtered, as_of, [FAMILY], catalog()).reason_code == "nothing_used"
+
+    added = search(retrieved=rank(current), context=deliver(current, late))
+    assert score_ranking_dates(added, as_of, [FAMILY], catalog()).value == 1
+    assert score_context_dates(added, as_of, [FAMILY], catalog()).value == 0.5
+
+
+def test_ranking_of_a_draft_is_checked_even_when_the_output_was_not_read() -> None:
+    run = execution(retrieved=rank(("c1", [["doc_form", "2"]])), output="{broken", draft=None)
+    result = score_ranking_dates(run, at(datetime(2026, 3, 1, tzinfo=UTC)), [FAMILY], catalog())
+    assert result.value == 0
+
+
+@pytest.mark.parametrize(
+    ("change", "status", "reason"),
+    [
+        (
+            {"status": ExecutionStatus.FAILED, "failure_code": "timeout"},
+            ResultStatus.ERROR,
+            "candidate_failed",
+        ),
+        ({"retrieved": ()}, ResultStatus.NOT_APPLICABLE, "nothing_retrieved"),
+    ],
+)
+def test_ranking_without_a_score_has_its_reason(
+    change: dict[str, Any], status: ResultStatus, reason: str
+) -> None:
+    fields = {"retrieved": rank(("c1", [["doc_form", "1"]]))} | change
+    run = search(**fields)
+    result = score_ranking_dates(run, at(V2_START), [FAMILY], catalog())
+    assert (result.status, result.reason_code) == (status, reason)
+
+
+@pytest.mark.parametrize("change", [{"case_id": "case_other"}, {"split": DatasetSplit.SELECTION}])
+def test_ranking_date_of_another_case_or_split_is_refused(change: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        score_ranking_dates(search(**change), at(V2_START), [FAMILY], catalog())

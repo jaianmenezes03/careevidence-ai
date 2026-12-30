@@ -3,6 +3,7 @@ import { generatePath, Link } from "react-router";
 
 import type { RunSnapshot } from "../../api/proposed/runEvents";
 import { CITATION_PARAM, EVIDENCE_PATH, REQUIREMENT_PARAM, RUN_PARAM } from "../../app/screens";
+import { inlineLink } from "../../shared/ui/inlineLink";
 
 interface DraftLinkProps {
   run: RunSnapshot;
@@ -22,7 +23,7 @@ export function DraftLink({ run, requirementId, evidenceId, children }: DraftLin
         pathname: generatePath(EVIDENCE_PATH, { caseId: run.case_id }),
         search: search.toString(),
       }}
-      className="inline-flex min-h-6 items-center break-all text-forest underline underline-offset-4 pointer-coarse:min-h-11"
+      className={inlineLink}
     >
       {children}
     </Link>
