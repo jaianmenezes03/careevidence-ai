@@ -6,9 +6,13 @@ const labels = new Map([
   ["eval_engineer", "Evaluation engineer"],
   ["admin", "Administrator"],
   ["public_demo", "Public demonstration"],
-  // Why a tool is denied
-  ["role", "Your role may not use it"],
+  // Why something is denied
+  ["role", "The role may not use it"],
   ["not_registered", "This server does not offer it"],
+  ["patient_scope", "The patient is not assigned to this person"],
+  // What was read
+  ["evidence.read", "Read a citation"],
+  ["document.read_content", "Read an original document"],
   // What only a person does
   ["ACCEPT_DRAFT", "Mark a draft as reviewed"],
   ["REQUEST_CORRECTION", "Request a correction"],

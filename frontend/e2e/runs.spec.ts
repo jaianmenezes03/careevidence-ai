@@ -189,13 +189,21 @@ test("a run leads to its permissions, which nothing can change", async ({ page }
     "Only a person",
     "Always blocked",
     "Review gate",
+    "Audit of the run",
   ]);
   await expect(page.getByText("This draft cannot be marked as reviewed yet:")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
-  const isCut = await page
-    .getByRole("region", { name: "Tools and their permission" })
-    .evaluate((region) => region.scrollWidth > region.clientWidth);
-  expect(isCut).toBe(false);
+  // Reads the next page. Nothing else on the screen is a button.
+  const older = page.getByRole("main").getByRole("button");
+  await expect(older).toHaveText(["Show older accesses"]);
+  await older.press("Enter");
+  await expect(page.getByText("12 accesses, the newest first. There are no more.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audit of the run" })).toBeFocused();
+  for (const name of ["Tools and their permission", "Recorded accesses"]) {
+    const isCut = await page
+      .getByRole("region", { name })
+      .evaluate((region) => region.scrollWidth > region.clientWidth);
+    expect(isCut).toBe(false);
+  }
   await expectAccessible(page);
   await expectNoOverflow(page);
   await page.screenshot({ path: testInfo.outputPath("permissions.png"), fullPage: true });

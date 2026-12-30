@@ -186,10 +186,11 @@ The backend enums win.
 
 ## Proposal for the audit of a run (GAP-81)
 
-For the backend to accept or change. The backend has not seen it yet. The names follow the table `audit_event`.
+`frontend/src/api/proposed/audit.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The names follow the table `audit_event`.
 
 - `GET /v1/runs/{run_id}/audit-events?limit=&after=&action=&outcome=` answers with `run_id`, `items`, newest first, and `next_after`, null on the last page. The server applies the filters, so a page is never short because of the browser
 - Each event has `audit_id`, `created_at`, `actor_id`, `action`, `resource_ref`, `outcome`, `reason` and `correlation_id`. `reason` is a code or null. There is never a quote, a name, an argument or an error message
 - `outcome` is `allowed`, `denied` or `invalid`. `action` is an open code
+- A code has no spaces. The UI refuses a sentence in `action`, `reason`, `resource_ref` or an ID, and drops any field that is not listed here. It also refuses a page with an event outside the filter
 - The backend has to link each event to a run, and to let the application read the table. Today it may only insert, and an event has no run ID
 - Whoever may open the run may read its events. A run without access gets the usual 404. There is no list of the whole workspace

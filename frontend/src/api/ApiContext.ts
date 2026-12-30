@@ -1,5 +1,6 @@
 import { createContext, use } from "react";
 
+import type { AuditApi } from "./proposed/audit";
 import type { Recording } from "./proposed/runEvents";
 import type { CasesApi } from "./cases";
 import type { EvidenceApi } from "./evidence";
@@ -16,6 +17,7 @@ export interface Api {
   cases: CasesApi;
   evidence: EvidenceApi;
   /** Not in the real API yet, so only the fixture build has it. */
+  audit?: AuditApi;
   drafts?: DraftsApi;
   evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;

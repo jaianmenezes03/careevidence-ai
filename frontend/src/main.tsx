@@ -20,6 +20,7 @@ if (!container) {
 const proposed: Partial<
   Pick<
     Api,
+    | "audit"
     | "drafts"
     | "evidence"
     | "evaluations"
@@ -37,6 +38,8 @@ const proposed: Partial<
 if (import.meta.env.MODE === "fixture") {
   const { startFixtures } = await import("./fixtures/start");
   await startFixtures();
+  const { createAuditApi } = await import("./api/proposed/audit");
+  proposed.audit = createAuditApi(window.location.origin);
   const { createDraftsApi } = await import("./api/proposed/drafts");
   proposed.drafts = createDraftsApi(window.location.origin);
   const { anyEvidenceSchema } = await import("./api/proposed/recordEvidence");

@@ -11,6 +11,7 @@ import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { ActionList } from "./ActionList";
 import { describeCode } from "./labels";
 import { ReviewGate } from "./ReviewGate";
+import { RunAudit } from "./RunAudit";
 import { ToolTable } from "./ToolTable";
 
 interface RunPermissionsViewProps {
@@ -40,7 +41,7 @@ export function RunPermissionsView({ api, title, runId }: RunPermissionsViewProp
 }
 
 function Permissions({ permissions }: { permissions: RunPermissions }) {
-  const { drafts } = useApi();
+  const { audit, drafts } = useApi();
   const { run_id, case_id, roles, observed_at, tools, human_only, always_blocked } = permissions;
   return (
     <>
@@ -80,6 +81,7 @@ function Permissions({ permissions }: { permissions: RunPermissions }) {
         />
       </div>
       {drafts && <ReviewGate api={drafts} caseId={case_id} runId={run_id} />}
+      {audit && <RunAudit api={audit} runId={run_id} />}
     </>
   );
 }

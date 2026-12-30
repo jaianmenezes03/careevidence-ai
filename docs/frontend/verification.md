@@ -411,3 +411,16 @@ Status: **fixture**. The API has no draft of a run (GAP-22). Local (Windows 11),
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, and a real draft.
+
+## F6.3 Audit of one run (2026-12-30)
+
+Status: **fixture**. The API has no audit events to read (GAP-81). The events are written by hand and illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers: 56 tests passed on `src/features/governance`, the client of the audit and the list of operations. After the change of the label, 85 passed on `src/features/governance`, the run screen, `src/app` and `src/fixtures`
+- They cover allowed, denied and invalid told apart, a partial list that says so, the filters sent to the server and kept in the address, an extra field that is dropped, a sentence refused where a code belongs, an empty audit not taken for a proof, an older page that fails, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px, with the keyboard: the second page loaded, the focus went to the heading and the filter worked. No sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real audit, and a run with hundreds of events.
