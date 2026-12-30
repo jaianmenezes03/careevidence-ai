@@ -12,20 +12,28 @@ from careevidence.adapters.memory import (
     StaticHealthProbe,
     SystemClock,
 )
-from careevidence.api.document_reads import OpenDocumentReads, lazy_document_reads
+from careevidence.api.document_reads import (
+    OpenDocumentReads,
+    lazy_document_reads,
+    recorded_results,
+)
 from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
 from careevidence.api.openapi import CareEvidenceAPI
 from careevidence.api.routes.cases import router as cases_router
 from careevidence.api.routes.documents import router as documents_router
 from careevidence.api.routes.evidence import router as evidence_router
 from careevidence.api.routes.health import router as health_router
+from careevidence.api.routes.runs import router as runs_router
+from careevidence.api.routes.sandbox import router as sandbox_router
 from careevidence.application.cases import (
     CreateRunUseCase,
     GetCaseUseCase,
+    GetRunUseCase,
     ListCasesUseCase,
 )
 from careevidence.application.health import CheckHealthUseCase
-from careevidence.ingestion.fixtures import generate_h0_fixture
+from careevidence.application.retrieval import ListRecordedRetrievalUseCase
+from careevidence.ingestion.cases import load_corpus_cases
 from careevidence.telemetry.logging import configure_logging
 
 
@@ -48,13 +56,13 @@ def create_app(
         ),
     )
 
-    fixture = generate_h0_fixture()
-    case_repo = InMemoryCaseRepository(fixture.cases)
+    cases = load_corpus_cases(resolved_settings.fhir_corpus)
+    case_repo = InMemoryCaseRepository(cases)
     run_repo = InMemoryRunRepository()
     clock = SystemClock()
     probes = [
         StaticHealthProbe(name="config", ready=True),
-        StaticHealthProbe(name="synthetic_fixture", ready=len(fixture.cases) > 0),
+        StaticHealthProbe(name="synthetic_fixture", ready=len(cases) > 0),
     ]
 
     app.state.settings = resolved_settings
@@ -64,7 +72,11 @@ def create_app(
     )
     app.state.list_cases_use_case = ListCasesUseCase(case_repo)
     app.state.get_case_use_case = GetCaseUseCase(case_repo)
+    app.state.get_run_use_case = GetRunUseCase(case_repo, run_repo)
     app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)
+    app.state.list_recorded_retrieval_use_case = ListRecordedRetrievalUseCase(
+        recorded_results(resolved_settings)
+    )
     app.state.open_document_reads = document_reads or lazy_document_reads(resolved_settings)
 
     app.middleware("http")(correlation_id_middleware)
@@ -74,4 +86,6 @@ def create_app(
     app.include_router(cases_router)
     app.include_router(evidence_router)
     app.include_router(documents_router)
+    app.include_router(runs_router)
+    app.include_router(sandbox_router)
     return app
