@@ -54,6 +54,47 @@ it.each<[string, RetrievalResult]>([
   ["ranks out of order", { ...result, candidates: [second, first] }],
   ["a hole in the ranks", { ...result, candidates: [first, { ...second, rank: 3 }] }],
   ["more passages than the limit", { ...result, inputs: { ...result.inputs, pool_limit: 1 } }],
+  ["a leg that the variant does not use", { ...result, legs: ["dense"] }],
+  [
+    "two passages at one rank of a leg",
+    {
+      ...result,
+      candidates: result.candidates.map((item) => ({
+        ...item,
+        placements: [{ leg: "dense" as const, rank: 1, score: 0.9 }],
+      })),
+    },
+  ],
+  [
+    "a passage twice in a leg",
+    {
+      ...result,
+      candidates: [
+        {
+          ...first,
+          placements: [
+            { leg: "dense", rank: 1, score: 0.9 },
+            { leg: "dense", rank: 2, score: 0.8 },
+          ],
+        },
+      ],
+    },
+  ],
+  [
+    "another order than the fusion, without a reranker",
+    {
+      ...result,
+      candidates: [
+        { ...first, pool_rank: 2 },
+        { ...second, pool_rank: 1 },
+      ],
+    },
+  ],
+  ["scores of a reranker that it does not have", { ...result, score_method: "reranker" }],
+  [
+    "a failure of a reranker that it does not have",
+    { ...result, degradation: { reason: "timeout", elapsed_ms: 1 } },
+  ],
   ["another variant", { ...result, variant: "r0-bm25" }],
   ["another case", { ...result, inputs: { ...result.inputs, case_id: "case_syn_fixture_02" } }],
   ["another query", { ...result, inputs: { ...result.inputs, query_id: "service-date" } }],

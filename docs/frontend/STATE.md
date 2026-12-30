@@ -13,9 +13,10 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F4:** plan (113). F4.1 map as a table, branch `feat/fe-evidence-map-table` (116): the frontend checks passed at `64ad717` and its screenshots were reviewed. F4.2 map as a graph, branch `feat/fe-evidence-map-graph` (122), on top of 116. Both have status "fixture". Merge order: 101, 110, 113, 116, 122
 - **Main brought in on 2026-12-30:** `main` at `ace64c9`, with 94 and 125, is in 101, 110, 113, 116 and 122 by merge, each one through the branch before it. Heavy checks run again in CI
 - **Request to the backend (lane A), for the orchestrator to pass on:** accept or change `GET /v1/runs/{run_id}/evidence-graph`, one answer with the nodes and links of a run (GAP-30, "Proposal for the evidence map" in `docs/frontend/api-gaps.md`). It joins the draft of H5 with the case graph of H4
-- **In review, F4.3:** comparison of two variants, branch `feat/fe-retrieval-compare`, on top of 122. Status "fixture". Review its CI screenshots before the merge
+- **In review, F4.3:** comparison of two variants, branch `feat/fe-retrieval-compare` (127), on top of 122. Status "fixture". Nobody has seen its CI screenshots yet: review them when the CI runs, and before the merge
 - **Request to the backend (lane B, H3), for the orchestrator to pass on:** accept or change the two reads of the retrieval laboratory (GAP-51, "Proposal for the retrieval laboratory" in `docs/frontend/api-gaps.md`)
-- **Next:** F4.4, stages and passage (`docs/plans/FE-F4-plan.md`), on top of F4.3. It extends the result with the rank in each leg, why a passage was left out and a reranker that failed
+- **In review, F4.4, last task of F4:** stages and passage, branch `feat/fe-retrieval-stages`. Status "fixture". Nobody has seen its CI screenshots yet. It started on 2026-12-30 on top of `feat/fe-retrieval-compare` (127) at `a0bfa79`. The owner decided not to wait for the CI, because GitHub Actions is degraded. Merge order: 101, 110, 113, 116, 122, 127 and then this one
+- **Next:** look at the CI screenshots of 127 and F4.4 when the CI runs. Then the short plan of F5, before its code
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
@@ -28,6 +29,8 @@ Notes for F4:
 - `graphLayout.ts` places the records, `graphElements.ts` turns them into what React Flow draws, and only `MapGraph.tsx` and its box load the library, as a separate file. React Flow turns the mouse off in boxes that cannot be selected, so the style of the node turns it on again
 - A dependency needs Node 24.15 or newer to install. The computer has 24.13, so F4.2 used the official 24.24.0 from a temporary folder, with its own npm 11.21.3
 - The comparison is at `/ai-lab/retrieval`. `choice.ts` in `src/features/retrieval/` keeps only IDs in the address, and a value that is not in the list is never replaced by another one. `compareResults.ts` finds different inputs and the change of rank by `chunk_id`
+- `stages.ts` says what each stage did with a passage, only from what the server recorded. The chosen passage is in the address (`passage`). Only a failed reranker has a time, because the backend measures no other stage
+- The variant `fixture-rerank` exists only in the fixtures, to show a reranker that works (`signed-referral`) and one that fails (every other query). No real variant has a reranker before H3 T9
 - `src/fixtures/retrieval.ts` fuses the hand-written ranks of the two legs as the backend does. The query `service-date` has another index in `r2-hybrid`, to show a blocked comparison
 - `DraftLink.tsx` is in `src/shared/`, because the runs and the map use it
 

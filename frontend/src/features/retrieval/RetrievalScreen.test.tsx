@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -24,8 +24,8 @@ const fixtureApi: RetrievalApi = {
     return result ? Promise.resolve(result) : Promise.reject(new ApiError("not-found"));
   },
 };
-const open = (path = base, api: Partial<RetrievalApi> = {}) =>
-  openApp(path, { retrieval: { ...fixtureApi, ...api }, fixture: true });
+const open = (path = base, api: Partial<RetrievalApi> = {}, desktop = true) =>
+  openApp(path, { retrieval: { ...fixtureApi, ...api }, fixture: true, desktop });
 const list = async (name: string) => within(await screen.findByRole("region", { name }));
 const rows = async (name: string) => (await list(name)).getAllByRole("row").slice(1);
 
@@ -133,4 +133,93 @@ it("hides the lists when the access ends", async () => {
 it("says that there is nothing to compare", async () => {
   open(base, { options: () => Promise.resolve({ cases: [], variants: [] }) });
   expect(await screen.findByText(/nothing to compare/)).toBeInTheDocument();
+});
+
+const stageRows = () =>
+  within(screen.getByRole("region", { name: "Stages of this passage" }))
+    .getAllByRole("row")
+    .slice(1);
+
+it("shows what each stage of the two variants recorded for a passage", async () => {
+  const router = open(`${base}?baseline=r0-bm25&challenger=fixture-rerank`);
+  const [first] = await rows("Challenger: fixture-rerank");
+  if (!first) throw new Error("Missing row");
+  const button = within(first).getByRole("button", { name: "Referral form, version v2" });
+  expect(button).toHaveAccessibleDescription("“Referral signed on Jan 5, 2026”");
+  await userEvent.click(button);
+  expect(router.state.location.search).toContain("passage=chunk_syn_fixture_signature");
+  expect(stageRows().map((row) => row.textContent)).toEqual([
+    "Lexical searchRank 3Score 5.1000Rank 3Score 5.1000",
+    "Dense searchDid not runRank 1Score 0.8800",
+    "FusionRank 3Rank 2",
+    "RerankerDid not runRank 1Score 0.9091",
+    "ContextIn the contextIn the context",
+  ]);
+  // Chosen in one list, marked in both.
+  expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(2);
+});
+
+it("says why a passage was left out, and leads to the exact source", async () => {
+  open(`${base}?passage=chunk_syn_fixture_service_date`);
+  await rows("Baseline: r0-bm25");
+  expect(stageRows().at(-1)).toHaveTextContent(
+    "ContextNot retrievedLeft out: the context had the most passages allowed",
+  );
+  expect(screen.getByRole("link", { name: "Open the source at this passage" })).toHaveAttribute(
+    "href",
+    "/evidence/ev_syn_fixture_date_form",
+  );
+  expect(
+    (await list("Challenger: r2-hybrid")).getByText("4 of 6 passages went into the context"),
+  ).toBeInTheDocument();
+});
+
+it("offers no link for a passage without a citation", async () => {
+  open(`${base}?passage=chunk_syn_fixture_message`);
+  expect(await screen.findByText("This passage has no citation to open.")).toBeInTheDocument();
+  expect(stageRows().at(-1)).toHaveTextContent("did not fit in the tokens left");
+});
+
+it("says that the reranker failed, with the measured time and the order of the fusion", async () => {
+  const id = "chunk_syn_fixture_imaging_request";
+  open(`${base}?case=case_syn_fixture_02&challenger=fixture-rerank&passage=${id}`);
+  const challenger = await list("Challenger: fixture-rerank");
+  expect(challenger.getByText("Reranker failed")).toBeInTheDocument();
+  expect(challenger.getByText(/it took too long, after 812 ms/)).toBeInTheDocument();
+  expect(challenger.getByText(/Fusion score/)).toBeInTheDocument();
+  expect(stageRows()[3]).toHaveTextContent(
+    "RerankerDid not runFailed: it took too long, after 812 ms",
+  );
+  // No other stage was measured, so no other stage has a time.
+  expect(screen.getAllByText(/ ms/)).toHaveLength(2);
+});
+
+it("does not invite to compare the ranks of different inputs", async () => {
+  open(`${base}?query=service-date&passage=chunk_syn_fixture_service`);
+  expect(await screen.findByText(/so do not compare their ranks/)).toBeInTheDocument();
+});
+
+it("says that no variant retrieved the passage of the address", async () => {
+  open(`${base}?passage=invented`);
+  expect(await screen.findByText(/^Neither of the two variants/)).toBeInTheDocument();
+});
+
+it("drops the passage with another query, and keeps it with another variant", async () => {
+  const router = open(`${base}?passage=chunk_syn_fixture_note`);
+  await userEvent.selectOptions(await screen.findByLabelText("Challenger"), "r1-dense");
+  expect(router.state.location.search).toContain("passage=");
+  await userEvent.selectOptions(screen.getByLabelText("Query"), "service-date");
+  expect(router.state.location.search).not.toContain("passage=");
+});
+
+it("opens the passage in a drawer on a narrow screen, and gives the focus back", async () => {
+  open(base, {}, false);
+  const button = (await list("Baseline: r0-bm25")).getByRole("button", { name: /^Intake note/ });
+  await userEvent.click(button);
+  expect(screen.getByRole("dialog", { name: "Passage" })).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => {
+    expect(button).toHaveFocus();
+  });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

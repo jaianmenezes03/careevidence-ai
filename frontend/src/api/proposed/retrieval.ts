@@ -33,12 +33,24 @@ const inputsSchema = z.object({
   pool_limit: z.number(),
 });
 
+const legSchema = z.enum(["lexical", "dense"]);
+
 const candidateSchema = z.object({
   /** The same passage has the same ID in every variant of one index. */
   chunk_id: z.string(),
   rank: z.number(),
   /** Null when it was not recorded, never zero. */
   score: z.number().nullable(),
+  /** Where each leg ranked it. A leg that did not find it has no entry. */
+  placements: z
+    .array(z.object({ leg: legSchema, rank: z.number().min(1), score: z.number() }))
+    .min(1),
+  /** The rank after the fusion, before a reranker. */
+  pool_rank: z.number(),
+  /** What the context builder did with it. */
+  context: z.enum(["in_context", "chunk_limit", "token_limit"]),
+  /** Null when there is no citation that can be opened. */
+  evidence_id: z.string().nullable(),
   source_id: z.string(),
   source_title: z.string().nullable(),
   source_version: z.string(),
@@ -51,8 +63,16 @@ const resultSchema = z
     variant: z.string(),
     /** Hash of the variant file, so a result never belongs to an edited variant. */
     config_sha256: z.string(),
-    legs: z.array(z.enum(["lexical", "dense"])),
+    legs: z.array(legSchema),
     reranker_id: z.string().nullable(),
+    /** Set when the reranker failed, so the order of the fusion was kept. */
+    degradation: z
+      .object({
+        reason: z.enum(["timeout", "rate_limited", "runtime_error", "malformed_output"]),
+        /** The only time that the backend measures today. */
+        elapsed_ms: z.number(),
+      })
+      .nullable(),
     /** What the scores are. They only order the passages of this result. */
     score_method: z.enum(["rrf", "reranker"]),
     candidates: z.array(candidateSchema),
@@ -64,7 +84,24 @@ const resultSchema = z
       new Set(candidates.map((item) => item.chunk_id)).size === candidates.length &&
       candidates.every((item, index) => item.rank === index + 1),
     "Repeated passages, ranks out of order, or more passages than the limit",
-  );
+  )
+  // The stages must tell the same story as the final order.
+  .refine(({ legs, reranker_id: reranker, degradation, score_method: method, candidates }) => {
+    const reranked = reranker !== null && degradation === null;
+    const poolRanks = new Set(candidates.map((item) => item.pool_rank));
+    const places = candidates.flatMap((item) => item.placements);
+    return (
+      (reranker !== null || degradation === null) &&
+      (method === "reranker") === reranked &&
+      candidates.every((_, index) => poolRanks.has(index + 1)) &&
+      (reranked || candidates.every((item) => item.pool_rank === item.rank)) &&
+      places.every(({ leg }) => legs.includes(leg)) &&
+      new Set(places.map(({ leg, rank }) => `${leg} ${String(rank)}`)).size === places.length &&
+      candidates.every(
+        ({ placements }) => new Set(placements.map(({ leg }) => leg)).size === placements.length,
+      )
+    );
+  }, "Stages that do not fit the final order");
 
 export type RetrievalOptions = z.infer<typeof optionsSchema>;
 export type RetrievalInputs = z.infer<typeof inputsSchema>;
