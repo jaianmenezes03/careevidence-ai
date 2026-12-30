@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import type { Decision, Evaluation, EvaluationSummary } from "../api/proposed/evaluations";
 import clean from "./evaluations/clean.json";
 import lateContext from "./evaluations/late_context.json";
+import { createComparisons } from "./evaluationComparisons";
 import { problem } from "./handlers";
 
 // The two decisions are what the release command printed for the simulated candidates of
@@ -55,10 +56,20 @@ export const summarize = ({
   status,
 });
 
+export const fixtureComparisons = createComparisons(fixtureEvaluations);
+
 export const evaluationHandlers = [
   http.get("*/v1/evaluations", () =>
     HttpResponse.json({ items: fixtureEvaluations.map(summarize) }),
   ),
+  http.get("*/v1/evaluations/:evaluationId/comparison", ({ params, request }) => {
+    const baselineId = new URL(request.url).searchParams.get("baseline");
+    const found = fixtureComparisons.find(
+      ({ baseline, challenger }) =>
+        challenger.evaluation_id === params.evaluationId && baseline.evaluation_id === baselineId,
+    );
+    return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evaluation not found.");
+  }),
   http.get("*/v1/evaluations/:evaluationId", ({ params }) => {
     const found = fixtureEvaluations.find((item) => item.evaluation_id === params.evaluationId);
     return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evaluation not found.");

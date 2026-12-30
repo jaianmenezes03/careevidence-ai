@@ -12,6 +12,17 @@ async function expectAccessible(page: Page) {
   expect(overflow).toBe(0);
 }
 
+/** At every width, a table is whole in sight, without a sideways scroll. */
+async function expectWholeTables(page: Page) {
+  for (const table of await page.getByRole("table").all()) {
+    const cut = await table.evaluate((element) => {
+      const region = element.parentElement;
+      return region ? region.scrollWidth > region.clientWidth : true;
+    });
+    expect(cut).toBe(false);
+  }
+}
+
 test("the list leads to a decision and to the gate that failed", async ({ page }, testInfo) => {
   await page.goto("/ai-lab/evaluations");
   await expect(page.getByRole("table")).toBeVisible();
@@ -20,14 +31,7 @@ test("the list leads to a decision and to the gate that failed", async ({ page }
 
   await page.getByRole("link", { name: "candidate_late_context" }).press("Enter");
   await expect(page.getByText(/so this candidate is refused/)).toBeVisible();
-  // At every width, a check is whole in sight, without a sideways scroll.
-  for (const table of await page.getByRole("table").all()) {
-    const cut = await table.evaluate((element) => {
-      const region = element.parentElement;
-      return region ? region.scrollWidth > region.clientWidth : true;
-    });
-    expect(cut).toBe(false);
-  }
+  await expectWholeTables(page);
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("decision.png"), fullPage: true });
 
@@ -35,4 +39,17 @@ test("the list leads to a decision and to the gate that failed", async ({ page }
   await expect(page.getByText("1 of 15 gates")).toBeVisible();
   await expect(page.getByText(/Below the best score/)).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("decision-failed.png"), fullPage: true });
+});
+
+test("a decision leads to its comparison with a baseline", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/evaluations?evaluation=eval_syn_fixture_late_context");
+  await page.getByRole("link", { name: "Compare with another candidate" }).press("Enter");
+  await expect(page.getByText(/^Choose the baseline/)).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByLabel("Baseline").selectOption("eval_syn_fixture_clean");
+  await expect(page.getByTestId("interval")).toHaveCount(4);
+  await expectWholeTables(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("comparison.png"), fullPage: true });
 });

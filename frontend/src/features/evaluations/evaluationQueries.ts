@@ -13,4 +13,14 @@ export const evaluationQueries = {
       queryKey: [workspaceId, "evaluation", evaluationId] as const,
       queryFn: ({ signal }) => api.get(evaluationId, signal),
     }),
+  comparison: (
+    api: EvaluationsApi,
+    workspaceId: string,
+    evaluationId: string,
+    baselineId: string,
+  ) =>
+    queryOptions({
+      queryKey: [workspaceId, "evaluation-comparison", evaluationId, baselineId] as const,
+      queryFn: ({ signal }) => api.compare(evaluationId, baselineId, signal),
+    }),
 };

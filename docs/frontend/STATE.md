@@ -18,10 +18,11 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F4.4, last task of F4:** stages and passage, branch `feat/fe-retrieval-stages`. Status "fixture". Nobody has seen its CI screenshots yet. It started on 2026-12-30 on top of `feat/fe-retrieval-compare` (127) at `a0bfa79`. The owner decided not to wait for the CI, because GitHub Actions is degraded. Merge order: 101, 110, 113, 116, 122, 127 and then this one
 - **F5 plan:** `docs/plans/FE-F5-plan.md` (129), approved by the owner on 2026-12-30. Decisions: only the cost of one run (F5.4) from S07, no chart library, the server computes the comparison (GAP-60), and the `test` split shows only the decision and the means
 - **In review, F5.1:** decision of one candidate, branch `feat/fe-evaluation-decision`, on top of 128 and with the plan of 129 in it. Status "fixture". Nobody has seen its CI screenshots yet
-- **Request to the backend (H6), for the orchestrator to pass on:** accept or change the reads of the evaluation studio (GAP-60, "Proposal for the evaluation studio" in `docs/frontend/api-gaps.md`), above all the rule that no answer names a case of the `test` split
+- **Done, only local, F5.2:** comparison of two candidates, branch `feat/fe-evaluation-comparison`, on top of 131. Status "fixture". It waits for the owner to allow the push and the pull request. It goes after 131 in the merge queue, and Playwright has not run on it
+- **Request to the backend (H6), for the orchestrator to pass on:** accept or change the reads of the evaluation studio (GAP-60, "Proposal for the evaluation studio" in `docs/frontend/api-gaps.md`), above all the rule that no answer names a case of the `test` split, and that the comparison shows no gain on it
 - **Merge queue (only the orchestrator merges):** 101, 110, 113, 116, 122, 127, 128, 129, 131. F5.1 is 131
 - **CI:** no job of GitHub Actions has started since 16:55 on 2026-12-30, because of an incident of GitHub. When it is back: push this commit, which is only local, on `feat/fe-evaluation-decision`. Then look at the checks of the queue and at the screenshots of 127, 128 and 131, which nobody has seen
-- **Next:** F5.2, the comparison of two candidates (`docs/plans/FE-F5-plan.md`), in a new branch on top of `feat/fe-evaluation-decision` (131). The server computes the comparison, in a third endpoint proposed in GAP-60
+- **Next:** F5.3, the failures by case (`docs/plans/FE-F5-plan.md`), in a new branch on top of `feat/fe-evaluation-comparison`
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
@@ -33,6 +34,8 @@ Notes for F5:
 - The decision is at `/ai-lab/evaluations?evaluation=`. The list is the same address without it. The gates and their names come from the answer, never from a list in the code
 - `src/fixtures/evaluations/*.json` is the output of the release command for two simulated candidates. The command to write them again is in `src/fixtures/evaluations.ts`
 - `formatScore` in `labels.ts` does not round, so a value just below its target never looks equal to it
+- The comparison is at `/ai-lab/evaluations?evaluation=&baseline=`, where `evaluation` is the challenger. An empty `baseline` only shows the choice. `evaluationComparison.ts` in `src/api/proposed/` refuses an answer that breaks the plan, and the browser never computes a gain
+- `src/fixtures/evaluationComparisons.ts` is written by hand, and its counts are larger than those of the two decisions on purpose
 
 Notes for F4:
 - The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. The table and the graph draw the same `Relation[]`

@@ -6,6 +6,7 @@ import type { EvaluationsApi } from "../../api/proposed/evaluations";
 import { QueryView } from "../../shared/QueryView";
 import { inlineLink } from "../../shared/ui/inlineLink";
 import { DecisionSummary } from "./DecisionSummary";
+import { evaluationSearch } from "./evaluationAddress";
 import { evaluationQueries } from "./evaluationQueries";
 import { GateList } from "./GateList";
 
@@ -28,6 +29,11 @@ export function EvaluationDetails({ api, evaluationId }: EvaluationDetailsProps)
         {(evaluation) => (
           <>
             <DecisionSummary evaluation={evaluation} />
+            <p className="mb-8">
+              <Link to={{ search: evaluationSearch(evaluationId, "") }} className={inlineLink}>
+                Compare with another candidate
+              </Link>
+            </p>
             <GateList decision={evaluation.decision} directions={evaluation.directions} />
           </>
         )}

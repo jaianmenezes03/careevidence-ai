@@ -1,4 +1,5 @@
-import { type Evaluation, HELD_OUT_SPLIT } from "../../api/proposed/evaluations";
+import { HELD_OUT_SPLIT } from "../../api/proposed/evaluationParts";
+import type { Evaluation } from "../../api/proposed/evaluations";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { DecisionBadges } from "./DecisionBadges";
 import { blockerTexts, decisionTexts } from "./labels";

@@ -7,7 +7,7 @@ import { QueryView } from "../../shared/QueryView";
 import { inlineLink } from "../../shared/ui/inlineLink";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
-import { EVALUATION_PARAM } from "./evaluationAddress";
+import { evaluationSearch } from "./evaluationAddress";
 import { evaluationQueries } from "./evaluationQueries";
 import { DecisionBadges } from "./DecisionBadges";
 
@@ -41,14 +41,7 @@ function EvaluationTable({ items }: { items: EvaluationSummary[] }) {
         {items.map((item) => (
           <TableRow key={item.evaluation_id}>
             <TableCell>
-              <Link
-                to={{
-                  search: new URLSearchParams({
-                    [EVALUATION_PARAM]: item.evaluation_id,
-                  }).toString(),
-                }}
-                className={inlineLink}
-              >
+              <Link to={{ search: evaluationSearch(item.evaluation_id) }} className={inlineLink}>
                 {item.candidate_id}
               </Link>
               <p className="text-secondary">

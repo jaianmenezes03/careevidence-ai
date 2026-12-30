@@ -5,7 +5,8 @@ import type { EvaluationsApi } from "../../api/proposed/evaluations";
 import type { Screen } from "../../app/screens";
 import { UnavailableScreen } from "../../app/UnavailableScreen";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
-import { EVALUATION_PARAM } from "./evaluationAddress";
+import { ComparisonDetails } from "./ComparisonDetails";
+import { BASELINE_PARAM, EVALUATION_PARAM } from "./evaluationAddress";
 import { EvaluationDetails } from "./EvaluationDetails";
 import { EvaluationList } from "./EvaluationList";
 
@@ -19,6 +20,7 @@ function EvaluationStudio({ api, title }: { api: EvaluationsApi; title: string }
   useDocumentTitle(title);
   const [params] = useSearchParams();
   const evaluationId = params.get(EVALUATION_PARAM);
+  const baselineId = params.get(BASELINE_PARAM);
   return (
     <div>
       <h1 className="mb-2">{title}</h1>
@@ -26,7 +28,9 @@ function EvaluationStudio({ api, title }: { api: EvaluationsApi; title: string }
         What the release gates say about a candidate. The API does not provide it yet, and no real
         candidate was evaluated.
       </p>
-      {evaluationId ? (
+      {evaluationId && baselineId !== null ? (
+        <ComparisonDetails api={api} evaluationId={evaluationId} baselineId={baselineId} />
+      ) : evaluationId ? (
         <EvaluationDetails key={evaluationId} api={api} evaluationId={evaluationId} />
       ) : (
         <EvaluationList api={api} />

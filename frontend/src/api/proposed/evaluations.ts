@@ -3,19 +3,22 @@ import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { comparisonSchema, type EvaluationComparison } from "./evaluationComparison";
+import {
+  directionSchema,
+  HELD_OUT_SPLIT,
+  originSchema,
+  statusCountsSchema,
+} from "./evaluationParts";
 
 // Decisions of the release gates (GAP-60). "decision" is the JSON that the command
 // careevidence.evaluation.release already prints. Only the fixture build creates this client.
 // operations.test.ts fails when one of the endpoints becomes real.
 
-/** Locked until the release evaluation (ADR-013). */
-export const HELD_OUT_SPLIT = "test";
-
 const sameItems = (first: string[], second: string[]) =>
   first.length === second.length && first.every((item) => second.includes(item));
 
 const gateStatusSchema = z.enum(["pass", "fail", "inconclusive"]);
-const originSchema = z.enum(["measured", "simulated"]);
 
 const summarySchema = z.object({
   evaluation_id: z.string(),
@@ -48,12 +51,7 @@ const checkSchema = z.object({
   value: z.number().nullable(),
   planned: z.number(),
   missing: z.number(),
-  status_counts: z.object({
-    success: z.number(),
-    error: z.number(),
-    not_applicable: z.number(),
-    skipped: z.number(),
-  }),
+  status_counts: statusCountsSchema,
   /** Results of the same metric that another scorer gave. The check does not count them. */
   other_scorers: z.number(),
   /** Cases, or queries, below the best score. */
@@ -126,7 +124,7 @@ const evaluationSchema = z
     evaluated_at: z.string(),
     decision: decisionSchema,
     /** From the metric catalog, because a target of a metric means nothing without it. */
-    directions: z.record(z.string(), z.enum(["higher", "lower"])),
+    directions: z.record(z.string(), directionSchema),
   })
   .refine(
     ({ decision, directions }) =>
@@ -153,12 +151,24 @@ interface ProposedPaths {
       responses: { 200: { content: { "application/json": Evaluation } } };
     };
   };
+  "/v1/evaluations/{eval_id}/comparison": {
+    get: {
+      parameters: { path: { eval_id: string }; query: { baseline: string } };
+      responses: { 200: { content: { "application/json": EvaluationComparison } } };
+    };
+  };
 }
 
 export interface EvaluationsApi {
   list(signal?: AbortSignal): Promise<EvaluationList>;
   /** Refuses the decision of another evaluation. */
   get(evaluationId: string, signal?: AbortSignal): Promise<Evaluation>;
+  /** Refuses the comparison of another pair, or of the same pair the other way round. */
+  compare(
+    evaluationId: string,
+    baselineId: string,
+    signal?: AbortSignal,
+  ): Promise<EvaluationComparison>;
 }
 
 export function createEvaluationsApi(baseUrl: string): EvaluationsApi {
@@ -177,6 +187,21 @@ export function createEvaluationsApi(baseUrl: string): EvaluationsApi {
       );
       if (evaluation.evaluation_id !== evaluationId) throw new ApiError("contract");
       return evaluation;
+    },
+    compare: async (evaluationId, baselineId, signal) => {
+      const comparison = await unwrap(
+        client.GET("/v1/evaluations/{eval_id}/comparison", {
+          params: { path: { eval_id: evaluationId }, query: { baseline: baselineId } },
+          ...abortable(signal),
+        }),
+        comparisonSchema,
+        signal,
+      );
+      const { baseline, challenger } = comparison;
+      if (challenger.evaluation_id !== evaluationId || baseline.evaluation_id !== baselineId) {
+        throw new ApiError("contract");
+      }
+      return comparison;
     },
   };
 }
