@@ -204,6 +204,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/runs/{run_id}/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Run Audit Events
+         * @description List who read what in one run. This read is recorded too.
+         */
+        get: operations["list_run_audit_events_v1_runs__run_id__audit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs/{run_id}/evidence-graph": {
         parameters: {
             query?: never;
@@ -216,6 +236,26 @@ export interface paths {
          * @description Return how the records of a run are linked. A graph over the limit is an error.
          */
         get: operations["read_evidence_graph_v1_runs__run_id__evidence_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Run Permissions
+         * @description Return what the tools and the caller may do in one run. It changes nothing.
+         */
+        get: operations["read_run_permissions_v1_runs__run_id__permissions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -268,6 +308,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AuditEventDTO
+         * @description One access, only with IDs and codes. ``reason`` is null, because no event has one yet.
+         */
+        AuditEventDTO: {
+            /** Action */
+            action: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Audit Id */
+            audit_id: string;
+            /** Correlation Id */
+            correlation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            outcome: components["schemas"]["AuditOutcome"];
+            /** Reason */
+            reason: string | null;
+            /** Resource Ref */
+            resource_ref: string;
+        };
+        /**
+         * AuditOutcome
+         * @description How it ended. ``INVALID`` means that the stored record failed its own checks.
+         * @enum {string}
+         */
+        AuditOutcome: "allowed" | "denied" | "invalid";
+        /**
+         * BlockedAction
+         * @description What no role, person or setting allows here. There is no code that does any of it.
+         * @enum {string}
+         */
+        BlockedAction: "scope_expansion" | "access_other_patient" | "clinical_decision" | "ehr_write" | "payer_submission" | "bypass_human_review";
         /**
          * CaseDTO
          * @description ``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.
@@ -833,6 +909,18 @@ export interface components {
             /** Variant */
             variant: string;
         };
+        /**
+         * ReviewDecision
+         * @description Human reviewer decision enum.
+         * @enum {string}
+         */
+        ReviewDecision: "ACCEPT_DRAFT" | "REQUEST_CORRECTION" | "REJECT_DRAFT";
+        /**
+         * Role
+         * @description Application authorization roles aligned with the threat model.
+         * @enum {string}
+         */
+        Role: "reviewer" | "ingestion_operator" | "eval_engineer" | "admin" | "public_demo";
         /** RunAcceptedResponse */
         RunAcceptedResponse: {
             /**
@@ -856,6 +944,46 @@ export interface components {
             trace_id: string;
             /** Warnings */
             warnings: string[];
+        };
+        /**
+         * RunAuditDTO
+         * @description The newest events first. ``next_after`` is null on the last page.
+         *
+         *     It has the reads that named this run. A read made outside the run is not here, so an empty
+         *     list does not prove that nobody read the records.
+         */
+        RunAuditDTO: {
+            /** Items */
+            items: components["schemas"]["AuditEventDTO"][];
+            /** Next After */
+            next_after: string | null;
+            /** Run Id */
+            run_id: string;
+        };
+        /**
+         * RunPermissionsDTO
+         * @description What the caller may do in this run at ``observed_at``. The server decides again each time.
+         *
+         *     ``human_only`` does not say that this person may decide now: that depends on the draft.
+         */
+        RunPermissionsDTO: {
+            /** Always Blocked */
+            always_blocked: components["schemas"]["BlockedAction"][];
+            /** Case Id */
+            case_id: string;
+            /** Human Only */
+            human_only: components["schemas"]["ReviewDecision"][];
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Roles */
+            roles: components["schemas"]["Role"][];
+            /** Run Id */
+            run_id: string;
+            /** Tools */
+            tools: components["schemas"]["ToolPermissionDTO"][];
         };
         /**
          * RunStatus
@@ -897,6 +1025,51 @@ export interface components {
             title: string | null;
             /** Version */
             version: string | null;
+        };
+        /**
+         * ToolDenial
+         * @description Why a tool cannot be called. ``ROLE`` has the name that the gateway records.
+         * @enum {string}
+         */
+        ToolDenial: "role" | "not_registered";
+        /**
+         * ToolLimitsDTO
+         * @description The most that one call may return or take. A bigger answer is refused, never cut.
+         */
+        ToolLimitsDTO: {
+            /** Bytes */
+            bytes: number;
+            /** Records */
+            records: number;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
+         * ToolPermissionDTO
+         * @description ``denied_reason`` is null for an allowed tool. Every tool only reads.
+         */
+        ToolPermissionDTO: {
+            /**
+             * Access
+             * @default read
+             * @constant
+             */
+            access: "read";
+            /** Definition Sha256 */
+            definition_sha256: string;
+            denied_reason: components["schemas"]["ToolDenial"] | null;
+            /** Description */
+            description: string;
+            limits: components["schemas"]["ToolLimitsDTO"];
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "allowed" | "denied";
+            /** Version */
+            version: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -1460,6 +1633,70 @@ export interface operations {
             };
         };
     };
+    list_run_audit_events_v1_runs__run_id__audit_events_get: {
+        parameters: {
+            query?: {
+                action?: string | null;
+                outcome?: components["schemas"]["AuditOutcome"] | null;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAuditDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     read_evidence_graph_v1_runs__run_id__evidence_graph_get: {
         parameters: {
             query?: never;
@@ -1523,6 +1760,55 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    read_run_permissions_v1_runs__run_id__permissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunPermissionsDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

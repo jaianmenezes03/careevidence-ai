@@ -412,6 +412,17 @@ Pending: the full gate, both builds, Playwright with axe at the four widths and 
 
 Not covered: screen readers, and a real draft.
 
+## Permissions and audit on the generated client (2026-12-30)
+
+Status: **live**, except for the review gate. Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0. A type test compares both answers with the generated types
+- Vitest on `src/api`, `src/app`, the governance, case and run screens and the fixtures: 384 of 388 passed at first. The four tests expected a screen without the audit. After the fix, all the governance tests and the run screen passed (45)
+- Two planted defects were caught: a request ID that refuses the page, and an audit that is read again by itself
+- One run of a temporary script, not in the repository, against the API of this branch with the SQLite setup of `tests/contract/evidence_support.py`: the four tools, a map read shown in the audit of its run, the filters, and two pages without a gap. A request with `X-Request-ID: two words` was stored, and the client hid only that field
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. Nobody has seen the live screen in a browser.
+
 ## Evidence map on the generated client (2026-12-30)
 
 Status: **live.** Local (Windows 11), only light checks:

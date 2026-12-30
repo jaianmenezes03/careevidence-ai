@@ -1,4 +1,4 @@
-import type { RunPermissions } from "../api/proposed/permissions";
+import type { RunPermissions } from "../api/permissions";
 import type { RunSnapshot } from "../api/proposed/runEvents";
 
 // Illustrative: no server answered this. The tools copy the definitions of the backend on `main`,

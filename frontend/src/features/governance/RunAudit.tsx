@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
-import type { AuditApi, AuditEvent } from "../../api/proposed/audit";
+import type { AuditEvent } from "../../api/audit";
 import { QueryView } from "../../shared/QueryView";
 import { Button } from "../../shared/ui/Button";
 import { readAuditFilter } from "./auditAddress";
@@ -11,8 +11,8 @@ import { AuditFilters } from "./AuditFilters";
 import { AuditTable } from "./AuditTable";
 
 /** The accesses recorded for one run. There is no list of the whole workspace. */
-export function RunAudit({ api, runId }: { api: AuditApi; runId: string }) {
-  const { workspaceId } = useApi();
+export function RunAudit({ runId }: { runId: string }) {
+  const { audit: api, workspaceId } = useApi();
   const heading = useRef<HTMLHeadingElement>(null);
   const [params] = useSearchParams();
   const filter = readAuditFilter(params);
@@ -22,6 +22,10 @@ export function RunAudit({ api, runId }: { api: AuditApi; runId: string }) {
     queryFn: ({ pageParam, signal }) => api.list(runId, filter, pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.next_after,
+    // The server records each reading of this list, so only a person asks for it again. Lost
+    // access still hides it, because the permissions around it are read again.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = query;
   const events = uniqueEvents(query.data?.pages.flatMap(({ items }) => items) ?? []);

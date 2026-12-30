@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, expectTypeOf, it } from "vitest";
 
-import { fixtureDraft } from "../../fixtures/drafts";
-import { createRunFixtures } from "../../fixtures/runs";
+import { fixtureDraft } from "../fixtures/drafts";
+import { createRunFixtures } from "../fixtures/runs";
 import { createPermissionsApi, type PermissionsApi, type RunPermissions } from "./permissions";
+import type { components } from "./generated/schema";
 
 const server = setupServer(...createRunFixtures().handlers);
 const REVIEW_RUN = fixtureDraft.run_id;
@@ -22,6 +23,10 @@ afterEach(() => {
 });
 afterAll(() => {
   server.close();
+});
+
+it("takes every answer that the real contract allows", () => {
+  expectTypeOf<components["schemas"]["RunPermissionsDTO"]>().toExtend<RunPermissions>();
 });
 
 const answer = (body: object) => {

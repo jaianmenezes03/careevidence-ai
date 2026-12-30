@@ -1,12 +1,12 @@
 import createClient from "openapi-fetch";
 import { z } from "zod";
 
-import { unwrap } from "../cases";
-import { ApiError } from "../errors";
+import { unwrap } from "./cases";
+import { ApiError } from "./errors";
+import type { paths } from "./generated/schema";
 
-// What the tools and the current person may do in one run (GAP-80). The names follow the tool
-// definitions of ADR-033. Only the fixture build creates this client. operations.test.ts fails when
-// the endpoint becomes real.
+// What the tools and the current person may do in one run. The names follow the tool definitions of
+// ADR-033. The codes stay open here, so a new one of the server is shown and not refused.
 
 const countSchema = z.number().int().positive();
 
@@ -57,22 +57,13 @@ export const permissionsSchema = z
 export type RunPermissions = z.infer<typeof permissionsSchema>;
 export type ToolPermission = RunPermissions["tools"][number];
 
-interface ProposedPaths {
-  "/v1/runs/{run_id}/permissions": {
-    get: {
-      parameters: { path: { run_id: string } };
-      responses: { 200: { content: { "application/json": RunPermissions } } };
-    };
-  };
-}
-
 export interface PermissionsApi {
   /** Refuses the permissions of another run. */
   get(runId: string, signal?: AbortSignal): Promise<RunPermissions>;
 }
 
 export function createPermissionsApi(baseUrl: string): PermissionsApi {
-  const client = createClient<ProposedPaths>({ baseUrl });
+  const client = createClient<paths>({ baseUrl });
   return {
     get: async (runId, signal) => {
       const permissions = await unwrap(

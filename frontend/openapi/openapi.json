@@ -1,6 +1,85 @@
 {
   "components": {
     "schemas": {
+      "AuditEventDTO": {
+        "description": "One access, only with IDs and codes. ``reason`` is null, because no event has one yet.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AuditOutcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "resource_ref": {
+            "title": "Resource Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "created_at",
+          "actor_id",
+          "action",
+          "resource_ref",
+          "outcome",
+          "reason",
+          "correlation_id"
+        ],
+        "title": "AuditEventDTO",
+        "type": "object"
+      },
+      "AuditOutcome": {
+        "description": "How it ended. ``INVALID`` means that the stored record failed its own checks.",
+        "enum": [
+          "allowed",
+          "denied",
+          "invalid"
+        ],
+        "title": "AuditOutcome",
+        "type": "string"
+      },
+      "BlockedAction": {
+        "description": "What no role, person or setting allows here. There is no code that does any of it.",
+        "enum": [
+          "scope_expansion",
+          "access_other_patient",
+          "clinical_decision",
+          "ehr_write",
+          "payer_submission",
+          "bypass_human_review"
+        ],
+        "title": "BlockedAction",
+        "type": "string"
+      },
       "CaseDTO": {
         "description": "``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.\n\n``document_count`` is about the patient, so two cases of one patient have the same number.\n``request_title`` is null when no record names the requested service.",
         "properties": {
@@ -1430,6 +1509,28 @@
         "title": "RetrievalResultDTO",
         "type": "object"
       },
+      "ReviewDecision": {
+        "description": "Human reviewer decision enum.",
+        "enum": [
+          "ACCEPT_DRAFT",
+          "REQUEST_CORRECTION",
+          "REJECT_DRAFT"
+        ],
+        "title": "ReviewDecision",
+        "type": "string"
+      },
+      "Role": {
+        "description": "Application authorization roles aligned with the threat model.",
+        "enum": [
+          "reviewer",
+          "ingestion_operator",
+          "eval_engineer",
+          "admin",
+          "public_demo"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
       "RunAcceptedResponse": {
         "properties": {
           "as_of": {
@@ -1485,6 +1586,97 @@
           "warnings"
         ],
         "title": "RunAcceptedResponse",
+        "type": "object"
+      },
+      "RunAuditDTO": {
+        "description": "The newest events first. ``next_after`` is null on the last page.\n\nIt has the reads that named this run. A read made outside the run is not here, so an empty\nlist does not prove that nobody read the records.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEventDTO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "items",
+          "next_after"
+        ],
+        "title": "RunAuditDTO",
+        "type": "object"
+      },
+      "RunPermissionsDTO": {
+        "description": "What the caller may do in this run at ``observed_at``. The server decides again each time.\n\n``human_only`` does not say that this person may decide now: that depends on the draft.",
+        "properties": {
+          "always_blocked": {
+            "items": {
+              "$ref": "#/components/schemas/BlockedAction"
+            },
+            "title": "Always Blocked",
+            "type": "array"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "human_only": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecision"
+            },
+            "title": "Human Only",
+            "type": "array"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ToolPermissionDTO"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "case_id",
+          "observed_at",
+          "roles",
+          "tools",
+          "human_only",
+          "always_blocked"
+        ],
+        "title": "RunPermissionsDTO",
         "type": "object"
       },
       "RunStatus": {
@@ -1597,6 +1789,98 @@
           "effective_at"
         ],
         "title": "SourceNodeDTO",
+        "type": "object"
+      },
+      "ToolDenial": {
+        "description": "Why a tool cannot be called. ``ROLE`` has the name that the gateway records.",
+        "enum": [
+          "role",
+          "not_registered"
+        ],
+        "title": "ToolDenial",
+        "type": "string"
+      },
+      "ToolLimitsDTO": {
+        "description": "The most that one call may return or take. A bigger answer is refused, never cut.",
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "records",
+          "bytes",
+          "seconds"
+        ],
+        "title": "ToolLimitsDTO",
+        "type": "object"
+      },
+      "ToolPermissionDTO": {
+        "description": "``denied_reason`` is null for an allowed tool. Every tool only reads.",
+        "properties": {
+          "access": {
+            "const": "read",
+            "default": "read",
+            "title": "Access",
+            "type": "string"
+          },
+          "definition_sha256": {
+            "title": "Definition Sha256",
+            "type": "string"
+          },
+          "denied_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolDenial"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ToolLimitsDTO"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "allowed",
+              "denied"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "description",
+          "definition_sha256",
+          "limits",
+          "state",
+          "denied_reason"
+        ],
+        "title": "ToolPermissionDTO",
         "type": "object"
       },
       "ValidationError": {
@@ -2688,6 +2972,160 @@
         ]
       }
     },
+    "/v1/runs/{run_id}/audit-events": {
+      "get": {
+        "description": "List who read what in one run. This read is recorded too.",
+        "operationId": "list_run_audit_events_v1_runs__run_id__audit_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "outcome",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AuditOutcome"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outcome"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAuditDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "List Run Audit Events",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
     "/v1/runs/{run_id}/evidence-graph": {
       "get": {
         "description": "Return how the records of a run are linked. A graph over the limit is an error.",
@@ -2779,6 +3217,82 @@
           }
         ],
         "summary": "Read Evidence Graph",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/permissions": {
+      "get": {
+        "description": "Return what the tools and the caller may do in one run. It changes nothing.",
+        "operationId": "read_run_permissions_v1_runs__run_id__permissions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunPermissionsDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Read Run Permissions",
         "tags": [
           "runs"
         ]

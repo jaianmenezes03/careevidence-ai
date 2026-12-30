@@ -1,4 +1,4 @@
-import type { AuditEvent, AuditPage } from "../api/proposed/audit";
+import type { AuditEvent, AuditPage } from "../api/audit";
 import type { RunSnapshot } from "../api/proposed/runEvents";
 import { after } from "./caseRuns";
 import { fixtureDraft } from "./drafts";

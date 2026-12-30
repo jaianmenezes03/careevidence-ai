@@ -1,11 +1,19 @@
 import { useId } from "react";
 import { useSearchParams } from "react-router";
 
-import type { AuditFilter } from "../../api/proposed/audit";
+import type { AuditFilter } from "../../api/audit";
 import { ACTION_PARAM, OUTCOME_PARAM, outcomeLabels } from "./auditAddress";
 import { describeCode } from "./labels";
 
-const knownActions = ["evidence.read", "document.read_content"];
+/** The reads that can name a run. */
+const knownActions = [
+  "evidence.read",
+  "document.read_content",
+  "document.list_versions",
+  "document.compare_versions",
+  "case_graph.read",
+  "run_audit.read",
+];
 
 interface AuditFiltersProps {
   filter: AuditFilter;

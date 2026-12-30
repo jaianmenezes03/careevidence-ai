@@ -1,4 +1,4 @@
-import type { ToolPermission } from "../../api/proposed/permissions";
+import type { ToolPermission } from "../../api/permissions";
 import { Badge } from "../../shared/ui/Badge";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { describeCode } from "./labels";

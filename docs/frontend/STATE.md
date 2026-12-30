@@ -31,12 +31,13 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **`api:generate` ran on 2026-12-30 on the branch of 151**, which also has the case list, the graph, the retrieval reads and the citations of records. Those screens did not move: `waitingOperations` in `src/api/proposed/operations.ts` lists the endpoints that are real and still use the proposed client. The owner approved the move of the case list, the map and the citations of records on 2026-12-30, in small stacked pull requests
 - **In review, citations of records (GAP-25):** branch `feat/fe-live-record-citations` (161), on top of 159. Status "live": both builds read them with the generated client. Not tested against a real server
 - **In review, case list (GAP-10 to GAP-13 and GAP-16):** branch `feat/fe-live-inbox` (164), on top of 161. Status "live": the queues, the filters, the progress of a case and its pages come from the generated client in both builds. `cases.live.ts` passed against the local API on 2026-12-30
-- **In review, evidence map (GAP-30):** branch `feat/fe-live-map`, on top of 164. Status "live". The details of a case open the map of its latest run, because the live build has no draft yet. `waitingOperations` has only the two retrieval reads now
-- **When 156 (F7.5) meets 161 and the ones above it:** `recordEvidence.ts`, `worklist.ts` and `proposed/evidenceGraph.ts` are gone, and `src/api/evidenceGraph.ts` must import `z` from `src/api/zod`
+- **In review, evidence map (GAP-30):** branch `feat/fe-live-map` (165), on top of 164. Status "live". The details of a case open the map of its latest run, because the live build has no draft yet. `waitingOperations` has only the two retrieval reads now
+- **In review, permissions and audit of a run (GAP-80, GAP-81):** branch `feat/fe-live-governance`, on top of 165 and of the backend branch `feat/api-run-governance` (153). Status "live", except for the review gate, which waits for the draft (H5). Merge 153 first
+- **Request to the backend, for the orchestrator to pass on:** the API keeps any `X-Request-ID` of up to 64 characters in its audit and logs, also a sentence. It should accept only the characters of an ID. The UI hides such a value and keeps the page
+- **When 156 (F7.5) meets 161 and the ones above it:** `recordEvidence.ts`, `worklist.ts` and `proposed/evidenceGraph.ts` are gone, and `evidenceGraph.ts`, `audit.ts` and `permissions.ts` in `src/api/` must import `z` from `src/api/zod`
 - **Request to the backend (H3), GAP-51, for the orchestrator to pass on:** the retrieval laboratory stays on fixtures until `GET /v1/sandbox/retrieval/result` sends, for each passage, its rank in each stage (`placements` and `pool_rank`), what the context builder did with it (`context`) and the ID of its citation or null (`evidence_id`). The result also needs `degradation`, or the screen cannot say that a reranker failed. The shapes are in `docs/frontend/api-gaps.md`
 - **F6 plan:** `docs/plans/FE-F6-plan.md`, branch `docs/fe-f6-plan`, on top of F5.4 (143), approved by the owner on 2026-12-30 with the four recommendations. S08 has no choice of agent and no autonomy mode, the decision stays in S02, and the audit is of one run
 - **Authorization for F6:** on 2026-12-30 the owner allowed push and pull request for the plan and the tasks of F6, with the `jaianmenezes03` account per command.
-- **Request to the backend (H5), for the orchestrator to pass on:** accept or change the two reads of S08 (GAP-80 and GAP-81, in `docs/frontend/api-gaps.md`)
 - **In review, F6:** F6.1 what a run may do, `feat/fe-run-permissions` (147), F6.2 state of the review gate, `feat/fe-review-gate` (148), and F6.3 audit of one run, `feat/fe-run-audit`, each one on top of the one before. Status "fixture". Playwright has not run on them
 - **F6 depends on 101:** the owner decided on 2026-12-30 to push without waiting for its CI, because GitHub Actions is down. The whole queue starts at 101, so a fix there has to go up through every branch, F6 included
 - **Next:** F7 (hardening) needs a plan approved by the owner before any code. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
@@ -50,10 +51,11 @@ Notes for the evidence reads:
 
 Notes for F6:
 - `EvidenceApi` asks for a `runId` or null in each read, so no caller forgets it. The run is also in the query keys: the same document opened in another run is downloaded again, or the audit of that run would not have it. `/evidence/:evidenceId` has no run and sends null
-- S08 is at `/governance/permissions?run=`, reached from the run screen. `permissions.ts` in `src/api/proposed/` takes any state other than `allowed` for denied, and refuses a tool that writes
+- S08 is at `/governance/permissions?run=`, reached from the run screen and from the details of a case. `src/api/permissions.ts` takes any state other than `allowed` for denied, and refuses a tool that writes
 - `labels.ts` in `src/features/governance/` names the known codes. A new code is shown as it is
 - `ReviewGate.tsx` only shows the draft and links to S02. `ReviewBlockers.tsx`, `ReviewOutcome.tsx` and `requirementCounts.ts` are in `src/shared/`, so S02 and S08 say the same
 - A draft that was never on screen and answers 404 is "no draft". One that was on screen and answers 404 is lost access. The API gives the same 404 for both
+- The server records each reading of the audit, so `RunAudit.tsx` never reads it again by itself when the window gets the focus
 - `RunAudit.tsx` loads page by page, with the filters in the address (`action`, `outcome`). The server filters, never the browser. `QueryView` now takes any query with its five fields, also a paged one
 - `src/fixtures/permissions.ts` copies the tools, limits and hashes that the backend pins in `tests/agents/`. No test compares them
 

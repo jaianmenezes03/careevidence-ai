@@ -1,4 +1,4 @@
-import type { AuditEvent, AuditOutcome } from "../../api/proposed/audit";
+import type { AuditEvent, AuditOutcome } from "../../api/audit";
 import { Badge, type BadgeTone } from "../../shared/ui/Badge";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
@@ -37,7 +37,11 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
               <p>
                 <Timestamp value={event.created_at} precise />
               </p>
-              <p className="wrap-anywhere text-secondary">Request {event.correlation_id}</p>
+              <p className="wrap-anywhere text-secondary">
+                {event.correlation_id === null
+                  ? "The request ID cannot be shown"
+                  : `Request ${event.correlation_id}`}
+              </p>
             </TableCell>
           </TableRow>
         ))}

@@ -1,9 +1,10 @@
+import { focusManager } from "@tanstack/react-query";
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../api/errors";
-import type { AuditApi, AuditPage } from "../../api/proposed/audit";
+import type { AuditApi, AuditPage } from "../../api/audit";
 import { openApp } from "../../app/testing";
 import { auditPageOf } from "../../fixtures/audit";
 import { permissionsOf } from "../../fixtures/permissions";
@@ -102,6 +103,23 @@ it("shows a new action as it is, and offers it as a filter", async () => {
   expect(row).toHaveTextContent("tool.new_call");
   expect(row).toHaveTextContent("new_reason");
   expect(screen.getByRole("option", { name: "tool.new_call" })).toBeInTheDocument();
+});
+
+it("does not read the audit again by itself, because each reading is recorded", async () => {
+  const { list } = open();
+  await rows();
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  await screen.findByText("Always blocked");
+  expect(list).toHaveBeenCalledTimes(1);
+  focusManager.setFocused(undefined);
+});
+
+it("says when a request ID cannot be shown", async () => {
+  open(() => Promise.resolve(pageWith({ correlation_id: null })));
+  expect((await rows())[0]).toHaveTextContent("The request ID cannot be shown");
 });
 
 it("does not take an empty audit for a proof that nobody read", async () => {

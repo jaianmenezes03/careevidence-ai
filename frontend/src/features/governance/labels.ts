@@ -13,6 +13,10 @@ const labels = new Map([
   // What was read
   ["evidence.read", "Read a citation"],
   ["document.read_content", "Read an original document"],
+  ["document.list_versions", "List the versions of a document"],
+  ["document.compare_versions", "Compare two versions of a document"],
+  ["case_graph.read", "Read the evidence map"],
+  ["run_audit.read", "Read this audit"],
   // What only a person does
   ["ACCEPT_DRAFT", "Mark a draft as reviewed"],
   ["REQUEST_CORRECTION", "Request a correction"],

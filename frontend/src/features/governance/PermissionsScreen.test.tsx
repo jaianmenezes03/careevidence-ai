@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../api/errors";
-import type { PermissionsApi, RunPermissions } from "../../api/proposed/permissions";
+import type { PermissionsApi, RunPermissions } from "../../api/permissions";
 import { openApp } from "../../app/testing";
 import { permissionsOf } from "../../fixtures/permissions";
 import { recordedStart } from "../../fixtures/runEvents";
@@ -48,8 +48,11 @@ it("has no control that could change a permission", async () => {
   open();
   await tools();
   const main = within(screen.getByRole("main"));
+  // The filters of the audit only choose what is read.
+  const audit = screen.getByRole("region", { name: "Audit of the run" });
   for (const role of ["button", "checkbox", "switch", "radio", "combobox", "textbox"]) {
-    expect(main.queryAllByRole(role)).toHaveLength(0);
+    const controls = main.queryAllByRole(role).filter((control) => !audit.contains(control));
+    expect(controls).toHaveLength(0);
   }
   expect(main.queryByText(/autonomy/i)).not.toBeInTheDocument();
 });
@@ -79,7 +82,8 @@ it("never takes an empty list for a permission", async () => {
   open({ roles: [], tools: [], human_only: [], always_blocked: [] });
   expect(await screen.findByText(/the run may use none/)).toBeInTheDocument();
   expect(screen.getAllByText(/does not mean that something is allowed/)).toHaveLength(2);
-  expect(screen.queryByText(/Allowed/)).not.toBeInTheDocument();
+  // "Allowed" is only a choice in the filter of the audit.
+  expect(screen.queryByText(/Allowed/, { ignore: "option" })).not.toBeInTheDocument();
 });
 
 it("takes the permissions away when the access ends", async () => {
@@ -95,11 +99,13 @@ it("takes the permissions away when the access ends", async () => {
 it("asks for a run", async () => {
   openApp("/governance/permissions", { fixture: true, permissions: { get: vi.fn() } });
   expect(screen.getByText("No run selected")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("link", { name: "Go to Live execution" }));
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Live execution");
+  await userEvent.click(screen.getByRole("link", { name: "Go to Cases" }));
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Evidence inbox");
 });
 
-it("says that the live build has no permissions to show", () => {
-  openApp(ADDRESS);
-  expect(screen.getByText("Not available in this profile")).toBeInTheDocument();
+it("shows the permissions in the live build, and says that it has no draft", async () => {
+  openApp(ADDRESS, { permissions: { get: () => Promise.resolve(permissions) } });
+  await tools();
+  expect(screen.getByText(/does not provide drafts yet/)).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Audit of the run" })).toBeInTheDocument();
 });

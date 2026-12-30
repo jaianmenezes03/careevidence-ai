@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, expectTypeOf, it } from "vitest";
 
-import { fixtureDraft } from "../../fixtures/drafts";
-import { createRunFixtures } from "../../fixtures/runs";
+import { fixtureDraft } from "../fixtures/drafts";
+import { createRunFixtures } from "../fixtures/runs";
 import { type AuditApi, type AuditFilter, type AuditPage, createAuditApi } from "./audit";
+import type { components } from "./generated/schema";
 
 const server = setupServer(...createRunFixtures().handlers);
 const REVIEW_RUN = fixtureDraft.run_id;
@@ -22,6 +23,10 @@ afterEach(() => {
 });
 afterAll(() => {
   server.close();
+});
+
+it("takes every answer that the real contract allows", () => {
+  expectTypeOf<components["schemas"]["RunAuditDTO"]>().toExtend<AuditPage>();
 });
 
 const answer = (body: object, filter: AuditFilter = {}, after: string | null = null) => {
@@ -62,6 +67,16 @@ it("drops a field that the contract does not have", async () => {
   const page = await answer(changeFirst({ quote: "text of a patient" }));
   expect(JSON.stringify(page)).not.toContain("text of a patient");
 });
+
+it.each([["two words"], [""], ["x".repeat(65)]])(
+  "keeps the page when a request ID is not one: %j",
+  async (correlation_id) => {
+    const { items } = await answer(changeFirst({ correlation_id }));
+    expect(items).toHaveLength(10);
+    expect(items[0]?.correlation_id).toBeNull();
+    expect(items[1]?.correlation_id).toBe(first.items[1]?.correlation_id);
+  },
+);
 
 it.each<[string, () => object, AuditFilter?, string?]>([
   ["the events of another run", () => ({ ...first, run_id: "other" })],

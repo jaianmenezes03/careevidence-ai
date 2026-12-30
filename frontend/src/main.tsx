@@ -7,9 +7,11 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
 import { type Api, ApiContext } from "./api/ApiContext";
+import { createAuditApi } from "./api/audit";
 import { createCasesApi } from "./api/cases";
 import { createEvidenceApi } from "./api/evidence";
 import { createEvidenceGraphApi } from "./api/evidenceGraph";
+import { createPermissionsApi } from "./api/permissions";
 import { createQueryClient } from "./api/queries";
 import { createRoutes } from "./app/routes";
 
@@ -19,31 +21,17 @@ if (!container) {
 }
 
 const proposed: Partial<
-  Pick<
-    Api,
-    | "audit"
-    | "drafts"
-    | "evaluations"
-    | "permissions"
-    | "recording"
-    | "retrieval"
-    | "runs"
-    | "usage"
-  >
+  Pick<Api, "drafts" | "evaluations" | "recording" | "retrieval" | "runs" | "usage">
 > = {};
 
 // Vite replaces MODE at build time, so the live build drops this import entirely.
 if (import.meta.env.MODE === "fixture") {
   const { startFixtures } = await import("./fixtures/start");
   await startFixtures();
-  const { createAuditApi } = await import("./api/proposed/audit");
-  proposed.audit = createAuditApi(window.location.origin);
   const { createDraftsApi } = await import("./api/proposed/drafts");
   proposed.drafts = createDraftsApi(window.location.origin);
   const { createEvaluationsApi } = await import("./api/proposed/evaluations");
   proposed.evaluations = createEvaluationsApi(window.location.origin);
-  const { createPermissionsApi } = await import("./api/proposed/permissions");
-  proposed.permissions = createPermissionsApi(window.location.origin);
   const { createRetrievalApi } = await import("./api/proposed/retrieval");
   proposed.retrieval = createRetrievalApi(window.location.origin);
   const { createRunsApi } = await import("./api/proposed/runs");
@@ -58,9 +46,11 @@ const router = createBrowserRouter(createRoutes(import.meta.env.MODE === "fixtur
 // Created after the fixtures start: the client keeps the fetch it finds here. The API has no
 // session endpoint yet (GAP-04), so one page load is one workspace.
 const api: Api = {
+  audit: createAuditApi(window.location.origin),
   cases: createCasesApi(window.location.origin),
   evidence: createEvidenceApi(window.location.origin),
   evidenceGraph: createEvidenceGraphApi(window.location.origin),
+  permissions: createPermissionsApi(window.location.origin),
   workspaceId: "current",
   ...proposed,
 };

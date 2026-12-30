@@ -38,6 +38,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
   [CITATION_PATH]: CitationScreen,
   [MAP_PATH]: MapScreen,
+  [PERMISSIONS_PATH]: PermissionsScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
   [RUN_PATH]: RunScreen,
@@ -45,7 +46,6 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [RETRIEVAL_PATH]: RetrievalScreen,
   [EVALUATIONS_PATH]: EvaluationsScreen,
   [ROUTING_PATH]: UsageScreen,
-  [PERMISSIONS_PATH]: PermissionsScreen,
 };
 
 const goToCases = (

@@ -1,6 +1,10 @@
+import { Link } from "react-router";
+
 import type { Case } from "../../api/cases";
+import { PERMISSIONS_PATH, RUN_PARAM } from "../../app/screens";
 import { MapLink } from "../../shared/MapLink";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
+import { inlineLink } from "../../shared/ui/inlineLink";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RequirementSummary } from "./RequirementSummary";
 import { ReviewLink } from "./ReviewLink";
@@ -20,6 +24,15 @@ export function CaseProgress({ item }: { item: Case }) {
             <>
               <RunLink runId={item.latest_run_id} />
               <MapLink caseId={item.case_id} runId={item.latest_run_id} />
+              <Link
+                to={{
+                  pathname: PERMISSIONS_PATH,
+                  search: new URLSearchParams({ [RUN_PARAM]: item.latest_run_id }).toString(),
+                }}
+                className={inlineLink}
+              >
+                Open permissions and audit
+              </Link>
             </>
           )}
         </dd>

@@ -258,6 +258,10 @@ describe("from a case to its run and back", () => {
       "href",
       `/knowledge/evidence/${id("06")}?run=run_syn_fixture_case_06`,
     );
+    expect(screen.getByRole("link", { name: "Open permissions and audit" })).toHaveAttribute(
+      "href",
+      "/governance/permissions?run=run_syn_fixture_case_06",
+    );
     await act(() => router.navigate(`/cases?case=${id("02")}`));
     expect(await screen.findByText("No draft to review yet.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open live execution" })).not.toBeInTheDocument();

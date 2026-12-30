@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { generatePath, Link } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
-import type { PermissionsApi, RunPermissions } from "../../api/proposed/permissions";
+import type { RunPermissions } from "../../api/permissions";
 import { RUN_PATH } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { inlineLink } from "../../shared/ui/inlineLink";
@@ -15,14 +15,13 @@ import { RunAudit } from "./RunAudit";
 import { ToolTable } from "./ToolTable";
 
 interface RunPermissionsViewProps {
-  api: PermissionsApi;
   title: string;
   runId: string;
 }
 
-export function RunPermissionsView({ api, title, runId }: RunPermissionsViewProps) {
+export function RunPermissionsView({ title, runId }: RunPermissionsViewProps) {
   useDocumentTitle(title);
-  const { workspaceId } = useApi();
+  const { permissions: api, workspaceId } = useApi();
   const query = useQuery({
     queryKey: [workspaceId, "run-permissions", runId],
     queryFn: ({ signal }) => api.get(runId, signal),
@@ -30,9 +29,7 @@ export function RunPermissionsView({ api, title, runId }: RunPermissionsViewProp
   return (
     <div>
       <h1 className="mb-2">{title}</h1>
-      <p className="mb-4 text-secondary">
-        Illustrative permissions of one run. The API does not provide them yet.
-      </p>
+      <p className="mb-4 text-secondary">What one run may do, and who read its sources.</p>
       <QueryView query={query} subject="permissions of the run">
         {(permissions) => <Permissions permissions={permissions} />}
       </QueryView>
@@ -41,7 +38,7 @@ export function RunPermissionsView({ api, title, runId }: RunPermissionsViewProp
 }
 
 function Permissions({ permissions }: { permissions: RunPermissions }) {
-  const { audit, drafts } = useApi();
+  const { drafts } = useApi();
   const { run_id, case_id, roles, observed_at, tools, human_only, always_blocked } = permissions;
   return (
     <>
@@ -80,8 +77,14 @@ function Permissions({ permissions }: { permissions: RunPermissions }) {
           codes={always_blocked}
         />
       </div>
-      {drafts && <ReviewGate api={drafts} caseId={case_id} runId={run_id} />}
-      {audit && <RunAudit api={audit} runId={run_id} />}
+      {drafts ? (
+        <ReviewGate api={drafts} caseId={case_id} runId={run_id} />
+      ) : (
+        <p className="mt-8">
+          The API does not provide drafts yet, so the state of the review is not here.
+        </p>
+      )}
+      <RunAudit runId={run_id} />
     </>
   );
 }

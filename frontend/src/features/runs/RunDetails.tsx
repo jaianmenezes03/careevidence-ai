@@ -28,7 +28,7 @@ interface RunDetailsProps {
 
 export function RunDetails({ api, title, runId }: RunDetailsProps) {
   useDocumentTitle(title);
-  const { permissions, usage, workspaceId } = useApi();
+  const { usage, workspaceId } = useApi();
   const [connection, setConnection] = useState<Connection>("connecting");
   const query = useQuery(runQuery(api, workspaceId, runId, connection === "live"));
   const isOffline = query.fetchStatus === "paused" && query.data !== undefined;
@@ -68,11 +68,9 @@ export function RunDetails({ api, title, runId }: RunDetailsProps) {
                   Cost of this run
                 </RunLink>
               )}
-              {permissions && (
-                <RunLink path={PERMISSIONS_PATH} runId={runId}>
-                  Permissions of this run
-                </RunLink>
-              )}
+              <RunLink path={PERMISSIONS_PATH} runId={runId}>
+                Permissions of this run
+              </RunLink>
             </div>
             <TaskTimeline run={state.run} />
             <EventList state={state} />

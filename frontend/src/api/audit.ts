@@ -1,11 +1,11 @@
 import createClient from "openapi-fetch";
 import { z } from "zod";
 
-import { unwrap } from "../cases";
-import { ApiError } from "../errors";
+import { unwrap } from "./cases";
+import { ApiError } from "./errors";
+import type { paths } from "./generated/schema";
 
-// Who read what in one run (GAP-81). The names follow the table audit_event of the backend. Only
-// the fixture build creates this client. operations.test.ts fails when the endpoint becomes real.
+// Who read what in one run. The server records each reading of this list too.
 
 const PAGE_SIZE = 10;
 
@@ -24,8 +24,15 @@ const eventSchema = z.object({
   resource_ref: z.string().regex(/^\S{1,128}$/),
   outcome: z.enum(auditOutcomes),
   reason: auditCodeSchema.nullable(),
-  /** The request ID, the same as in the logs of the server. */
-  correlation_id: z.string().regex(/^\S{1,64}$/),
+  /**
+   * The request ID, the same as in the logs of the server. The caller of the API can choose it, so
+   * a strange one becomes null. If it refused the page, anyone could hide the audit of a run.
+   */
+  correlation_id: z
+    .string()
+    .regex(/^\S{1,64}$/)
+    .nullable()
+    .catch(null),
 });
 
 export const auditPageSchema = z
@@ -50,20 +57,6 @@ export interface AuditFilter {
   outcome?: AuditOutcome;
 }
 
-interface AuditQuery extends AuditFilter {
-  limit: number;
-  after?: string;
-}
-
-interface ProposedPaths {
-  "/v1/runs/{run_id}/audit-events": {
-    get: {
-      parameters: { path: { run_id: string }; query: AuditQuery };
-      responses: { 200: { content: { "application/json": AuditPage } } };
-    };
-  };
-}
-
 export interface AuditApi {
   /** Refuses the events of another run, and a page that does not follow the filter. */
   list(
@@ -75,7 +68,7 @@ export interface AuditApi {
 }
 
 export function createAuditApi(baseUrl: string): AuditApi {
-  const client = createClient<ProposedPaths>({ baseUrl });
+  const client = createClient<paths>({ baseUrl });
   return {
     list: async (runId, filter, after, signal) => {
       const page = await unwrap(

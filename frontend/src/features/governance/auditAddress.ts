@@ -3,7 +3,7 @@ import {
   type AuditFilter,
   type AuditOutcome,
   auditOutcomes,
-} from "../../api/proposed/audit";
+} from "../../api/audit";
 
 export const ACTION_PARAM = "action";
 export const OUTCOME_PARAM = "outcome";

@@ -29,6 +29,7 @@ function open(draft: Draft | ApiError, path = "/governance/permissions") {
   const app = openApp(`${path}?run=${run_id}`, {
     fixture: true,
     drafts: { get, review, getExport: vi.fn() },
+    audit: { list: (id) => Promise.resolve({ run_id: id, items: [], next_after: null }) },
     permissions: {
       get: () => Promise.resolve(permissionsOf({ ...recordedStart, run_id, case_id })),
     },

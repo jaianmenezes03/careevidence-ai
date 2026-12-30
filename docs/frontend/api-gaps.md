@@ -45,8 +45,8 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed. Pull request 134 has both reads, without the ranks per stage, the context, the citation ID and the failure of the reranker, so the screen still waits | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
-| GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | H5 |
-| GAP-81 | S08 | `GET /v1/runs/{run_id}/audit-events`, authorized and sanitized, for one run | New | H5 |
+| GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | Closed by pull request 153 |
+| GAP-81 | S08 | `GET /v1/runs/{run_id}/audit-events`, authorized and sanitized, for one run | New | Closed by pull requests 151 and 153. `reason` is null until H5 |
 
 ## Proposal for the evidence review (GAP-22, GAP-25)
 
@@ -170,7 +170,7 @@ The backend enums win.
 
 ## Proposal for the permissions of a run (GAP-80)
 
-`frontend/src/api/proposed/permissions.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The names follow `ToolDefinition` and ADR-033.
+Accepted by the backend in pull request 153, with the same shape. The client is `frontend/src/api/permissions.ts`. The names follow `ToolDefinition` and ADR-033.
 
 - `GET /v1/runs/{run_id}/permissions` answers with `run_id`, `case_id`, `observed_at` (server time), the `roles` of the caller, `tools`, `human_only` and `always_blocked`
 - Each tool has `name`, `version`, `description`, `definition_sha256`, `access`, `limits` (`records`, `bytes`, `seconds`), `state` and `denied_reason`
@@ -182,12 +182,12 @@ The backend enums win.
 
 ## Proposal for the audit of a run (GAP-81)
 
-`frontend/src/api/proposed/audit.ts` has the shape, for the backend to accept or change. The names follow the table `audit_event`.
+Accepted by the backend in pull request 153, with the same shape. The client is `frontend/src/api/audit.ts`. The names follow the table `audit_event`.
 
 - `GET /v1/runs/{run_id}/audit-events?limit=&after=&action=&outcome=` answers with `run_id`, `items`, newest first, and `next_after`, null on the last page. The server applies the filters, so a page is never short because of the browser
 - Each event has `audit_id`, `created_at`, `actor_id`, `action`, `resource_ref`, `outcome`, `reason` and `correlation_id`. `reason` is a code or null. There is never a quote, a name, an argument or an error message
 - `outcome` is `allowed`, `denied` or `invalid`. `action` is an open code
-- A code has no spaces. The UI refuses a sentence in `action`, `reason`, `resource_ref` or an ID, and drops any field that is not listed here. It also refuses a page with an event outside the filter
-- Pull request 151 links each event to a run and lets the application read the table. The endpoint itself does not exist yet
+- A code has no spaces. The UI refuses a sentence in `action`, `reason`, `resource_ref` or an ID, except `correlation_id`: the caller chooses it, so a sentence there is hidden and the page stays. The UI also drops any field that is not listed here. It also refuses a page with an event outside the filter
+- Pull request 151 links each event to a run and lets the application read the table.
 - The reads of a citation and of a document accept `run_id`, and the UI sends it when it opens them from a run. A read outside a run is audited in no run
 - Whoever may open the run may read its events. A run without access gets the usual 404. There is no list of the whole workspace

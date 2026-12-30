@@ -109,7 +109,6 @@ export const navigation: NavigationGroup[] = [
       {
         title: "Permissions & human review",
         path: PERMISSIONS_PATH,
-        unavailable: "The API does not provide permissions, reviews or audit events yet.",
       },
     ],
   },
