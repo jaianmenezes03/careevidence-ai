@@ -79,7 +79,9 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
         for key, op in _operations(spec).items()
         if key[1].startswith("/v1/")
     }
-    assert declared == EXPECTED | READS | GRAPH | SANDBOX | VERSIONS | GOVERNANCE | OPTIONS
+    # A token needs the keys of the issuer, so every route can answer 502.
+    documented = EXPECTED | READS | GRAPH | SANDBOX | VERSIONS | GOVERNANCE | OPTIONS
+    assert declared == {key: statuses | {"502"} for key, statuses in documented.items()}
 
 
 def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:
@@ -145,7 +147,9 @@ def test_malformed_body_keeps_its_own_422_shape(client: TestClient, spec: dict[s
 def test_development_identity_is_the_declared_security(
     client: TestClient, spec: dict[str, Any]
 ) -> None:
-    schemes = spec["components"]["securitySchemes"]
+    schemes = dict(spec["components"]["securitySchemes"])
+    login = schemes.pop("Login")
+    assert (login["type"], login["scheme"], login["bearerFormat"]) == ("http", "bearer", "JWT")
     assert {(s["type"], s["in"], s["name"]) for s in schemes.values()} == {
         ("apiKey", "header", name) for name in IDENTITY
     }
@@ -154,7 +158,9 @@ def test_development_identity_is_the_declared_security(
         if not path.startswith("/v1/"):
             assert "security" not in operation
             continue
-        for alternative in operation["security"]:
+        # The login itself is tested in tests/security/test_oidc_tokens.py.
+        assert operation["security"][0] == {"Login": []}
+        for alternative in operation["security"][1:]:
             names = [schemes[scheme]["name"] for scheme in alternative]
             headers = {name: IDENTITY[name] for name in names}
             assert client.get("/v1/cases", headers=headers).status_code == 200

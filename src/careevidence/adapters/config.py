@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -38,6 +39,10 @@ class Settings(BaseSettings):
     log_level: str = Field(default="INFO")
     log_json: bool = Field(default=True)
     enable_dev_identity: bool = Field(default=True)
+    # Login of the API (ADR-041). The issuer is the exact ``iss`` of the tokens.
+    oidc_issuer: str | None = Field(default=None)
+    oidc_jwks_url: str | None = Field(default=None)
+    oidc_audience: str = Field(default="careevidence-api", min_length=1)
     database_url: str = Field(default="sqlite+pysqlite:///:memory:")
     # Login of the role careevidence_dispatcher, for the command that needs both logins.
     outbox_database_url: str | None = Field(default=None)
@@ -60,13 +65,35 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _enforce_security_boundaries(self) -> Settings:
-        if self.enable_dev_identity and (
-            self.env in {Environment.STAGING, Environment.PUBLIC}
-            or self.profile == ExecutionProfile.DEMO_FULL
-        ):
+        if self.enable_dev_identity and self.refuses_dev_identity:
             msg = (
                 "CAREEVIDENCE_ENABLE_DEV_IDENTITY=true is forbidden in "
                 "staging/public environments or demo-full profile."
             )
             raise ValueError(msg)
+        self._check_oidc()
         return self
+
+    @property
+    def refuses_dev_identity(self) -> bool:
+        """Whether only a real login may identify a caller."""
+        return (
+            self.env in {Environment.STAGING, Environment.PUBLIC}
+            or self.profile == ExecutionProfile.DEMO_FULL
+        )
+
+    def _check_oidc(self) -> None:
+        urls = (self.oidc_issuer, self.oidc_jwks_url)
+        if urls == (None, None):
+            return
+        if None in urls:
+            raise ValueError("CAREEVIDENCE_OIDC_ISSUER and CAREEVIDENCE_OIDC_JWKS_URL go together.")
+        if self.enable_dev_identity:
+            raise ValueError("The development identity must be off when OIDC is configured.")
+        # Whoever changes the keys on the way can sign any token.
+        exposed = self.env in {Environment.STAGING, Environment.PUBLIC}
+        allowed = {"https"} if exposed else {"https", "http"}
+        for url in urls:
+            parts = urlsplit(url or "")
+            if parts.scheme not in allowed or not parts.hostname:
+                raise ValueError("An OIDC address is not valid here. Outside local use HTTPS.")

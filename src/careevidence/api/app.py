@@ -18,6 +18,7 @@ from careevidence.api.document_reads import (
     lazy_document_reads,
     recorded_results,
 )
+from careevidence.api.identity import build_identify, open_signing_keys
 from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
 from careevidence.api.openapi import CareEvidenceAPI
 from careevidence.api.routes.cases import router as cases_router
@@ -35,15 +36,19 @@ from careevidence.application.health import CheckHealthUseCase
 from careevidence.application.retrieval import ListRecordedRetrievalUseCase
 from careevidence.application.run_options import ReadRunOptionsUseCase
 from careevidence.application.worklist import GetCaseWorkUseCase, ListWorklistUseCase
+from careevidence.domain.ports import HealthCheckPort
 from careevidence.ingestion.cases import load_corpus_cases
 from careevidence.ingestion.policies import load_policy_registry
+from careevidence.security.tokens import SigningKeys
 from careevidence.telemetry.logging import configure_logging
 
 
 def create_app(
-    settings: Settings | None = None, document_reads: OpenDocumentReads | None = None
+    settings: Settings | None = None,
+    document_reads: OpenDocumentReads | None = None,
+    signing_keys: SigningKeys | None = None,
 ) -> FastAPI:
-    """Build and wire the application. Tests may give their own document reads."""
+    """Build and wire the application. Tests may give their own document reads and keys."""
     resolved_settings = settings if settings is not None else Settings()
     configure_logging(
         level=resolved_settings.log_level,
@@ -63,12 +68,15 @@ def create_app(
     case_repo = InMemoryCaseRepository(cases)
     run_repo = InMemoryRunRepository()
     clock = SystemClock()
-    probes = [
+    issuer_keys = open_signing_keys(resolved_settings)
+    probes: list[HealthCheckPort] = [
         StaticHealthProbe(name="config", ready=True),
         StaticHealthProbe(name="synthetic_fixture", ready=len(cases) > 0),
+        *([] if issuer_keys is None else [issuer_keys]),
     ]
 
     app.state.settings = resolved_settings
+    app.state.identify = build_identify(resolved_settings, signing_keys or issuer_keys)
     app.state.check_health_use_case = CheckHealthUseCase(
         profile=resolved_settings.profile.value,
         probes=probes,
