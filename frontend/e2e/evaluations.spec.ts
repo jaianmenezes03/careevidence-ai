@@ -53,3 +53,20 @@ test("a decision leads to its comparison with a baseline", async ({ page }, test
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("comparison.png"), fullPage: true });
 });
+
+test("a failed check leads to the case that lowered the score", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/evaluations?evaluation=eval_syn_fixture_partial&gates=fail");
+  await page.getByRole("link", { name: "Failures of schema.validity" }).press("Enter");
+  await expect(page.getByText("1 of 6 failures")).toBeVisible();
+
+  await page.getByLabel("Metric").selectOption("");
+  await expect(page.getByText("6 of 6 failures")).toBeVisible();
+  await expectWholeTables(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("failures.png"), fullPage: true });
+
+  await page.getByRole("button", { name: /retrieval\.recall_at_k$/ }).press("Enter");
+  await expect(page.getByText("0.5, which is 1 of 2")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("failure-details.png") });
+});

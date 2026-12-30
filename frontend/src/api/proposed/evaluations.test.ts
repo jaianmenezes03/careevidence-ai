@@ -29,7 +29,7 @@ const id = refused.evaluation_id;
 
 it("reads the unchanged output of the release command, with nothing lost", async () => {
   const { items } = await api.list();
-  expect(items.map((item) => item.status)).toEqual(["fail", "inconclusive"]);
+  expect(items.map((item) => item.status)).toEqual(["fail", "inconclusive", "fail"]);
   for (const [index, item] of items.entries()) {
     expect(await api.get(item.evaluation_id)).toEqual(fixtureEvaluations[index]);
   }

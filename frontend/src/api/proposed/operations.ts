@@ -16,5 +16,6 @@ export const proposedOperations = [
   { gap: "GAP-60", method: "get", path: "/v1/evaluations" },
   { gap: "GAP-60", method: "get", path: "/v1/evaluations/{eval_id}" },
   { gap: "GAP-60", method: "get", path: "/v1/evaluations/{eval_id}/comparison" },
+  { gap: "GAP-60", method: "get", path: "/v1/evaluations/{eval_id}/failures" },
   { gap: "GAP-70", method: "get", path: "/v1/ops/usage" },
 ] as const;

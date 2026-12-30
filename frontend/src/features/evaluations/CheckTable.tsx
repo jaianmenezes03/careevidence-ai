@@ -1,6 +1,11 @@
+import { Link, useSearchParams } from "react-router";
+
 import type { Evaluation, GateCheck } from "../../api/proposed/evaluations";
 import { Badge } from "../../shared/ui/Badge";
+import { inlineLink } from "../../shared/ui/inlineLink";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
+import { EVALUATION_PARAM } from "./evaluationAddress";
+import { failuresSearch } from "./failureAddress";
 import { formatScore, gateStatuses, reasonTexts, ruleText } from "./labels";
 
 interface CheckTableProps {
@@ -70,8 +75,21 @@ function CheckResult({ check }: { check: GateCheck }) {
       </p>
       {reason && <p>{reasonTexts[reason]}</p>}
       {imperfect.length > 0 && (
-        <p className="wrap-anywhere">Below the best score: {imperfect.join(", ")}</p>
+        <>
+          <p className="wrap-anywhere">Below the best score: {imperfect.join(", ")}</p>
+          <FailuresLink metricId={check.metric_id} />
+        </>
       )}
     </>
+  );
+}
+
+function FailuresLink({ metricId }: { metricId: string }) {
+  const [params] = useSearchParams();
+  const search = failuresSearch(params.get(EVALUATION_PARAM) ?? "", metricId);
+  return (
+    <Link to={{ search }} aria-label={`Failures of ${metricId}`} className={inlineLink}>
+      See why
+    </Link>
   );
 }

@@ -46,6 +46,7 @@ function open(path: string, answer?: EvaluationComparison, evaluations = fixture
         const found = evaluations.find((item) => item.evaluation_id === id);
         return found ? Promise.resolve(found) : Promise.reject(new ApiError("not-found"));
       },
+      failures: () => Promise.reject(new ApiError("not-found")),
       compare,
     },
   });

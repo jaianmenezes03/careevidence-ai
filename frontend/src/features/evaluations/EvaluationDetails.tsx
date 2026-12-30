@@ -8,6 +8,7 @@ import { inlineLink } from "../../shared/ui/inlineLink";
 import { DecisionSummary } from "./DecisionSummary";
 import { evaluationSearch } from "./evaluationAddress";
 import { evaluationQueries } from "./evaluationQueries";
+import { failuresSearch } from "./failureAddress";
 import { GateList } from "./GateList";
 
 interface EvaluationDetailsProps {
@@ -29,7 +30,10 @@ export function EvaluationDetails({ api, evaluationId }: EvaluationDetailsProps)
         {(evaluation) => (
           <>
             <DecisionSummary evaluation={evaluation} />
-            <p className="mb-8">
+            <p className="mb-8 flex flex-wrap gap-x-6 gap-y-2">
+              <Link to={{ search: failuresSearch(evaluationId) }} className={inlineLink}>
+                Failures by case
+              </Link>
               <Link to={{ search: evaluationSearch(evaluationId, "") }} className={inlineLink}>
                 Compare with another candidate
               </Link>

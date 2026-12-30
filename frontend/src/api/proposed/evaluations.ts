@@ -4,6 +4,7 @@ import { z } from "zod";
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
 import { comparisonSchema, type EvaluationComparison } from "./evaluationComparison";
+import { type EvaluationFailures, failuresSchema } from "./evaluationFailures";
 import {
   directionSchema,
   HELD_OUT_SPLIT,
@@ -151,6 +152,12 @@ interface ProposedPaths {
       responses: { 200: { content: { "application/json": Evaluation } } };
     };
   };
+  "/v1/evaluations/{eval_id}/failures": {
+    get: {
+      parameters: { path: { eval_id: string } };
+      responses: { 200: { content: { "application/json": EvaluationFailures } } };
+    };
+  };
   "/v1/evaluations/{eval_id}/comparison": {
     get: {
       parameters: { path: { eval_id: string }; query: { baseline: string } };
@@ -163,6 +170,8 @@ export interface EvaluationsApi {
   list(signal?: AbortSignal): Promise<EvaluationList>;
   /** Refuses the decision of another evaluation. */
   get(evaluationId: string, signal?: AbortSignal): Promise<Evaluation>;
+  /** Refuses the failures of another evaluation. */
+  failures(evaluationId: string, signal?: AbortSignal): Promise<EvaluationFailures>;
   /** Refuses the comparison of another pair, or of the same pair the other way round. */
   compare(
     evaluationId: string,
@@ -187,6 +196,18 @@ export function createEvaluationsApi(baseUrl: string): EvaluationsApi {
       );
       if (evaluation.evaluation_id !== evaluationId) throw new ApiError("contract");
       return evaluation;
+    },
+    failures: async (evaluationId, signal) => {
+      const failures = await unwrap(
+        client.GET("/v1/evaluations/{eval_id}/failures", {
+          params: { path: { eval_id: evaluationId } },
+          ...abortable(signal),
+        }),
+        failuresSchema,
+        signal,
+      );
+      if (failures.evaluation_id !== evaluationId) throw new ApiError("contract");
+      return failures;
     },
     compare: async (evaluationId, baselineId, signal) => {
       const comparison = await unwrap(

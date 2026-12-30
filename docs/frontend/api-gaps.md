@@ -43,7 +43,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
 | GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
-| GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}` and `GET /v1/evaluations/{eval_id}/comparison` | Spec | H6 |
+| GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
@@ -144,6 +144,10 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - `GET /v1/evaluations/{eval_id}/comparison?baseline=` answers with the comparison of two candidates, computed by the server. The shape is in `evaluationComparison.ts`. It has both sides, the `ComparisonPlan`, and one entry for each metric with its direction, the counts of both sides and an outcome. The interval, the p-value and `won` are those of `comparison.py` and `promotion.py`
 - An outcome is an estimate, `no_estimate` with one of the two reasons of the backend, or `not_comparable` with what is different. The third one is new: today `compare` raises an error, and the API has to turn it into this answer
 - On the `test` split every outcome has to be `not_comparable`, with `held_out_split`. The owner approved only the decision and the means of that split
+- `GET /v1/evaluations/{eval_id}/failures` answers with the `MetricResult` of single cases that are not the best possible, or that have an error or were skipped. The shape is in `evaluationFailures.ts`. The answer is complete, without pages, because the browser filters it. If it gets too long, the filters have to move to the server
+- A result that did not apply is no failure, and metrics of a whole set have no case, so neither is in the list. An error and a skip never have a value
+- On the `test` split the list has to be empty. The UI refuses an answer that names a case
+- A finding can name an item of another tenant or patient (`wrong_tenant`, `wrong_patient`). The API has to hide an `item_id` that the reader may not know about
 - The UI refuses an estimate below the minimum of clusters, with an error or a skipped case, between sides that cannot be compared, or with a `won` that does not fit the interval and the corrected p-value
 
 ## Names that differ from the handoff

@@ -24,6 +24,7 @@ const fixtureApi = (items: Evaluation[]): EvaluationsApi => ({
     const found = items.find((item) => item.evaluation_id === id);
     return found ? Promise.resolve(found) : Promise.reject(new ApiError("not-found"));
   },
+  failures: () => Promise.reject(new ApiError("not-found")),
   compare: () => Promise.reject(new ApiError("not-found")),
 });
 const open = (path = base, items = fixtureEvaluations) =>

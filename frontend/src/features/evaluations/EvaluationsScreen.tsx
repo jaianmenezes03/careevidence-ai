@@ -8,7 +8,9 @@ import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { ComparisonDetails } from "./ComparisonDetails";
 import { BASELINE_PARAM, EVALUATION_PARAM } from "./evaluationAddress";
 import { EvaluationDetails } from "./EvaluationDetails";
+import { EvaluationFailuresView } from "./EvaluationFailuresView";
 import { EvaluationList } from "./EvaluationList";
+import { FAILURES_VIEW, VIEW_PARAM } from "./failureAddress";
 
 export function EvaluationsScreen(screen: Screen) {
   const { evaluations } = useApi();
@@ -30,6 +32,8 @@ function EvaluationStudio({ api, title }: { api: EvaluationsApi; title: string }
       </p>
       {evaluationId && baselineId !== null ? (
         <ComparisonDetails api={api} evaluationId={evaluationId} baselineId={baselineId} />
+      ) : evaluationId && params.get(VIEW_PARAM) === FAILURES_VIEW ? (
+        <EvaluationFailuresView key={evaluationId} api={api} evaluationId={evaluationId} />
       ) : evaluationId ? (
         <EvaluationDetails key={evaluationId} api={api} evaluationId={evaluationId} />
       ) : (

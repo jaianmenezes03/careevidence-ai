@@ -359,3 +359,16 @@ Status: **fixture**. The API has no comparison (GAP-60). The numbers are written
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real comparison, and a long list of candidates.
+
+## F5.3 Failures by case (2026-12-30)
+
+Status: **fixture**. The API has no list of failures (GAP-60). The failures of `late_context` are those of its results file. A third simulated candidate, `partial`, was made for this screen: the results of `clean` with one passage not found and one output that nobody could read. The release command gave its decision (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, `src/features/retrieval`, the proposed client, `src/app` and `src/fixtures`: 174 tests passed. After a last change of style, the 12 tests of the screen ran again and passed
+- They cover an error told apart from a low score, a case of the `test` split that is refused, the locked split not taken for a clean result, the filters and the chosen failure in the address, a failure that does not exist, a new reason code, the drawer with the focus given back, access that ended, and the failures against the counts of each decision
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px and no console error. The badge was stretched in the drawer. That was fixed, and a second look at 360 px showed it right
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real evaluation, and a list with hundreds of failures.

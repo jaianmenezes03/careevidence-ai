@@ -137,9 +137,25 @@ const sideOf = ({
   split,
 });
 
-/** The first evaluation against the second one, and the other way round. */
-export function createComparisons([first, second]: Evaluation[]): EvaluationComparison[] {
-  if (!first || !second) throw new Error("A comparison needs two evaluations");
+/** Two cases are never enough, so nothing is estimated between the real samples. */
+const tooSmall = (baseline: Evaluation, challenger: Evaluation): EvaluationComparison => ({
+  baseline: sideOf(baseline),
+  challenger: sideOf(challenger),
+  plan,
+  metrics: [
+    {
+      metric_id: "retrieval.recall_at_k",
+      direction: "higher",
+      baseline_counts: counts(1, { not_applicable: 1 }),
+      challenger_counts: counts(1, { not_applicable: 1 }),
+      outcome: { kind: "no_estimate", clusters: 1, pairs: 1, reason: "too_few_clusters" },
+    },
+  ],
+});
+
+/** The first evaluation against the second one, the other way round, and both against the third. */
+export function createComparisons([first, second, third]: Evaluation[]): EvaluationComparison[] {
+  if (!first || !second || !third) throw new Error("The comparisons need three evaluations");
   return [
     { baseline: sideOf(second), challenger: sideOf(first), plan, metrics },
     {
@@ -153,5 +169,6 @@ export function createComparisons([first, second]: Evaluation[]): EvaluationComp
         outcome: invert(metric.outcome),
       })),
     },
+    ...[first, second].flatMap((other) => [tooSmall(other, third), tooSmall(third, other)]),
   ];
 }
