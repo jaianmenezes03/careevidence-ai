@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Header, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
+from careevidence.api.cursor import decode_cursor, encode_cursor
 from careevidence.api.document_reads import OpenDocumentReads
 from careevidence.api.identity import resolve_actor
 from careevidence.api.problems import DOMAIN_VALIDATION, problem_responses
@@ -20,8 +21,11 @@ from careevidence.application.worklist import (
     CaseWork,
     GetCaseWorkUseCase,
     ListWorklistUseCase,
+    Order,
     Queue,
     RequirementCounts,
+    SortField,
+    WorklistQuery,
 )
 from careevidence.domain.entities import CaseRun, RequirementStatus, RunStatus
 from careevidence.domain.evidence import EvidenceRef, FhirLocator, PageLocator
@@ -69,13 +73,14 @@ class QueueTotalsDTO(BaseModel):
 
 
 class CaseListResponse(BaseModel):
-    """The most recently updated case first. ``count`` is the number of items.
+    """One page. ``count`` is its number of items. ``next_after`` is null on the last one.
 
     ``totals`` follow only the policy filter, and ``policy_families`` follow no filter.
     """
 
     items: list[CaseDTO]
     count: int
+    next_after: str | None
     totals: QueueTotalsDTO
     policy_families: list[str]
 
@@ -160,20 +165,38 @@ def _to_run_dto(run: CaseRun) -> RunAcceptedResponse:
     )
 
 
-@router.get("", response_model=CaseListResponse, responses=problem_responses(401))
+@router.get(
+    "",
+    response_model=CaseListResponse,
+    responses=problem_responses(401),
+    openapi_extra=DOMAIN_VALIDATION,
+)
 def list_cases(
     request: Request,
     queue: Queue | None = None,
     policy_family: Annotated[str | None, Query(min_length=1, max_length=128)] = None,
+    sort: SortField = SortField.UPDATED_AT,
+    order: Literal["asc", "desc"] = "desc",
+    after: Annotated[str | None, Query(min_length=1, max_length=512)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> CaseListResponse:
-    """List synthetic cases authorized for the caller, with the work left on each one."""
+    """List synthetic cases authorized for the caller, with the work left on each one.
+
+    ``after`` takes the ``next_after`` of the page before, with the same sort and order. By
+    ``updated_at``, a case whose run starts between two pages moves to its new place, and the
+    next pages can miss it. By ``created_at`` a case never moves.
+    """
     actor = resolve_actor(request)
     use_case: ListWorklistUseCase = request.app.state.list_worklist_use_case
-    found = use_case.execute(actor, queue, policy_family)
+    chosen = Order(sort, descending=order == "desc")
+    position = None if after is None else decode_cursor(chosen, after)
+    found = use_case.execute(actor, WorklistQuery(queue, policy_family, chosen, position, limit))
+    last = found.next_after
     totals = {name.value: found.totals.get(name, 0) for name in Queue}
     return CaseListResponse(
         items=[_to_case_dto(work) for work in found.items],
         count=len(found.items),
+        next_after=None if last is None else encode_cursor(chosen, last),
         totals=QueueTotalsDTO(all=sum(totals.values()), **totals),
         policy_families=list(found.policy_families),
     )

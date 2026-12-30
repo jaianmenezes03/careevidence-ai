@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from careevidence.adapters.config import Settings
 from careevidence.adapters.memory import InMemoryCaseRepository, InMemoryRunRepository
 from careevidence.api.app import create_app
-from careevidence.application.worklist import CaseWork, ListWorklistUseCase, Queue
+from careevidence.application.worklist import CaseWork, ListWorklistUseCase, Queue, WorklistQuery
 from careevidence.domain.entities import (
     ActorContext,
     CaseRun,
@@ -193,7 +193,8 @@ def test_the_latest_run_and_the_latest_draft_can_differ() -> None:
     actor = ActorContext(
         "actor_1", "tenant_alpha", frozenset({Role.REVIEWER}), frozenset({"patient_1"})
     )
-    (work,) = ListWorklistUseCase(InMemoryCaseRepository([CASE]), runs).execute(actor).items
+    use_case = ListWorklistUseCase(InMemoryCaseRepository([CASE]), runs)
+    (work,) = use_case.execute(actor, WorklistQuery()).items
     assert work.latest_run is not None
     assert work.draft_run is not None
     assert (work.latest_run.run_id, work.draft_run.run_id) == ("run_3", "run_2")

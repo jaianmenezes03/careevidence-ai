@@ -17,6 +17,7 @@ from careevidence.domain.entities import (
 )
 from careevidence.domain.errors import NotFoundError
 from careevidence.domain.ports import CaseRepository, RunRepository
+from careevidence.domain.validation import require
 
 
 class Queue(StrEnum):
@@ -69,36 +70,90 @@ class CaseWork:
         return max(self.case.created_at, self.latest_run.created_at)
 
 
+class SortField(StrEnum):
+    UPDATED_AT = "updated_at"
+    CREATED_AT = "created_at"
+
+
+@dataclass(frozen=True, slots=True)
+class Position:
+    """Where a page ended. The ID separates cases with the same date."""
+
+    at: datetime
+    case_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class Order:
+    """A total order: by one date, then always by growing case ID."""
+
+    sort: SortField = SortField.UPDATED_AT
+    descending: bool = True
+
+    def position(self, work: CaseWork) -> Position:
+        by_change = self.sort is SortField.UPDATED_AT
+        return Position(work.updated_at if by_change else work.case.created_at, work.case.case_id)
+
+    def arrange(self, work: Iterable[CaseWork]) -> list[CaseWork]:
+        by_id = sorted(work, key=lambda item: item.case.case_id)
+        return sorted(by_id, key=lambda item: self.position(item).at, reverse=self.descending)
+
+    def is_after(self, work: CaseWork, last: Position) -> bool:
+        here = self.position(work)
+        if here.at == last.at:
+            return here.case_id > last.case_id
+        return (here.at < last.at) is self.descending
+
+
+@dataclass(frozen=True, slots=True)
+class WorklistQuery:
+    """What a caller asks for. It narrows the authorized cases and never widens them."""
+
+    queue: Queue | None = None
+    policy_family: str | None = None
+    order: Order = Order()
+    after: Position | None = None
+    limit: int = 100
+
+    def __post_init__(self) -> None:
+        require(self.limit >= 1, "A page needs at least one case.")
+
+
 @dataclass(frozen=True, slots=True)
 class Worklist:
-    """``totals`` follow the policy filter, and ``policy_families`` follow no filter."""
+    """One page. ``totals`` follow only the policy filter, ``policy_families`` follow none."""
 
     items: tuple[CaseWork, ...]
+    next_after: Position | None
     totals: Mapping[Queue, int]
     policy_families: tuple[str, ...]
 
 
 class ListWorklistUseCase:
-    """List the cases of the assigned patients, the most recently updated first."""
+    """List one page of the cases of the assigned patients."""
 
     def __init__(self, case_repo: CaseRepository, run_repo: RunRepository) -> None:
         self._case_repo = case_repo
         self._run_repo = run_repo
 
-    def execute(
-        self, actor: ActorContext, queue: Queue | None = None, policy_family: str | None = None
-    ) -> Worklist:
+    def execute(self, actor: ActorContext, query: WorklistQuery) -> Worklist:
         visible = [
             case
             for case in self._case_repo.list_by_tenant(actor.tenant_id)
             if actor.can_access_patient(case.tenant_id, case.patient_id)
         ]
-        chosen = [c for c in visible if policy_family in {None, c.policy_family}]
+        chosen = [c for c in visible if query.policy_family in {None, c.policy_family}]
         work = _with_runs(self._run_repo, actor.tenant_id, chosen)
-        work.sort(key=lambda item: item.case.case_id)
-        work.sort(key=lambda item: item.updated_at, reverse=True)
+        found = [
+            item
+            for item in query.order.arrange(work)
+            if query.queue in {None, item.queue}
+            and (query.after is None or query.order.is_after(item, query.after))
+        ]
+        page = tuple(found[: query.limit])
         return Worklist(
-            items=tuple(item for item in work if queue in {None, item.queue}),
+            items=page,
+            next_after=query.order.position(page[-1]) if len(found) > len(page) else None,
             totals=Counter(item.queue for item in work),
             policy_families=tuple(sorted({case.policy_family for case in visible})),
         )
