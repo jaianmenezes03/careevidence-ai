@@ -35,6 +35,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - [x] T15 source catalog from the corpus
 
 - [x] T17 wording and channel of each query
+- [x] T22 contract test of the CareEvidenceBench label format
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -53,6 +54,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 
 - **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.
 - **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
+- **T22, asked by the orchestrator on 2026-12-29:** a contract test in `tests/evaluation` compares the label format of pull request 97 with the case specification and the scorers. Own branch from `main`. No file of another lane is edited, so each gap is a request below (R13 to R15).
 - **T20, picked by this lane on 2026-12-29:** the orchestrator asked for an independent task with no cost and no decision of Jaian. It closes a gap that T18 left written in ADR-038.
 - **T21, approved by the orchestrator on 2026-12-29:** G-TEMPORAL also reads `temporal.ranking_validity`, before the policy is frozen. New branch stacked on the one of T20, version 3 of `release.yaml` and a note in ADR-038. No threshold changes, and D5 stays with Jaian.
 
@@ -106,6 +108,10 @@ These touch files this lane does not own.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
 - **R12, reader written in `feat/h2-oracle-v2`:** `parse_oracle` reads `schema_version: 2`, requires `must_abstain` and `alternatives`, and fills `OracleCase.must_abstain`. It refuses an unknown version, and alternatives that need several sources together, because `ExpectedRequirement` cannot hold them. The other new fields are not returned yet. They come with the generator, which also has to write version 2.
+- **R13, backend, before the split files are written (B6c):** an `out_of_scope` case does not say its question. `query` is always the checklist request, `parse_labels` refuses any other text, and `queries` has to be empty. The candidate would get a question that the case can answer, and `abstention.missed` would punish a correct answer. Proposal: `BenchCase` holds the text of the request, and `query` writes it.
+- **R14, backend, before B6c:** `distractors` takes only FHIR references, and only for an expected requirement. A poisoned public text, or a policy of another plan or revision, has a tag and no name. A case that must abstain cannot list any distractor, not even an injection. The scorers still refuse these sources, but a report cannot say which planted one was used. Proposal: a distractor can also name a policy section or a public text, and its requirement can be null.
+- **R15, backend, to confirm:** the format does not say what `source_sha256` hashes. The generator in review (pull request 108) hashes the decoded text of a document, while the FHIR projection hashes the whole record, and the source catalog uses the projection. No scorer compares the two today. Please write the rule in the format, so nobody compares them by mistake.
+- **Tests of R13 and R14:** they are the `test_gap_` ones in `tests/evaluation/test_bench_label_contract.py`, and they fail when the gap is closed. The pull request that closes it may change them to the new behavior, and tells this lane. Keep their names, because a deleted test needs `gate-change`.
 - **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
