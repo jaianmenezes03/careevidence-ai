@@ -31,6 +31,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
+- [x] T23 a dataset with only some of the open splits
 - [x] T15 source catalog from the corpus
 
 - [x] T17 wording and channel of each query
@@ -47,6 +48,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
 - **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
+- **T23, asked by the backend lane on 2026-12-29:** the reader accepts a version 2 manifest with only some of the open splits. The request is in pull request 117, under the number R13, which pull request 118 also uses for another request. Without it nobody can read CareEvidenceBench 0.1.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 - **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.

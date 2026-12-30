@@ -160,6 +160,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** options, trade-offs, cost and one recommendation for each open decision, short enough to answer at once. No model, no cost and no change to a threshold.
 - **Proof:** the sample sizes come from `careevidence.evaluation.statistics`, and every price names its source and date. Assumptions are marked.
 
+### T23. A dataset with only some of the open splits (asked by the backend lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/{cases,audit}.py`, `tests/evaluation/test_split_access.py`, the case specification
+- **Work:** CareEvidenceBench 0.1 has `train` and `selection`, and `confirmation` comes in 0.2. Version 2 of the split manifest accepts any open splits, at least one. Asking for a split that is not listed is a clear error. The audit reads the splits that exist, and refuses a measured record of one that does not.
+- **Proof:** the reader opens the real files of pull request 117, unchanged. An absent split is refused before any label is opened, even when its file is on disk. H1 gives the same labels and the same audit.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ### T18. Scope and date gates that read a single query (picked by this lane on 2026-12-29)
 - **Files:** `src/careevidence/evaluation/{gates,metrics}.py`, matching tests, ADR-038
 - **Work:** when a plan lists queries, `scope.validity` and `temporal.context_validity` need a score for every whole case and for every query. Today a query score of them is refused, so a search that leaks outside a draft run is not judged. The other draft metrics stay by whole case. `release.yaml` and every threshold stay as they are.
