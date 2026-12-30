@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from itertools import pairwise
 
@@ -95,3 +97,29 @@ class PolicyFamily:
         """Return the single revision effective at ``as_of``, or None."""
         require_aware(as_of, "as_of")
         return next((r for r in self.revisions if r.is_effective_at(as_of)), None)
+
+
+def requirement_sha256(
+    policy_id: str, revision: PolicyRevision, requirement: PolicyRequirement
+) -> str:
+    """Hash one requirement of one revision, which is the section that a citation names.
+
+    Whoever cites a policy uses this hash, so any change of the text, the rule or the dates
+    makes the older citation fail its check.
+    """
+    material = [
+        policy_id,
+        revision.revision,
+        *(None if at is None else at.astimezone(UTC).isoformat() for at in _interval(revision)),
+        requirement.requirement_id,
+        requirement.description,
+        requirement.evidence_kind.value,
+        requirement.signature_required,
+        requirement.max_age_days,
+    ]
+    canonical = json.dumps(material, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _interval(revision: PolicyRevision) -> tuple[datetime | None, datetime | None]:
+    return revision.effective_from, revision.effective_to

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from uuid import uuid4
 
@@ -17,6 +18,15 @@ from careevidence.domain.ports import AuditLogPort, ClockPort
 from careevidence.telemetry.logging import get_correlation_id, get_logger
 
 _log = get_logger("careevidence.audit")
+_MAX_REFERENCE = 128
+
+
+def audit_reference(*ids: str) -> str:
+    """Name a resource by its IDs. When they do not fit in the audit, they are hashed."""
+    reference = "/".join(ids)
+    if len(reference) <= _MAX_REFERENCE:
+        return reference
+    return f"sha256:{hashlib.sha256(reference.encode()).hexdigest()}"
 
 
 class AuditedReader:
@@ -27,35 +37,54 @@ class AuditedReader:
         self._clock = clock
 
     def read[T](
-        self, actor: ActorContext, action: AuditAction, resource: str, read: Callable[[], T]
+        self,
+        actor: ActorContext,
+        action: AuditAction,
+        resource: str,
+        read: Callable[[], T],
+        *,
+        run_id: str | None = None,
     ) -> T:
-        """Return the data only after the access is recorded."""
+        """Return the data only after the access is recorded.
+
+        ``run_id`` must be a run that the caller may open, never plain text from a request.
+        """
         try:
             data = read()
         except NotFoundError:
-            self._record_refusal(actor, action, resource, AuditOutcome.DENIED)
+            self._record_refusal(actor, action, resource, AuditOutcome.DENIED, run_id)
             raise
         except UpstreamDataError:
-            self._record_refusal(actor, action, resource, AuditOutcome.INVALID)
+            self._record_refusal(actor, action, resource, AuditOutcome.INVALID, run_id)
             raise
         try:
-            self._record(actor, action, resource, AuditOutcome.ALLOWED)
+            self._record(actor, action, resource, AuditOutcome.ALLOWED, run_id)
         except CareEvidenceError as error:
             _log.error("audit_write_failed", action=action.value, error=error.code)
             raise UpstreamUnavailableError("The access could not be recorded.") from None
         return data
 
     def _record_refusal(
-        self, actor: ActorContext, action: AuditAction, resource: str, outcome: AuditOutcome
+        self,
+        actor: ActorContext,
+        action: AuditAction,
+        resource: str,
+        outcome: AuditOutcome,
+        run_id: str | None,
     ) -> None:
         """Record a refusal. If that fails the answer stays the same, and no data leaves."""
         try:
-            self._record(actor, action, resource, outcome)
+            self._record(actor, action, resource, outcome, run_id)
         except CareEvidenceError as error:
             _log.error("audit_write_failed", action=action.value, error=error.code)
 
     def _record(
-        self, actor: ActorContext, action: AuditAction, resource: str, outcome: AuditOutcome
+        self,
+        actor: ActorContext,
+        action: AuditAction,
+        resource: str,
+        outcome: AuditOutcome,
+        run_id: str | None,
     ) -> None:
         self._audit.record(
             AuditEvent(
@@ -67,5 +96,6 @@ class AuditedReader:
                 outcome=outcome,
                 correlation_id=get_correlation_id(),
                 created_at=self._clock.now_utc(),
+                run_id=run_id,
             )
         )
