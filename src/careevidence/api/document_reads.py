@@ -20,8 +20,10 @@ from careevidence.application.evidence import (
     ReadDocumentUseCase,
     ReadEvidenceUseCase,
 )
+from careevidence.application.retrieval import LoadResults, ReadRecordedRetrievalUseCase
 from careevidence.domain.errors import CareEvidenceError, UpstreamUnavailableError
 from careevidence.ingestion.policies import load_policy_registry
+from careevidence.retrieval.recorded import load_recorded_results
 from careevidence.telemetry.logging import get_logger
 
 _log = get_logger("careevidence.api")
@@ -35,9 +37,15 @@ class DocumentReads:
     evidence: ReadEvidenceUseCase
     document: ReadDocumentUseCase
     run_graph: ReadRunGraphUseCase
+    retrieval: ReadRecordedRetrievalUseCase
 
 
 type OpenDocumentReads = Callable[[], DocumentReads]
+
+
+def recorded_results(settings: Settings) -> LoadResults:
+    """Read the files on each call. They are few, and a failure is not kept."""
+    return lambda: load_recorded_results(settings.retrieval_results, settings.retrieval_variants)
 
 
 def open_document_reads(settings: Settings) -> DocumentReads:
@@ -54,6 +62,7 @@ def open_document_reads(settings: Settings) -> DocumentReads:
         ReadEvidenceUseCase(repository, records, policies, reader),
         ReadDocumentUseCase(repository, objects, reader),
         ReadRunGraphUseCase(records, reader),
+        ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
     )
 
 

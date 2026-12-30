@@ -31,6 +31,11 @@ READS = {
 }
 # Its errors are in test_api_evidence_graph.py.
 GRAPH = {("get", "/v1/runs/{run_id}/evidence-graph"): {"400", "401", "404", "502"}}
+# Its errors are in test_api_recorded_retrieval.py.
+SANDBOX = {
+    ("get", "/v1/sandbox/retrieval"): {"401", "502"},
+    ("get", "/v1/sandbox/retrieval/result"): {"401", "404", "502"},
+}
 EXPECTED = {
     ("get", "/v1/cases"): {"401"},
     ("get", "/v1/cases/{case_id}"): {"401", "404"},
@@ -64,7 +69,7 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
         for key, op in _operations(spec).items()
         if key[1].startswith("/v1/")
     }
-    assert declared == EXPECTED | READS | GRAPH
+    assert declared == EXPECTED | READS | GRAPH | SANDBOX
 
 
 def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:

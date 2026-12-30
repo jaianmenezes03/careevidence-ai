@@ -20,13 +20,14 @@ from careevidence.adapters.objects import FilesystemObjectStore
 from careevidence.adapters.parsing.recorded import RecordedParser
 from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.api.app import create_app
-from careevidence.api.document_reads import DocumentReads
+from careevidence.api.document_reads import DocumentReads, recorded_results
 from careevidence.application.audit import AuditedReader
 from careevidence.application.evidence import (
     ListCaseEvidenceUseCase,
     ReadDocumentUseCase,
     ReadEvidenceUseCase,
 )
+from careevidence.application.retrieval import ReadRecordedRetrievalUseCase
 from careevidence.domain.documents import DocumentState, DocumentVersion
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
@@ -91,7 +92,10 @@ class EvidenceApi:
             ]
 
 
-def open_api(directory: Path, audit: AuditLogPort | None = None) -> EvidenceApi:
+def open_api(
+    directory: Path, audit: AuditLogPort | None = None, settings: Settings | None = None
+) -> EvidenceApi:
+    settings = settings or Settings()
     engine = build_engine(f"sqlite+pysqlite:///{directory / 'documents.sqlite3'}")
     metadata.create_all(engine)
     seed_tenants(engine)
@@ -105,8 +109,9 @@ def open_api(directory: Path, audit: AuditLogPort | None = None) -> EvidenceApi:
         ReadEvidenceUseCase(repository, RECORDS, RegistryCitations(POLICIES), reader),
         ReadDocumentUseCase(repository, objects, reader),
         ReadRunGraphUseCase(RECORDS, reader),
+        ReadRecordedRetrievalUseCase(recorded_results(settings), reader),
     )
-    client = TestClient(create_app(Settings(), lambda: reads), raise_server_exceptions=False)
+    client = TestClient(create_app(settings, lambda: reads), raise_server_exceptions=False)
     return EvidenceApi(engine, root, repository, client, version, citations)
 
 

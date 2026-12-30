@@ -7,12 +7,11 @@ gives the same ``NotFoundError``. One that no longer matches its document is an
 
 from __future__ import annotations
 
-import hashlib
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
-from careevidence.application.audit import AuditedReader
+from careevidence.application.audit import AuditedReader, audit_reference
 from careevidence.domain.audit import AuditAction
 from careevidence.domain.documents import CITABLE_STATES, DocumentVersion
 from careevidence.domain.entities import ActorContext, SyntheticCase
@@ -30,7 +29,6 @@ from careevidence.evidence.verification import require_same_source, require_veri
 
 _EVIDENCE_ID = re.compile(r"ev_[0-9a-f]{40}")
 _INVALID_ID = "invalid_id"
-_MAX_REFERENCE = 128
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,7 +152,7 @@ class ReadDocumentUseCase:
                 raise NotFoundError
             return _first_visible(actor, lambda scope: self._read(scope, document_id, version_id))
 
-        resource = _reference(document_id, version_id) if known_form else _INVALID_ID
+        resource = audit_reference(document_id, version_id) if known_form else _INVALID_ID
         return self._reader.read(actor, AuditAction.READ_DOCUMENT, resource, read)
 
     def _read(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentContent:
@@ -199,11 +197,3 @@ def _is_domain_id(value: str) -> bool:
     except ValidationError:
         return False
     return True
-
-
-def _reference(document_id: str, version_id: str) -> str:
-    """Name a version in the audit. Two IDs of the maximum length do not fit, so they are hashed."""
-    reference = f"{document_id}/{version_id}"
-    if len(reference) <= _MAX_REFERENCE:
-        return reference
-    return f"sha256:{hashlib.sha256(reference.encode()).hexdigest()}"

@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     opensearch_url: str = Field(default="http://127.0.0.1:9200")
     fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")
     policies: Path = Field(default=Path("data/policies"))
+    retrieval_variants: Path = Field(default=Path("config/retrieval"))
+    retrieval_results: Path = Field(default=Path("reports/h3/retrieval"))
     object_store_endpoint: str = Field(default="http://127.0.0.1:3900")
     object_store_bucket: str = Field(default="careevidence-synthetic")
     object_store_access_key: str | None = Field(default=None)
