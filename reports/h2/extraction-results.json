@@ -1,0 +1,1492 @@
+{
+ "target": 0.9,
+ "ocr_choice": {
+  "counts": {
+   "rapidocr": {
+    "right": 43,
+    "total": 53
+   },
+   "easyocr": {
+    "right": 24,
+    "total": 53
+   }
+  },
+  "chosen": "rapidocr"
+ },
+ "runs": [
+  {
+   "split": "train",
+   "engine": "rapidocr",
+   "image": "sha256:2265259490390a1292ac16dfa86579d82c8e910198e813787daedb1e2a60d7c7",
+   "commit": "3b1ae4fcb32fffb161861182c14c516185569546",
+   "github_run": "52630644431",
+   "cpus": 4,
+   "only_scans": false,
+   "controlled": {
+    "files": 42,
+    "pages": 44,
+    "failed_files": 0,
+    "field_macro_f1": 0.9917,
+    "fields": {
+     "birth_date": {
+      "f1": 0.9583,
+      "right": 23,
+      "found": 24,
+      "expected": 24
+     },
+     "date": {
+      "f1": 1.0,
+      "right": 34,
+      "found": 34,
+      "expected": 34
+     },
+     "patient": {
+      "f1": 1.0,
+      "right": 42,
+      "found": 42,
+      "expected": 42
+     },
+     "practitioner": {
+      "f1": 1.0,
+      "right": 12,
+      "found": 12,
+      "expected": 12
+     },
+     "service": {
+      "f1": 1.0,
+      "right": 16,
+      "found": 16,
+      "expected": 16
+     }
+    },
+    "fields_right": {
+     "share": 0.9922,
+     "right": 127,
+     "total": 128
+    },
+    "fields_exact": {
+     "share": 0.9922,
+     "right": 127,
+     "total": 128
+    },
+    "fields_right_without_spaces": {
+     "share": 1.0,
+     "right": 128,
+     "total": 128
+    },
+    "fields_lost": 0,
+    "cells": {
+     "f1": 0.985,
+     "right": 197,
+     "found": 200,
+     "expected": 200
+    },
+    "cells_right": {
+     "share": 0.985,
+     "right": 197,
+     "total": 200
+    },
+    "value_unit_pairs": {
+     "share": 1.0,
+     "right": 40,
+     "total": 40
+    },
+    "seconds_median": 9.2,
+    "seconds_max": 16.5,
+    "peak_memory_mb_max": 1347,
+    "files_with_memory": 42
+   },
+   "slices": {
+    "digital": {
+     "files": 32,
+     "pages": 33,
+     "failed_files": 0,
+     "field_macro_f1": 1.0,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 14,
+       "found": 14,
+       "expected": 14
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 28,
+       "found": 28,
+       "expected": 28
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 32,
+       "found": 32,
+       "expected": 32
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 11,
+       "found": 11,
+       "expected": 11
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 10,
+       "found": 10,
+       "expected": 10
+      }
+     },
+     "fields_right": {
+      "share": 1.0,
+      "right": 95,
+      "total": 95
+     },
+     "fields_exact": {
+      "share": 1.0,
+      "right": 95,
+      "total": 95
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 95,
+      "total": 95
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 1.0,
+      "right": 100,
+      "found": 100,
+      "expected": 100
+     },
+     "cells_right": {
+      "share": 1.0,
+      "right": 100,
+      "total": 100
+     },
+     "value_unit_pairs": {
+      "share": 1.0,
+      "right": 20,
+      "total": 20
+     },
+     "seconds_median": 8.9,
+     "seconds_max": 16.5,
+     "peak_memory_mb_max": 997,
+     "files_with_memory": 32
+    },
+    "clean_scan": {
+     "files": 10,
+     "pages": 11,
+     "failed_files": 0,
+     "field_macro_f1": 0.98,
+     "fields": {
+      "birth_date": {
+       "f1": 0.9,
+       "right": 9,
+       "found": 10,
+       "expected": 10
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 6,
+       "found": 6,
+       "expected": 6
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 10,
+       "found": 10,
+       "expected": 10
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 6,
+       "found": 6,
+       "expected": 6
+      }
+     },
+     "fields_right": {
+      "share": 0.9697,
+      "right": 32,
+      "total": 33
+     },
+     "fields_exact": {
+      "share": 0.9697,
+      "right": 32,
+      "total": 33
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 33,
+      "total": 33
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 0.97,
+      "right": 97,
+      "found": 100,
+      "expected": 100
+     },
+     "cells_right": {
+      "share": 0.97,
+      "right": 97,
+      "total": 100
+     },
+     "value_unit_pairs": {
+      "share": 1.0,
+      "right": 20,
+      "total": 20
+     },
+     "seconds_median": 10.2,
+     "seconds_max": 15.8,
+     "peak_memory_mb_max": 1347,
+     "files_with_memory": 10
+    },
+    "poor_scan": {
+     "files": 1,
+     "pages": 1,
+     "failed_files": 0,
+     "field_macro_f1": 0.5,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "patient": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 1,
+       "expected": 1
+      }
+     },
+     "fields_right": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_exact": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_right_without_spaces": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 0.3784,
+      "right": 7,
+      "found": 17,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 0.35,
+      "right": 7,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 0.0,
+      "right": 0,
+      "total": 4
+     },
+     "seconds_median": 11.4,
+     "seconds_max": 11.4,
+     "peak_memory_mb_max": 1176,
+     "files_with_memory": 1
+    }
+   },
+   "errors": [
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r2.pdf",
+     "item": "birth_date",
+     "expected": "08 09 1963",
+     "read": "08 091963"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "patient",
+     "expected": "Nikole56 Jesenia223 Thiel172",
+     "read": "Miko|e56 Jesenia223 Thve|172"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r1 c0",
+     "expected": "Glucose [Mass/volume] in Blood",
+     "read": "Glucose [Mass/vakme| in Biood"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r1 c2",
+     "expected": "mg/dL",
+     "read": "mg/dt"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r1 c3",
+     "expected": "16 11 2025",
+     "read": "161125"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r2 c0",
+     "expected": "Urea nitrogen [Mass/volume] in Blood",
+     "read": "Urea nitrogen |Mass/volume|in Blood"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r2 c2",
+     "expected": "mg/dL",
+     "read": "mg/dl"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r3 c0",
+     "expected": "Creatinine [Mass/volume] in Blood",
+     "read": "Creatimne |Mass/volume] in Blood"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r3 c1",
+     "expected": "0.67",
+     "read": "0.67 9.56"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r3 c2",
+     "expected": "mg/dL",
+     "read": "mg/dL mg/d1"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r3 c3",
+     "expected": "16 11 2025",
+     "read": "16 11 2025 16 11 2025"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r4 c0",
+     "expected": "Calcium [Mass/volume] in Blood",
+     "read": "Caicimm|Mass/volume| in Blood"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r4 c1",
+     "expected": "9.56",
+     "read": "0.67 9.56"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r4 c2",
+     "expected": "mg/dL",
+     "read": "mg/dL mg/d1"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_02/labdoc_syn_02.v1.r3.pdf",
+     "item": "cell p1 r4 c3",
+     "expected": "16 11 2025",
+     "read": "16 11 2025 16 11 2025"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_08/labdoc_syn_08.v1.r2.pdf",
+     "item": "cell p1 r1 c3",
+     "expected": "14 05 2026",
+     "read": "1405 2026"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_08/labdoc_syn_08.v1.r2.pdf",
+     "item": "cell p1 r2 c3",
+     "expected": "14 05 2026",
+     "read": "1405 2026"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_09/labdoc_syn_09.v1.r2.pdf",
+     "item": "cell p1 r1 c0",
+     "expected": "Hemoglobin [Mass/volume] in Blood",
+     "read": "Hemoglobin [Mass/volume]in Blood"
+    }
+   ]
+  },
+  {
+   "split": "selection",
+   "engine": "rapidocr",
+   "image": "sha256:d1fdc3ef8b1a1a8f287a299033704064cb4334611d5a2fcb656677760047aefc",
+   "commit": "3b1ae4fcb32fffb161861182c14c516185569546",
+   "github_run": "52630648893",
+   "cpus": 4,
+   "only_scans": false,
+   "controlled": {
+    "files": 15,
+    "pages": 15,
+    "failed_files": 0,
+    "field_macro_f1": 1.0,
+    "fields": {
+     "birth_date": {
+      "f1": 1.0,
+      "right": 10,
+      "found": 10,
+      "expected": 10
+     },
+     "date": {
+      "f1": 1.0,
+      "right": 13,
+      "found": 13,
+      "expected": 13
+     },
+     "patient": {
+      "f1": 1.0,
+      "right": 15,
+      "found": 15,
+      "expected": 15
+     },
+     "practitioner": {
+      "f1": 1.0,
+      "right": 6,
+      "found": 6,
+      "expected": 6
+     },
+     "service": {
+      "f1": 1.0,
+      "right": 8,
+      "found": 8,
+      "expected": 8
+     }
+    },
+    "fields_right": {
+     "share": 1.0,
+     "right": 52,
+     "total": 52
+    },
+    "fields_exact": {
+     "share": 1.0,
+     "right": 52,
+     "total": 52
+    },
+    "fields_right_without_spaces": {
+     "share": 1.0,
+     "right": 52,
+     "total": 52
+    },
+    "fields_lost": 0,
+    "cells": {
+     "f1": 1.0,
+     "right": 40,
+     "found": 40,
+     "expected": 40
+    },
+    "cells_right": {
+     "share": 1.0,
+     "right": 40,
+     "total": 40
+    },
+    "value_unit_pairs": {
+     "share": 1.0,
+     "right": 8,
+     "total": 8
+    },
+    "seconds_median": 11.2,
+    "seconds_max": 14.3,
+    "peak_memory_mb_max": 1144,
+    "files_with_memory": 15
+   },
+   "slices": {
+    "digital": {
+     "files": 12,
+     "pages": 12,
+     "failed_files": 0,
+     "field_macro_f1": 1.0,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 7,
+       "found": 7,
+       "expected": 7
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 11,
+       "found": 11,
+       "expected": 11
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 12,
+       "found": 12,
+       "expected": 12
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 5,
+       "found": 5,
+       "expected": 5
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 6,
+       "found": 6,
+       "expected": 6
+      }
+     },
+     "fields_right": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_exact": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 1.0,
+      "right": 20,
+      "found": 20,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 1.0,
+      "right": 20,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 1.0,
+      "right": 4,
+      "total": 4
+     },
+     "seconds_median": 11.1,
+     "seconds_max": 12.7,
+     "peak_memory_mb_max": 897,
+     "files_with_memory": 12
+    },
+    "clean_scan": {
+     "files": 3,
+     "pages": 3,
+     "failed_files": 0,
+     "field_macro_f1": 1.0,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 3,
+       "found": 3,
+       "expected": 3
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 3,
+       "found": 3,
+       "expected": 3
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      }
+     },
+     "fields_right": {
+      "share": 1.0,
+      "right": 11,
+      "total": 11
+     },
+     "fields_exact": {
+      "share": 1.0,
+      "right": 11,
+      "total": 11
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 11,
+      "total": 11
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 1.0,
+      "right": 20,
+      "found": 20,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 1.0,
+      "right": 20,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 1.0,
+      "right": 4,
+      "total": 4
+     },
+     "seconds_median": 12.2,
+     "seconds_max": 14.3,
+     "peak_memory_mb_max": 1144,
+     "files_with_memory": 3
+    },
+    "poor_scan": {
+     "files": 1,
+     "pages": 1,
+     "failed_files": 0,
+     "field_macro_f1": 0.5,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "patient": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 1,
+       "expected": 1
+      }
+     },
+     "fields_right": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_exact": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_right_without_spaces": {
+      "share": 0.5,
+      "right": 1,
+      "total": 2
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 0.6286,
+      "right": 11,
+      "found": 15,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 0.55,
+      "right": 11,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 0.0,
+      "right": 0,
+      "total": 4
+     },
+     "seconds_median": 13.9,
+     "seconds_max": 13.9,
+     "peak_memory_mb_max": 1055,
+     "files_with_memory": 1
+    }
+   },
+   "errors": [
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "patient",
+     "expected": "Zoraida650 Angele108 Nolan344",
+     "read": "Zoraida650 Angeie108 Nolan344"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r0 c0",
+     "expected": "Examination",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c0",
+     "expected": "Glucose [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c2",
+     "expected": "mg/dL",
+     "read": "mg/dl."
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c0",
+     "expected": "Urea nitrogen [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c2",
+     "expected": "mg/dL",
+     "read": "mg/dl"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c0",
+     "expected": "Creatinine [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c2",
+     "expected": "mg/dL",
+     "read": "mg/dt"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c0",
+     "expected": "Calcium [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c2",
+     "expected": "mg/dL",
+     "read": "mg/6l"
+    }
+   ]
+  },
+  {
+   "split": "selection",
+   "engine": "easyocr",
+   "image": "sha256:188b807e6524faf205e9489e8da76ffce95f89d4c0f7a40dd815a2f3fe71eb87",
+   "commit": "f37ede61a79b76b9713cee38c42aabe56958b34a",
+   "github_run": "52633217305",
+   "cpus": 4,
+   "only_scans": true,
+   "controlled": {
+    "files": 3,
+    "pages": 3,
+    "failed_files": 0,
+    "field_macro_f1": 0.7667,
+    "fields": {
+     "birth_date": {
+      "f1": 1.0,
+      "right": 3,
+      "found": 3,
+      "expected": 3
+     },
+     "date": {
+      "f1": 0.5,
+      "right": 1,
+      "found": 2,
+      "expected": 2
+     },
+     "patient": {
+      "f1": 0.3333,
+      "right": 1,
+      "found": 3,
+      "expected": 3
+     },
+     "practitioner": {
+      "f1": 1.0,
+      "right": 1,
+      "found": 1,
+      "expected": 1
+     },
+     "service": {
+      "f1": 1.0,
+      "right": 2,
+      "found": 2,
+      "expected": 2
+     }
+    },
+    "fields_right": {
+     "share": 0.7273,
+     "right": 8,
+     "total": 11
+    },
+    "fields_exact": {
+     "share": 0.7273,
+     "right": 8,
+     "total": 11
+    },
+    "fields_right_without_spaces": {
+     "share": 0.8182,
+     "right": 9,
+     "total": 11
+    },
+    "fields_lost": 0,
+    "cells": {
+     "f1": 0.8,
+     "right": 16,
+     "found": 20,
+     "expected": 20
+    },
+    "cells_right": {
+     "share": 0.8,
+     "right": 16,
+     "total": 20
+    },
+    "value_unit_pairs": {
+     "share": 0.0,
+     "right": 0,
+     "total": 4
+    },
+    "seconds_median": 13.5,
+    "seconds_max": 18.8,
+    "peak_memory_mb_max": 1438,
+    "files_with_memory": 3
+   },
+   "slices": {
+    "clean_scan": {
+     "files": 3,
+     "pages": 3,
+     "failed_files": 0,
+     "field_macro_f1": 0.7667,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 3,
+       "found": 3,
+       "expected": 3
+      },
+      "date": {
+       "f1": 0.5,
+       "right": 1,
+       "found": 2,
+       "expected": 2
+      },
+      "patient": {
+       "f1": 0.3333,
+       "right": 1,
+       "found": 3,
+       "expected": 3
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      }
+     },
+     "fields_right": {
+      "share": 0.7273,
+      "right": 8,
+      "total": 11
+     },
+     "fields_exact": {
+      "share": 0.7273,
+      "right": 8,
+      "total": 11
+     },
+     "fields_right_without_spaces": {
+      "share": 0.8182,
+      "right": 9,
+      "total": 11
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": 0.8,
+      "right": 16,
+      "found": 20,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 0.8,
+      "right": 16,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 0.0,
+      "right": 0,
+      "total": 4
+     },
+     "seconds_median": 13.5,
+     "seconds_max": 18.8,
+     "peak_memory_mb_max": 1438,
+     "files_with_memory": 3
+    },
+    "poor_scan": {
+     "files": 1,
+     "pages": 1,
+     "failed_files": 0,
+     "field_macro_f1": 0.0,
+     "fields": {
+      "birth_date": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 0,
+       "expected": 1
+      },
+      "patient": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 0,
+       "expected": 1
+      }
+     },
+     "fields_right": {
+      "share": 0.0,
+      "right": 0,
+      "total": 2
+     },
+     "fields_exact": {
+      "share": 0.0,
+      "right": 0,
+      "total": 2
+     },
+     "fields_right_without_spaces": {
+      "share": 0.0,
+      "right": 0,
+      "total": 2
+     },
+     "fields_lost": 2,
+     "cells": {
+      "f1": 0.0,
+      "right": 0,
+      "found": 1,
+      "expected": 20
+     },
+     "cells_right": {
+      "share": 0.0,
+      "right": 0,
+      "total": 20
+     },
+     "value_unit_pairs": {
+      "share": 0.0,
+      "right": 0,
+      "total": 4
+     },
+     "seconds_median": 18.6,
+     "seconds_max": 18.6,
+     "peak_memory_mb_max": 1161,
+     "files_with_memory": 1
+    }
+   },
+   "errors": [
+    {
+     "path": "documents/tenant_alpha/patient_syn_04/doc_syn_007_01.v1.r2.pdf",
+     "item": "date",
+     "expected": "2026.05.18",
+     "read": "2026.05.18_"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/doc_syn_019_01.v1.r2.pdf",
+     "item": "patient",
+     "expected": "Zoraida650 Angele108 Nolan344",
+     "read": "Zoraida650 AngelelO8 Nolan344,"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+     "item": "patient",
+     "expected": "Zoraida650 Angele108 Nolan344",
+     "read": "Zoraida650 Angelel08 Nolan344"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+     "item": "cell p1 r1 c2",
+     "expected": "mg/dL",
+     "read": "mgldL"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+     "item": "cell p1 r2 c2",
+     "expected": "mg/dL",
+     "read": "mgldL"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+     "item": "cell p1 r3 c2",
+     "expected": "mg/dL",
+     "read": "mgldL"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r2.pdf",
+     "item": "cell p1 r4 c2",
+     "expected": "mg/dL",
+     "read": "mgldL"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "patient",
+     "expected": "Zoraida650 Angele108 Nolan344",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "birth_date",
+     "expected": "1994.12.31",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r0 c0",
+     "expected": "Examination",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r0 c1",
+     "expected": "Finding",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r0 c2",
+     "expected": "Unit",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r0 c3",
+     "expected": "Drawn",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c0",
+     "expected": "Glucose [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c1",
+     "expected": "69.29",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c2",
+     "expected": "mg/dL",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r1 c3",
+     "expected": "2026.04.11",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c0",
+     "expected": "Urea nitrogen [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c1",
+     "expected": "14.97",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c2",
+     "expected": "mg/dL",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r2 c3",
+     "expected": "2026.04.11",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c0",
+     "expected": "Creatinine [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c1",
+     "expected": "0.91",
+     "read": "091"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c2",
+     "expected": "mg/dL",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r3 c3",
+     "expected": "2026.04.11",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c0",
+     "expected": "Calcium [Mass/volume] in Blood",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c1",
+     "expected": "8.6",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c2",
+     "expected": "mg/dL",
+     "read": null
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_10/labdoc_syn_10.v1.r3.pdf",
+     "item": "cell p1 r4 c3",
+     "expected": "2026.04.11",
+     "read": null
+    }
+   ]
+  },
+  {
+   "split": "confirmation",
+   "engine": "rapidocr",
+   "image": "sha256:163d34f1ce6bc29b8340ed931566e947ea386bd2ed68445e2e07901fa4cb79e8",
+   "commit": "aede43b0107099cffc5899325618b03ea1bd705e",
+   "github_run": "52634061097",
+   "cpus": 4,
+   "only_scans": false,
+   "controlled": {
+    "files": 13,
+    "pages": 13,
+    "failed_files": 0,
+    "field_macro_f1": 0.975,
+    "fields": {
+     "birth_date": {
+      "f1": 1.0,
+      "right": 8,
+      "found": 8,
+      "expected": 8
+     },
+     "date": {
+      "f1": 1.0,
+      "right": 13,
+      "found": 13,
+      "expected": 13
+     },
+     "patient": {
+      "f1": 1.0,
+      "right": 13,
+      "found": 13,
+      "expected": 13
+     },
+     "practitioner": {
+      "f1": 1.0,
+      "right": 9,
+      "found": 9,
+      "expected": 9
+     },
+     "service": {
+      "f1": 0.875,
+      "right": 7,
+      "found": 8,
+      "expected": 8
+     }
+    },
+    "fields_right": {
+     "share": 0.9804,
+     "right": 50,
+     "total": 51
+    },
+    "fields_exact": {
+     "share": 0.9804,
+     "right": 50,
+     "total": 51
+    },
+    "fields_right_without_spaces": {
+     "share": 1.0,
+     "right": 51,
+     "total": 51
+    },
+    "fields_lost": 0,
+    "cells": {
+     "f1": null,
+     "right": 0,
+     "found": 0,
+     "expected": 0
+    },
+    "cells_right": {
+     "share": null,
+     "right": 0,
+     "total": 0
+    },
+    "value_unit_pairs": {
+     "share": null,
+     "right": 0,
+     "total": 0
+    },
+    "seconds_median": 7.1,
+    "seconds_max": 12.6,
+    "peak_memory_mb_max": 1153,
+    "files_with_memory": 13
+   },
+   "slices": {
+    "digital": {
+     "files": 11,
+     "pages": 11,
+     "failed_files": 0,
+     "field_macro_f1": 1.0,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 6,
+       "found": 6,
+       "expected": 6
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 11,
+       "found": 11,
+       "expected": 11
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 11,
+       "found": 11,
+       "expected": 11
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 7,
+       "found": 7,
+       "expected": 7
+      },
+      "service": {
+       "f1": 1.0,
+       "right": 6,
+       "found": 6,
+       "expected": 6
+      }
+     },
+     "fields_right": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_exact": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 41,
+      "total": 41
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": null,
+      "right": 0,
+      "found": 0,
+      "expected": 0
+     },
+     "cells_right": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "value_unit_pairs": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "seconds_median": 7.1,
+     "seconds_max": 12.6,
+     "peak_memory_mb_max": 849,
+     "files_with_memory": 11
+    },
+    "clean_scan": {
+     "files": 2,
+     "pages": 2,
+     "failed_files": 0,
+     "field_macro_f1": 0.9,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      },
+      "patient": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      },
+      "practitioner": {
+       "f1": 1.0,
+       "right": 2,
+       "found": 2,
+       "expected": 2
+      },
+      "service": {
+       "f1": 0.5,
+       "right": 1,
+       "found": 2,
+       "expected": 2
+      }
+     },
+     "fields_right": {
+      "share": 0.9,
+      "right": 9,
+      "total": 10
+     },
+     "fields_exact": {
+      "share": 0.9,
+      "right": 9,
+      "total": 10
+     },
+     "fields_right_without_spaces": {
+      "share": 1.0,
+      "right": 10,
+      "total": 10
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": null,
+      "right": 0,
+      "found": 0,
+      "expected": 0
+     },
+     "cells_right": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "value_unit_pairs": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "seconds_median": 8.8,
+     "seconds_max": 9.1,
+     "peak_memory_mb_max": 1153,
+     "files_with_memory": 2
+    },
+    "poor_scan": {
+     "files": 1,
+     "pages": 1,
+     "failed_files": 0,
+     "field_macro_f1": 0.4,
+     "fields": {
+      "birth_date": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "date": {
+       "f1": 1.0,
+       "right": 1,
+       "found": 1,
+       "expected": 1
+      },
+      "patient": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 1,
+       "expected": 1
+      },
+      "practitioner": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 1,
+       "expected": 1
+      },
+      "service": {
+       "f1": 0.0,
+       "right": 0,
+       "found": 1,
+       "expected": 1
+      }
+     },
+     "fields_right": {
+      "share": 0.4,
+      "right": 2,
+      "total": 5
+     },
+     "fields_exact": {
+      "share": 0.4,
+      "right": 2,
+      "total": 5
+     },
+     "fields_right_without_spaces": {
+      "share": 0.4,
+      "right": 2,
+      "total": 5
+     },
+     "fields_lost": 0,
+     "cells": {
+      "f1": null,
+      "right": 0,
+      "found": 0,
+      "expected": 0
+     },
+     "cells_right": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "value_unit_pairs": {
+      "share": null,
+      "right": 0,
+      "total": 0
+     },
+     "seconds_median": 8.9,
+     "seconds_max": 8.9,
+     "peak_memory_mb_max": 1276,
+     "files_with_memory": 1
+    }
+   },
+   "errors": [
+    {
+     "path": "documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r3.pdf",
+     "item": "patient",
+     "expected": "Cathy455 Smitham825",
+     "read": "Cathy455 5m|tham825"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r3.pdf",
+     "item": "service",
+     "expected": "Fictional specialist consultation Alder",
+     "read": "Fictional specialist consultabion Alder"
+    },
+    {
+     "path": "documents/tenant_alpha/patient_syn_05/doc_syn_009_01.v1.r3.pdf",
+     "item": "practitioner",
+     "expected": "Dr. Sasha Example-Quill",
+     "read": "Dr. Sasha Example-Qu"
+    },
+    {
+     "path": "documents/tenant_beta/patient_syn_11/doc_syn_021_01.v1.r2.pdf",
+     "item": "service",
+     "expected": "Fictional home device Elm",
+     "read": "Fictional homedevice Elm"
+    }
+   ]
+  }
+ ]
+}

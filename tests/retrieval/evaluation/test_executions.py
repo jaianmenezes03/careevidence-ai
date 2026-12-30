@@ -60,11 +60,13 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
 PATIENT = FhirScope("actor", "tenant_a", "patient_1")
 SOURCE = PatientSource("tenant_a", "patient_1", pointer("doc.1", 1, NOW, NOW), "letter")
 KNOWN = {SOURCE.pointer.reference: {"block_1": 100}}
+CONFIG = sha("config")
 LABEL = RelevanceLabel("case_1", DatasetSplit.TRAIN, (), "query_1")
 
 
 class FakeReranker:
     model_id = "fake@1"
+    timeout_seconds = 1.0
 
     def __init__(self, *scores: float) -> None:
         self._scores = scores
@@ -75,11 +77,13 @@ class FakeReranker:
         return self._scores
 
 
-def identity(reranker: str | None = None, index: str = "test_1") -> RunIdentity:
+def identity(
+    reranker: str | None = None, index: str = "test_1", config: str = CONFIG
+) -> RunIdentity:
     candidate = CandidateManifest(
         candidate_id="exact",
         code_sha="0" * 40,
-        config_sha256=sha("config"),
+        config_sha256=config,
         index_revision=index,
         reranker_revision=reranker,
     )
@@ -92,9 +96,10 @@ def search(
     patient: FhirScope = PATIENT,
     as_of: datetime = NOW,
     reranker: RerankerPort | None = None,
+    config_sha256: str | None = CONFIG,
 ) -> RetrievalResult:
     engine: ExactRetriever[PatientSearchScope] = ExactRetriever(items)
-    service = RetrievalService(engine, engine, reranker=reranker)
+    service = RetrievalService(engine, engine, reranker=reranker, config_sha256=config_sha256)
     named = {f"q{number}": SearchQuery(text) for number, text in enumerate(queries)}
     return service.retrieve(PatientSearchScope(patient, as_of), queries[0], named, patient=patient)
 
@@ -248,10 +253,17 @@ def test_a_manifest_of_another_index_or_model_is_refused(wrong: RunIdentity) -> 
         evaluated_run(result, LABEL, wrong, patient=PATIENT, block_places=KNOWN)
 
 
+@pytest.mark.parametrize("ran", [sha("other"), None])
+def test_a_result_of_another_configuration_or_of_none_is_refused(ran: str | None) -> None:
+    result = search([indexed("a", SOURCE)], "signed", config_sha256=ran)
+    with pytest.raises(ValidationError, match="another retrieval configuration"):
+        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_places=KNOWN)
+
+
 def test_a_policy_is_scored_by_its_section_and_needs_no_passage() -> None:
     source = PolicySource("policy_1", "r1", "imaging", sha("policy"), NOW)
     engine: ExactRetriever[PolicySearchScope] = ExactRetriever([indexed("p", source)])
-    result = RetrievalService(engine, engine).retrieve(
+    result = RetrievalService(engine, engine, config_sha256=CONFIG).retrieve(
         PolicySearchScope("policy_1", "r1", NOW),
         "signed",
         {"only": SearchQuery("signed")},

@@ -89,6 +89,87 @@
         "title": "CreateRunRequest",
         "type": "object"
       },
+      "EvidenceDTO": {
+        "description": "``source_title`` is null until documents have a stored title.",
+        "properties": {
+          "effective_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective At"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/PageLocatorDTO"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "source_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Title"
+          },
+          "source_version": {
+            "title": "Source Version",
+            "type": "string"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "source_id",
+          "source_title",
+          "source_version",
+          "source_sha256",
+          "quote",
+          "recorded_at",
+          "effective_at",
+          "supersedes",
+          "locator"
+        ],
+        "title": "EvidenceDTO",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -113,6 +194,84 @@
           "status"
         ],
         "title": "LivenessResponse",
+        "type": "object"
+      },
+      "PageLocatorDTO": {
+        "description": "``box`` is left, top, right and bottom, from 0 to 1, on the page as shown.\n\n``span`` counts characters inside the text block, or inside the cell when there is one.",
+        "properties": {
+          "box": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Box",
+            "type": "array"
+          },
+          "cell": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell"
+          },
+          "kind": {
+            "const": "page",
+            "default": "page",
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "span": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Span",
+            "type": "array"
+          }
+        },
+        "required": [
+          "page",
+          "box",
+          "cell",
+          "span"
+        ],
+        "title": "PageLocatorDTO",
         "type": "object"
       },
       "ProblemDetails": {
@@ -580,6 +739,188 @@
         "summary": "Create Run",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/v1/documents/{document_id}/versions/{version_id}/content": {
+      "get": {
+        "description": "Return the whole original of one document version. There is no public object URL.",
+        "operationId": "get_document_content_v1_documents__document_id__versions__version_id__content_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The original file."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Get Document Content",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/evidence/{evidence_id}": {
+      "get": {
+        "description": "Return the exact quote and its place, checked against the stored document.",
+        "operationId": "get_evidence_v1_evidence__evidence_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Get Evidence",
+        "tags": [
+          "evidence"
         ]
       }
     }
