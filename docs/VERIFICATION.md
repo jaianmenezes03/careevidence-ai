@@ -84,6 +84,24 @@ Measured on the execution box (`/workspace/careevidence-ai`) on 2026-12-28:
 | `uv run poe check` | PASS (exit 0) | 365 passed; coverage **97.16%**, at the commit that adds ADR-021 to ADR-023 |
 | `uv run poe data-validate` | PASS (exit 0) | 31 files, 318 resource versions, 24 cases, 0 issues; only the manifest hash of `synthea/README.md` changed, corpus SHA-256 unchanged |
 
+### H2 Acceptance (prepared for T16, 2026-12-30)
+
+Read from finished GitHub Actions runs. Nothing was run again for this table. On `main` at `ace64c9`: `Integration Checks` 52656412897 and `PR Quality Gates` 52656412856 (3178 passed, coverage 97%). `Document Parser` does not run on `main`, so its proof is run 52647310674 of pull request 124 (23 passed); no file of the ingestion, the parser or the workflows changed on `main` after it.
+
+| Item of the plan | Status | Proof, or what is missing |
+|---|---|---|
+| No assigned patient, nothing visible | Proven | `test_patient_assignment.py` (cases, and the same rule for FHIR), `test_evidence_scope.py` (evidence and originals): an empty assignment gets the answer of a missing record |
+| Ingested end to end with an exact citation | **Open** | Proven in two halves. The real parser, PostgreSQL and Garage ingest 2 of 12 patients (`test_ingestion.py`). The API serves exact page and cell citations (`test_api_evidence.py`), but on SQLite, a local folder and recorded parser output. No test joins the halves, so a green CI alone does not close it |
+| No unvalidated reference, cross-tenant read or silent parsing failure | Proven | `test_evidence_scope.py` (a changed citation or content is refused), `test_postgres_rls.py`, `test_hostile_documents.py`, `test_ingestion_pipeline.py` (low coverage stays `INCOMPLETE`), `test_docling.py` (every cell of a scan asks for review) |
+| Extraction report, VLM measured or not run | **Open** | The report is on `main` (T12). The record that the VLM was not run is in pull request 135 |
+| PostgreSQL denies other tenants and patients | Proven | `test_postgres_rls.py`, in the 185 tests of `poe test-postgres`. It lists the tables from the database, so the new tables of pull request 126 fail there without a policy |
+| Repeated ingestion, versions and tombstones | Proven | `test_ingestion.py` with the real parser (a second run creates nothing, the old version stays readable), `document_repository_contract.py` on PostgreSQL (tombstones). Withdrawal never ran with the real parser |
+| Ingestion survives the worker and the server | Proven | `test_ingestion_workflow.py`, in the 11 tests of `poe test-ingestion`, with a scripted parser: killed worker, crash after each write, server restart, and the same effects as a calm run |
+| Nothing private in the workflow history | Proven | `test_ingestion_workflow.py` searches a real history for the lines of the document, the patient names and the passwords; `test_workflow_history.py` checks the saved histories and the failures |
+| Projections converge, default stack without MongoDB | **Open** | Pull requests 126 and 130 are not merged, and their live tests never ran |
+
+**Final commands.** Still to run in one session, from a clean clone, after the merges. In the runs above `poe check`, `migrate-check`, `test-integration` and `test-temporal` passed on `main`, and `test-documents` in pull request 124.
+
 ### H2 Task Evidence
 
 From here on, the steps of `poe check` may run at the same time, with the suite split in two pytest processes. Every step and test still runs.
