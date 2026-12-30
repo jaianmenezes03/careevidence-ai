@@ -15,6 +15,7 @@ import pytest
 from typer.testing import CliRunner
 
 from careevidence.adapters.documents import SqlDocumentRepository
+from careevidence.adapters.parsing import docling
 from careevidence.application.source_ingestion import IngestSourceUseCase, SourceIngestionResult
 from careevidence.application.withdrawal import WithdrawMissingDocumentsUseCase
 from careevidence.cli import documents as command
@@ -194,7 +195,7 @@ def run(env: Environment, monkeypatch: pytest.MonkeyPatch) -> CommandLine:
     monkeypatch.setenv("CAREEVIDENCE_PARSER_IMAGE", f"sha256:{'0' * 64}")
     monkeypatch.setattr(command, "open_document_repository", lambda _url, _clock: env.repository)
     monkeypatch.setattr(command, "open_s3_object_store", lambda _settings: env.objects)
-    monkeypatch.setattr(command, "DoclingParser", lambda _run: env.parser)
+    monkeypatch.setattr(docling, "DoclingParser", lambda _run: env.parser)
     return CommandLine(env)
 
 

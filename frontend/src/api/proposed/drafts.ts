@@ -3,12 +3,12 @@ import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { contentSchema } from "../evidence";
 import { runStatusSchema } from "./worklist";
 
-// The draft of a run (GAP-22), its review (GAP-23) and export (GAP-24), one evidence (GAP-20) and
-// the content of a document version (GAP-21). The shapes
-// follow spec 6.3 and 10.3 and the locators of careevidence.domain.evidence. Only the fixture
-// build creates this client. operations.test.ts fails when one of the endpoints becomes real.
+// The draft of a run (GAP-22), its review (GAP-23) and export (GAP-24). The shapes follow spec 6.3
+// and 10.3. Only the fixture build creates this client. operations.test.ts fails when one of the
+// endpoints becomes real.
 
 export const requirementStatusSchema = z.enum([
   "PRESENT",
@@ -61,55 +61,12 @@ const reviewResultSchema = z.object({
   reviewed_at: z.string(),
 });
 
-const locatorSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("page"),
-    page: z.number(),
-    /** Left, top, right and bottom, 0 to 1, on the page as shown. */
-    box: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-    /** Row and column, when the text is in a table. */
-    cell: z.tuple([z.number(), z.number()]).nullable(),
-  }),
-  z.object({ kind: z.literal("fhir"), reference: z.string(), json_pointer: z.string() }),
-  z.object({
-    kind: z.literal("policy"),
-    policy_id: z.string(),
-    revision: z.string(),
-    section: z.string(),
-    effective_from: z.string(),
-  }),
-]);
-
-const evidenceSchema = z.object({
-  evidence_id: z.string(),
-  source_id: z.string(),
-  source_title: z.string(),
-  source_version: z.string(),
-  source_sha256: z.string(),
-  quote: z.string(),
-  retrieved_at: z.string(),
-  // As in careevidence.domain.documents.DocumentVersion. Null when the source does not say.
-  recorded_at: z.string().nullable(),
-  effective_at: z.string().nullable(),
-  /** The version of the same source that this one replaced. */
-  supersedes: z.string().nullable(),
-  locator: locatorSchema,
-});
-
-/** Not "instanceof", which fails for a buffer made in another realm. */
-const contentSchema = z.custom<ArrayBuffer>(
-  (value) => Object.prototype.toString.call(value) === "[object ArrayBuffer]",
-);
-
 export type Requirement = z.infer<typeof requirementSchema>;
 export type RequirementStatus = Requirement["status"];
 export type Verification = NonNullable<Requirement["verification"]>;
 export type Draft = z.infer<typeof draftSchema>;
 export type ReviewDecision = z.infer<typeof decisionSchema>;
 export type ReviewResult = z.infer<typeof reviewResultSchema>;
-export type Evidence = z.infer<typeof evidenceSchema>;
-export type Locator = Evidence["locator"];
-export type PageLocator = Extract<Locator, { kind: "page" }>;
 
 export type CorrectionReason =
   "WRONG_STATUS" | "WRONG_CITATION" | "SOURCE_NOT_CONSIDERED" | "WRONG_SUMMARY";
@@ -150,15 +107,6 @@ interface ProposedPaths {
       responses: { 200: { content: { "application/json": ArrayBuffer } } };
     };
   };
-  "/v1/evidence/{evidence_id}": {
-    get: { parameters: { path: { evidence_id: string } }; responses: Answer<Evidence> };
-  };
-  "/v1/documents/{document_id}/versions/{version_id}/content": {
-    get: {
-      parameters: { path: { document_id: string; version_id: string } };
-      responses: { 200: { content: { "application/pdf": ArrayBuffer } } };
-    };
-  };
 }
 
 export interface DraftsApi {
@@ -168,9 +116,6 @@ export interface DraftsApi {
   review(runId: string, request: ReviewRequest, idempotencyKey: string): Promise<ReviewResult>;
   /** The reviewed draft as a JSON file, with the exact bytes of the server. */
   getExport(runId: string): Promise<ArrayBuffer>;
-  getEvidence(evidenceId: string, signal?: AbortSignal): Promise<Evidence>;
-  /** The whole PDF of one exact version. */
-  getContent(documentId: string, versionId: string, signal?: AbortSignal): Promise<ArrayBuffer>;
 }
 
 export function createDraftsApi(baseUrl: string): DraftsApi {
@@ -204,25 +149,6 @@ export function createDraftsApi(baseUrl: string): DraftsApi {
           parseAs: "arrayBuffer",
         }),
         contentSchema,
-      ),
-    getEvidence: (evidenceId, signal) =>
-      unwrap(
-        client.GET("/v1/evidence/{evidence_id}", {
-          params: { path: { evidence_id: evidenceId } },
-          ...abortable(signal),
-        }),
-        evidenceSchema,
-        signal,
-      ),
-    getContent: (documentId, versionId, signal) =>
-      unwrap(
-        client.GET("/v1/documents/{document_id}/versions/{version_id}/content", {
-          params: { path: { document_id: documentId, version_id: versionId } },
-          parseAs: "arrayBuffer",
-          ...abortable(signal),
-        }),
-        contentSchema,
-        signal,
       ),
   };
 }

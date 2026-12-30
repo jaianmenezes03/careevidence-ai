@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
+import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
 import { MapScreen } from "../features/map/MapScreen";
 import { ChooseRun } from "../features/runs/ChooseRun";
@@ -14,6 +15,7 @@ import {
   CASES_PATH,
   CHOOSE_CASE_PATH,
   CHOOSE_RUN_PATH,
+  CITATION_PATH,
   EVIDENCE_PATH,
   MAP_PATH,
   navigation,
@@ -26,6 +28,7 @@ import { UnavailableScreen } from "./UnavailableScreen";
 /** Screens with real content. Every other one says why it is unavailable. */
 const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
+  [CITATION_PATH]: CitationScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
   [MAP_PATH]: MapScreen,

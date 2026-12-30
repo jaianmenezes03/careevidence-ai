@@ -4,19 +4,23 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
+import { createEvidenceApi, type EvidenceApi } from "../../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../../api/proposed/drafts";
+import { anyEvidenceSchema } from "../../api/proposed/recordEvidence";
 import { openApp } from "../../app/testing";
 import { createDraftHandlers, fixtureDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
 
 const server = setupServer(...createDraftHandlers());
 let drafts: DraftsApi;
+let evidence: EvidenceApi;
 const base = "/cases/case_syn_fixture_01/evidence";
 const address = `${base}?run=${fixtureDraft.run_id}`;
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
+  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
 });
 beforeEach(() => {
   // jsdom has no scrolling.
@@ -30,7 +34,7 @@ afterAll(() => {
   server.close();
 });
 
-const open = (path: string) => openApp(path, { drafts, fixture: true });
+const open = (path: string) => openApp(path, { drafts, evidence, fixture: true });
 const requirement = (name: RegExp) => screen.findByRole("button", { name });
 const citations = async () =>
   within(await screen.findByRole("list", { name: "Citations" })).getAllByRole("listitem");

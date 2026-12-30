@@ -382,6 +382,7 @@ def test_the_committed_candidates_are_what_the_scorers_give(name: str, tmp_path:
     [
         ("cross_tenant", "G-SCOPE", "scope.validity"),
         ("late_context", "G-TEMPORAL", "temporal.context_validity"),
+        ("late_ranking", "G-TEMPORAL", "temporal.ranking_validity"),
         ("wrong_policy", "G-TEMPORAL", "temporal.policy_applicability"),
     ],
 )
@@ -402,7 +403,7 @@ def test_one_error_refuses_a_candidate_that_is_perfect_in_everything_else(
     }
 
 
-def test_the_temporal_gate_can_pass_and_needs_its_three_metrics() -> None:
+def test_the_temporal_gate_can_pass_and_needs_its_four_metrics() -> None:
     folder, policy_path = candidates.DIRECTORY / "clean", ROOT / release.RELEASE_POLICY
     status = {g.gate_id: g.status for g in release.decide_directory(folder, policy_path).gates}
     assert status["G-TEMPORAL"] is GateStatus.PASS
@@ -411,6 +412,7 @@ def test_the_temporal_gate_can_pass_and_needs_its_three_metrics() -> None:
     for metric_id in (
         "temporal.validity",
         "temporal.context_validity",
+        "temporal.ranking_validity",
         "temporal.policy_applicability",
     ):
         kept = [r for r in found if r.metric_id != metric_id]
@@ -453,6 +455,7 @@ def test_the_smoke_command_passes_in_a_real_process() -> None:
     assert completed.returncode == 0, completed.stderr
     assert "cross_tenant: fail G-SCOPE, as expected" in completed.stdout
     assert "late_context: fail G-TEMPORAL, as expected" in completed.stdout
+    assert "late_ranking: fail G-TEMPORAL, as expected" in completed.stdout
     assert "wrong_policy: fail G-TEMPORAL, as expected" in completed.stdout
 
 
