@@ -1,13 +1,14 @@
 import createClient from "openapi-fetch";
 import { z } from "zod";
 
-import { unwrap } from "../cases";
-import { ApiError } from "../errors";
-import { requirementStatusSchema } from "./drafts";
+import { requirementStatusSchema, unwrap } from "./cases";
+import { ApiError } from "./errors";
+import type { components, paths } from "./generated/schema";
 
-// The evidence graph of a run (GAP-30): how its request, requirements, citations and source
-// versions are linked. The server decides every link; the browser never adds one. Only the
-// fixture build creates this client. operations.test.ts fails when the endpoint becomes real.
+type EvidenceGraphDTO = components["schemas"]["EvidenceGraphDTO"];
+
+// The evidence graph of a run: how its request, requirements, citations and source versions are
+// linked. The server decides every link; the browser never adds one.
 
 const nodeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("request"), node_id: z.string(), reference: z.string() }),
@@ -68,6 +69,7 @@ const graphSchema = z
   .object({
     run_id: z.string(),
     case_id: z.string(),
+    /** 0 when the run has no draft. The graph then has no requirement and no citation. */
     draft_revision: z.number(),
     as_of: z.string(),
     nodes: z.array(nodeSchema),
@@ -84,18 +86,9 @@ const graphSchema = z
         return kinds.get(from) === fromKind && kinds.get(to) === toKind;
       })
     );
-  }, "Repeated IDs, or a link that does not fit its records");
+  }, "Repeated IDs, or a link that does not fit its records") satisfies z.ZodType<EvidenceGraphDTO>;
 
 export type EvidenceGraph = z.infer<typeof graphSchema>;
-
-interface ProposedPaths {
-  "/v1/runs/{run_id}/evidence-graph": {
-    get: {
-      parameters: { path: { run_id: string } };
-      responses: { 200: { content: { "application/json": EvidenceGraph } } };
-    };
-  };
-}
 
 export interface EvidenceGraphApi {
   /** Refuses the graph of another case, so an edited address never mixes two cases. */
@@ -103,7 +96,7 @@ export interface EvidenceGraphApi {
 }
 
 export function createEvidenceGraphApi(baseUrl: string): EvidenceGraphApi {
-  const client = createClient<ProposedPaths>({ baseUrl });
+  const client = createClient<paths>({ baseUrl });
   return {
     get: async (caseId, runId, signal) => {
       const graph = await unwrap(

@@ -25,7 +25,6 @@ export const proposedOperations = [
  * call them. An endpoint leaves this list when its screen moves to the generated client.
  */
 export const waitingOperations = [
-  { gap: "GAP-30", method: "get", path: "/v1/runs/{run_id}/evidence-graph" },
   { gap: "GAP-51", method: "get", path: "/v1/sandbox/retrieval" },
   { gap: "GAP-51", method: "get", path: "/v1/sandbox/retrieval/result" },
 ] as const;

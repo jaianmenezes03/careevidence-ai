@@ -10,7 +10,7 @@ import type { EvidenceApi } from "../api/evidence";
 import type { AuditApi } from "../api/proposed/audit";
 import type { DraftsApi } from "../api/proposed/drafts";
 import type { EvaluationsApi } from "../api/proposed/evaluations";
-import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
+import type { EvidenceGraphApi } from "../api/evidenceGraph";
 import type { PermissionsApi } from "../api/proposed/permissions";
 import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
@@ -22,6 +22,7 @@ import { createRoutes } from "./routes";
 const never = () => new Promise<never>(() => undefined);
 const silentApi: CasesApi = { list: never, get: never, createRun: never };
 const silentEvidence: EvidenceApi = { get: never, getContent: never };
+const silentGraph: EvidenceGraphApi = { get: never };
 
 /** Only polling, as when a proxy holds the live events: the connection never opens. */
 export const withoutStream = (runs: RunsApi): RunsApi => ({
@@ -40,11 +41,11 @@ interface OpenOptions {
   /** Without one, every request stays pending. */
   cases?: CasesApi;
   evidence?: EvidenceApi;
+  evidenceGraph?: EvidenceGraphApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
   audit?: AuditApi;
   drafts?: DraftsApi;
   evaluations?: EvaluationsApi;
-  evidenceGraph?: EvidenceGraphApi;
   permissions?: PermissionsApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;
@@ -60,10 +61,10 @@ export function openApp(path: string, options: OpenOptions = {}) {
     screens,
     cases = silentApi,
     evidence = silentEvidence,
+    evidenceGraph = silentGraph,
     audit,
     drafts,
     evaluations,
-    evidenceGraph,
     permissions,
     retrieval,
     runs,
@@ -83,11 +84,11 @@ export function openApp(path: string, options: OpenOptions = {}) {
         value={{
           cases,
           evidence,
+          evidenceGraph,
           workspaceId: "test",
           ...(audit && { audit }),
           ...(drafts && { drafts }),
           ...(evaluations && { evaluations }),
-          ...(evidenceGraph && { evidenceGraph }),
           ...(permissions && { permissions }),
           ...(retrieval && { retrieval }),
           ...(runs && { runs }),

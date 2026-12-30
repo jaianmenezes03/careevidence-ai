@@ -1,6 +1,6 @@
 import { type Edge, MarkerType, Position } from "@xyflow/react";
 
-import type { GraphNode } from "../../api/proposed/evidenceGraph";
+import type { GraphNode } from "../../api/evidenceGraph";
 import { columns, columnX, NODE_HEIGHT, NODE_WIDTH, placeNodes } from "./graphLayout";
 import type { HeadingNode, RecordNode } from "./MapNode";
 import { recordName, recordType } from "./recordNames";

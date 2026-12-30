@@ -1,10 +1,5 @@
 import type { RequirementStatus } from "../../api/proposed/drafts";
-import type {
-  EdgeKind,
-  EvidenceGraph,
-  GraphEdge,
-  GraphNode,
-} from "../../api/proposed/evidenceGraph";
+import type { EdgeKind, EvidenceGraph, GraphEdge, GraphNode } from "../../api/evidenceGraph";
 
 /** Read from the record on the left to the record on the right. */
 export const relationLabels: Record<EdgeKind, string> = {

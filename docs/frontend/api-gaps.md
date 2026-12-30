@@ -33,7 +33,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
 | GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}` | Spec for the records | Closed by pull request 132 for the citations. The title of a document is still null |
 | GAP-26 | S02 | The evidence IDs of a case. Until the draft exists (GAP-22), the live build opens a citation only from an address with its ID | New | To be agreed |
-| GAP-30 | S03 | `GET /v1/runs/{run_id}/evidence-graph`, the authorized graph of requirements, citations and sources | New | H4 for the links between records, H5 for the draft |
+| GAP-30 | S03 | `GET /v1/runs/{run_id}/evidence-graph`, the authorized graph of requirements, citations and sources | New | Closed by pull request 133 for the records and their links. The requirements and citations come with the draft, in H5 |
 | GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
 | GAP-32 | S03 | `GET /v1/admin/indexes` | Spec | H3 |
 | GAP-40 | S04 | `GET /v1/runs/{run_id}/events` (SSE) with a versioned event schema | Spec | H5 |
@@ -93,7 +93,7 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 
 ## Proposal for the evidence map (GAP-30)
 
-`frontend/src/api/proposed/evidenceGraph.ts` has the shape, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/evidenceGraph.ts`. The orchestrator approved the proposal on 2026-12-29; the backend has not accepted it yet.
+Accepted by the backend in pull request 133, with the same shape. The client is `frontend/src/api/evidenceGraph.ts`. Before the draft, `draft_revision` is 0 and the graph has only the request, the records and their links.
 
 - `GET /v1/runs/{run_id}/evidence-graph` answers with `run_id`, `case_id`, `draft_revision`, `as_of`, `nodes` and `edges`. One request brings the whole graph. The server decides every link and the access to it, and the browser never adds one
 - Another case, tenant or run without access gets the usual 404. A graph above the limit of the server is an error, never a shorter graph

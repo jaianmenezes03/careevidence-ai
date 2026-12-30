@@ -28,6 +28,13 @@ export const runStatusSchema = z.enum([
   "FAILED",
 ]) satisfies z.ZodType<RunStatus>;
 
+export const requirementStatusSchema = z.enum([
+  "PRESENT",
+  "MISSING",
+  "CONTRADICTORY",
+  "UNVERIFIED",
+]) satisfies z.ZodType<components["schemas"]["RequirementStatus"]>;
+
 const caseSchema = z.object({
   case_id: z.string(),
   tenant_id: z.string(),

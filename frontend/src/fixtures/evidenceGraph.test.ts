@@ -7,7 +7,7 @@ import {
   createEvidenceGraphApi,
   type EvidenceGraph,
   type EvidenceGraphApi,
-} from "../api/proposed/evidenceGraph";
+} from "../api/evidenceGraph";
 import { allDrafts, fixtureDraft } from "./drafts";
 import { createEvidenceGraph, createEvidenceGraphHandlers } from "./evidenceGraph";
 
@@ -48,6 +48,17 @@ it.each(allDrafts)("has the requirements and citations of the draft $run_id", as
       node.kind === "requirement" ? [[node.requirement_id, node.status]] : [],
     ),
   ).toEqual(cited.map(({ id, status }) => [id, status]));
+});
+
+it("has a map for a run without a draft, and none for an unknown run", async () => {
+  const run = { run_id: "run_syn_fixture_case_03", case_id: "case_syn_fixture_03" };
+  server.use(
+    ...createEvidenceGraphHandlers(undefined, (id) => (id === run.run_id ? run : undefined)),
+  );
+  const { draft_revision, nodes } = await api.get(run.case_id, run.run_id);
+  expect(draft_revision).toBe(0);
+  expect(nodes.map(({ kind }) => kind)).toEqual(["request", "source", "source"]);
+  await expect(api.get(run.case_id, "run_other")).rejects.toMatchObject({ kind: "not-found" });
 });
 
 it("refuses the graph of another case or run", async () => {

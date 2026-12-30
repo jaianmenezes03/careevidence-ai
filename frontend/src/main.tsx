@@ -9,6 +9,7 @@ import { RouterProvider } from "react-router/dom";
 import { type Api, ApiContext } from "./api/ApiContext";
 import { createCasesApi } from "./api/cases";
 import { createEvidenceApi } from "./api/evidence";
+import { createEvidenceGraphApi } from "./api/evidenceGraph";
 import { createQueryClient } from "./api/queries";
 import { createRoutes } from "./app/routes";
 
@@ -23,7 +24,6 @@ const proposed: Partial<
     | "audit"
     | "drafts"
     | "evaluations"
-    | "evidenceGraph"
     | "permissions"
     | "recording"
     | "retrieval"
@@ -42,8 +42,6 @@ if (import.meta.env.MODE === "fixture") {
   proposed.drafts = createDraftsApi(window.location.origin);
   const { createEvaluationsApi } = await import("./api/proposed/evaluations");
   proposed.evaluations = createEvaluationsApi(window.location.origin);
-  const { createEvidenceGraphApi } = await import("./api/proposed/evidenceGraph");
-  proposed.evidenceGraph = createEvidenceGraphApi(window.location.origin);
   const { createPermissionsApi } = await import("./api/proposed/permissions");
   proposed.permissions = createPermissionsApi(window.location.origin);
   const { createRetrievalApi } = await import("./api/proposed/retrieval");
@@ -62,6 +60,7 @@ const router = createBrowserRouter(createRoutes(import.meta.env.MODE === "fixtur
 const api: Api = {
   cases: createCasesApi(window.location.origin),
   evidence: createEvidenceApi(window.location.origin),
+  evidenceGraph: createEvidenceGraphApi(window.location.origin),
   workspaceId: "current",
   ...proposed,
 };

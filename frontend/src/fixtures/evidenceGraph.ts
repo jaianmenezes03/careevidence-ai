@@ -1,12 +1,15 @@
 import { http, HttpResponse } from "msw";
 
 import type { Draft } from "../api/proposed/drafts";
-import type { EvidenceGraph, GraphEdge, GraphNode } from "../api/proposed/evidenceGraph";
+import type { EvidenceGraph, GraphEdge, GraphNode } from "../api/evidenceGraph";
 import type { Evidence } from "../api/evidence";
 import { fixtureCases } from "./cases";
 import { allDrafts, allEvidence } from "./drafts";
 import { problem } from "./handlers";
 
+const AS_OF = "2026-01-19T10:20:00Z";
+const requestOf = (caseId: string) =>
+  fixtureCases.find((item) => item.case_id === caseId)?.service_request_ref ?? "";
 const sourceNodeId = (sourceId: string, version: string) => `source:${sourceId}:${version}`;
 
 function sourceNode(evidence: Evidence): GraphNode {
@@ -56,6 +59,43 @@ function recordLinks(nodes: Map<string, GraphNode>): GraphEdge[] {
     .map((link) => ({ ...link, edge_id: `linked:${link.to}`, kind: "linked_to", from: form }));
 }
 
+/** What the server answers before the draft: the records, and the links that they state. */
+export function createGraphWithoutDraft(run: { run_id: string; case_id: string }): EvidenceGraph {
+  const reference = requestOf(run.case_id);
+  const exact = `ServiceRequest/${reference}/_history/1`;
+  const record: GraphNode = {
+    kind: "source",
+    node_id: `source:${reference}`,
+    source_type: "fhir",
+    reference: exact,
+    title: null,
+    in_case: true,
+    version: "1",
+    recorded_at: "2026-01-15T12:00:00Z",
+    effective_at: null,
+  };
+  return {
+    run_id: run.run_id,
+    case_id: run.case_id,
+    draft_revision: 0,
+    as_of: AS_OF,
+    nodes: [
+      { kind: "request", node_id: `request:${run.case_id}`, reference: exact },
+      record,
+      author,
+    ],
+    edges: [
+      {
+        edge_id: "linked:requester",
+        kind: "linked_to",
+        from: record.node_id,
+        to: author.node_id,
+        relation: "requester",
+      },
+    ],
+  };
+}
+
 /** What the server would do with the draft and its evidence. */
 export function createEvidenceGraph(draft: Draft): EvidenceGraph {
   const nodes = new Map<string, GraphNode>();
@@ -65,8 +105,7 @@ export function createEvidenceGraph(draft: Draft): EvidenceGraph {
   nodes.set(request, {
     kind: "request",
     node_id: request,
-    reference:
-      fixtureCases.find((item) => item.case_id === draft.case_id)?.service_request_ref ?? "",
+    reference: requestOf(draft.case_id),
   });
   for (const { requirement_id: id, status, evidence_ids, verification } of draft.requirements) {
     const requirement = `requirement:${id}`;
@@ -112,20 +151,25 @@ export function createEvidenceGraph(draft: Draft): EvidenceGraph {
     run_id: draft.run_id,
     case_id: draft.case_id,
     draft_revision: draft.draft_revision,
-    as_of: "2026-01-19T10:20:00Z",
+    as_of: AS_OF,
     nodes: [...nodes.values()],
     edges: [...edges.values()],
   };
 }
 
-export function createEvidenceGraphHandlers(changedDrafts: ReadonlyMap<string, Draft> = new Map()) {
+export function createEvidenceGraphHandlers(
+  changedDrafts: ReadonlyMap<string, Draft> = new Map(),
+  findRun: (runId: string) => { run_id: string; case_id: string } | undefined = () => undefined,
+) {
   return [
     http.get("*/v1/runs/:runId/evidence-graph", ({ params }) => {
       const runId = String(params.runId);
       const draft = changedDrafts.get(runId) ?? allDrafts.find((item) => item.run_id === runId);
-      return draft
-        ? HttpResponse.json(createEvidenceGraph(draft))
-        : problem(404, "Not Found", "Evidence graph not found.");
+      if (draft) return HttpResponse.json(createEvidenceGraph(draft));
+      const run = findRun(runId);
+      return run
+        ? HttpResponse.json(createGraphWithoutDraft(run))
+        : problem(404, "Not Found", "Run not found.");
     }),
   ];
 }

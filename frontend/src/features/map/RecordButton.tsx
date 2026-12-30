@@ -1,4 +1,4 @@
-import type { GraphNode } from "../../api/proposed/evidenceGraph";
+import type { GraphNode } from "../../api/evidenceGraph";
 import { requirementStatuses } from "../../shared/requirementStatuses";
 import { Badge } from "../../shared/ui/Badge";
 import { recordName, recordType } from "./recordNames";

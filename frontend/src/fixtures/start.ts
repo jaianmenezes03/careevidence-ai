@@ -30,7 +30,7 @@ export async function startFixtures(): Promise<void> {
       changedDrafts.set(draft.run_id, draft);
       runs.updateDraft(draft);
     }, runs.isCancelled),
-    ...createEvidenceGraphHandlers(changedDrafts),
+    ...createEvidenceGraphHandlers(changedDrafts, runs.find),
     ...retrievalHandlers,
     ...evaluationHandlers,
     ...createWorklistHandlers(statuses, runs.accept),

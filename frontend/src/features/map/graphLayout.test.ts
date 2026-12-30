@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 
-import type { EvidenceGraph, GraphNode } from "../../api/proposed/evidenceGraph";
+import type { EvidenceGraph, GraphNode } from "../../api/evidenceGraph";
 import { fixtureDraft } from "../../fixtures/drafts";
 import { createEvidenceGraph } from "../../fixtures/evidenceGraph";
 import { createEdges, createNodes } from "./graphElements";

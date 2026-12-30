@@ -41,6 +41,7 @@ export function createRunFixtures({ onCancelRequested, onCancelled }: Options = 
   const notFound = () => problem(404, "Not Found", "Run not found.");
 
   return {
+    find: (runId: string) => runs.get(runId)?.start,
     /** Stays queued, as in the inbox: nothing executes a run in the fixture build. */
     accept: (run: RunAccepted) => {
       const { run_id, case_id } = run;

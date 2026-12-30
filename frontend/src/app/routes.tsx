@@ -37,9 +37,9 @@ import { UnavailableScreen } from "./UnavailableScreen";
 const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
   [CITATION_PATH]: CitationScreen,
+  [MAP_PATH]: MapScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
-  [MAP_PATH]: MapScreen,
   [RUN_PATH]: RunScreen,
   [REPLAY_PATH]: ReplayScreen,
   [RETRIEVAL_PATH]: RetrievalScreen,
@@ -67,7 +67,7 @@ const messageRoutes: RouteObject[] = [
     path: CHOOSE_CASE_PATH,
     element: (
       <ScreenMessage title="Evidence map" status="No case selected">
-        <p>The map shows the evidence of one run. Open it from the evidence review of a case.</p>
+        <p>The map shows the evidence of one run. Open it from the details of a case.</p>
         {goToCases}
       </ScreenMessage>
     ),

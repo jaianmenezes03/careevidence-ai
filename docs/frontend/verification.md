@@ -412,6 +412,16 @@ Pending: the full gate, both builds, Playwright with axe at the four widths and 
 
 Not covered: screen readers, and a real draft.
 
+## Evidence map on the generated client (2026-12-30)
+
+Status: **live.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest on the map, the fixtures, the proposed clients, the shell, the cases and the review: 265 passed. New ones cover a run without a draft, an unknown run, and the link from a case to its map
+- One run of a temporary script, not in the repository, against the API of this branch with the SQLite setup of `tests/contract/evidence_support.py`: the client read the graph of a new run of `case_syn_003` with `draft_revision` 0, refused it for `case_syn_004`, and read one stored citation of a page with `run_id`
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. The citation of a FHIR record or a policy was not read from a real server. Nobody has seen the live map in a browser, and a real graph can have many more records than the fixtures.
+
 ## Case list on the generated client (2026-12-30)
 
 Status: **live.** Local (Windows 11), only light checks:

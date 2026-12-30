@@ -60,13 +60,7 @@ export const navigation: NavigationGroup[] = [
     label: "Knowledge",
     landing: CHOOSE_CASE_PATH,
     links: [],
-    screens: [
-      {
-        title: "Evidence map",
-        path: MAP_PATH,
-        unavailable: "The API does not provide the links between claims and sources yet.",
-      },
-    ],
+    screens: [{ title: "Evidence map", path: MAP_PATH }],
   },
   {
     label: "AI Lab",

@@ -6,7 +6,7 @@ import type { CasesApi } from "./cases";
 import type { EvidenceApi } from "./evidence";
 import type { DraftsApi } from "./proposed/drafts";
 import type { EvaluationsApi } from "./proposed/evaluations";
-import type { EvidenceGraphApi } from "./proposed/evidenceGraph";
+import type { EvidenceGraphApi } from "./evidenceGraph";
 import type { PermissionsApi } from "./proposed/permissions";
 import type { RetrievalApi } from "./proposed/retrieval";
 import type { RunsApi } from "./proposed/runs";
@@ -15,11 +15,11 @@ import type { UsageApi } from "./proposed/usage";
 export interface Api {
   cases: CasesApi;
   evidence: EvidenceApi;
+  evidenceGraph: EvidenceGraphApi;
   /** Not in the real API yet, so only the fixture build has it. */
   audit?: AuditApi;
   drafts?: DraftsApi;
   evaluations?: EvaluationsApi;
-  evidenceGraph?: EvidenceGraphApi;
   permissions?: PermissionsApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;

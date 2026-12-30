@@ -1,4 +1,4 @@
-import type { GraphEdge } from "../../api/proposed/evidenceGraph";
+import type { GraphEdge } from "../../api/evidenceGraph";
 import { Badge } from "../../shared/ui/Badge";
 import { relationLabels } from "./relations";
 

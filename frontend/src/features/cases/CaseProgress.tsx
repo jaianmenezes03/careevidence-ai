@@ -1,4 +1,5 @@
 import type { Case } from "../../api/cases";
+import { MapLink } from "../../shared/MapLink";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RequirementSummary } from "./RequirementSummary";
@@ -15,7 +16,12 @@ export function CaseProgress({ item }: { item: Case }) {
         <dt>Latest run</dt>
         <dd className="flex flex-col items-start">
           <RunStatusBadge status={item.run_status} />
-          {item.latest_run_id && <RunLink runId={item.latest_run_id} />}
+          {item.latest_run_id && (
+            <>
+              <RunLink runId={item.latest_run_id} />
+              <MapLink caseId={item.case_id} runId={item.latest_run_id} />
+            </>
+          )}
         </dd>
         <dt>Requirements</dt>
         <dd>
