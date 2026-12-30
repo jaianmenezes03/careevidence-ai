@@ -10,21 +10,19 @@ from __future__ import annotations
 import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import pymongo
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from pymongo.errors import OperationFailure
 from sqlalchemy import Engine
 
 from careevidence.adapters.config import ProjectionBackend, Settings
 from careevidence.adapters.db import build_engine, metadata
 from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.projections.events import SqlProjectionEventSource
-from careevidence.adapters.projections.mongo import MongoProjectionStore, open_client
 from careevidence.adapters.projections.mongo_documents import (
     ENTITIES,
     MAX_RECORD_BYTES,
@@ -52,6 +50,14 @@ from tests.contract.projection_contract import (
 )
 from tests.integration.processes import docker
 
+if TYPE_CHECKING:
+    from careevidence.adapters.projections.mongo import MongoProjectionStore
+
+# The driver is optional, and the gate collects this file without it. ``poe test-mongo`` still
+# fails then, because pytest exits with an error when it collects no test.
+pymongo = pytest.importorskip("pymongo", reason="run uv sync --group mongo")
+mongo = import_module("careevidence.adapters.projections.mongo")
+
 pytestmark = pytest.mark.integration
 
 # Development values from compose.yaml, valid only for the local container.
@@ -62,14 +68,14 @@ COMPOSE = ("compose", "--profile", "mongo")
 
 @pytest.fixture(scope="module")
 def client() -> Iterator[Any]:
-    client = open_client(URL)
+    client = mongo.open_client(URL)
     yield client
     client.close()
 
 
 @pytest.fixture
 def store(client: Any) -> MongoProjectionStore:
-    return MongoProjectionStore(client)
+    return mongo.MongoProjectionStore(client)
 
 
 @pytest.fixture
@@ -201,7 +207,7 @@ def test_the_login_of_the_application_can_do_only_its_part(client: Any) -> None:
         lambda: client.admin.command("listDatabases", authorizedDatabases=False),
     ]
     for operation in forbidden:
-        with pytest.raises(OperationFailure) as refused:
+        with pytest.raises(pymongo.errors.OperationFailure) as refused:
             operation()
         assert refused.value.code == 13  # Unauthorized
 
@@ -211,7 +217,7 @@ def test_no_login_reads_nothing() -> None:
         "mongodb://127.0.0.1:27017/?directConnection=true", serverSelectionTimeoutMS=5000
     )
     try:
-        with pytest.raises(OperationFailure):
+        with pytest.raises(pymongo.errors.OperationFailure):
             anonymous["careevidence"][RECORDS].find_one()
     finally:
         anonymous.close()
@@ -303,9 +309,9 @@ def test_a_server_stopped_in_the_middle_recovers_by_replay(
 def test_a_wrong_address_or_login_is_not_ready_and_quotes_nothing(url: str) -> None:
     ready = TestClient(create_app(_settings(url))).get("/readyz")
     assert (ready.status_code, ready.json()["status"]) == (503, "degraded")
-    client = open_client(url)
+    client = mongo.open_client(url)
     with pytest.raises(UpstreamUnavailableError) as refused:
-        MongoProjectionStore(client).get(new_scope(), "e")
+        mongo.MongoProjectionStore(client).get(new_scope(), "e")
     client.close()
     assert "careevidence_app" not in str(refused.value) and refused.value.__cause__ is None
 
@@ -313,7 +319,7 @@ def test_a_wrong_address_or_login_is_not_ready_and_quotes_nothing(url: str) -> N
 @pytest.mark.parametrize("url", ["mongodb://app:hidden@127.0.0.1", "http://app:hidden@127.0.0.1/x"])
 def test_a_url_without_a_database_is_refused_and_not_quoted(url: str) -> None:
     with pytest.raises(ValidationError) as refused:
-        open_client(url)
+        mongo.open_client(url)
     assert "hidden" not in str(refused.value)
 
 
