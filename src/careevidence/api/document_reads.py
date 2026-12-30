@@ -7,14 +7,20 @@ from dataclasses import dataclass
 from threading import Lock
 
 from careevidence.adapters.audit import SqlAuditLog
+from careevidence.adapters.citations import HapiCitations, RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import UnsafeDatabaseRoleError
 from careevidence.adapters.documents import SqlDocumentRepository, open_document_engine
 from careevidence.adapters.memory import SystemClock
 from careevidence.adapters.objects import open_s3_object_store
 from careevidence.application.audit import AuditedReader
-from careevidence.application.evidence import ReadDocumentUseCase, ReadEvidenceUseCase
+from careevidence.application.evidence import (
+    ListCaseEvidenceUseCase,
+    ReadDocumentUseCase,
+    ReadEvidenceUseCase,
+)
 from careevidence.domain.errors import CareEvidenceError, UpstreamUnavailableError
+from careevidence.ingestion.policies import load_policy_registry
 from careevidence.telemetry.logging import get_logger
 
 _log = get_logger("careevidence.api")
@@ -22,8 +28,9 @@ _log = get_logger("careevidence.api")
 
 @dataclass(frozen=True, slots=True)
 class DocumentReads:
-    """The two reads of the evidence viewer."""
+    """The reads of the evidence viewer."""
 
+    case_evidence: ListCaseEvidenceUseCase
     evidence: ReadEvidenceUseCase
     document: ReadDocumentUseCase
 
@@ -35,11 +42,14 @@ def open_document_reads(settings: Settings) -> DocumentReads:
     """Connect with the application login, refused when it could bypass row-level security."""
     clock = SystemClock()
     objects = open_s3_object_store(settings)
+    policies = RegistryCitations(load_policy_registry(settings.policies))
     engine = open_document_engine(settings.database_url)
     repository = SqlDocumentRepository(engine, clock)
     reader = AuditedReader(SqlAuditLog(engine), clock)
     return DocumentReads(
-        ReadEvidenceUseCase(repository, reader), ReadDocumentUseCase(repository, objects, reader)
+        ListCaseEvidenceUseCase(repository, reader),
+        ReadEvidenceUseCase(repository, HapiCitations(settings.fhir_base_url), policies, reader),
+        ReadDocumentUseCase(repository, objects, reader),
     )
 
 

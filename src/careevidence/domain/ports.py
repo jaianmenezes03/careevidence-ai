@@ -15,7 +15,7 @@ from careevidence.domain.documents import (
 )
 from careevidence.domain.entities import CaseRun, SyntheticCase
 from careevidence.domain.errors import QuarantineReason
-from careevidence.domain.evidence import EvidenceRef
+from careevidence.domain.evidence import CitedSource, EvidenceRef, FhirLocator, PolicyLocator
 from careevidence.domain.fhir import (
     DocumentFilters,
     FhirReference,
@@ -186,6 +186,24 @@ class DocumentRepository(Protocol):
     def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None: ...
 
     def get_evidence(self, scope: FhirScope, evidence_id: str) -> EvidenceRef: ...
+
+    def list_evidence(
+        self, scope: FhirScope, after: str | None, limit: int
+    ) -> tuple[EvidenceRef, ...]:
+        """Return the citations after an ID, in ID order. Those of an unusable document are out."""
+        ...
+
+
+class RecordCitationPort(Protocol):
+    """Reads the value a citation of a FHIR record points to, for one patient."""
+
+    def read_cited(self, scope: FhirScope, locator: FhirLocator) -> CitedSource: ...
+
+
+class PolicyCitationPort(Protocol):
+    """Reads the section a citation of a policy points to. Policies belong to no patient."""
+
+    def read_cited(self, locator: PolicyLocator) -> CitedSource: ...
 
 
 class IngestionRunStore(Protocol):

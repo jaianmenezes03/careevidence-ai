@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     redis_url: str = Field(default="redis://127.0.0.1:6379/0")
     opensearch_url: str = Field(default="http://127.0.0.1:9200")
     fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")
+    policies: Path = Field(default=Path("data/policies"))
     object_store_endpoint: str = Field(default="http://127.0.0.1:3900")
     object_store_bucket: str = Field(default="careevidence-synthetic")
     object_store_access_key: str | None = Field(default=None)
