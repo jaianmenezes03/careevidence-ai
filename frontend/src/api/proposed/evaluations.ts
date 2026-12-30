@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 import { comparisonSchema, type EvaluationComparison } from "./evaluationComparison";
 import { type EvaluationFailures, failuresSchema } from "./evaluationFailures";
 import {

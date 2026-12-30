@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 
 // Who read what in one run (GAP-81). The names follow the table audit_event of the backend. Only
 // the fixture build creates this client. operations.test.ts fails when the endpoint becomes real.

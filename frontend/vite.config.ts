@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
+import { securityHeaders } from "./securityHeaders";
+
 /** Adds the MSW worker to the fixture build only; "public/" would copy it to both. */
 function fixtureWorker(): Plugin {
   const fileName = "mockServiceWorker.js";
@@ -43,6 +45,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: fixture ? {} : { "/v1": { target: "http://127.0.0.1:8000", headers: devIdentity } },
     },
+    // Only for the built files: the development server needs inline scripts to reload a module.
+    preview: { headers: securityHeaders },
     test: {
       environment: "jsdom",
       setupFiles: ["src/test/setup.ts"],

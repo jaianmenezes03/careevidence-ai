@@ -448,3 +448,16 @@ Defects found and fixed:
 - "See why", in the checks of an evaluation (S06), had a spoken name without its visible text (WCAG 2.5.3)
 
 **Screen reader: not tested, pending Jaian.** The script is `docs/frontend/screen-reader-script.md`. The buttons, links and addresses of steps 2 to 7, 9 and 10 were found in the browser with those names; what NVDA says was not checked.
+
+## F7.5 Browser security (2026-12-30)
+
+`frontend/e2e/security.spec.ts` runs in GitHub Actions. Local (Windows 11, Node 24.13.0), a script repeated its steps in one Chromium, on the built files with `vite preview` and the headers of ADR-040:
+
+- Eight screens, the graph, the PDF viewer, a dialog and a drawer: no refusal of the policy and no console error
+- HTML, a script, an SVG and a `javascript:` link added to the free texts: shown as text on S02, S03, S05 and S08, nothing ran and no element was created. S01, S04, S06 and S07 have no free text in those fields, so there the test proves less. The lint rule against raw HTML covers them
+- A script and an image of another server, planted in the page: both refused
+- 26 PDF files of the H2 corpus, 10 of them hostile: the same image with the policy and without it. The files with a script and with a launch action were drawn and did nothing else. Four were refused with "This document could not be shown"
+- Live build: no refusal on the case list. The first load has 218,686 bytes in gzip
+- TypeScript and ESLint: exit 0. Vitest in `src/api`: 165 passed. Planted lines with `innerHTML`, `dangerouslySetInnerHTML` and a direct import of Zod: all refused by the lint
+
+Found on the way: the strict policy stopped the scroll lock of the dialogs and the compiled schemas of Zod. Setting Zod in `main.tsx` was not enough, because the build puts the schemas in a file that runs before it.

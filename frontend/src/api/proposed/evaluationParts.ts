@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod";
 
 // What a decision and a comparison have in common (GAP-60).
 

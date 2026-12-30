@@ -1,5 +1,4 @@
-import { z } from "zod";
-
+import { z } from "../zod";
 import { directionSchema, HELD_OUT_SPLIT } from "./evaluationParts";
 
 // The results of single cases that lowered a score, or that have none (GAP-60). The names follow

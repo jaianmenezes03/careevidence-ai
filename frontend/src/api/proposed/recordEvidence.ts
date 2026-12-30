@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import { evidenceSchema, pageLocatorSchema } from "../evidence";
+import { z } from "../zod";
 
 // Citations of a FHIR record or of a policy (GAP-25). The real API only reads citations of a page.
 // The locators follow careevidence.domain.evidence. Only the fixture build uses this schema.

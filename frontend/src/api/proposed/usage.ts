@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 import { runStatusSchema } from "./worklist";
 
 // The usage ledger of one run (part of GAP-70): every call to a model, with its cost. Only the

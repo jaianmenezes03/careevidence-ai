@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 
 // What the tools and the current person may do in one run (GAP-80). The names follow the tool
 // definitions of ADR-033. Only the fixture build creates this client. operations.test.ts fails when
