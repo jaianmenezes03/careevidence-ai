@@ -4,7 +4,9 @@ import { http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
+import { createEvidenceApi, type EvidenceApi } from "../../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../../api/proposed/drafts";
+import { anyEvidenceSchema } from "../../api/proposed/recordEvidence";
 import { openApp } from "../../app/testing";
 import { createDraftHandlers, fixtureDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
@@ -16,6 +18,7 @@ vi.mock("./pdfDocument", () => ({
 
 const server = setupServer(...createDraftHandlers());
 let drafts: DraftsApi;
+let evidence: EvidenceApi;
 const review = `/cases/case_syn_fixture_01/evidence?run=${fixtureDraft.run_id}`;
 const conflict = `${review}&requirement=service-date`;
 const FORM = "ev_syn_fixture_date_form";
@@ -26,6 +29,7 @@ const compare = (...ids: string[]) => ids.map((id) => `&compare=${id}`).join("")
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
+  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
 });
 beforeEach(() => {
   // jsdom has no scrolling.
@@ -39,7 +43,8 @@ afterAll(() => {
   server.close();
 });
 
-const open = (path: string, desktop = true) => openApp(path, { drafts, fixture: true, desktop });
+const open = (path: string, desktop = true) =>
+  openApp(path, { drafts, evidence, fixture: true, desktop });
 const table = () => screen.findByRole("table", { name: "Compared sources" });
 /** The two values under a label. */
 const values = async (label: string) => {
