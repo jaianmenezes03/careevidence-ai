@@ -1,15 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T17 (pull request 92) waits for the merge. T1 to T16, T18 (95) and T19 (98) are merged. **Next:** see Next Action. Everything else waits for Jaian (D4, D5, D6) or for other lanes
-- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on four simulated candidates and on values written by hand. No evaluation result of a real candidate exists
+- **Now:** T20 (pull request 112) and T21, stacked on it, wait for review. T1 to T19 are merged. **Next:** no open task in the plan. Everything else waits for Jaian (D4, D5, D6) or for other lanes
+- **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-Merge order of the orchestrator: 95 and 98 (both merged), then 92.
-
-1. **When 92 is on `main`, and not before, T20:** a metric for the dates of a ranking (`docs/plans/H6-plan.md`), in a new branch from the updated `main`, because both touch ADR-038 and this file.
+No open task in the plan after T21. It is merged after 112, and the orchestrator reads the diff and applies `gate-change`.
 
 ## Tasks
 
@@ -28,13 +26,16 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T18 scope and date gates that read the score of a single query
 - [x] T19 security scenarios that need only the MCP server of H4 (section 8 of `docs/evaluation/security-gates.md`)
-- [ ] T20 dates of the ranking of a search
+- [x] T20 dates of the ranking of a search
+- [x] T21 the ranking dates in G-TEMPORAL, version 3 of `release.yaml`
 - [x] T13 what CareEvidenceBench needs from this package
 
 - [x] T14 release gates that read results by query
+- [x] T23 a dataset with only some of the open splits
 - [x] T15 source catalog from the corpus
 
 - [x] T17 wording and channel of each query
+- [x] T22 contract test of the CareEvidenceBench label format
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -48,17 +49,21 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
 - **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
+- **T23, asked by the backend lane on 2026-12-29:** the reader accepts a version 2 manifest with only some of the open splits. The request is in pull request 117, under the number R13, which pull request 118 also uses for another request. Without it nobody can read CareEvidenceBench 0.1.
 - **Calibration, same date:** stays stopped until Jaian decides D6. No paid call.
 
 - **T18, picked by this lane on 2026-12-29:** the request was a task with no cost, no paid model and no decision of Jaian. The security scenarios of `docs/evaluation/security-gates.md` were left out, because they wait for a run of H5 or for the MCP server of H4 T6. Own branch from `main`, so it meets T17 in `gates.py` and ADR-038.
 - **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
+- **T22, asked by the orchestrator on 2026-12-29:** a contract test in `tests/evaluation` compares the label format of pull request 97 with the case specification and the scorers. Own branch from `main`. No file of another lane is edited, so each gap is a request below (R13 to R15).
 - **T20, picked by this lane on 2026-12-29:** the orchestrator asked for an independent task with no cost and no decision of Jaian. It closes a gap that T18 left written in ADR-038.
+- **T21, approved by the orchestrator on 2026-12-29:** G-TEMPORAL also reads `temporal.ranking_validity`, before the policy is frozen. New branch stacked on the one of T20, version 3 of `release.yaml` and a note in ADR-038. No threshold changes, and D5 stays with Jaian.
 
 ## Notes for Other Lanes
 
 - **Backend, for the generator (T17):** when a split lists `queries`, also write `query_kinds` with the wording and the channel of every query. All of them or none.
 - **H3 T3:** build a `RelevanceLabel` per query and call `score_retrieval` from `careevidence.evaluation.scorers.retrieval`; `case_mean` in `results` gives the means and MRR. The counting rules are in ADR-036. By default relevance is by source version, so chunks of one document are not told apart.
 - **H3 and H5, from T18:** when a plan lists queries, G-SCOPE and G-TEMPORAL need `score_scope` and `score_context_dates` for every query, beside the ones of the draft. Without them the gates are `inconclusive`. Fill `context` in the execution of a query when the search delivers one, or its dates are `not_applicable`.
+- **H3 and H5, from T20:** `score_ranking_dates` judges the dates of everything in `retrieved`, with or without context. From version 3 of `release.yaml` (T21), G-TEMPORAL needs that score for every query and every draft, and one late item at any rank refuses the candidate. The dates have to be filtered before `retrieved` is filled.
 - **H3 T3, from T13:** give each execution and its label the `query_id`. For `Relevance.PASSAGE`, each retrieved item needs `passages`, in characters of the whole decoded source text. `TextSpan` counts from the start of its block, so add where the block starts. A chunk without them gives an error, not a zero.
 
 - **Backend, H2 T10 and T11:** `score_citations` reads a page span as characters inside the block, or cell, with the cited box. If the real locators count from the start of the page, tell this lane before the parity test.
@@ -87,7 +92,7 @@ Merge order of the orchestrator: 95 and 98 (both merged), then 92.
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
 - `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
-- The gates now need the scope and context date scores of every query (T18). The dates of a ranking that is not delivered as context are still not judged, because no metric reads them. T20 adds the metric.
+- The gates now need the scope and context date scores of every query (T18). The dates of the ranking enter the same way since version 3 of the policy (T21).
 
 ## Requests to the Orchestrator
 
@@ -103,6 +108,10 @@ These touch files this lane does not own.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
 - **R12, reader written in `feat/h2-oracle-v2`:** `parse_oracle` reads `schema_version: 2`, requires `must_abstain` and `alternatives`, and fills `OracleCase.must_abstain`. It refuses an unknown version, and alternatives that need several sources together, because `ExpectedRequirement` cannot hold them. The other new fields are not returned yet. They come with the generator, which also has to write version 2.
+- **R13, backend, before the split files are written (B6c):** an `out_of_scope` case does not say its question. `query` is always the checklist request, `parse_labels` refuses any other text, and `queries` has to be empty. The candidate would get a question that the case can answer, and `abstention.missed` would punish a correct answer. Proposal: `BenchCase` holds the text of the request, and `query` writes it.
+- **R14, backend, before B6c:** `distractors` takes only FHIR references, and only for an expected requirement. A poisoned public text, or a policy of another plan or revision, has a tag and no name. A case that must abstain cannot list any distractor, not even an injection. The scorers still refuse these sources, but a report cannot say which planted one was used. Proposal: a distractor can also name a policy section or a public text, and its requirement can be null.
+- **R15, backend, to confirm:** the format does not say what `source_sha256` hashes. The generator in review (pull request 108) hashes the decoded text of a document, while the FHIR projection hashes the whole record, and the source catalog uses the projection. No scorer compares the two today. Please write the rule in the format, so nobody compares them by mistake.
+- **Tests of R13 and R14:** they are the `test_gap_` ones in `tests/evaluation/test_bench_label_contract.py`, and they fail when the gap is closed. The pull request that closes it may change them to the new behavior, and tells this lane. Keep their names, because a deleted test needs `gate-change`.
 - **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
