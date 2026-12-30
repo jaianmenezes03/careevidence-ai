@@ -1,4 +1,4 @@
-import type { RequirementCounts } from "../../api/proposed/worklist";
+import type { RequirementCounts } from "../../api/cases";
 import { openRequirements, presentOfTotal } from "./requirements";
 
 export function RequirementSummary({ counts }: { counts: RequirementCounts | null }) {

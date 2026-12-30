@@ -11,7 +11,6 @@ import type { PermissionsApi } from "./proposed/permissions";
 import type { RetrievalApi } from "./proposed/retrieval";
 import type { RunsApi } from "./proposed/runs";
 import type { UsageApi } from "./proposed/usage";
-import type { WorklistApi } from "./proposed/worklist";
 
 export interface Api {
   cases: CasesApi;
@@ -25,7 +24,6 @@ export interface Api {
   retrieval?: RetrievalApi;
   runs?: RunsApi;
   usage?: UsageApi;
-  worklist?: WorklistApi;
   /** Not from a server: one recorded run, for the replay. */
   recording?: Recording;
   /** First part of every query key. Change it on a workspace switch. */

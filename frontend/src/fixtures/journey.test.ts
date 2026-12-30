@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { createEvidenceApi, type EvidenceApi } from "../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../api/proposed/drafts";
 import { createRunsApi, type RunsApi } from "../api/proposed/runs";
-import { createWorklistApi, type RunStatus, type WorklistApi } from "../api/proposed/worklist";
+import { type CasesApi, createCasesApi, type RunStatus } from "../api/cases";
 import { loadRun } from "../features/runs/loadRun";
 import { createDraftHandlers } from "./drafts";
 import { createRunFixtures } from "./runs";
@@ -17,14 +17,14 @@ let drafts: DraftsApi;
 let evidence: EvidenceApi;
 let runs: RunsApi;
 let fixtures: ReturnType<typeof createRunFixtures>;
-let worklist: WorklistApi;
+let cases: CasesApi;
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
   evidence = createEvidenceApi("http://api.test");
   runs = createRunsApi("http://api.test");
-  worklist = createWorklistApi("http://api.test");
+  cases = createCasesApi("http://api.test");
 });
 beforeEach(() => {
   const statuses = new Map<string, RunStatus>();
@@ -43,7 +43,7 @@ afterAll(() => {
 });
 
 it("gives every reviewable case a draft with the same status and counts", async () => {
-  const { items } = await worklist.list({});
+  const { items } = await cases.list();
   const withDraft = items.filter((item) => item.draft_run_id !== null);
   const reviewable = items.filter(({ run_status: status }) =>
     ["AWAITING_REVIEW", "FINALIZED"].includes(status ?? ""),
@@ -72,13 +72,13 @@ it("moves a case to the closed queue when its draft is reviewed", async () => {
     { decision: "ACCEPT_DRAFT", expected_draft_revision: 1 },
     "key",
   );
-  const closed = await worklist.list({ queue: "closed" });
+  const closed = await cases.list({ queue: "closed" });
   expect(closed.items.map((item) => item.case_id)).toContain("case_syn_fixture_04");
-  expect((await worklist.get("case_syn_fixture_04")).run_status).toBe("FINALIZED");
+  expect((await cases.get("case_syn_fixture_04")).run_status).toBe("FINALIZED");
 });
 
 it("gives every case with a run its events, with the same status and draft", async () => {
-  const { items } = await worklist.list({});
+  const { items } = await cases.list();
   for (const item of items) {
     expect(item.latest_run_id === null).toBe(item.run_status === null);
     if (item.latest_run_id === null) continue;
@@ -110,7 +110,7 @@ it("closes the draft of a run that was cancelled during a correction", async () 
   expect((await loadRun(runs, runId)).run.status).toBe("CANCELLED");
   expect((await drafts.get("case_syn_fixture_04", runId)).review.allowed_decisions).toEqual([]);
   await expect(drafts.review(runId, accept, "accept")).rejects.toMatchObject({ kind: "conflict" });
-  expect((await worklist.list({ queue: "needs_run" })).items.map((item) => item.case_id)).toContain(
+  expect((await cases.list({ queue: "needs_run" })).items.map((item) => item.case_id)).toContain(
     "case_syn_fixture_04",
   );
   const { items } = await runs.getEvents(runId, 0);

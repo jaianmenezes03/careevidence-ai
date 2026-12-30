@@ -2,7 +2,6 @@ import {
   type MutationState,
   useMutation,
   useMutationState,
-  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -11,7 +10,6 @@ import { generatePath, Navigate } from "react-router";
 import { useApi } from "../../api/ApiContext";
 import type { Case, RunAccepted } from "../../api/cases";
 import { type ApiErrorKind, errorKind } from "../../api/errors";
-import { worklistKeys, worklistQueries } from "../../api/proposed/worklistQueries";
 import {
   caseKeys,
   type CreateRunCommand,
@@ -44,13 +42,13 @@ function unansweredCommand(last: StartState | undefined): CreateRunCommand | und
 }
 
 export function StartRun({ item }: { item: Case }) {
-  const { cases, runs, worklist, workspaceId } = useApi();
+  const { cases, runs, workspaceId } = useApi();
   const client = useQueryClient();
   const { mutate } = useMutation({
     ...createRunMutation(cases, workspaceId, item.case_id),
     onSuccess: () => {
       // The case moves to another queue.
-      void client.invalidateQueries({ queryKey: worklistKeys.all(workspaceId) });
+      void client.invalidateQueries({ queryKey: caseKeys.all(workspaceId) });
     },
     onError: (error) => {
       // Access may have ended, so what is on screen is checked again.
@@ -69,13 +67,12 @@ export function StartRun({ item }: { item: Case }) {
   const startButton = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLElement>(null);
 
-  const { data: progress } = useQuery(worklistQueries.detail(worklist, workspaceId, item.case_id));
   const accepted = last?.data;
   const isOver =
     accepted !== undefined &&
-    progress?.latest_run_id === accepted.run_id &&
-    progress.run_status !== null &&
-    hasEnded(progress.run_status);
+    item.latest_run_id === accepted.run_id &&
+    item.run_status !== null &&
+    hasEnded(item.run_status);
   /** The accepted run, until it ends and the case can have another one. */
   const run = isOver ? undefined : accepted;
   const pending = last?.status === "pending";
@@ -149,12 +146,6 @@ export function StartRun({ item }: { item: Case }) {
             <dt>Configuration</dt>
             <dd>{command.request.configuration_id}</dd>
           </dl>
-        )}
-        {!worklist && (
-          <p className="text-secondary">
-            Runs started before this page was loaded are not shown, because the API does not list
-            them yet.
-          </p>
         )}
         {error && (
           <CommandFailure

@@ -30,7 +30,8 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **CI:** no job of GitHub Actions has started since 16:55 on 2026-12-30, because of an incident of GitHub. When it is back, look at the checks of the queue and at the screenshots of 127, 128, 131, 136, 138 and F5.4, which nobody has seen. The commit `3f09c55` of F5.1 goes with the branch of F5.2, because only the orchestrator updates a branch of the queue
 - **In review, run in the audit (GAP-81, first part):** branch `feat/fe-audit-run-id` (159), on top of F6.3 (149) and of the backend branch `feat/api-audit-run` (151). A citation or a document opened from a run sends `run_id`, so the read is in the audit of that run. Merge 151 and 149 first
 - **`api:generate` ran on 2026-12-30 on the branch of 151**, which also has the case list, the graph, the retrieval reads and the citations of records. Those screens did not move: `waitingOperations` in `src/api/proposed/operations.ts` lists the endpoints that are real and still use the proposed client. The owner approved the move of the case list, the map and the citations of records on 2026-12-30, in small stacked pull requests
-- **In review, citations of records (GAP-25):** branch `feat/fe-live-record-citations`, on top of 159. Status "live": both builds read them with the generated client. Not tested against a real server
+- **In review, citations of records (GAP-25):** branch `feat/fe-live-record-citations` (161), on top of 159. Status "live": both builds read them with the generated client. Not tested against a real server
+- **In review, case list (GAP-10 to GAP-13 and GAP-16):** branch `feat/fe-live-inbox`, on top of 161. Status "live": the queues, the filters, the progress of a case and its pages come from the generated client in both builds. `cases.live.ts` passed against the local API on 2026-12-30
 - **Request to the backend (H3), GAP-51, for the orchestrator to pass on:** the retrieval laboratory stays on fixtures until `GET /v1/sandbox/retrieval/result` sends, for each passage, its rank in each stage (`placements` and `pool_rank`), what the context builder did with it (`context`) and the ID of its citation or null (`evidence_id`). The result also needs `degradation`, or the screen cannot say that a reranker failed. The shapes are in `docs/frontend/api-gaps.md`
 - **F6 plan:** `docs/plans/FE-F6-plan.md`, branch `docs/fe-f6-plan`, on top of F5.4 (143), approved by the owner on 2026-12-30 with the four recommendations. S08 has no choice of agent and no autonomy mode, the decision stays in S02, and the audit is of one run
 - **Authorization for F6:** on 2026-12-30 the owner allowed push and pull request for the plan and the tasks of F6, with the `jaianmenezes03` account per command.
@@ -38,7 +39,7 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F6:** F6.1 what a run may do, `feat/fe-run-permissions` (147), F6.2 state of the review gate, `feat/fe-review-gate` (148), and F6.3 audit of one run, `feat/fe-run-audit`, each one on top of the one before. Status "fixture". Playwright has not run on them
 - **F6 depends on 101:** the owner decided on 2026-12-30 to push without waiting for its CI, because GitHub Actions is down. The whole queue starts at 101, so a fix there has to go up through every branch, F6 included
 - **Next:** F7 (hardening) needs a plan approved by the owner before any code. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
-- **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
+- **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client.
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
@@ -97,13 +98,15 @@ Notes for F2:
 - The source area shows one citation (`citation`) or two (`compare`, twice) from the address. `selection.ts` is the only file that reads and writes them, except for `CITATION_PARAM`
 - `?run=run_syn_fixture_ready` opens a draft that can be accepted and exported; the other one is blocked. `journey.test.ts` keeps the fixtures of the inbox and of the drafts in agreement
 - `useReview.ts` keeps what the person wrote and the revision they read, above the draft query. Leaving the screen loses the text
-- The review opens only with `?run=run_syn_fixture_review` in the address. The case details link to the run in the proposed `draft_run_id` (GAP-16)
+- The review opens only with `?run=run_syn_fixture_review` in the address. The case details link to the run in `draft_run_id`, which the real API leaves null until H5
 - Change `package-lock.json` only with the npm of `packageManager`, as in `npx npm@11.21.3 install`. An older npm drops the `libc` fields
 - `src/features/evidence/pdfDocument.ts` is the only file that imports PDF.js. Unit tests replace it, because jsdom cannot draw
 
 Notes for the next task:
-- Data the API does not have goes in a client under `src/api/proposed/`, given to the screens as an optional part of `Api` that only the fixture build fills (`src/main.tsx`). See `worklist.ts` and its contract test
-- `src/fixtures/worklist.ts` holds the proposed queue rule. The browser never decides the queue of a case
+- Data the API does not have goes in a client under `src/api/proposed/`, given to the screens as an optional part of `Api` that only the fixture build fills (`src/main.tsx`). See `runs.ts`
+- `src/fixtures/worklist.ts` copies the queue rule of the backend. The browser never decides the queue of a case
+- `GET /v1/cases` answers one page, so `CaseWorklist.tsx` loads page by page. `count` is the size of the page; the size of a queue is in `totals`
+- `document_count` is of the patient, not of the case, and the screen says so
 - An accepted run opens its run screen, unless the person closed the dialog first. The case then shows it with a link, as the live build always does. When it ends, the case offers a new run
 - The start of a run is read from the mutation cache (`src/features/cases/StartRun.tsx`), so its key survives closing the case. A page reload loses it
 - `src/app/screens.ts` is the one source of screens, paths and navigation. When a screen is built, add it to `builtScreens` in `src/app/routes.tsx` and remove its `unavailable` text

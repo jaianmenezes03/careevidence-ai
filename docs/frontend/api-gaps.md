@@ -19,13 +19,13 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 
 | ID | Screen | Needed | Source | Phase |
 |---|---|---|---|---|
-| GAP-10 | S01 | Case or latest run `status`, and `updated_at`, in the case list | New fields | To be agreed |
-| GAP-11 | S01 | Filters, sorting and keyset pagination on `GET /v1/cases` | Spec | To be agreed |
-| GAP-12 | S01 | Request title or type, document count, requirement counts with denominator | New fields | To be agreed |
-| GAP-13 | S01 | Totals per queue for the authorized scope | New | To be agreed |
+| GAP-10 | S01 | Case or latest run `status`, and `updated_at`, in the case list | New fields | Closed by pull requests 139 to 141 |
+| GAP-11 | S01 | Filters, sorting and keyset pagination on `GET /v1/cases` | Spec | Closed by pull requests 139 to 141. The screen has no choice of sorting yet |
+| GAP-12 | S01 | Request title or type, document count, requirement counts with denominator | New fields | Closed by pull requests 139 to 141. The counts are null until H5, and the documents are those of the patient |
+| GAP-13 | S01 | Totals per queue for the authorized scope | New | Closed by pull requests 139 to 141 |
 | GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
 | GAP-15 | S01 | Policies and configurations allowed for a case. Today the UI sends the policy family as the policy ID, `baseline-hybrid-v1`, and the browser's time as `as_of`; the API does not check the first two | New | To be agreed |
-| GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | To be agreed |
+| GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | Closed by pull requests 139 to 141, with the latest run only. `draft_run_id` is null until H5 |
 | GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | Closed by pull request 94, for citations of a page |
 | GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content` | Spec | Closed by pull request 94, without range requests: the viewer downloads the whole file |
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
@@ -42,24 +42,11 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-43 | S04 | Bounded steering commands and replay branches. Left out of F3 by the owner on 2026-12-29: the UI shows no control for them until there is a contract | New | To be agreed |
 | GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
-| GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed Pull request 134 has both reads, without the ranks per stage, the context, the citation ID and the failure of the reranker, so the screen still waits | New | H3 |
+| GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed. Pull request 134 has both reads, without the ranks per stage, the context, the citation ID and the failure of the reranker, so the screen still waits | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | H5 |
 | GAP-81 | S08 | `GET /v1/runs/{run_id}/audit-events`, authorized and sanitized, for one run | New | H5 |
-
-## Proposal for the inbox (GAP-10 to GAP-13)
-
-`frontend/src/api/proposed/worklist.ts` has the shape the fixture build uses. It is a proposal for the backend to accept or change:
-
-- `GET /v1/cases` and `GET /v1/cases/{case_id}` add `run_status`, `requirements`, `document_count` and `updated_at` to a case. `requirements` is null until a run has checked them
-- `GET /v1/cases` accepts `queue` and `policy_family`, and adds the total of each queue and the policy families of the authorized scope. The totals follow the policy filter
-- The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
-
-- For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
-- For the link from a case to its run (the rest of GAP-16), a case also has `latest_run_id`: the run that `run_status` is about, or null when it has none
-
-Sorting by the user and keyset pagination are not part of the proposal yet.
 
 ## Proposal for the evidence review (GAP-22, GAP-25)
 

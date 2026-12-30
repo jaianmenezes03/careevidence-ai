@@ -4,7 +4,7 @@ import type { RunAccepted } from "../api/cases";
 import type { Draft } from "../api/proposed/drafts";
 import { parseRunEvent, type RunSnapshot } from "../api/proposed/runEvents";
 import type { CancelAccepted, RunEventPage } from "../api/proposed/runs";
-import type { RunStatus } from "../api/proposed/worklist";
+import type { RunStatus } from "../api/cases";
 import { createRunState, receiveEvent } from "../features/runs/runState";
 import { hasEnded, isWorking } from "../shared/runStatuses";
 import { auditPageOf } from "./audit";

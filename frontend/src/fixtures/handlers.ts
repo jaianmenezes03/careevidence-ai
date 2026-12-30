@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 
-import type { Case, CaseList, RunAccepted, RunRequest } from "../api/cases";
+import type { RunAccepted, RunRequest } from "../api/cases";
 import type { ProblemDetails } from "../api/errors";
 import { fixtureCases } from "./cases";
 
@@ -18,21 +18,14 @@ export function problem(status: number, title: string, detail: string) {
   });
 }
 
-const findCase = (id: unknown): Case | undefined =>
-  fixtureCases.find((candidate) => candidate.case_id === id);
+const findCase = (id: unknown) => fixtureCases.find((candidate) => candidate.case_id === id);
 
-/** Same rules as the real API for the endpoints that exist today. */
-export function createHandlers(onRunAccepted: (run: RunAccepted) => void = () => undefined) {
+/** The start of a run, with the same rules as the real API. */
+export function createStartRunHandlers(
+  onRunAccepted: (run: RunAccepted) => void = () => undefined,
+) {
   const runs = new Map<string, { fingerprint: string; run: RunAccepted }>();
   return [
-    http.get("*/v1/cases", () => {
-      const body: CaseList = { items: fixtureCases, count: fixtureCases.length };
-      return HttpResponse.json(body);
-    }),
-    http.get("*/v1/cases/:caseId", ({ params }) => {
-      const found = findCase(params.caseId);
-      return found ? HttpResponse.json(found) : problem(404, "Not Found", "Case not found.");
-    }),
     http.post("*/v1/cases/:caseId/runs", async ({ params, request }) => {
       const key = request.headers.get("Idempotency-Key")?.trim();
       if (!key) {

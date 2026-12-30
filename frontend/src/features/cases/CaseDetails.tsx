@@ -5,11 +5,10 @@ import { caseQueries } from "../../api/queries";
 import { QueryView } from "../../shared/QueryView";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { CaseProgress } from "./CaseProgress";
-import { ReviewLink } from "./ReviewLink";
 import { StartRun } from "./StartRun";
 
 export function CaseDetails({ caseId }: { caseId: string }) {
-  const { cases, worklist, workspaceId } = useApi();
+  const { cases, workspaceId } = useApi();
   const query = useQuery(caseQueries.detail(cases, workspaceId, caseId));
   return (
     <QueryView query={query} subject="case">
@@ -17,7 +16,12 @@ export function CaseDetails({ caseId }: { caseId: string }) {
         <div className="flex flex-col items-start gap-4">
           <dl className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 [&_dd]:break-words [&_dt]:text-secondary">
             <dt>Request</dt>
-            <dd>{item.service_request_ref}</dd>
+            <dd>
+              {item.request_title}
+              <span className={item.request_title ? "block text-secondary" : undefined}>
+                {item.service_request_ref}
+              </span>
+            </dd>
             <dt>Policy family</dt>
             <dd>{item.policy_family}</dd>
             <dt>Patient</dt>
@@ -29,15 +33,8 @@ export function CaseDetails({ caseId }: { caseId: string }) {
               <Timestamp value={item.created_at} />
             </dd>
           </dl>
-          {worklist ? (
-            <CaseProgress api={worklist} caseId={caseId} />
-          ) : (
-            <p className="text-secondary">
-              The API does not provide the status, requirements or documents of a case yet.
-            </p>
-          )}
+          <CaseProgress item={item} />
           <StartRun item={item} />
-          {!worklist && <ReviewLink caseId={caseId} />}
         </div>
       )}
     </QueryView>

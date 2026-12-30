@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { useApi } from "../../api/ApiContext";
 import { errorKind } from "../../api/errors";
 import type { RunsApi } from "../../api/proposed/runs";
-import type { RunStatus } from "../../api/proposed/worklist";
+import type { RunStatus } from "../../api/cases";
 import { PERMISSIONS_PATH, ROUTING_PATH, RUN_PARAM } from "../../app/screens";
 import { isDenied, QueryView } from "../../shared/QueryView";
 import { isWorking } from "../../shared/runStatuses";

@@ -1,19 +1,16 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
-import { useApi } from "../../api/ApiContext";
 import { CASE_PARAM } from "../../app/screens";
 import { Drawer } from "../../shared/ui/Drawer";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { CaseDetails } from "./CaseDetails";
-import { CaseList } from "./CaseList";
 import { CaseWorklist } from "./CaseWorklist";
 import { caseLinkId } from "./selection";
 
 export function CasesScreen({ title }: { title: string }) {
   useDocumentTitle(title);
-  const { worklist } = useApi();
   const [params, setParams] = useSearchParams();
   const selectedId = params.get(CASE_PARAM) ?? undefined;
   // Same width as the "desktop" breakpoint in tokens.css.
@@ -41,11 +38,7 @@ export function CasesScreen({ title }: { title: string }) {
         <h1 ref={heading} tabIndex={-1} className="mb-4 outline-none">
           {title}
         </h1>
-        {worklist ? (
-          <CaseWorklist api={worklist} selectedId={selectedId} />
-        ) : (
-          <CaseList selectedId={selectedId} />
-        )}
+        <CaseWorklist selectedId={selectedId} />
       </div>
       {sideBySide ? (
         <section aria-labelledby="case-details" className="border-l border-line pl-8">

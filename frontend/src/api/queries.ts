@@ -1,6 +1,11 @@
-import { mutationOptions, QueryClient, queryOptions } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  mutationOptions,
+  QueryClient,
+  queryOptions,
+} from "@tanstack/react-query";
 
-import type { CasesApi, RunRequest } from "./cases";
+import type { CaseFilters, CasesApi, RunRequest } from "./cases";
 import { ApiError } from "./errors";
 import type { EvidenceApi } from "./evidence";
 
@@ -18,16 +23,21 @@ export function createQueryClient(): QueryClient {
 
 /** Every key starts with the workspace, so data never crosses from one to another. */
 export const caseKeys = {
-  list: (workspaceId: string) => [workspaceId, "cases"] as const,
-  detail: (workspaceId: string, caseId: string) => [workspaceId, "case", caseId] as const,
+  /** The list and every case, which change together. */
+  all: (workspaceId: string) => [workspaceId, "cases"] as const,
+  list: (workspaceId: string, filters: CaseFilters = {}) =>
+    [workspaceId, "cases", "list", filters] as const,
+  detail: (workspaceId: string, caseId: string) => [workspaceId, "cases", "case", caseId] as const,
   startRun: (workspaceId: string, caseId: string) => [workspaceId, "start-run", caseId] as const,
 };
 
 export const caseQueries = {
-  list: (api: CasesApi, workspaceId: string) =>
-    queryOptions({
-      queryKey: caseKeys.list(workspaceId),
-      queryFn: ({ signal }) => api.list(signal),
+  list: (api: CasesApi, workspaceId: string, filters: CaseFilters) =>
+    infiniteQueryOptions({
+      queryKey: caseKeys.list(workspaceId, filters),
+      queryFn: ({ pageParam, signal }) => api.list(filters, pageParam, signal),
+      initialPageParam: null as string | null,
+      getNextPageParam: (page) => page.next_after,
     }),
   detail: (api: CasesApi, workspaceId: string, caseId: string) =>
     queryOptions({

@@ -412,6 +412,16 @@ Pending: the full gate, both builds, Playwright with axe at the four widths and 
 
 Not covered: screen readers, and a real draft.
 
+## Case list on the generated client (2026-12-30)
+
+Status: **live.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest on the case, run, review and shell tests and on the fixtures: 219 passed. They cover a second page that repeats a case, the focus after the last page, a next page that fails, and a run status that is not known
+- `npm run test:live` against the API of this branch, on port 8010: 2 passed. It read the two cases of `patient_syn_01`, started a run, and found it in the case and in the `running` queue
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. Nobody has seen the live screen in a browser.
+
 ## Citations of records on the generated client (2026-12-30)
 
 Status: **live contract, not tested against a real server.** Local (Windows 11), only light checks:

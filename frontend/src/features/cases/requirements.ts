@@ -1,4 +1,4 @@
-import type { RequirementCounts } from "../../api/proposed/worklist";
+import type { RequirementCounts } from "../../api/cases";
 
 /** "4 of 6 present": a count always comes with its total. */
 export function presentOfTotal(counts: RequirementCounts): string {

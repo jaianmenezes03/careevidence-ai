@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
-import { runStatusSchema } from "./worklist";
+import { runStatusSchema } from "../cases";
 
 // The usage ledger of one run (part of GAP-70): every call to a model, with its cost. Only the
 // fixture build creates this client. operations.test.ts fails when the endpoint becomes real.

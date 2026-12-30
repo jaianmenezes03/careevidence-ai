@@ -1,4 +1,4 @@
-import type { WorklistCase } from "../../api/proposed/worklist";
+import type { Case } from "../../api/cases";
 import { cn } from "../../shared/ui/cn";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
@@ -10,7 +10,7 @@ import { RunStatusBadge } from "../../shared/RunStatusBadge";
 const WIDE_ONLY = "hidden compact:table-cell";
 
 interface WorklistTableProps {
-  cases: WorklistCase[];
+  cases: Case[];
   selectedId: string | undefined;
 }
 
@@ -35,7 +35,7 @@ export function WorklistTable({ cases, selectedId }: WorklistTableProps) {
                 <CaseLink caseId={item.case_id} selected={selected} />
               </TableCell>
               <TableCell className={WIDE_ONLY}>
-                {item.service_request_ref}
+                {item.request_title ?? item.service_request_ref}
                 <span className="block text-secondary">{item.policy_family}</span>
               </TableCell>
               <TableCell className="whitespace-nowrap">

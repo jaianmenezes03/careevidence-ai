@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
 
 import type { Draft } from "../api/proposed/drafts";
-import type { RunStatus } from "../api/proposed/worklist";
+import type { RunStatus } from "../api/cases";
 import { createDraftHandlers } from "./drafts";
 import { evaluationHandlers } from "./evaluations";
 import { createEvidenceGraphHandlers } from "./evidenceGraph";
