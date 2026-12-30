@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 
 import type { Draft, Verification } from "../api/proposed/drafts";
-import type { Evidence, Locator } from "../api/proposed/recordEvidence";
+import type { Evidence, Locator } from "../api/evidence";
 import { caseDrafts, caseEvidence } from "./caseDrafts";
 import { problem } from "./handlers";
 import { createPdf, lineBox, type PdfLine } from "./pdf";

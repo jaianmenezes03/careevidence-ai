@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 
 import { useApi } from "../../api/ApiContext";
-import type { PageLocator } from "../../api/evidence";
-import type { Evidence } from "../../api/proposed/recordEvidence";
+import type { Evidence, PageLocator } from "../../api/evidence";
 import { evidenceQueries } from "../../api/queries";
 import { QueryView } from "../../shared/QueryView";
 import { sourceName } from "./sourceName";

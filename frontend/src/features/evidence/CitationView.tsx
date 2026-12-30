@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { useApi } from "../../api/ApiContext";
-import type { Evidence } from "../../api/proposed/recordEvidence";
+import type { Evidence } from "../../api/evidence";
 import { evidenceQueries } from "../../api/queries";
 import { QueryView } from "../../shared/QueryView";
 import { Badge } from "../../shared/ui/Badge";

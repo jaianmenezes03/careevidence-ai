@@ -5,7 +5,6 @@ import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { problem } from "../fixtures/handlers";
 import { createEvidenceApi, type EvidenceApi } from "./evidence";
 import type { components } from "./generated/schema";
-import { anyEvidenceSchema } from "./proposed/recordEvidence";
 import { createQueryClient, evidenceQueries } from "./queries";
 
 // As the real API answers, typed by its OpenAPI document.
@@ -21,17 +20,12 @@ const answer: components["schemas"]["EvidenceDTO"] = {
   supersedes: null,
   locator: { kind: "page", page: 1, box: [0.1, 0.2, 0.3, 0.4], cell: [1, 1], span: [0, 5] },
 };
-const record = {
-  ...answer,
-  locator: { kind: "fhir", reference: "Coverage/1", json_pointer: "/status" },
-};
-
 const server = setupServer();
 let api: EvidenceApi;
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
-  api = createEvidenceApi("http://api.test", { headers: { "X-Test": "yes" } });
+  api = createEvidenceApi("http://api.test", { "X-Test": "yes" });
 });
 afterEach(() => {
   server.resetHandlers();
@@ -54,11 +48,29 @@ it("refuses an answer outside the contract", async () => {
   await expect(api.get("ev_syn_1", null)).rejects.toMatchObject({ kind: "contract" });
 });
 
-it("accepts the citation of a record only with the schema of the fixture build", async () => {
+const records: [string, components["schemas"]["EvidenceDTO"]["locator"]][] = [
+  ["a FHIR record", { kind: "fhir", reference: "Coverage/1/_history/2", json_pointer: "/status" }],
+  [
+    "a policy",
+    {
+      kind: "policy",
+      policy_id: "fictional-policy-referral",
+      revision: "r2",
+      section: "signed-referral",
+      effective_from: "2026-01-01T00:00:00Z",
+    },
+  ],
+];
+
+it.each(records)("reads the citation of %s, which may have no date", async (_, locator) => {
+  const record = { ...answer, recorded_at: null, locator };
   reply(record);
+  expect(await api.get("ev_syn_1", null)).toEqual(record);
+});
+
+it("refuses a kind of place that it does not know", async () => {
+  reply({ ...answer, locator: { kind: "image", reference: "x" } });
   await expect(api.get("ev_syn_1", null)).rejects.toMatchObject({ kind: "contract" });
-  const fixtures = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
-  expect((await fixtures.get("ev_syn_1", null)).locator).toEqual(record.locator);
 });
 
 it("reads the bytes of one exact version", async () => {

@@ -412,6 +412,16 @@ Pending: the full gate, both builds, Playwright with axe at the four widths and 
 
 Not covered: screen readers, and a real draft.
 
+## Citations of records on the generated client (2026-12-30)
+
+Status: **live contract, not tested against a real server.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit` compares the schema with the generated types. ESLint and Prettier: exit 0
+- Vitest on the evidence client, the evidence screens and the fixtures: 57 of 59 passed. Two tests of the document viewer waited more than their limit of 1 second while the computer was busy. That file alone passed twice, 11 of 11
+- They cover a FHIR record and a policy, a citation without a date, an unknown kind refused, and a record that never asks for a document
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions.
+
 ## Run in the audit of a read (2026-12-30)
 
 Status: **not tested against the real API.** Local (Windows 11), only light checks:

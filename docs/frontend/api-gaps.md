@@ -31,7 +31,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
 | GAP-23 | S02, S08 | `POST /v1/runs/{run_id}/review` with the expected draft revision | Spec | H5 |
 | GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
-| GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}`. The real answer has only citations of a page, and its title is always null | Spec for the records | To be agreed |
+| GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}` | Spec for the records | Closed by pull request 132 for the citations. The title of a document is still null |
 | GAP-26 | S02 | The evidence IDs of a case. Until the draft exists (GAP-22), the live build opens a citation only from an address with its ID | New | To be agreed |
 | GAP-30 | S03 | `GET /v1/runs/{run_id}/evidence-graph`, the authorized graph of requirements, citations and sources | New | H4 for the links between records, H5 for the draft |
 | GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
@@ -42,7 +42,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-43 | S04 | Bounded steering commands and replay branches. Left out of F3 by the owner on 2026-12-29: the UI shows no control for them until there is a contract | New | To be agreed |
 | GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
-| GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
+| GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed Pull request 134 has both reads, without the ranks per stage, the context, the citation ID and the failure of the reranker, so the screen still waits | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | H5 |
@@ -63,7 +63,7 @@ Sorting by the user and keyset pagination are not part of the proposal yet.
 
 ## Proposal for the evidence review (GAP-22, GAP-25)
 
-`frontend/src/api/proposed/drafts.ts` and `recordEvidence.ts` have the shapes the fixture build uses. Citations of a page use the real contract, in `frontend/src/api/evidence.ts`. The proposed shapes follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+`frontend/src/api/proposed/drafts.ts` has the shape the fixture build uses. Citations use the real contract, in `frontend/src/api/evidence.ts`. The proposed shapes follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
 
 For the comparison of two sources (F2.4), each evidence also has `recorded_at`, `effective_at` and `supersedes`, each one null when the source does not say. The names and meanings are those of `DocumentVersion` in `careevidence.domain.documents`. The screen shows them and never uses them to say which source applies.
 
@@ -119,7 +119,16 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 
 ## Proposal for the retrieval laboratory (GAP-51)
 
-`frontend/src/api/proposed/retrieval.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The names follow `src/careevidence/retrieval/`.
+`frontend/src/api/proposed/retrieval.ts` has the shape, for the backend to accept or change. The names follow `src/careevidence/retrieval/`.
+
+**Still missing in the real answer (2026-12-30).** Pull request 134 has the two reads, the inputs, and the rank, score and quote of each passage. The screen moves when the result also has:
+
+- `placements` and `pool_rank`: the rank in each leg and after the fusion
+- `context`: if the passage went into the context, or which limit left it out
+- `evidence_id`: the citation to open, or null
+- `degradation`: the reason and the time of a reranker that failed, or null
+
+The whole shape:
 
 - `GET /v1/sandbox/retrieval` answers with the cases, the queries of each case and the variants that the person can choose. The browser sends only their IDs, never the text of a query
 - `GET /v1/sandbox/retrieval/result?case_id=&query_id=&variant=` answers with one recorded result. Nothing runs, so it is a read. Starting a new search stays in GAP-50

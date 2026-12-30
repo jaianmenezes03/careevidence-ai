@@ -22,7 +22,6 @@ const proposed: Partial<
     Api,
     | "audit"
     | "drafts"
-    | "evidence"
     | "evaluations"
     | "evidenceGraph"
     | "permissions"
@@ -42,8 +41,6 @@ if (import.meta.env.MODE === "fixture") {
   proposed.audit = createAuditApi(window.location.origin);
   const { createDraftsApi } = await import("./api/proposed/drafts");
   proposed.drafts = createDraftsApi(window.location.origin);
-  const { anyEvidenceSchema } = await import("./api/proposed/recordEvidence");
-  proposed.evidence = createEvidenceApi(window.location.origin, { schema: anyEvidenceSchema });
   const { createEvaluationsApi } = await import("./api/proposed/evaluations");
   proposed.evaluations = createEvaluationsApi(window.location.origin);
   const { createEvidenceGraphApi } = await import("./api/proposed/evidenceGraph");
