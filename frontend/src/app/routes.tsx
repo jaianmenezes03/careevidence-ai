@@ -10,6 +10,7 @@ import { RetrievalScreen } from "../features/retrieval/RetrievalScreen";
 import { ChooseRun } from "../features/runs/ChooseRun";
 import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
+import { UsageScreen } from "../features/usage/UsageScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
 import { ScreenMessage } from "./ScreenMessage";
@@ -24,6 +25,7 @@ import {
   navigation,
   REPLAY_PATH,
   RETRIEVAL_PATH,
+  ROUTING_PATH,
   RUN_PATH,
   type Screen,
 } from "./screens";
@@ -40,6 +42,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [REPLAY_PATH]: ReplayScreen,
   [RETRIEVAL_PATH]: RetrievalScreen,
   [EVALUATIONS_PATH]: EvaluationsScreen,
+  [ROUTING_PATH]: UsageScreen,
 };
 
 const goToCases = (

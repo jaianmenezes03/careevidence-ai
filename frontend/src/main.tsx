@@ -27,6 +27,7 @@ const proposed: Partial<
     | "recording"
     | "retrieval"
     | "runs"
+    | "usage"
     | "worklist"
   >
 > = {};
@@ -48,6 +49,8 @@ if (import.meta.env.MODE === "fixture") {
   const { createRunsApi } = await import("./api/proposed/runs");
   proposed.runs = createRunsApi(window.location.origin);
   proposed.recording = (await import("./fixtures/runEvents")).recording;
+  const { createUsageApi } = await import("./api/proposed/usage");
+  proposed.usage = createUsageApi(window.location.origin);
   const { createWorklistApi } = await import("./api/proposed/worklist");
   proposed.worklist = createWorklistApi(window.location.origin);
 }

@@ -20,13 +20,15 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F5.1:** decision of one candidate, branch `feat/fe-evaluation-decision`, on top of 128 and with the plan of 129 in it. Status "fixture". Nobody has seen its CI screenshots yet
 - **In review, F5.2:** comparison of two candidates, branch `feat/fe-evaluation-comparison`, on top of 131. Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
 - **In review, F5.3:** failures by case, branch `feat/fe-evaluation-failures`, on top of F5.2 (136). Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
+- **In review, F5.4, last task of F5:** cost of one run, branch `feat/fe-run-costs`, on top of F5.3 (138). Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
+- **Request to the backend (H8), for the orchestrator to pass on:** accept or change `GET /v1/runs/{run_id}/usage` (GAP-70, "Proposal for the cost of a run" in `docs/frontend/api-gaps.md`)
 - **Authorization for F5:** on 2026-12-30 the owner allowed push and pull request for F5.2, F5.3 and F5.4, with the `jaianmenezes03` account per command. One branch and one pull request per task, stacked
 - **Confirmed by the owner on 2026-12-30:** the `test` split never shows a gain, and the screen refuses an answer that has one
 - **After 132, 133 and 134 are merged:** run `npm run api:generate`. From that merge until then, `api:drift` and `operations.test.ts` fail (request from the backend, 2026-12-30)
 - **Request to the backend (H6), for the orchestrator to pass on:** accept or change the reads of the evaluation studio (GAP-60, "Proposal for the evaluation studio" in `docs/frontend/api-gaps.md`), above all the rule that no answer names a case of the `test` split, and that the comparison shows no gain on it
-- **Merge queue (only the orchestrator merges):** 101, 110, 113, 116, 122, 127, 128, 129, 131, 136 and then F5.3. F5.1 is 131 and F5.2 is 136
-- **CI:** no job of GitHub Actions has started since 16:55 on 2026-12-30, because of an incident of GitHub. When it is back, look at the checks of the queue and at the screenshots of 127, 128, 131, 136 and F5.3, which nobody has seen. The commit `3f09c55` of F5.1 goes with the branch of F5.2, because only the orchestrator updates a branch of the queue
-- **Next:** F5.4, the cost of one run and the last task of F5 (`docs/plans/FE-F5-plan.md`), in a new branch on top of `feat/fe-evaluation-failures`. Push and pull request are already authorized
+- **Merge queue (only the orchestrator merges):** 101, 110, 113, 116, 122, 127, 128, 129, 131, 136, 138 and then F5.4. F5.1 is 131, F5.2 is 136 and F5.3 is 138
+- **CI:** no job of GitHub Actions has started since 16:55 on 2026-12-30, because of an incident of GitHub. When it is back, look at the checks of the queue and at the screenshots of 127, 128, 131, 136, 138 and F5.4, which nobody has seen. The commit `3f09c55` of F5.1 goes with the branch of F5.2, because only the orchestrator updates a branch of the queue
+- **Next:** F5 has no task left. Look at the CI of the queue and at the screenshots nobody has seen. The next phase of `docs/plans/FE-plan.md` needs a plan approved by the owner before any code
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
@@ -43,6 +45,11 @@ Notes for F5:
 - `partial.json` is the output of the release command for the results of `clean` with changes made by hand. That candidate is only in the fixtures of the frontend. A test keeps the failures in agreement with the counts of the decisions
 - `src/shared/SidePanel.tsx` is the panel beside a list, or the drawer on a narrow screen. The passages of the retrieval laboratory use it too
 - `src/fixtures/evaluationComparisons.ts` is written by hand, and its counts are larger than those of the two decisions on purpose
+
+Notes for F5.4:
+- The cost is at `/ai-lab/routing?run=`, reached from the run screen. Without a run, the screen asks for one. The routes and their comparison wait for H8
+- Amounts are whole billionths of a currency, so every sum is exact. `usage.ts` in `src/api/proposed/` refuses totals that its own calls do not explain
+- `src/fixtures/usage.ts` has the totals written by hand, so a test compares them with the sum of the client. `run_syn_fixture_review` has every kind of cost, and `run_syn_fixture_case_08` has two currencies
 
 Notes for F4:
 - The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. The table and the graph draw the same `Relation[]`

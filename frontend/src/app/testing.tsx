@@ -12,6 +12,7 @@ import type { EvaluationsApi } from "../api/proposed/evaluations";
 import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
 import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
+import type { UsageApi } from "../api/proposed/usage";
 import type { WorklistApi } from "../api/proposed/worklist";
 import type { Recording } from "../api/proposed/runEvents";
 import { createQueryClient } from "../api/queries";
@@ -44,6 +45,7 @@ interface OpenOptions {
   evidenceGraph?: EvidenceGraphApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;
+  usage?: UsageApi;
   worklist?: WorklistApi;
   recording?: Recording;
   desktop?: boolean;
@@ -61,6 +63,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     evidenceGraph,
     retrieval,
     runs,
+    usage,
     worklist,
     recording,
     desktop = true,
@@ -83,6 +86,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           ...(evidenceGraph && { evidenceGraph }),
           ...(retrieval && { retrieval }),
           ...(runs && { runs }),
+          ...(usage && { usage }),
           ...(worklist && { worklist }),
           ...(recording && { recording }),
         }}

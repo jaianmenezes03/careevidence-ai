@@ -44,7 +44,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
 | GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
-| GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
+| GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
 | GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
 
@@ -149,6 +149,17 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - On the `test` split the list has to be empty. The UI refuses an answer that names a case
 - A finding can name an item of another tenant or patient (`wrong_tenant`, `wrong_patient`). The API has to hide an `item_id` that the reader may not know about
 - The UI refuses an estimate below the minimum of clusters, with an error or a skipped case, between sides that cannot be compared, or with a `won` that does not fit the interval and the corrected p-value
+
+## Proposal for the cost of a run (GAP-70)
+
+`frontend/src/api/proposed/usage.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The components are those of ADR-011.
+
+- `GET /v1/runs/{run_id}/usage` answers with the events of the ledger, the totals, the number of calls with an unknown cost, the status of the run and the version of the price list
+- Each call to a model has its own `call_id`. A retry is a call of its own, and `retry_of` names the failed one. The same `event_id` can come again with the same values, and counts once
+- A cost is `actual` (billed), `estimated` (from the price list), `local` (a share of a local machine) or `unknown` with a reason. An unknown cost has no amount, not even zero
+- Amounts are whole billionths of the currency (`amount_nanos`), so sums are exact. There is one total for each currency and kind of cost, and two currencies are never added
+- The UI refuses totals that do not fit the calls, a call that is counted twice, a retry of an unknown call and an estimate without a price list
+- `CandidateExecution` of H6 has only `cost_usd`, as a decimal number. The backend has to say how the two fit together
 
 ## Names that differ from the handoff
 

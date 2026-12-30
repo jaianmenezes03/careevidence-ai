@@ -372,3 +372,16 @@ Status: **fixture**. The API has no list of failures (GAP-60). The failures of `
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real evaluation, and a list with hundreds of failures.
+
+## F5.4 Cost of one run (2026-12-30)
+
+Status: **fixture**. The API has no usage ledger (GAP-70). The calls and the prices are written by hand and illustrative, and no model was called. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/usage`, `src/features/runs`, `src/fixtures`, `src/app` and the client of the usage and its list of operations: every test passed
+- They cover a repeated event that changes nothing, a retry as a call of its own, a cached call, an unknown cost that makes the total partial, two currencies that are never added, a run without calls that is not shown as free, access that ended, and 13 answers that the client refuses
+- One look in Chromium with the fixture development server, at 360 and 1440 px, on three runs: no sideways scroll, no table cut, no axe violation and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real ledger, and a run with hundreds of calls.
