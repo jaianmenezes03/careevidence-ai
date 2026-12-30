@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from uuid import uuid4
 
@@ -17,6 +18,15 @@ from careevidence.domain.ports import AuditLogPort, ClockPort
 from careevidence.telemetry.logging import get_correlation_id, get_logger
 
 _log = get_logger("careevidence.audit")
+_MAX_REFERENCE = 128
+
+
+def audit_reference(*ids: str) -> str:
+    """Name a resource by its IDs. When they do not fit in the audit, they are hashed."""
+    reference = "/".join(ids)
+    if len(reference) <= _MAX_REFERENCE:
+        return reference
+    return f"sha256:{hashlib.sha256(reference.encode()).hexdigest()}"
 
 
 class AuditedReader:

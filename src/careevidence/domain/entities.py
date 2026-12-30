@@ -82,7 +82,10 @@ class EvidenceRequirement:
 
 @dataclass(frozen=True, slots=True)
 class SyntheticCase:
-    """Synthetic prior-authorization documentation case."""
+    """Synthetic prior-authorization documentation case.
+
+    ``document_count`` is how many documents the records have for the patient of the case.
+    """
 
     case_id: str
     tenant_id: str
@@ -90,6 +93,7 @@ class SyntheticCase:
     service_request_ref: str
     policy_family: str
     created_at: datetime
+    document_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)

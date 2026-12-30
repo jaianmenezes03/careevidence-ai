@@ -41,7 +41,7 @@ def test_cross_tenant_and_patient_scope_isolation() -> None:
             "X-Dev-Actor-Id": "rev_beta",
             "X-Dev-Tenant-Id": "tenant_beta",
             "X-Dev-Roles": "reviewer",
-            "X-Dev-Patients": "patient_syn_b1",
+            "X-Dev-Patients": "patient_syn_07",
         },
     ).json()["items"]
     beta_case_id = beta_cases[0]["case_id"]
@@ -53,25 +53,24 @@ def test_cross_tenant_and_patient_scope_isolation() -> None:
             "X-Dev-Actor-Id": "rev_alpha",
             "X-Dev-Tenant-Id": "tenant_alpha",
             "X-Dev-Roles": "reviewer",
-            "X-Dev-Patients": "patient_syn_a1,patient_syn_b1",
+            "X-Dev-Patients": "patient_syn_01,patient_syn_07",
         },
     )
     assert cross_read.status_code == 404
 
-    # Reviewer scoped to patient_syn_a1 only sees patient_syn_a1
+    # Reviewer scoped to patient_syn_01 only sees patient_syn_01
     scoped_list = client.get(
         "/v1/cases",
         headers={
             "X-Dev-Actor-Id": "rev_alpha_scoped",
             "X-Dev-Tenant-Id": "tenant_alpha",
             "X-Dev-Roles": "reviewer",
-            "X-Dev-Patients": "patient_syn_a1",
+            "X-Dev-Patients": "patient_syn_01",
         },
     )
     assert scoped_list.status_code == 200
     items = scoped_list.json()["items"]
-    assert len(items) == 1
-    assert items[0]["patient_id"] == "patient_syn_a1"
+    assert [item["patient_id"] for item in items] == ["patient_syn_01"] * 2
 
     # Public demo role cannot create runs (401)
     demo_run = client.post(
