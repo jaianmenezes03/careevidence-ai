@@ -160,6 +160,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** options, trade-offs, cost and one recommendation for each open decision, short enough to answer at once. No model, no cost and no change to a threshold.
 - **Proof:** the sample sizes come from `careevidence.evaluation.statistics`, and every price names its source and date. Assumptions are marked.
 
+### T23. A dataset with only some of the open splits (asked by the backend lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/{cases,audit}.py`, `tests/evaluation/test_split_access.py`, the case specification
+- **Work:** CareEvidenceBench 0.1 has `train` and `selection`, and `confirmation` comes in 0.2. Version 2 of the split manifest accepts any open splits, at least one. Asking for a split that is not listed is a clear error. The audit reads the splits that exist, and refuses a measured record of one that does not.
+- **Proof:** the reader opens the real files of pull request 117, unchanged. An absent split is refused before any label is opened, even when its file is on disk. H1 gives the same labels and the same audit.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ### T18. Scope and date gates that read a single query (picked by this lane on 2026-12-29)
 - **Files:** `src/careevidence/evaluation/{gates,metrics}.py`, matching tests, ADR-038
 - **Work:** when a plan lists queries, `scope.validity` and `temporal.context_validity` need a score for every whole case and for every query. Today a query score of them is refused, so a search that leaks outside a draft run is not judged. The other draft metrics stay by whole case. `release.yaml` and every threshold stay as they are.
@@ -184,6 +190,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** a new metric, `temporal.ranking_validity`, applies the date rules of `temporal.context_validity` to `retrieved`. Today a search that returns late or superseded evidence and delivers no context gets `not_applicable`. Results are planned by query when the plan lists queries. No check enters `release.yaml`: that needs `gate-change` and is a later choice.
 - **Proof:** hand-made rankings with late, superseded, not yet effective and unknown versions, each with its reason. An empty ranking is `not_applicable` and a failed search is not a pass. The other two temporal metrics and the decision of `release.yaml` stay the same.
 - **Label:** none expected, because `evals/gates/` does not change.
+
+### T21. The ranking dates enter G-TEMPORAL (approved by the orchestrator on 2026-12-29)
+- **Files:** `evals/gates/release.yaml`, `evals/fixtures/candidates/`, `tests/evaluation/{candidates,test_gates}.py`, ADR-036 and ADR-038
+- **Work:** version 3 of the release policy adds `temporal.ranking_validity` to G-TEMPORAL, with the rule `perfect`. A new controlled candidate, `late_ranking`, ranks a late document and drops it before the context. `late_context` no longer ranks its late document, so each candidate keeps one error.
+- **Proof:** version 2 accepts `late_ranking` in G-TEMPORAL and version 3 refuses it, by that check alone. Without the ranking scores the gate is `inconclusive`. The other gates and every threshold stay the same.
+- **Label:** `gate-change`, applied by the orchestrator after reading the diff.
 
 ## What the Statistics Will Allow
 

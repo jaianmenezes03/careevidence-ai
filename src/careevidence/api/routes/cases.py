@@ -7,7 +7,7 @@ from datetime import datetime
 from fastapi import APIRouter, Header, Request, status
 from pydantic import BaseModel, Field
 
-from careevidence.adapters.config import Settings
+from careevidence.api.identity import resolve_actor
 from careevidence.api.problems import DOMAIN_VALIDATION, problem_responses
 from careevidence.application.cases import (
     CreateRunInput,
@@ -15,8 +15,7 @@ from careevidence.application.cases import (
     GetCaseUseCase,
     ListCasesUseCase,
 )
-from careevidence.domain.entities import ActorContext, CaseRun, SyntheticCase
-from careevidence.security.auth import parse_dev_identity_headers
+from careevidence.domain.entities import CaseRun, SyntheticCase
 from careevidence.telemetry.logging import get_correlation_id
 
 router = APIRouter(prefix="/v1/cases", tags=["cases"])
@@ -54,14 +53,6 @@ class RunAcceptedResponse(BaseModel):
     warnings: list[str]
 
 
-def _resolve_actor(request: Request) -> ActorContext:
-    settings: Settings = request.app.state.settings
-    return parse_dev_identity_headers(
-        request.headers,
-        dev_identity_enabled=settings.enable_dev_identity,
-    )
-
-
 def _to_case_dto(case: SyntheticCase) -> CaseDTO:
     return CaseDTO(
         case_id=case.case_id,
@@ -90,7 +81,7 @@ def _to_run_dto(run: CaseRun) -> RunAcceptedResponse:
 @router.get("", response_model=CaseListResponse, responses=problem_responses(401))
 def list_cases(request: Request) -> CaseListResponse:
     """List synthetic cases authorized for the caller."""
-    actor = _resolve_actor(request)
+    actor = resolve_actor(request)
     use_case: ListCasesUseCase = request.app.state.list_cases_use_case
     cases = use_case.execute(actor)
     return CaseListResponse(items=[_to_case_dto(c) for c in cases], count=len(cases))
@@ -99,7 +90,7 @@ def list_cases(request: Request) -> CaseListResponse:
 @router.get("/{case_id}", response_model=CaseDTO, responses=problem_responses(401, 404))
 def get_case(case_id: str, request: Request) -> CaseDTO:
     """Return authorized case context and metadata."""
-    actor = _resolve_actor(request)
+    actor = resolve_actor(request)
     use_case: GetCaseUseCase = request.app.state.get_case_use_case
     return _to_case_dto(use_case.execute(actor, case_id))
 
@@ -118,7 +109,7 @@ def create_run(
     idempotency_key: str = Header(default="", alias="Idempotency-Key"),
 ) -> RunAcceptedResponse:
     """Create a queued, version-pinned case run with idempotency semantics."""
-    actor = _resolve_actor(request)
+    actor = resolve_actor(request)
     use_case: CreateRunUseCase = request.app.state.create_run_use_case
     run = use_case.execute(
         actor,

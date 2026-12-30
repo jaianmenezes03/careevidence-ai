@@ -49,6 +49,18 @@
       "version": 1
     },
     {
+      "definition": "Ranked items valid at the date asked for / items ranked",
+      "direction": "higher",
+      "maximum": 1.0,
+      "metric_id": "temporal.ranking_validity",
+      "minimum": 0.0,
+      "not_applicable_when": "The search ranked nothing",
+      "owner": "h6-evalops",
+      "subject": "case",
+      "unit": "proportion",
+      "version": 1
+    },
+    {
       "definition": "Uses of the policy that governs the case / uses of a policy",
       "direction": "higher",
       "maximum": 1.0,

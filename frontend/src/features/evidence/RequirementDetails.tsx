@@ -1,14 +1,13 @@
-import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
+import type { Requirement } from "../../api/proposed/drafts";
 import { CitationCard } from "./CitationCard";
 import { CompareButton } from "./CompareButton";
 import { VerificationChecks } from "./VerificationChecks";
 
 interface RequirementDetailsProps {
-  api: DraftsApi;
   requirement: Requirement;
 }
 
-export function RequirementDetails({ api, requirement }: RequirementDetailsProps) {
+export function RequirementDetails({ requirement }: RequirementDetailsProps) {
   const { status, evidence_ids: evidenceIds, verification } = requirement;
   return (
     <div className="flex flex-col gap-4 border-t border-line p-4">
@@ -27,7 +26,7 @@ export function RequirementDetails({ api, requirement }: RequirementDetailsProps
         <ul aria-label="Citations" className="flex flex-col gap-4">
           {evidenceIds.map((evidenceId) => (
             <li key={evidenceId}>
-              <CitationCard api={api} evidenceId={evidenceId} />
+              <CitationCard evidenceId={evidenceId} />
             </li>
           ))}
         </ul>
