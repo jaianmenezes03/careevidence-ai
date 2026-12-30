@@ -36,10 +36,15 @@ def project_stored_documents(settings: Settings, *, reconcile: bool) -> dict[str
                     "applied": report.applied,
                     "current": report.current,
                     "unreadable": report.unreadable,
+                    "failed": report.failed,
                 }
                 if reconcile:
                     compared = ReconcileProjectionUseCase(events, documents, store).execute()
-                    summary |= {"checked": compared.checked, "repaired": compared.repaired}
+                    summary |= {
+                        "checked": compared.checked,
+                        "repaired": compared.repaired,
+                        "failed_checks": compared.failed,
+                    }
                 lag = consumer.lag()
         finally:
             dispatcher.dispose()
