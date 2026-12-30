@@ -18,6 +18,7 @@ from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.fhir import build_fixture_reader
 from careevidence.adapters.objects import FilesystemObjectStore
 from careevidence.adapters.parsing.recorded import RecordedParser
+from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.api.app import create_app
 from careevidence.api.document_reads import DocumentReads
 from careevidence.application.audit import AuditedReader
@@ -103,6 +104,7 @@ def open_api(directory: Path, audit: AuditLogPort | None = None) -> EvidenceApi:
         ListCaseEvidenceUseCase(repository, reader),
         ReadEvidenceUseCase(repository, RECORDS, RegistryCitations(POLICIES), reader),
         ReadDocumentUseCase(repository, objects, reader),
+        ReadRunGraphUseCase(RECORDS, reader),
     )
     client = TestClient(create_app(Settings(), lambda: reads), raise_server_exceptions=False)
     return EvidenceApi(engine, root, repository, client, version, citations)

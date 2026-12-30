@@ -14,7 +14,7 @@ import httpx
 import pytest
 from sqlalchemy import update
 
-from careevidence.adapters.citations import HapiCitations, RegistryCitations
+from careevidence.adapters.citations import HapiRecords, RegistryCitations
 from careevidence.adapters.db import document_version_table, evidence_reference_table
 from careevidence.adapters.fhir.projection import content_sha256, quoted_value
 from careevidence.domain.documents import DocumentState
@@ -190,7 +190,7 @@ def test_a_fhir_server_that_is_down_is_an_outage() -> None:
     locator = _record_citation().locator
     assert isinstance(locator, FhirLocator)
     with pytest.raises(UpstreamUnavailableError):
-        HapiCitations("http://127.0.0.1:9/fhir").read_cited(SCOPE, locator)
+        HapiRecords("http://127.0.0.1:9/fhir").read_cited(SCOPE, locator)
 
 
 @pytest.mark.parametrize(

@@ -1,17 +1,22 @@
-"""Where the citations of a FHIR record or of a policy are checked again."""
+"""Where records and policies are read for the evidence viewer."""
 
 from __future__ import annotations
+
+from datetime import datetime
 
 from careevidence.adapters.fhir import open_hapi_reader
 from careevidence.domain.errors import NotFoundError
 from careevidence.domain.evidence import CitedSource, FhirLocator, PolicyLocator
-from careevidence.domain.fhir import FhirScope
+from careevidence.domain.fhir import FhirScope, PatientContext
 from careevidence.domain.policy import requirement_sha256
 from careevidence.ingestion.policies import PolicyRegistry
 
 
-class HapiCitations:
-    """Implements ``RecordCitationPort`` over a FHIR server, with one connection for each read."""
+class HapiRecords:
+    """Implements ``RecordCitationPort`` and ``PatientContextPort`` over a FHIR server.
+
+    Each read opens and closes its own connection.
+    """
 
     def __init__(self, base_url: str) -> None:
         self._base_url = base_url
@@ -19,6 +24,12 @@ class HapiCitations:
     def read_cited(self, scope: FhirScope, locator: FhirLocator) -> CitedSource:
         with open_hapi_reader(self._base_url) as reader:
             return reader.read_cited(scope, locator)
+
+    def get_patient_context(
+        self, scope: FhirScope, request_id: str, as_of: datetime
+    ) -> PatientContext:
+        with open_hapi_reader(self._base_url) as reader:
+            return reader.get_patient_context(scope, request_id, as_of)
 
 
 class RegistryCitations:

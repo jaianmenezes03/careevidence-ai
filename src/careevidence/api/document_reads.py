@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from threading import Lock
 
 from careevidence.adapters.audit import SqlAuditLog
-from careevidence.adapters.citations import HapiCitations, RegistryCitations
+from careevidence.adapters.citations import HapiRecords, RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import UnsafeDatabaseRoleError
 from careevidence.adapters.documents import SqlDocumentRepository, open_document_engine
 from careevidence.adapters.memory import SystemClock
 from careevidence.adapters.objects import open_s3_object_store
+from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.application.audit import AuditedReader
 from careevidence.application.evidence import (
     ListCaseEvidenceUseCase,
@@ -33,6 +34,7 @@ class DocumentReads:
     case_evidence: ListCaseEvidenceUseCase
     evidence: ReadEvidenceUseCase
     document: ReadDocumentUseCase
+    run_graph: ReadRunGraphUseCase
 
 
 type OpenDocumentReads = Callable[[], DocumentReads]
@@ -43,13 +45,15 @@ def open_document_reads(settings: Settings) -> DocumentReads:
     clock = SystemClock()
     objects = open_s3_object_store(settings)
     policies = RegistryCitations(load_policy_registry(settings.policies))
+    records = HapiRecords(settings.fhir_base_url)
     engine = open_document_engine(settings.database_url)
     repository = SqlDocumentRepository(engine, clock)
     reader = AuditedReader(SqlAuditLog(engine), clock)
     return DocumentReads(
         ListCaseEvidenceUseCase(repository, reader),
-        ReadEvidenceUseCase(repository, HapiCitations(settings.fhir_base_url), policies, reader),
+        ReadEvidenceUseCase(repository, records, policies, reader),
         ReadDocumentUseCase(repository, objects, reader),
+        ReadRunGraphUseCase(records, reader),
     )
 
 

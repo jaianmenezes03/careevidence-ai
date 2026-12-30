@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from careevidence.adapters.audit import SqlAuditLog
-from careevidence.adapters.citations import HapiCitations, RegistryCitations
+from careevidence.adapters.citations import HapiRecords, RegistryCitations
 from careevidence.adapters.config import Settings
 from careevidence.adapters.documents import SqlDocumentRepository, open_document_engine
 from careevidence.adapters.memory import SystemClock
@@ -32,7 +32,7 @@ def draw_stored_evidence(
         repository = SqlDocumentRepository(engine, clock)
         reader = AuditedReader(SqlAuditLog(engine), clock)
         actor = ActorContext(_ACTOR, tenant_id, frozenset({Role.REVIEWER}), frozenset({patient_id}))
-        records = HapiCitations(settings.fhir_base_url)
+        records = HapiRecords(settings.fhir_base_url)
         policies = RegistryCitations(load_policy_registry(settings.policies))
         evidence = (
             ReadEvidenceUseCase(repository, records, policies, reader)

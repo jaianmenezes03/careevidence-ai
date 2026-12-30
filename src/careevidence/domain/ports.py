@@ -194,6 +194,14 @@ class DocumentRepository(Protocol):
         ...
 
 
+class PatientContextPort(Protocol):
+    """The part of ``FhirReadPort`` that a reader of whole cases needs."""
+
+    def get_patient_context(
+        self, scope: FhirScope, request_id: str, as_of: datetime
+    ) -> PatientContext: ...
+
+
 class RecordCitationPort(Protocol):
     """Reads the value a citation of a FHIR record points to, for one patient."""
 

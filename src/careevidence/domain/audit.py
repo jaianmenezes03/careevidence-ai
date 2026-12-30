@@ -14,6 +14,7 @@ class AuditAction(StrEnum):
 
     READ_EVIDENCE = "evidence.read"
     LIST_EVIDENCE = "evidence.list"
+    READ_GRAPH = "case_graph.read"
     READ_DOCUMENT = "document.read_content"
 
 
