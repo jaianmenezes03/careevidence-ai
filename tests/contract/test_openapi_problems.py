@@ -25,6 +25,7 @@ IDENTITY = {
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
 # The reads of the evidence viewer, which need a store. They have a test of their own.
 READS = {
+    ("get", "/v1/cases/{case_id}/evidence"): {"401", "404", "502"},
     ("get", "/v1/evidence/{evidence_id}"): {"401", "404", "502"},
     ("get", "/v1/documents/{document_id}/versions/{version_id}/content"): {"401", "404", "502"},
 }
@@ -95,11 +96,15 @@ def test_real_errors_of_the_reads_match_the_declared_schema(
 ) -> None:
     """Without a configured store the default application answers 502."""
     stored = open_api(tmp_path)
+    visible = client.get("/v1/cases", headers=IDENTITY).json()["items"][0]["case_id"]
     answers = {"401": (client, {}), "404": (stored.client, IDENTITY), "502": (client, IDENTITY)}
     for (method, path), statuses in READS.items():
         assert statuses == answers.keys()
-        url = path.format(evidence_id="any", document_id="any", version_id="any")
         for status, (caller, headers) in answers.items():
+            case_id = "missing" if status == "404" else visible
+            url = path.format(
+                case_id=case_id, evidence_id="any", document_id="any", version_id="any"
+            )
             response = caller.request(method, url, headers=headers)
             assert (path, str(response.status_code)) == (path, status)
             assert response.headers["content-type"] == PROBLEM

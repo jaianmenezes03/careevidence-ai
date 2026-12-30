@@ -82,6 +82,25 @@ class PolicyLocator:
 
 
 @dataclass(frozen=True, slots=True)
+class CitedSource:
+    """What a source says now at the cited place, with the facts a reader needs about it.
+
+    A date or a title is None when the source does not say.
+    """
+
+    sha256: str
+    quote: str = field(repr=False)
+    title: str | None = field(default=None, repr=False)
+    recorded_at: datetime | None = None
+    effective_at: datetime | None = None
+    supersedes: str | None = None
+
+    def __post_init__(self) -> None:
+        require_sha256(self.sha256)
+        require(bool(self.quote.strip()), "Evidence quote is mandatory.")
+
+
+@dataclass(frozen=True, slots=True)
 class EvidenceRef:
     """Citable evidence. Its ID is computed from source and location, never supplied."""
 
