@@ -24,6 +24,9 @@ from careevidence.adapters.db import (
     graph_edge_table,
     projection_record_table,
     scoped_transaction,
+    search_index_table,
+    search_patient_chunk_table,
+    search_policy_chunk_table,
 )
 from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.graph import SqlCaseGraphWriter
@@ -47,6 +50,7 @@ from tests.contract.document_repository_contract import (
     store_everything,
 )
 from tests.contract.projection_contract import entity
+from tests.contract.search_rows import POLICY_CHUNK, index_row, patient_chunk
 from tests.integration.conftest import PostgresDatabase
 
 pytestmark = pytest.mark.integration
@@ -71,11 +75,16 @@ def patients(postgres: PostgresDatabase) -> Patients:
     repository = SqlDocumentRepository(postgres.app, FixedClock())
     # It names no patient, because each scope here is a new one.
     request = view("ServiceRequest/request.1", "Encounter/visit.1")
+    with postgres.app.begin() as connection:
+        connection.execute(insert(search_index_table).values(index_row("documents--b1")))
     for scope in (found.mine, found.neighbor, found.stranger):
         store_everything(repository, scope)
         graph = graph_of(request=request, scope=CaseScope(scope, "request_1", AS_OF))
         SqlCaseGraphWriter(postgres.app).replace(scope, graph)
         SqlProjectionStore(postgres.app).apply(scope, entity("shared", 1, "text"))
+        with scoped_transaction(postgres.app, scope) as connection:
+            row = patient_chunk("documents--b1", scope, "shared", (1.0, 0.0))
+            connection.execute(insert(search_patient_chunk_table).values(row))
     return found
 
 
@@ -323,9 +332,10 @@ def test_the_application_updates_only_its_columns_and_deletes_no_document(
         update(document_version_table).values(
             failure_reason=document_version_table.c.failure_reason
         ),
+        update(search_patient_chunk_table).values(superseded_at=None),
     ]
     with scoped_transaction(postgres.app, mine) as connection:
-        assert [connection.execute(statement).rowcount for statement in allowed] == [1] * 4
+        assert [connection.execute(statement).rowcount for statement in allowed] == [1] * 5
     derived = (*GRAPH_TABLES, projection_record_table)
     refused = [table.delete() for table in PATIENT_TABLES if table not in derived]
     refused += [update(table).values(patient_id=mine.patient_id) for table in PATIENT_TABLES]
@@ -333,9 +343,47 @@ def test_the_application_updates_only_its_columns_and_deletes_no_document(
     refused += [text("ALTER TABLE document DISABLE ROW LEVEL SECURITY")]
     refused += [text("DROP POLICY patient_scope ON document")]
     refused += [text("SELECT * FROM outbox_event")]
+    refused += [search_index_table.delete(), search_policy_chunk_table.delete()]
+    refused += [update(search_index_table).values(model_id="other")]
     for statement in refused:
         with (
             pytest.raises(ProgrammingError, match=r"permission denied|must be owner"),
             scoped_transaction(postgres.app, mine) as connection,
         ):
             connection.execute(statement)
+
+
+def test_a_vector_search_without_a_filter_ranks_only_the_patient_in_scope(
+    postgres: PostgresDatabase,
+) -> None:
+    """The nearest chunk of all belongs to another patient, and only the policy hides it."""
+    mine, neighbor, name = new_scope(), new_scope(), f"documents--{uuid.uuid4().hex}"
+    with postgres.app.begin() as connection:
+        connection.execute(insert(search_index_table).values(index_row(name)))
+    for scope, chunks in (
+        (mine, {"far": (0.0, 1.0), "near": (0.8, 0.6)}),
+        (neighbor, {"nearest": (1.0, 0.0)}),
+    ):
+        with scoped_transaction(postgres.app, scope) as connection:
+            rows = [patient_chunk(name, scope, key, value) for key, value in chunks.items()]
+            connection.execute(insert(search_patient_chunk_table), rows)
+    table = search_patient_chunk_table
+    distance = table.c.embedding.op("<#>")((1.0, 0.0))  # the inner product, negative
+    query = select(table.c.chunk_id, table.c.embedding).where(table.c.index_name == name)
+    with scoped_transaction(postgres.app, mine) as connection:
+        found = connection.execute(query.order_by(distance)).all()
+    assert [row.chunk_id for row in found] == ["near", "far"]
+    assert found[0].embedding == pytest.approx((0.8, 0.6))
+    with postgres.app.begin() as connection:
+        assert connection.execute(query.order_by(distance)).all() == []
+
+
+def test_a_policy_chunk_needs_no_patient(postgres: PostgresDatabase) -> None:
+    name = f"policies--{uuid.uuid4().hex}"
+    with postgres.app.begin() as connection:
+        connection.execute(insert(search_index_table).values(index_row(name, kind="policy")))
+        row = {**POLICY_CHUNK, "index_name": name}
+        connection.execute(insert(search_policy_chunk_table).values(row))
+        table = search_policy_chunk_table
+        query = select(table.c.embedding).where(table.c.index_name == name)
+        assert connection.execute(query).scalar_one() == (1.0, 0.0)

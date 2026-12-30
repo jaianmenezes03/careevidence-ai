@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any
@@ -33,6 +33,8 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql.base import ischema_names
+from sqlalchemy.types import UserDefinedType
 
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.validation import require_domain_id
@@ -53,6 +55,34 @@ class UtcDateTime(TypeDecorator[datetime]):
         if value is None:
             return None
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+class Vector(UserDefinedType[Sequence[float]]):
+    """The ``vector`` type of pgvector, without a fixed length: each index states its own.
+
+    The numbers are single precision, so a value can lose digits. Read as a tuple.
+    """
+
+    cache_ok = True
+    render_bind_cast = True
+
+    def get_col_spec(self, **_: Any) -> str:
+        return "vector"
+
+    def bind_processor(self, dialect: Dialect) -> Callable[[Sequence[float] | None], str | None]:
+        return lambda value: (
+            None if value is None else f"[{','.join(map(repr, map(float, value)))}]"
+        )
+
+    def result_processor(
+        self, dialect: Dialect, coltype: object
+    ) -> Callable[[str | None], tuple[float, ...] | None]:
+        return lambda value: (
+            None if value is None else tuple(map(float, value.strip("[]").split(",")))
+        )
+
+
+ischema_names["vector"] = Vector  # so a comparison with the database knows the type
 
 
 tenant_table = Table(
@@ -468,6 +498,73 @@ projection_receipt_table = Table(
     Column("applied_at", UtcDateTime, nullable=False),
 )
 
+# The searches of a PostgreSQL retriever (ADR-021). Everything here is a copy.
+search_index_table = Table(
+    "search_index",
+    metadata,
+    Column("index_name", String(100), primary_key=True),
+    Column("alias", String(40), nullable=False),
+    Column("kind", String(16), nullable=False),
+    # What a reader checks before it trusts the index.
+    Column("schema_version", Integer, nullable=False),
+    Column("model_id", Text, nullable=False),
+    Column("dimension", Integer, nullable=False),
+    Column("manifest_json", Text, nullable=False),
+    # Empty for an index that is not published.
+    Column("mark", String(16), nullable=True),
+    Column("created_at", UtcDateTime, nullable=False),
+    CheckConstraint("kind IN ('patient', 'policy')", name="ck_search_index_kind"),
+    CheckConstraint("mark IN ('live', 'previous')", name="ck_search_index_mark"),
+    UniqueConstraint("alias", "mark", name="uq_search_index_mark"),
+)
+
+
+def _search_chunk_columns() -> tuple[Column[Any], ...]:
+    return (
+        Column("parent_id", String(64), nullable=False),
+        Column("sibling_order", Integer, nullable=False),
+        Column("text", Text, nullable=False),
+        Column("sources_json", Text, nullable=False),
+        Column("chunk_hash", String(64), nullable=False),
+        Column("splitter_version", Text, nullable=False),
+        Column("token_count", Integer, nullable=False),
+        Column("content_sha256", String(64), nullable=False),
+        Column("embedding", Vector().with_variant(Text(), "sqlite"), nullable=False),
+    )
+
+
+# The key starts with the scope of a search, so a search reads only the chunks of one patient.
+search_patient_chunk_table = Table(
+    "search_patient_chunk",
+    metadata,
+    Column("index_name", String(100), ForeignKey("search_index.index_name"), primary_key=True),
+    Column("tenant_id", String(64), ForeignKey("tenant.tenant_id"), primary_key=True),
+    Column("patient_id", String(64), primary_key=True),
+    Column("chunk_id", String(64), primary_key=True),
+    *_search_chunk_columns(),
+    Column("reference", Text, nullable=False),
+    Column("source_system", Text, nullable=False),
+    Column("document_type", Text, nullable=False),
+    Column("encounters", JSON().with_variant(JSONB(), "postgresql"), nullable=False),
+    Column("recorded_at", UtcDateTime, nullable=False),
+    Column("effective_at", UtcDateTime, nullable=True),
+    Column("superseded_at", UtcDateTime, nullable=True),
+)
+
+# Policies are public and fictional, so this is not a patient table.
+search_policy_chunk_table = Table(
+    "search_policy_chunk",
+    metadata,
+    Column("index_name", String(100), ForeignKey("search_index.index_name"), primary_key=True),
+    Column("chunk_id", String(64), primary_key=True),
+    *_search_chunk_columns(),
+    Column("policy_id", String(128), nullable=False),
+    Column("revision", Text, nullable=False),
+    Column("section", Text, nullable=False),
+    Column("effective_from", UtcDateTime, nullable=True),
+    Column("effective_to", UtcDateTime, nullable=True),
+)
+
 PATIENT_TABLES = (
     document_table,
     document_version_table,
@@ -478,6 +575,7 @@ PATIENT_TABLES = (
     graph_edge_table,
     projection_entity_table,
     projection_record_table,
+    search_patient_chunk_table,
 )
 
 _SET_SCOPE = text(
