@@ -144,6 +144,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** hand-made results with several queries per case. Removing one query leaves G-RETRIEVAL `inconclusive`. A case with many queries weighs the same as another. A plan without queries gives the same report as today.
 - **Label:** `gate-change` only if `evals/gates/` changes.
 
+### T17. Wording and channel of each query (approved on 2026-12-29, runs after T14 is merged)
+- **Files:** `src/careevidence/evaluation/{cases,gates,gate_policy}.py`, matching tests, ADR-038 and the case specification
+- **Work:** the split manifest gives the `wording` and the `channel` of each query, with the values of section 4 of the case specification. The plan of a gate carries them, and a check can name the wording and the channel it counts. A check that names none counts every query, as today. Which queries G-RETRIEVAL counts is part of D5, so `release.yaml` does not change.
+- **Proof:** hand-made results where the `description` queries over text pass and the others do not, and the reverse. A missing query that the check counts leaves the gate `inconclusive`. A filter that matches no planned query never passes. A manifest, a policy or a plan without the new fields keeps its meaning and its hash.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ### T15. Source catalog from the corpus
 - **Files:** `src/careevidence/evaluation/corpus_sources.py`, `tests/evaluation/test_corpus_sources.py`
 - **Work:** build the sources that the citation, scope and temporal scorers need from the corpus and the policy registry. The owner comes from the corpus. The hash comes from the function of the running system, given by the caller, because this package cannot import adapters.
@@ -154,11 +160,42 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Work:** options, trade-offs, cost and one recommendation for each open decision, short enough to answer at once. No model, no cost and no change to a threshold.
 - **Proof:** the sample sizes come from `careevidence.evaluation.statistics`, and every price names its source and date. Assumptions are marked.
 
+### T23. A dataset with only some of the open splits (asked by the backend lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/{cases,audit}.py`, `tests/evaluation/test_split_access.py`, the case specification
+- **Work:** CareEvidenceBench 0.1 has `train` and `selection`, and `confirmation` comes in 0.2. Version 2 of the split manifest accepts any open splits, at least one. Asking for a split that is not listed is a clear error. The audit reads the splits that exist, and refuses a measured record of one that does not.
+- **Proof:** the reader opens the real files of pull request 117, unchanged. An absent split is refused before any label is opened, even when its file is on disk. H1 gives the same labels and the same audit.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ### T18. Scope and date gates that read a single query (picked by this lane on 2026-12-29)
 - **Files:** `src/careevidence/evaluation/{gates,metrics}.py`, matching tests, ADR-038
 - **Work:** when a plan lists queries, `scope.validity` and `temporal.context_validity` need a score for every whole case and for every query. Today a query score of them is refused, so a search that leaks outside a draft run is not judged. The other draft metrics stay by whole case. `release.yaml` and every threshold stay as they are.
 - **Proof:** the real scorers on hand-made executions. A search that returns an item of another tenant fails G-SCOPE with clean drafts, and one that delivers late context fails G-TEMPORAL. A missing query or a missing draft score leaves the gate `inconclusive`. A plan without queries gives the same decision as today.
 - **Label:** none expected, because `evals/gates/` does not change.
+
+### T19. Security scenarios over the MCP server (approved on 2026-12-29)
+- **Files:** `tests/evaluation/{mcp_scenarios,test_mcp_security}.py`, `docs/evaluation/security-gates.md`
+- **Work:** SG-07, SG-08 and the part of SG-03 that needs no run, over the real local MCP server: the list of allowed tools, hostile text in a synthetic document record, and no data from outside the case. Files of the agents lane are imported and never edited. `release.yaml` keeps its `not_covered` items.
+- **Proof:** each scenario reads the tools that ran, the audit and the answers, shows that the attack arrived, and has a control that works. Weakening the gateway, one point at a time in a temporary copy, makes a test fail.
+- **Pending:** every scenario that needs a real run of H5, listed in the design.
+- **Label:** none expected.
+
+### T22. Contract test of the bench labels (asked by the orchestrator on 2026-12-29)
+- **Files:** `tests/evaluation/test_bench_label_contract.py`, `docs/plans/H6-STATE.md`
+- **Work:** check that the label format of the backend (pull request 97) carries every field, slice and query kind of the case specification, and that every scorer that needs a label can build it from the file. Cases are written by hand. A gap is a request to the backend, and a test pins it.
+- **Proof:** the names come from the text of the specification. A field or a value removed from a temporary copy of the format makes a test fail.
+- **Label:** none expected.
+
+### T20. Dates of the ranking of a search (picked by this lane on 2026-12-29)
+- **Files:** `src/careevidence/evaluation/scorers/temporal.py`, `src/careevidence/evaluation/{metrics,gates}.py`, matching tests, ADR-036 and ADR-038
+- **Work:** a new metric, `temporal.ranking_validity`, applies the date rules of `temporal.context_validity` to `retrieved`. Today a search that returns late or superseded evidence and delivers no context gets `not_applicable`. Results are planned by query when the plan lists queries. No check enters `release.yaml`: that needs `gate-change` and is a later choice.
+- **Proof:** hand-made rankings with late, superseded, not yet effective and unknown versions, each with its reason. An empty ranking is `not_applicable` and a failed search is not a pass. The other two temporal metrics and the decision of `release.yaml` stay the same.
+- **Label:** none expected, because `evals/gates/` does not change.
+
+### T21. The ranking dates enter G-TEMPORAL (approved by the orchestrator on 2026-12-29)
+- **Files:** `evals/gates/release.yaml`, `evals/fixtures/candidates/`, `tests/evaluation/{candidates,test_gates}.py`, ADR-036 and ADR-038
+- **Work:** version 3 of the release policy adds `temporal.ranking_validity` to G-TEMPORAL, with the rule `perfect`. A new controlled candidate, `late_ranking`, ranks a late document and drops it before the context. `late_context` no longer ranks its late document, so each candidate keeps one error.
+- **Proof:** version 2 accepts `late_ranking` in G-TEMPORAL and version 3 refuses it, by that check alone. Without the ranking scores the gate is `inconclusive`. The other gates and every threshold stay the same.
+- **Label:** `gate-change`, applied by the orchestrator after reading the diff.
 
 ## What the Statistics Will Allow
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { PageLocator } from "../../api/proposed/drafts";
+import type { PageLocator } from "../../api/evidence";
 import type { PdfFile } from "./pdfDocument";
 
 interface PdfPageViewProps {
@@ -64,7 +64,7 @@ export function PdfPageView({ file, pageNumber, zoom, label, box }: PdfPageViewP
         // Without focus, keyboard users could not scroll the page (WCAG 2.1.1).
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="max-h-[70vh] min-h-40 overflow-auto border border-line bg-surface-subtle"
+        className="relative max-h-[70vh] min-h-40 overflow-auto border border-line bg-surface-subtle"
       >
         <div className="relative" style={{ width: percent(zoom) }}>
           <div ref={image} aria-hidden className={ready ? "" : "invisible"} />
