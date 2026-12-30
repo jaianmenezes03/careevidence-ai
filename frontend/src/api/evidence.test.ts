@@ -110,7 +110,7 @@ it("reads a document again in another run, so each audit has its own read", asyn
   );
   const client = createQueryClient();
   for (const runId of ["run_syn_1", "run_syn_1", "run_syn_2", null]) {
-    await client.fetchQuery(evidenceQueries.content(api, "current", "doc", "v1", runId));
+    await client.query(evidenceQueries.content(api, "current", "doc", "v1", runId));
   }
   expect(asked).toEqual(["run_syn_1", "run_syn_2", null]);
 });
