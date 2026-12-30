@@ -56,7 +56,9 @@ class ListDocumentVersionsUseCase:
         self._reader = reader
         self._clock = clock
 
-    def execute(self, actor: ActorContext, document_id: str) -> VersionHistory:
+    def execute(
+        self, actor: ActorContext, document_id: str, *, run_id: str | None = None
+    ) -> VersionHistory:
         known_form = is_domain_id(document_id)
 
         def read() -> VersionHistory:
@@ -65,7 +67,7 @@ class ListDocumentVersionsUseCase:
             return first_visible(actor, lambda scope: self._read(scope, document_id))
 
         resource = document_id if known_form else _INVALID_ID
-        return self._reader.read(actor, AuditAction.LIST_VERSIONS, resource, read)
+        return self._reader.read(actor, AuditAction.LIST_VERSIONS, resource, read, run_id=run_id)
 
     def _read(self, scope: FhirScope, document_id: str) -> VersionHistory:
         stored = self._repository.list_versions(scope, document_id)
@@ -93,7 +95,13 @@ class CompareVersionsUseCase:
         self._reader = reader
 
     def execute(
-        self, actor: ActorContext, document_id: str, before: str, after: str
+        self,
+        actor: ActorContext,
+        document_id: str,
+        before: str,
+        after: str,
+        *,
+        run_id: str | None = None,
     ) -> VersionComparison:
         ids = (document_id, before, after)
         known_form = all(map(is_domain_id, ids))
@@ -110,7 +118,9 @@ class CompareVersionsUseCase:
             )
 
         resource = audit_reference(*ids) if known_form else _INVALID_ID
-        old, new = self._reader.read(actor, AuditAction.COMPARE_VERSIONS, resource, read)
+        old, new = self._reader.read(
+            actor, AuditAction.COMPARE_VERSIONS, resource, read, run_id=run_id
+        )
         # After the audit, so a comparison refused for its size is recorded too.
         return VersionComparison(
             before=old.version,

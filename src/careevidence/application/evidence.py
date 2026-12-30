@@ -69,7 +69,9 @@ class ReadEvidenceUseCase:
         self._policies = policies
         self._reader = reader
 
-    def execute(self, actor: ActorContext, evidence_id: str) -> VerifiedEvidence:
+    def execute(
+        self, actor: ActorContext, evidence_id: str, *, run_id: str | None = None
+    ) -> VerifiedEvidence:
         known_form = _EVIDENCE_ID.fullmatch(evidence_id) is not None
 
         def read() -> VerifiedEvidence:
@@ -79,7 +81,7 @@ class ReadEvidenceUseCase:
 
         # An unexpected ID is text from the caller, so it stays out of the audit.
         resource = evidence_id if known_form else _INVALID_ID
-        return self._reader.read(actor, AuditAction.READ_EVIDENCE, resource, read)
+        return self._reader.read(actor, AuditAction.READ_EVIDENCE, resource, read, run_id=run_id)
 
     def _read(self, scope: FhirScope, evidence_id: str) -> VerifiedEvidence:
         evidence = self._repository.get_evidence(scope, evidence_id)
@@ -143,7 +145,9 @@ class ReadDocumentUseCase:
         self._objects = objects
         self._reader = reader
 
-    def execute(self, actor: ActorContext, document_id: str, version_id: str) -> DocumentContent:
+    def execute(
+        self, actor: ActorContext, document_id: str, version_id: str, *, run_id: str | None = None
+    ) -> DocumentContent:
         known_form = is_domain_id(document_id) and is_domain_id(version_id)
 
         def read() -> DocumentContent:
@@ -152,7 +156,7 @@ class ReadDocumentUseCase:
             return first_visible(actor, lambda scope: self._read(scope, document_id, version_id))
 
         resource = audit_reference(document_id, version_id) if known_form else _INVALID_ID
-        return self._reader.read(actor, AuditAction.READ_DOCUMENT, resource, read)
+        return self._reader.read(actor, AuditAction.READ_DOCUMENT, resource, read, run_id=run_id)
 
     def _read(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentContent:
         version = readable_version(self._repository, scope, document_id, version_id)

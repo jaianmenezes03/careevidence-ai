@@ -31,7 +31,10 @@ class AuditOutcome(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class AuditEvent:
-    """One access, described only by opaque IDs. It never holds a quote or a name."""
+    """One access, described only by opaque IDs. It never holds a quote or a name.
+
+    ``run_id`` is None when the read did not come from a run.
+    """
 
     audit_id: str
     tenant_id: str
@@ -41,6 +44,7 @@ class AuditEvent:
     outcome: AuditOutcome
     correlation_id: str
     created_at: datetime
+    run_id: str | None = None
 
     def __post_init__(self) -> None:
         limits = (
@@ -49,6 +53,7 @@ class AuditEvent:
             (self.actor_id, 64),
             (self.resource_ref, 128),
             (self.correlation_id, 64),
+            *(() if self.run_id is None else ((self.run_id, 64),)),
         )
         require(
             all(0 < len(value) <= limit for value, limit in limits),

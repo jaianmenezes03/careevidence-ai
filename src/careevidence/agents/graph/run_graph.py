@@ -76,7 +76,9 @@ class ReadRunGraphUseCase:
                 # The caller may see this run, so its missing record is a fault of the source.
                 raise UpstreamDataError("The request of the run is not in the records.") from error
 
-        graph = self._reader.read(actor, AuditAction.READ_GRAPH, run.run_id, read)
+        graph = self._reader.read(
+            actor, AuditAction.READ_GRAPH, run.run_id, read, run_id=run.run_id
+        )
         if len(graph.records) > MAX_NODES:
             raise TraversalLimitError
         return graph

@@ -9,8 +9,8 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 
 from careevidence.api.document_reads import OpenDocumentReads
-from careevidence.api.identity import resolve_actor
 from careevidence.api.problems import problem_responses
+from careevidence.api.run_scope import InRun
 from careevidence.application.evidence import VerifiedEvidence
 from careevidence.domain.evidence import EvidenceRef, FhirLocator, PageLocator
 
@@ -106,10 +106,11 @@ def _locator_dto(evidence: EvidenceRef) -> PageLocatorDTO | FhirLocatorDTO | Pol
 @router.get(
     "/{evidence_id}", response_model=EvidenceDTO, responses=problem_responses(401, 404, 502)
 )
-def get_evidence(evidence_id: str, request: Request, response: Response) -> EvidenceDTO:
+def get_evidence(
+    evidence_id: str, request: Request, response: Response, scope: InRun
+) -> EvidenceDTO:
     """Return the exact quote and its place, checked again against its source."""
-    actor = resolve_actor(request)
     open_reads: OpenDocumentReads = request.app.state.open_document_reads
-    found = open_reads().evidence.execute(actor, evidence_id)
+    found = open_reads().evidence.execute(scope.actor, evidence_id, run_id=scope.run_id)
     response.headers["Cache-Control"] = "private, no-store"
     return _to_dto(found)

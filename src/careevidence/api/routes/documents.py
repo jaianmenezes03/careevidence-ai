@@ -9,8 +9,8 @@ from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel
 
 from careevidence.api.document_reads import OpenDocumentReads
-from careevidence.api.identity import resolve_actor
 from careevidence.api.problems import problem_responses
+from careevidence.api.run_scope import InRun
 from careevidence.domain.documents import DocumentVersion
 from careevidence.evidence.comparison import Passage
 
@@ -106,12 +106,11 @@ def _to_passages(passages: tuple[Passage, ...]) -> list[PassageDTO]:
     responses=problem_responses(401, 404, 502),
 )
 def list_document_versions(
-    document_id: str, request: Request, response: Response
+    document_id: str, request: Request, response: Response, scope: InRun
 ) -> DocumentVersionsDTO:
     """List the versions of one document."""
-    actor = resolve_actor(request)
     open_reads: OpenDocumentReads = request.app.state.open_document_reads
-    found = open_reads().versions.execute(actor, document_id)
+    found = open_reads().versions.execute(scope.actor, document_id, run_id=scope.run_id)
     response.headers["Cache-Control"] = "private, no-store"
     return DocumentVersionsDTO(
         document_id=document_id,
@@ -132,11 +131,13 @@ def compare_document_versions(
     after: Annotated[str, Query(min_length=1, max_length=64)],
     request: Request,
     response: Response,
+    scope: InRun,
 ) -> VersionComparisonDTO:
     """Compare the text of two versions of one document. Too long a pair is an error."""
-    actor = resolve_actor(request)
     open_reads: OpenDocumentReads = request.app.state.open_document_reads
-    found = open_reads().comparison.execute(actor, document_id, before, after)
+    found = open_reads().comparison.execute(
+        scope.actor, document_id, before, after, run_id=scope.run_id
+    )
     response.headers["Cache-Control"] = "private, no-store"
     return VersionComparisonDTO(
         document_id=document_id,
@@ -156,11 +157,12 @@ def compare_document_versions(
     response_class=Response,
     responses=_CONTENT | problem_responses(401, 404, 502),
 )
-def get_document_content(document_id: str, version_id: str, request: Request) -> Response:
+def get_document_content(
+    document_id: str, version_id: str, request: Request, scope: InRun
+) -> Response:
     """Return the whole original of one document version. There is no public object URL."""
-    actor = resolve_actor(request)
     open_reads: OpenDocumentReads = request.app.state.open_document_reads
-    found = open_reads().document.execute(actor, document_id, version_id)
+    found = open_reads().document.execute(scope.actor, document_id, version_id, run_id=scope.run_id)
     is_pdf = found.version.media_type == _PDF
     name = f"{found.version.document_id}.{found.version.version_id}{'.pdf' if is_pdf else ''}"
     return Response(
