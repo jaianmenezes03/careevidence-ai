@@ -17,6 +17,17 @@ const never = () => new Promise<never>(() => undefined);
 const silentApi: CasesApi = { list: never, get: never, createRun: never };
 const silentEvidence: EvidenceApi = { get: never, getContent: never };
 
+/** Only polling, as when a proxy holds the live events: the connection never opens. */
+export const withoutStream = (runs: RunsApi): RunsApi => ({
+  ...runs,
+  stream: (_runId, _after, _handlers, signal) =>
+    new Promise((_, reject) => {
+      signal.addEventListener("abort", () => {
+        reject(new Error("aborted"));
+      });
+    }),
+});
+
 interface OpenOptions {
   fixture?: boolean;
   screens?: RouteObject[];
