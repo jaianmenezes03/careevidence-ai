@@ -75,6 +75,10 @@ def evaluated_run(
         == (result.index_version, result.reranker_id),
         "The candidate names another index or reranker than the one that ran.",
     )
+    require(
+        run.candidate.config_sha256 == result.config_sha256,
+        "The candidate names another retrieval configuration than the one that ran.",
+    )
     execution = CandidateExecution(
         schema_version=1,
         origin=run.origin,

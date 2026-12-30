@@ -70,7 +70,12 @@ from careevidence.domain.validation import require, require_aware
 
 
 def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocumentRepository:
-    """Open the repository with the application login, refused when it could bypass RLS."""
+    """Open the repository with the application login."""
+    return SqlDocumentRepository(open_document_engine(database_url), clock)
+
+
+def open_document_engine(database_url: str) -> Engine:
+    """Connect with the application login, refused when it could bypass RLS."""
     engine = build_engine(database_url)
     try:
         with database_errors():
@@ -78,7 +83,7 @@ def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocument
     except Exception:
         engine.dispose()
         raise
-    return SqlDocumentRepository(engine, clock)
+    return engine
 
 
 class SqlDocumentRepository:

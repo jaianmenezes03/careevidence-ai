@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
-import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
+import type { Requirement } from "../../api/proposed/drafts";
 import { CITATION_PARAM } from "../../app/screens";
 import { Drawer } from "../../shared/ui/Drawer";
 import { useMediaQuery } from "../../shared/useMediaQuery";
@@ -10,13 +10,12 @@ import { citationButtonId, compareButtonId, findComparison, withoutSource } from
 import { SourcePanel } from "./SourcePanel";
 
 interface SourceAreaProps {
-  api: DraftsApi;
   /** An address with evidence that these do not cite opens nothing. */
   requirements: Requirement[];
 }
 
 /** One source, or two compared, beside the checklist. In a drawer on a narrow screen. */
-export function SourceArea({ api, requirements }: SourceAreaProps) {
+export function SourceArea({ requirements }: SourceAreaProps) {
   const [params, setParams] = useSearchParams();
   const requested = params.get(CITATION_PARAM);
   const evidenceId = requirements
@@ -36,9 +35,9 @@ export function SourceArea({ api, requirements }: SourceAreaProps) {
 
   const title = comparison ? "Compare sources" : "Source";
   const content = comparison ? (
-    <ComparisonPanel api={api} comparison={comparison} />
+    <ComparisonPanel comparison={comparison} />
   ) : (
-    evidenceId && <SourcePanel api={api} evidenceId={evidenceId} />
+    evidenceId && <SourcePanel evidenceId={evidenceId} />
   );
 
   if (sideBySide) {

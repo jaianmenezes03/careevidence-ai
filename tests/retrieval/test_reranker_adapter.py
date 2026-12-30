@@ -81,7 +81,7 @@ def test_batches_go_by_length_and_scores_keep_the_given_order() -> None:
     assert port.score("why?", ["cccc", "a", "bbb", "dd", "eeeee"]) == tuple(map(float, b"cabde"))
     assert model.batches == [[1, 2], [3, 4], [5]]
     assert model.questions == ["why?"]
-    assert port.model_id == SPEC.model_id
+    assert (port.model_id, port.timeout_seconds) == (SPEC.model_id, 5.0)
 
 
 def test_no_passage_gives_no_score() -> None:

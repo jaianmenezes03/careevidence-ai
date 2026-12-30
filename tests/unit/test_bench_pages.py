@@ -245,6 +245,18 @@ def test_a_parsed_page_has_its_table_and_not_its_lost_lines() -> None:
     assert [b.text for b in shown] == [b.text for b in whole][-len(shown) :]
 
 
+def test_a_parsed_table_page_keeps_every_line_around_the_table() -> None:
+    touching = 0
+    for resource, page in _with(PageLayout.TABLE):
+        text = document_text(resource)
+        before, after = text[: page.cells[0].start], text[page.cells[-1].end :]
+        around = [line for part in (before, after) for line in part.splitlines() if line.strip()]
+        blocks = parsed_page(resource, page).blocks
+        assert [b.text for b in blocks if b.kind is BlockKind.PARAGRAPH] == around
+        touching += before.endswith("\n") and not before.endswith("\n\n")
+    assert touching, "No title touches its table, so the test proves nothing."
+
+
 def _tables(cluster: BuiltCluster) -> tuple[SourceTable, ...]:
     return source_tables((r for b in cluster.bundles for r in b.resources), cluster.pages)
 

@@ -40,12 +40,14 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
 PATIENT = FhirScope("actor", "tenant_a", "patient_1")
 SOURCE = PatientSource("tenant_a", "patient_1", pointer("doc.1", 1, NOW, NOW), "letter")
 CHUNKS = [indexed("a", SOURCE), indexed("b", SOURCE, "imaging report")]
+RERANKED = {"reranker": {"model_id": "model@1", "timeout_seconds": 1.5}}
 INDEX = IndexManifest("0" * 64, 2, 1, (SplitterConfig().version,))
 
 
 class FakeReranker:
-    def __init__(self, model_id: str) -> None:
+    def __init__(self, model_id: str, timeout_seconds: float = 1.5) -> None:
         self.model_id = model_id
+        self.timeout_seconds = timeout_seconds
 
     def score(self, query: str, passages: Sequence[str]) -> tuple[float, ...]:
         return tuple(float(place) for place, _ in enumerate(passages))
@@ -107,7 +109,7 @@ def test_a_variant_names_what_the_code_really_uses(name: str) -> None:
 def test_the_variants_differ_only_in_name_and_legs(name: str) -> None:
     manifest = load_manifest(CONFIG / f"{name}.json")
     assert manifest.config() == RetrievalConfig(legs=LEGS[name])
-    assert manifest.reranker_model_id is None
+    assert manifest.reranker is None
     assert content(name) | {"name": "", "legs": []} == content() | {"name": "", "legs": []}
 
 
@@ -148,6 +150,10 @@ def test_the_hash_follows_the_meaning_and_not_the_layout(tmp_path: Path) -> None
         {"legs": ["dense", "dense"]},
         {"legs": ["graph"]},
         {"fusion": {"method": "cosine", "rank_constant": 60}},
+        {"reranker": {"model_id": "model@1"}},
+        {"reranker": {"model_id": "model@1", "timeout_seconds": 0}},
+        {"reranker": {"model_id": "model@1", "timeout_seconds": float("nan")}},
+        {"reranker": {"model_id": "model@1", "timeout_seconds": float("inf")}},
     ],
 )
 def test_an_invalid_value_is_refused(tmp_path: Path, change: dict[str, object]) -> None:
@@ -215,9 +221,23 @@ def test_a_manifest_of_other_filters_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_named_reranker_is_mandatory_and_used(tmp_path: Path) -> None:
-    manifest = load_manifest(written(tmp_path, content() | {"reranker_model_id": "model@1"}))
+    manifest = load_manifest(written(tmp_path, content() | RERANKED))
     result = ask(build(manifest, reranker=FakeReranker("model@1")))
     assert (result.reranker_id, result.degradation) == ("model@1", None)
     for wrong in (None, FakeReranker("model@2")):
         with pytest.raises(ValidationError, match="another reranker"):
             build(manifest, reranker=wrong)
+
+
+def test_another_time_limit_is_refused_and_changes_the_hash(tmp_path: Path) -> None:
+    manifest = load_manifest(written(tmp_path, content() | RERANKED))
+    with pytest.raises(ValidationError, match="another time limit"):
+        build(manifest, reranker=FakeReranker("model@1", timeout_seconds=2.0))
+    slower = {"reranker": {"model_id": "model@1", "timeout_seconds": 2.0}}
+    assert load_manifest(written(tmp_path, content() | slower)).sha256() != manifest.sha256()
+
+
+@pytest.mark.parametrize("name", LEGS)
+def test_a_result_names_the_manifest_that_made_it(name: str) -> None:
+    manifest = load_manifest(CONFIG / f"{name}.json")
+    assert ask(build(manifest)).config_sha256 == manifest.sha256()

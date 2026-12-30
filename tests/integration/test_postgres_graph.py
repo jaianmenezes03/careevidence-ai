@@ -1,4 +1,5 @@
-"""The case graph store on real PostgreSQL, with the application login (ADR-032).
+"""The case graph store on real PostgreSQL, with the application login (ADR-032), and the named
+counts (ADR-033).
 
 Run it with ``uv run poe postgres-up`` and ``uv run poe test-postgres``. What row-level security
 hides on its own is in ``test_postgres_rls.py``.
@@ -10,12 +11,15 @@ from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 
+from careevidence.adapters.aggregates import SqlAggregateReader
 from careevidence.adapters.graph import SqlCaseGraphStore
 from careevidence.agents.graph.model import CaseGraph
 from careevidence.agents.graph.ports import CaseGraphStore
+from careevidence.agents.tools.aggregate_tool import AggregateMetric
 from careevidence.domain.errors import UpstreamUnavailableError
+from tests.agents import test_aggregates as counts
 from tests.agents.graph_store_contract import SCOPE, SMALL_GRAPH, GraphStoreContract, ask, graph_of
 from tests.agents.test_graph_derivation import VISIT
 from tests.agents.test_graph_sql import add_tenant, check_corpus_answers, save, stored
@@ -118,3 +122,50 @@ def test_parallel_rebuilds_leave_one_whole_graph(postgres: PostgresDatabase) -> 
         with ThreadPoolExecutor(4) as pool:
             assert any(pool.map(rebuild, graphs * 2))
         assert stored(postgres.admin) in expected
+
+
+@pytest.fixture(scope="module")
+def _second_tenant(postgres: PostgresDatabase, _tenant: None) -> None:
+    add_tenant(postgres.owner, "tenant_two")
+
+
+class TestNamedCounts:
+    """The tests of T7 on PostgreSQL. They need the owner, see the last one."""
+
+    @pytest.fixture
+    def engine(self, postgres: PostgresDatabase, _second_tenant: None) -> Engine:
+        with postgres.owner.begin() as connection:
+            connection.execute(text("DELETE FROM case_run"))
+            connection.execute(text('DELETE FROM "case"'))
+        counts.fill(postgres.owner, counts.CASE_ROWS, counts.RUN_ROWS)
+        return postgres.owner
+
+    test_by_hand = staticmethod(counts.test_counts_match_the_answers_worked_out_by_hand)
+    test_interval = staticmethod(counts.test_interval_includes_its_start_and_not_its_end)
+    test_others = staticmethod(counts.test_other_tenants_and_patients_never_change_a_count)
+    test_hostile_scope = staticmethod(counts.test_hostile_scope_counts_nothing)
+    test_assigned = staticmethod(
+        counts.test_tool_counts_only_the_patients_the_directory_assigns_now
+    )
+    test_tool = staticmethod(counts.test_tool_uses_the_metric_and_the_interval_of_the_call)
+
+    @pytest.mark.security
+    @pytest.mark.parametrize("metric", AggregateMetric)
+    def test_the_application_cannot_count_before_h5(
+        self, postgres: PostgresDatabase, engine: Engine, metric: AggregateMetric
+    ) -> None:
+        """No row-level security protects these tables yet, so the application has no grant.
+
+        When H5 adds both, the tests above must run with the application login.
+        """
+        assert SqlAggregateReader(engine).count(counts.SCOPE, metric, None, None)
+        with postgres.app.connect() as connection:
+            granted = connection.execute(
+                text(
+                    "SELECT has_table_privilege('\"case\"', 'SELECT')"
+                    " OR has_table_privilege('case_run', 'SELECT')"
+                )
+            ).scalar_one()
+        assert granted is False
+        with pytest.raises(UpstreamUnavailableError):
+            SqlAggregateReader(postgres.app).count(counts.SCOPE, metric, None, None)
