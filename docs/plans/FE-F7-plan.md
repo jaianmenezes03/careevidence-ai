@@ -1,6 +1,6 @@
 # F7 Plan: Hardening
 
-**Status:** Proposed on 2026-12-30. No code starts before the owner approves the five decisions below. The section "Findings of Playwright" is open on purpose and gets filled when the CI is back.
+**Status:** Approved by the orchestrator on 2026-12-30, with the five decisions below. The section "Findings of Playwright" is open on purpose and gets filled when the CI is back.
 **Base:** `feat/fe-run-audit` (F6.3, pull request 149) at `5356fad`. It depends on the whole queue, which starts at 101
 **Sources:** `FE-plan.md`, sections 7, 8 and 10 of `docs/frontend/handoff/CareEvidence_Frontend_Implementation.md`, spec section 14, ADR-026, `docs/frontend/verification.md`
 
@@ -35,17 +35,19 @@ Still to run and to look at: 101, 110, 116, 122, 127, 128, 131, 136, 138, 143, 1
 - **F7.6 Whole path on the real API.** From the case to the exported draft, without fixtures. *Proof:* one run of Playwright against local services, recorded. **Blocked** until H5 gives runs, drafts and review. Today only the case list and one citation can be tested
 
 ## Order
-F7.0, F7.1, F7.3, F7.5, F7.4, F7.2 and then F7.6. The images of F7.2 come late, because every fix before them would change them. F7.1 does not depend on the findings and can start first.
+F7.1 first, then what does not need the result of Playwright: F7.3, F7.5 and F7.4. F7.0 starts as soon as the CI is back, before anything still open. F7.2 waits for the CI, because its images come from there and every fix before them would change them. F7.6 is last.
 
-## Decisions for the owner
-1. **Limit of the first file.** Recommended: 260 kB gzip for the JavaScript. Today it has 221 kB, so there is room for normal work, and it stays under the 300 KiB of the handoff. The alternative is the 300 KiB itself, which warns later
-2. **Loading each screen apart.** Recommended: not now. The file is within the target, and splitting adds a loading state to every screen. F7.1 will say when it is needed
-3. **Who does the pass with a screen reader.** An agent cannot do it honestly. Recommended: the owner, with NVDA on Windows and a script of about ten steps that F7.3 prepares. The alternative is to publish it as "not tested"
-4. **Where the images of F7.2 live.** Recommended: in the repository, 16 images under 500 KB each, so a pull request shows the change. The alternative is an artifact of the CI, which expires and cannot be reviewed later
-5. **When F7 ends.** Recommended: F7.0 to F7.5 close as "hardened on fixtures", and F7.6 stays open until H5. The frontend is not called finished before F7.6
+## Decisions of the orchestrator (2026-12-30)
+1. **Limit of the first file:** 260 kB gzip for the JavaScript. It had 221 kB on the day of the decision
+2. **Loading each screen apart:** not now. F7.1 will say when it is needed
+3. **Screen reader:** F7.3 prepares a script of about ten steps for NVDA on Windows. The status stays **"not tested"**, pending Jaian, until a person runs it. An agent cannot do this pass
+4. **Images of F7.2:** in the repository, 16 images under 500 KB each, so a pull request shows the change
+5. **End of F7:** F7.0 to F7.5 close as "tested only with fixture data". The test on the real API (F7.6) stays open until H5, and the frontend is not called finished before it
+
+Push and pull requests are authorized for F7, stacked, with the `jaianmenezes03` account per command. On the PC, only light checks.
 
 ## Risks
-- The queue has 16 frontend pull requests before this one, and none of the last ones ran in CI. If 101 changes, the fix goes up through all of them. No F7 code before the first results is the safest choice, except F7.1
+- The queue has 16 frontend pull requests before this one, and none of the last ones ran in CI. If 101 changes, the fix goes up through all of them. The tasks that start before the first results can need changes after them
 - Images can fail for no reason. That is why F7.2 has few of them, without motion, and with a proof of three equal runs
 - Numbers of F7.4 measured on fixtures say nothing about the API. They are reported apart from it
 

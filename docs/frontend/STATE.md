@@ -33,9 +33,12 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Request to the backend (H5), for the orchestrator to pass on:** accept or change the two reads of S08 (GAP-80 and GAP-81, in `docs/frontend/api-gaps.md`)
 - **In review, F6:** F6.1 what a run may do, `feat/fe-run-permissions` (147), F6.2 state of the review gate, `feat/fe-review-gate` (148), and F6.3 audit of one run, `feat/fe-run-audit` (149), each one on top of the one before. Status "fixture". Playwright has not run on them
 - **F6 depends on 101:** the owner decided on 2026-12-30 to push without waiting for its CI, because GitHub Actions is down. The whole queue starts at 101, so a fix there has to go up through every branch, F6 included
-- **F7 plan:** `docs/plans/FE-F7-plan.md`, branch `docs/fe-f7-plan`, on top of F6.3 (149). It waits for five decisions of the owner. Its section "Findings of Playwright" is empty on purpose: fill it when the CI is back, before any other task
-- **Merge queue, continued:** 143, 144, 147, 148, 149 and then the F7 plan
-- **Next:** the approval of the F7 plan. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
+- **F7 plan:** `docs/plans/FE-F7-plan.md`, branch `docs/fe-f7-plan` (150), on top of F6.3 (149). Approved by the orchestrator on 2026-12-30: 260 kB gzip for the first file, no splitting by screen now, 16 images in the repository, and F7 closes as "tested only with fixture data", with the real API open until H5. Its section "Findings of Playwright" is empty on purpose: fill it when the CI is back
+- **Screen reader: not tested, pending Jaian.** F7.3 prepares the script for NVDA. No agent can do this pass
+- **Authorization for F7:** push and stacked pull requests, with the `jaianmenezes03` account per command. Only light checks on the PC
+- **Waits for the CI:** F7.0 (findings of Playwright) and F7.2 (images)
+- **Merge queue, continued:** 143, 144, 147, 148, 149, 150 and then F7.1
+- **Next:** F7.1 (size budget), then F7.3, F7.5 and F7.4. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
 - **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
