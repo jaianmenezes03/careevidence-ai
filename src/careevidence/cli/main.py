@@ -170,7 +170,7 @@ def project_documents(
         bool, typer.Option(help="Also compare every document and write again what differs.")
     ] = False,
 ) -> None:
-    """Apply the pending document events to the projection; exit with 1 when one cannot be read.
+    """Apply the pending document events to the projection; exit with 1 when one is left out.
 
     It can be repeated. With --reconcile, an empty projection is built again in full.
     """
@@ -182,7 +182,7 @@ def project_documents(
         typer.echo(json.dumps({"error": str(exc)}), err=True)
         raise typer.Exit(code=1) from None
     typer.echo(json.dumps(summary, sort_keys=True))
-    if summary["unreadable"]:
+    if summary["unreadable"] or summary["failed"] or summary.get("failed_checks"):
         raise typer.Exit(code=1)
 
 

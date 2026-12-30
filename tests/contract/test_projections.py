@@ -10,6 +10,7 @@ from sqlalchemy import Engine, delete, select, update
 
 from careevidence.adapters.db import (
     build_engine,
+    document_version_table,
     metadata,
     outbox_event_table,
     projection_receipt_table,
@@ -123,6 +124,63 @@ def test_an_event_that_cannot_be_read_waits_and_stops_a_rebuild(
     assert events.lag(store.name).pending_events == 1
     with pytest.raises(UpstreamDataError):
         ReconcileProjectionUseCase(events, documents, store).execute()
+
+
+class _RefusesOne(InMemoryProjectionStore):
+    """Refuse one document, as MongoDB does with a record over its limit."""
+
+    refused = ""
+
+    def apply(self, scope: FhirScope, entity: ProjectedEntity) -> bool:
+        self._check(entity)
+        return super().apply(scope, entity)
+
+    def repair(self, scope: FhirScope, entity: ProjectedEntity) -> bool:
+        self._check(entity)
+        return super().repair(scope, entity)
+
+    def _check(self, entity: ProjectedEntity) -> None:
+        if entity.entity_id == self.refused:
+            raise ValidationError("A projected record is too large.")
+
+
+def test_a_refused_document_does_not_stop_the_other_patients(
+    documents: SqlDocumentRepository, events: SqlProjectionEventSource
+) -> None:
+    bad, good = new_scope(), new_scope()
+    store = _RefusesOne()
+    store.refused = full_document(documents, bad)
+    accepted = full_document(documents, good)
+    waiting = events.lag(store.name).pending_events
+    consumer = ProjectDocumentsUseCase(events, documents, store)
+
+    report = consumer.execute()
+    assert report.failed == waiting // 2 == consumer.lag().pending_events
+    assert store.get(bad, store.refused) is None
+    expected = project_document(documents.read_snapshot(good, accepted))
+    assert store.get(good, accepted) == expected
+    compared = ReconcileProjectionUseCase(events, documents, store).execute()
+    assert (compared.checked, compared.repaired, compared.failed) == (2, 0, 1)
+
+    # Nothing was lost: the events are applied once the cause is gone.
+    store.refused = ""
+    assert consumer.execute().failed == 0
+    assert consumer.lag().pending_events == 0
+
+
+def test_a_damaged_document_does_not_stop_the_other_patients(
+    documents: SqlDocumentRepository, events: SqlProjectionEventSource, raw: Engine
+) -> None:
+    damaged = full_document(documents, new_scope())
+    accepted = full_document(documents, good := new_scope())
+    table = document_version_table
+    with raw.begin() as connection:
+        first = (table.c.document_id == damaged) & (table.c.version_id == "v1")
+        connection.execute(update(table).where(first).values(media_type=""))
+    store = InMemoryProjectionStore()
+    assert ProjectDocumentsUseCase(events, documents, store).execute().failed > 0
+    expected = project_document(documents.read_snapshot(good, accepted))
+    assert store.get(good, accepted) == expected
 
 
 def test_a_damaged_copy_is_found_and_repaired(
