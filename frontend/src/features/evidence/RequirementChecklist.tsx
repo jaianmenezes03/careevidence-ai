@@ -1,7 +1,7 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { useSearchParams } from "react-router";
 
-import type { DraftsApi, Requirement } from "../../api/proposed/drafts";
+import type { Requirement } from "../../api/proposed/drafts";
 import { REQUIREMENT_PARAM } from "../../app/screens";
 import { requirementStatuses } from "../../shared/requirementStatuses";
 import { Badge } from "../../shared/ui/Badge";
@@ -9,11 +9,10 @@ import { cn } from "../../shared/ui/cn";
 import { RequirementDetails } from "./RequirementDetails";
 
 interface RequirementChecklistProps {
-  api: DraftsApi;
   requirements: Requirement[];
 }
 
-export function RequirementChecklist({ api, requirements }: RequirementChecklistProps) {
+export function RequirementChecklist({ requirements }: RequirementChecklistProps) {
   const [params, setParams] = useSearchParams();
   const openId = params.get(REQUIREMENT_PARAM);
 
@@ -51,7 +50,7 @@ export function RequirementChecklist({ api, requirements }: RequirementChecklist
               </button>
             </h3>
             <p className="px-4 pb-3 text-secondary">{summary}</p>
-            {open && <RequirementDetails api={api} requirement={requirement} />}
+            {open && <RequirementDetails requirement={requirement} />}
           </li>
         );
       })}

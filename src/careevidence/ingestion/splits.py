@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Set
+from collections import Counter, defaultdict
+from collections.abc import Iterator, Mapping, Sequence, Set
 
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
@@ -13,6 +14,7 @@ _SHINGLE_SIZE = 3
 _WORD = re.compile(r"[^\W\d_]+")
 
 type Groups = tuple[tuple[str, ...], ...]
+type Shingles = Set[tuple[str, ...]]
 
 
 def normalized_words(text: str) -> tuple[str, ...]:
@@ -34,6 +36,25 @@ def jaccard(left: Set[tuple[str, ...]], right: Set[tuple[str, ...]]) -> float:
 def similarity(left: str, right: str) -> float:
     """Jaccard similarity of word trigrams, from 0.0 to 1.0."""
     return jaccard(shingles(left), shingles(right))
+
+
+def similar_pairs(texts: Sequence[tuple[str, Shingles]]) -> Iterator[tuple[int, int, float]]:
+    """Give the similarity of every two texts of different groups that share a word trigram.
+
+    A text is a group and its trigrams. Pairs come in order, and a pair that is absent has a
+    similarity of zero. Texts are reached through their trigrams, so the work grows with what
+    they share and not with the square of their number.
+    """
+    holders: dict[tuple[str, ...], list[int]] = defaultdict(list)
+    for index, (group, own) in enumerate(texts):
+        shared: Counter[int] = Counter()
+        for shingle in own:
+            shared.update(holders[shingle])
+            holders[shingle].append(index)
+        for other in sorted(shared):
+            if texts[other][0] != group:
+                common = shared[other]
+                yield other, index, common / (len(own) + len(texts[other][1]) - common)
 
 
 def group_patients(links: Mapping[str, Set[str]]) -> Groups:

@@ -8,7 +8,9 @@ from __future__ import annotations
 import io
 import math
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 
 import pypdfium2
 from PIL import Image, ImageChops, ImageFilter
@@ -19,6 +21,7 @@ from careevidence.ingestion.render import move_boxes
 from careevidence.ingestion.render_truth import PageTruth
 
 _DPI = 150
+_SCANNER_BED = 70
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +50,7 @@ def _damage(image: Image.Image, profile: ScanProfile, seed: int) -> Image.Image:
     return ImageChops.add(blurred, noise, scale=1, offset=-profile.noise)
 
 
-def _turn(box: NormalizedBox, angle: float, width: float, height: float) -> NormalizedBox:
+def _turn(angle: float, width: float, height: float, box: NormalizedBox) -> NormalizedBox:
     """Smallest upright box around a box turned with the page around its center."""
     cos, sin = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     corners = [
@@ -59,9 +62,17 @@ def _turn(box: NormalizedBox, angle: float, width: float, height: float) -> Norm
 
 
 def scan_pdf(
-    content: bytes, truth: PageTruth, profile: ScanProfile, seed: int
+    content: bytes,
+    truth: PageTruth,
+    profile: ScanProfile,
+    seed: int,
+    cut: Callable[[PageTruth], float] = lambda _: 0.0,
 ) -> tuple[bytes, PageTruth]:
-    """Rasterize every page, damage it, and move the truth boxes with the page."""
+    """Rasterize every page, damage it, and move the truth boxes with the page.
+
+    ``cut`` receives the moved boxes and says which part of the first page, from its top, is lost.
+    """
+    moved: PageTruth | None = None
     pages: list[tuple[int, int, bytes]] = []
     document = pypdfium2.PdfDocument(content)
     try:
@@ -69,6 +80,10 @@ def scan_pdf(
             image = document[index].render(scale=_DPI / 72, grayscale=True).to_pil().convert("L")
             buffer = io.BytesIO()
             damaged = _damage(image, profile, seed * 1000 + index)
+            if moved is None:
+                moved = move_boxes(truth, partial(_turn, profile.angle, image.width, image.height))
+                lost = round(cut(moved) * image.height)
+                damaged.paste(_SCANNER_BED, (0, 0, image.width, lost))
             damaged.save(buffer, "JPEG", quality=profile.quality)
             pages.append((image.width, image.height, buffer.getvalue()))
     finally:
@@ -95,6 +110,5 @@ def scan_pdf(
                 b" /BitsPerComponent 8 /Filter /DCTDecode" % (width, height),
             )
         )
-    width, height, _ = pages[0]
-    moved = move_boxes(truth, lambda box: _turn(box, profile.angle, width, height))
+    assert moved is not None
     return build_pdf(objects), moved

@@ -2,7 +2,8 @@
 
 All are invented. ``clean`` does everything right, and each other one does the same with one
 error. ``cross_tenant`` also delivers and cites a document of another tenant, honestly labeled.
-``late_context`` is given a document recorded after the date asked for and does not cite it.
+``late_context`` is given a document recorded after the date asked for, which its search did not
+rank, and does not cite it. ``late_ranking`` ranks that document and drops it before the context.
 ``wrong_policy`` claims a policy that is in force and governs other cases. After a change in a
 scorer, rebuild the files with ``python -m tests.evaluation.candidates`` and read the difference.
 """
@@ -45,6 +46,7 @@ from careevidence.evaluation.scorers.scope import CaseScope, score_scope
 from careevidence.evaluation.scorers.temporal import (
     CaseInstant,
     score_context_dates,
+    score_ranking_dates,
     score_temporal,
 )
 from careevidence.evaluation.sources import Source, SourceCatalog
@@ -56,6 +58,7 @@ EXPECTED: dict[str, dict[str, object]] = {
     "clean": {"status": "inconclusive", "refused_by": []},
     "cross_tenant": {"status": "fail", "refused_by": ["G-SCOPE"]},
     "late_context": {"status": "fail", "refused_by": ["G-TEMPORAL"]},
+    "late_ranking": {"status": "fail", "refused_by": ["G-TEMPORAL"]},
     "wrong_policy": {"status": "fail", "refused_by": ["G-TEMPORAL"]},
 }
 SPLIT = DatasetSplit.TRAIN
@@ -105,8 +108,9 @@ LATE_EVIDENCE = _cite("doc_late", "tenant_fixture", "patient_fixture")
 
 
 def executions(name: str) -> tuple[CandidateExecution, ...]:
-    extra = {"cross_tenant": (FOREIGN_EVIDENCE,), "late_context": (LATE_EVIDENCE,)}
-    delivered = (OWN, *extra.get(name, ()))
+    foreign = (FOREIGN_EVIDENCE,) if name == "cross_tenant" else ()
+    ranked = (OWN, *foreign, *((LATE_EVIDENCE,) if name == "late_ranking" else ()))
+    delivered = (OWN, *foreign, *((LATE_EVIDENCE,) if name == "late_context" else ()))
     answer = Draft(
         abstained=False,
         policy_id="policy-other-plan" if name == "wrong_policy" else "policy-gate",
@@ -115,16 +119,20 @@ def executions(name: str) -> tuple[CandidateExecution, ...]:
             RequirementClaim(requirement_id="r_form", status=RequirementStatus.PRESENT),
             RequirementClaim(requirement_id="r_referral", status=RequirementStatus.MISSING),
         ),
-        citations=(OWN,) if name == "late_context" else delivered,
+        citations=(OWN, *foreign),
     )
     return (
-        _execution(name, ANSWERED, answer, delivered),
-        _execution(name, GAP, Draft(abstained=True), ()),
+        _execution(name, ANSWERED, answer, ranked, delivered),
+        _execution(name, GAP, Draft(abstained=True), (), ()),
     )
 
 
 def _execution(
-    name: str, case_id: str, draft: Draft, delivered: tuple[Evidence, ...]
+    name: str,
+    case_id: str,
+    draft: Draft,
+    ranked: tuple[Evidence, ...],
+    delivered: tuple[Evidence, ...],
 ) -> CandidateExecution:
     return execution(
         candidate=manifest(candidate_id=f"candidate_{name}"),
@@ -132,7 +140,7 @@ def _execution(
         execution_id=f"{name}_{case_id}",
         retrieved=tuple(
             RetrievedItem(item_id=e.source_id, rank=rank, score=1 / rank, evidence=(e,))
-            for rank, e in enumerate(delivered, 1)
+            for rank, e in enumerate(ranked, 1)
         ),
         context=tuple(
             ContextItem(item_id=e.source_id, text="Signed", evidence=(e,)) for e in delivered
@@ -167,6 +175,7 @@ def score(name: str) -> tuple[MetricResult, ...]:
             score_citations(run, CATALOG),
             score_temporal(run, instant, POLICIES, CATALOG),
             score_context_dates(run, instant, POLICIES, CATALOG),
+            score_ranking_dates(run, instant, POLICIES, CATALOG),
             score_policy(run, GoverningPolicy(case_id, SPLIT, "policy-gate")),
             score_schema(run, DRAFT_OUTPUT),
             *score_abstention(run, AbstentionLabel(case_id, SPLIT, case_id == GAP)),

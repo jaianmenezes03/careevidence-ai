@@ -56,6 +56,25 @@ for (const [requirement, citation, pageNumber] of [
   });
 }
 
+test("a citation opens by its ID, without a draft", async ({ page }, testInfo) => {
+  await page.goto("/evidence/ev_syn_fixture_date_form");
+  await expect(page.getByTestId("cited-place")).toBeVisible();
+  await expect.poll(() => inkAround(page)).toEqual({ inside: true, below: false });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  // The hidden words of the page must not make the screen longer than its content.
+  const below = await page.evaluate(() => {
+    const main = document.querySelector("main")?.getBoundingClientRect().bottom ?? 0;
+    const content = Math.max(window.innerHeight, Math.ceil(main + window.scrollY));
+    return document.documentElement.scrollHeight - content;
+  });
+  expect(below).toBeLessThanOrEqual(1);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("citation.png"), fullPage: true });
+});
+
 test("two sources that disagree are shown side by side", async ({ page }, testInfo) => {
   await page.goto(`${address}&requirement=service-date`);
   await page.getByRole("button", { name: "Compare sources" }).press("Enter");

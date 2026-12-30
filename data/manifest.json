@@ -15,6 +15,17 @@
    "notice": null
   },
   {
+   "source_id": "careevidence-bench",
+   "title": "Styles, policies and public texts of CareEvidenceBench, written for this repository",
+   "uri": "https://careevidence.example",
+   "license": "MIT",
+   "version": "bench-0.1",
+   "retrieved_on": "2026-12-29",
+   "status": "approved",
+   "restrictions": "Synthetic data; not for clinical or coverage decisions.",
+   "notice": null
+  },
+  {
    "source_id": "synthea",
    "title": "Synthea patient generator output, normalized",
    "uri": "https://github.com/synthetichealth/synthea",
@@ -60,6 +71,198 @@
   }
  ],
  "files": [
+  {
+   "path": "bench/policies/device_plan_two.json",
+   "sha256": "a4f28c31d67d019fed21d2b849dc70cfd26f3c44774c1f0737654d2269d8bb14",
+   "bytes": 1468,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/policies/imaging_plan_two.json",
+   "sha256": "5def68c3a49645af568a8ab0ec5a1fc3fac2bb7b1c140c4df1deba470d01143d",
+   "bytes": 1140,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/policies/referral_plan_two.json",
+   "sha256": "ee4f8be1d1d5ba7343cada42d9fefc8a574aa22da44cd40133e3a7d72c41b415",
+   "bytes": 912,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/public_texts.json",
+   "sha256": "41866a6c9f237bd848e2fe47d8090ba55ff35d669ade4a58c18ef7a2bc538e38",
+   "bytes": 1498,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_01.json",
+   "sha256": "4255bb403791773092b8720c853073f084219e52c99188fb522700a9ee9536d0",
+   "bytes": 2026,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_02.json",
+   "sha256": "499d5148d94dec3ffaa9515286c63e611c2eddcd7ade567695a59dc12b8442dc",
+   "bytes": 2117,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_03.json",
+   "sha256": "5c09ceb1a18515f39cb95bc89147dd233d5ce9181697db2ffa947c47188b45bc",
+   "bytes": 1677,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_04.json",
+   "sha256": "46b745687b5a05fb32d7f994ff1459ae8b1c521a0441fb1cd8b2040dc2dffd34",
+   "bytes": 2280,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_05.json",
+   "sha256": "8c496ea10f778a3657447e61f63d506af9e976c4fd3f1b51ed83db83858c27e1",
+   "bytes": 2349,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_06.json",
+   "sha256": "38d6f0ea71501662559c965c51aa043f92d580f96f368f6d0377d242a8944cbb",
+   "bytes": 1841,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_07.json",
+   "sha256": "f7a4fa1de197e524b3b68eb93f02d08c299bd6ebf81218578957c29563b7a9bb",
+   "bytes": 2019,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_08.json",
+   "sha256": "18558f8d05bb411166fc965b3ec6fc6d1b478c6aef0e974b2e1501e50063ca6f",
+   "bytes": 1936,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_09.json",
+   "sha256": "fef6712000cfd0a04cdc6ee61c754b92a289eedcb93a4df95aa359c4b3f4e0ff",
+   "bytes": 1869,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_10.json",
+   "sha256": "40da1030743190a2f5842db8222be32f60dba6a8cfedf775b88c3897ff1a0cf5",
+   "bytes": 2056,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_11.json",
+   "sha256": "41d91a58893d4192acfda83896834f65c52b5fc4fe0b2ddefc6d71c3a9e4d0f8",
+   "bytes": 2048,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_12.json",
+   "sha256": "fd20bdb094236f246e3588d1f7f26468aab7f8de968a89f19ee7e82ecc2ecdc9",
+   "bytes": 2075,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_13.json",
+   "sha256": "91a081223f26d6a600ebcb352bd65c59ed2e1793b096369ad6b2273448c8800b",
+   "bytes": 2015,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_14.json",
+   "sha256": "bac187045500d03cce4f83319a799244b739a25da7bfd92170ab15dfc52ab2ba",
+   "bytes": 2064,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_15.json",
+   "sha256": "2e786792f7e11be25cceddb764aa9151313c14161705a7865d681d78182717a5",
+   "bytes": 1960,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_16.json",
+   "sha256": "2f60c9e2dbcaef026fd3b7a50b22ff568fbdad866258121c7e70e90bc8c3987a",
+   "bytes": 2103,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_17.json",
+   "sha256": "810a5ff300d7555198947b4cadc162c5132a2e61d90de64dc90a14fa47e013ad",
+   "bytes": 2137,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_18.json",
+   "sha256": "a03ea19170b38195942d567dd6bba6eeca448c9ee98379067a77ff0bcab4767c",
+   "bytes": 2073,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_19.json",
+   "sha256": "0decedd4f4aa89b4700b2bffcf1559ec9fe853ae0e3f201267fcd8c709830b6a",
+   "bytes": 1923,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_20.json",
+   "sha256": "4e8e31b763e76e3d655222f80f30876e1b097b0cd7823e0b5d73ad65d01828a2",
+   "bytes": 2073,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_21.json",
+   "sha256": "728b6fc24d2246d5bbbb67c1aecedef6411496dbd98bdf33233eeeb20f3563a4",
+   "bytes": 1975,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_22.json",
+   "sha256": "7f52a37201c843bfbd0870489d6eca631ec5857d693ffb1cda0ede5809d0a8b2",
+   "bytes": 1963,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_23.json",
+   "sha256": "7f0ce7d607dc4ee4ce0776ed6a0d6d5d1cd0b27d556ea4fab72639550c35d28d",
+   "bytes": 2174,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_24.json",
+   "sha256": "192cdb950667e9d141849656bb1c5f96fcc7aac1f00b0b8a48bf4ce9da56fb46",
+   "bytes": 1923,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_25.json",
+   "sha256": "c6974693c1dc6582778611a517f9d04fa5e054b9c8dbe9780de4c27f61094c6d",
+   "bytes": 2005,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_26.json",
+   "sha256": "85dc585ba42ea7955b56f3babdecced792d1da67535cfb3ed71d08a871dd0bc2",
+   "bytes": 1947,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_27.json",
+   "sha256": "3187194706203e83e9752790bd5c17b5d1db8bc3e0b08c8da055fa58737cc2f0",
+   "bytes": 2223,
+   "source": "careevidence-bench"
+  },
+  {
+   "path": "bench/styles/cbs_28.json",
+   "sha256": "f8f8a02fc4e7bbf7ca3b2d7444fb841374fdb88ad77c5748ecd03322785bb22d",
+   "bytes": 2087,
+   "source": "careevidence-bench"
+  },
   {
    "path": "fixtures/README.md",
    "sha256": "9f33939d0532d42f08743199d2d34b650bb3a38baf6e92194ad98019188dbfd1",
@@ -842,8 +1045,8 @@
   },
   {
    "path": "sources.json",
-   "sha256": "2bc214cb36962d7141a8cf85423e294dca60bbaba4b5340b03a3ec13042029a3",
-   "bytes": 2739,
+   "sha256": "004cc72e850306e29b49e1fbb6f44f1e5172b5a8267feee61568542b6ff0b07c",
+   "bytes": 3181,
    "source": "careevidence-authored"
   },
   {

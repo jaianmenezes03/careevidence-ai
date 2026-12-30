@@ -14,6 +14,7 @@ PROBLEM_CONTENT: dict[str, Any] = {
 _DESCRIPTIONS = {
     401: "Identity is missing or invalid, or its role is not allowed.",
     404: "Not found, or not visible to the caller. Both give the same answer.",
+    502: "A data source is unavailable, or its record failed a check. No data is returned.",
     409: "The idempotency key was already used with a different request.",
 }
 
