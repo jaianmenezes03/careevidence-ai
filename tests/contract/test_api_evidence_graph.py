@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -12,11 +11,11 @@ import pytest
 
 from careevidence.agents.graph import run_graph
 from careevidence.agents.graph.derive import derive_case_graph
-from tests.contract.evidence_support import PATIENT, RECORDS, SCOPE, EvidenceApi, headers, open_api
+from tests.contract.evidence_support import RECORDS, SCOPE, EvidenceApi, headers, open_api
 
 pytestmark = pytest.mark.contract
 
-REQUEST = "req_syn_003"
+CASE, REQUEST = "case_syn_003", "req_syn_003"
 AS_OF = datetime(2026, 7, 1, tzinfo=UTC)
 CONTEXT = RECORDS.get_patient_context(SCOPE, REQUEST, AS_OF)
 
@@ -28,14 +27,10 @@ def api(tmp_path: Path) -> Iterator[EvidenceApi]:
     opened.engine.dispose()
 
 
-def _start_run(api: EvidenceApi, request_id: str = REQUEST, as_of: datetime = AS_OF) -> str:
-    """The H0 cases have no records, so one of them is pointed at a request of the corpus."""
-    cases = api.client.app.state.get_case_use_case._case_repo._cases  # type: ignore[attr-defined]
-    key, case = next((k, c) for k, c in cases.items() if c.tenant_id == SCOPE.tenant_id)
-    cases[key] = replace(case, patient_id=PATIENT, service_request_ref=request_id)
+def _start_run(api: EvidenceApi, as_of: datetime = AS_OF) -> str:
     body = {"policy_id": "p", "as_of": as_of.isoformat(), "configuration_id": "c"}
     response = api.client.post(
-        f"/v1/cases/{case.case_id}/runs",
+        f"/v1/cases/{CASE}/runs",
         json=body,
         headers={**headers(), "Idempotency-Key": "graph-1"},
     )
@@ -105,15 +100,26 @@ def test_a_graph_over_the_limit_is_an_error(
     assert response.json()["type"].endswith("traversal_limit")
 
 
-@pytest.mark.parametrize(
-    ("request_id", "as_of"),
-    [("sr_syn_101", AS_OF), (REQUEST, datetime(2020, 1, 1, tzinfo=UTC))],
-    ids=["no record", "before the request"],
-)
-def test_a_run_without_its_request_is_never_an_empty_graph(
-    api: EvidenceApi, request_id: str, as_of: datetime
-) -> None:
-    response = api.client.get(_start_run(api, request_id, as_of), headers=headers())
+def test_every_case_of_the_api_has_a_graph(api: EvidenceApi) -> None:
+    late = datetime(2027, 1, 1, tzinfo=UTC)
+    seen = 0
+    for tenant, numbers in (("tenant_alpha", range(1, 7)), ("tenant_beta", range(7, 13))):
+        identity = headers(",".join(f"patient_syn_{n:02d}" for n in numbers), tenant=tenant)
+        for case in api.client.get("/v1/cases", headers=identity).json()["items"]:
+            run = api.client.post(
+                f"/v1/cases/{case['case_id']}/runs",
+                json={"policy_id": "p", "as_of": late.isoformat(), "configuration_id": "c"},
+                headers={**identity, "Idempotency-Key": "every"},
+            ).json()["run_id"]
+            graph = api.client.get(f"/v1/runs/{run}/evidence-graph", headers=identity)
+            assert graph.status_code == 200
+            seen += 1
+    assert seen == 24
+
+
+def test_a_run_without_its_request_is_never_an_empty_graph(api: EvidenceApi) -> None:
+    before = datetime(2020, 1, 1, tzinfo=UTC)
+    response = api.client.get(_start_run(api, before), headers=headers())
     assert response.status_code == 502
     assert [row[3] for row in api.audit()] == ["invalid"]
 

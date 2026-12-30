@@ -20,7 +20,7 @@ IDENTITY = {
     "X-Dev-Actor-Id": "rev_alpha_1",
     "X-Dev-Tenant-Id": "tenant_alpha",
     "X-Dev-Roles": "reviewer",
-    "X-Dev-Patients": "patient_syn_a1,patient_syn_a2",
+    "X-Dev-Patients": "patient_syn_01,patient_syn_02",
 }
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
 # The reads of the evidence viewer, which need a store. They have a test of their own.

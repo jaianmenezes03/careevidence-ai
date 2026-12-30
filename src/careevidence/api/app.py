@@ -33,7 +33,7 @@ from careevidence.application.cases import (
 )
 from careevidence.application.health import CheckHealthUseCase
 from careevidence.application.retrieval import ListRecordedRetrievalUseCase
-from careevidence.ingestion.fixtures import generate_h0_fixture
+from careevidence.ingestion.cases import load_corpus_cases
 from careevidence.telemetry.logging import configure_logging
 
 
@@ -56,13 +56,13 @@ def create_app(
         ),
     )
 
-    fixture = generate_h0_fixture()
-    case_repo = InMemoryCaseRepository(fixture.cases)
+    cases = load_corpus_cases(resolved_settings.fhir_corpus)
+    case_repo = InMemoryCaseRepository(cases)
     run_repo = InMemoryRunRepository()
     clock = SystemClock()
     probes = [
         StaticHealthProbe(name="config", ready=True),
-        StaticHealthProbe(name="synthetic_fixture", ready=len(fixture.cases) > 0),
+        StaticHealthProbe(name="synthetic_fixture", ready=len(cases) > 0),
     ]
 
     app.state.settings = resolved_settings

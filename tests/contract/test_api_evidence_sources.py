@@ -24,7 +24,6 @@ from careevidence.domain.fhir import DocumentFilters, FhirReference, FhirScope, 
 from careevidence.domain.policy import requirement_sha256
 from careevidence.ingestion.corpus import load_corpus
 from tests.contract.evidence_support import (
-    PATIENT,
     POLICIES,
     RECORDS,
     SCOPE,
@@ -40,6 +39,7 @@ TEXT = "/content/0/attachment/data"
 FAMILY = POLICIES.get("fictional-policy-referral")
 REVISION = next(r for r in FAMILY.revisions if r.effective_from is not None)
 REQUIREMENT = REVISION.requirements[0]
+CASE_EVIDENCE = "/v1/cases/case_syn_003/evidence"
 
 
 @pytest.fixture
@@ -221,22 +221,13 @@ def test_every_part_of_a_requirement_changes_its_hash() -> None:
     assert len({first, *others}) == len(others) + 1
 
 
-# The patient of the stored citations has no case in the H0 fixture, so the case is moved.
-def _case_of_the_patient(api: EvidenceApi) -> str:
-    use_case = api.client.app.state.get_case_use_case  # type: ignore[attr-defined]
-    cases = use_case._case_repo._cases
-    key, case = next((k, c) for k, c in cases.items() if c.tenant_id == SCOPE.tenant_id)
-    cases[key] = replace(case, patient_id=PATIENT)
-    return str(case.case_id)
-
-
 def test_the_citations_of_a_case_come_in_pages_without_quotes(api: EvidenceApi) -> None:
     extra = [_record_citation(), _policy_citation()]
     for citation in extra:
         api.repository.add_evidence(SCOPE, citation)
     kinds = {c.evidence_id: "page" for c in api.citations}
     kinds |= {extra[0].evidence_id: "fhir", extra[1].evidence_id: "policy"}
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     seen: list[dict[str, str]] = []
     after: str | None = None
     while True:
@@ -262,7 +253,7 @@ def test_the_citations_of_a_case_come_in_pages_without_quotes(api: EvidenceApi) 
 
 
 def test_a_full_last_page_has_no_next(api: EvidenceApi) -> None:
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     body = api.client.get(url, params={"limit": len(api.citations)}, headers=headers()).json()
     assert (len(body["items"]), body["next_after"]) == (len(api.citations), None)
 
@@ -277,7 +268,7 @@ def test_citations_of_an_unusable_document_are_not_listed(
         connection.execute(
             update(document_version_table).values(state=state.value, failure_reason=reason)
         )
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     items = api.client.get(url, headers=headers()).json()["items"]
     assert [item["kind"] for item in items] == ["policy"]
 
@@ -291,7 +282,7 @@ def test_citations_of_an_unusable_document_are_not_listed(
 def test_the_list_of_a_case_out_of_scope_is_like_a_missing_case(
     api: EvidenceApi, identity: dict[str, str]
 ) -> None:
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     denied = api.client.get(url, headers=identity)
     absent = api.client.get("/v1/cases/missing/evidence", headers=headers())
     assert (denied.status_code, denied.content) == (404, absent.content)
@@ -305,12 +296,12 @@ def test_an_altered_citation_stops_the_list(api: EvidenceApi) -> None:
             .where(evidence_reference_table.c.evidence_id == api.cell.evidence_id)
             .values(locator_json=json.dumps(["x"]))
         )
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     assert api.client.get(url, headers=headers()).status_code == 502
     assert [row[3] for row in api.audit()] == ["invalid"]
 
 
 @pytest.mark.parametrize("query", [{"limit": 0}, {"limit": 201}, {"after": "x"}])
 def test_the_page_is_bounded(api: EvidenceApi, query: dict[str, Any]) -> None:
-    url = f"/v1/cases/{_case_of_the_patient(api)}/evidence"
+    url = CASE_EVIDENCE
     assert api.client.get(url, params=query, headers=headers()).status_code == 422
