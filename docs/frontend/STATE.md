@@ -38,7 +38,8 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Authorization for F7:** push and stacked pull requests, with the `jaianmenezes03` account per command. Only light checks on the PC
 - **Waits for the CI:** F7.0 (findings of Playwright) and F7.2 (images)
 - **Merge queue, continued:** 143, 144, 147, 148, 149, 150 and then F7.1
-- **Next:** F7.1 (size budget), then F7.3, F7.5 and F7.4. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
+- **In review, F7.1:** size budget, branch `feat/fe-size-budget`, on top of the F7 plan (150). `npm run bundles` fails when the first load passes 260,000 bytes in gzip, or when the graph or the PDF viewer enter it. It needs `gate-change`, which only the orchestrator applies
+- **Next:** F7.3 (accessibility beyond axe), then F7.5 and F7.4. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
 - **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 

@@ -424,3 +424,13 @@ Status: **fixture**. The API has no audit events to read (GAP-81). The events ar
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real audit, and a run with hundreds of events.
+
+## F7.1 Size budget (2026-12-30)
+
+`frontend/scripts/bundle-size.mjs` runs inside `npm run bundles`. Local (Windows 11, Node 24.13.0), only light checks:
+
+- The live build of `5356fad`: one file at the first load, 218,667 bytes in gzip, no problem. Vite reports 220.74 kB for the same file, because it compresses with another setting
+- A planted defect, with the graph imported at once in `MapExplorer.tsx`: 305,107 bytes, and both checks failed. The change was undone
+- ESLint and Prettier on `frontend/scripts`: exit 0. Vitest on the two scripts of the build: 7 tests passed, with the exact limit, one byte over it, and a page where nothing is found
+
+Pending: `npm run bundles` as a whole, in GitHub Actions. Fonts, CSS and the worker of the PDF viewer are not in the budget.
