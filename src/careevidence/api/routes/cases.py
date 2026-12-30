@@ -17,6 +17,7 @@ from careevidence.application.cases import (
     CreateRunUseCase,
     GetCaseUseCase,
 )
+from careevidence.application.run_options import ReadRunOptionsUseCase
 from careevidence.application.worklist import (
     CaseWork,
     GetCaseWorkUseCase,
@@ -103,6 +104,23 @@ class CaseEvidenceResponse(BaseModel):
     case_id: str
     items: list[CaseEvidenceItem]
     next_after: str | None
+
+
+class PolicyOptionDTO(BaseModel):
+    """``revision`` is null when no revision of the policy is in force at ``as_of``."""
+
+    policy_id: str
+    title: str
+    revision: str | None
+
+
+class RunOptionsResponse(BaseModel):
+    """Values that a new run of the case may use. ``as_of`` is the time of the server."""
+
+    case_id: str
+    as_of: datetime
+    policies: list[PolicyOptionDTO]
+    configurations: list[str]
 
 
 class CreateRunRequest(BaseModel):
@@ -247,6 +265,27 @@ def list_case_evidence(
         case_id=case.case_id,
         items=[_to_item(evidence) for evidence in page.items],
         next_after=page.items[-1].evidence_id if page.has_more else None,
+    )
+
+
+@router.get(
+    "/{case_id}/run-options",
+    response_model=RunOptionsResponse,
+    responses=problem_responses(401, 404, 502),
+)
+def read_run_options(case_id: str, request: Request) -> RunOptionsResponse:
+    """Return what a person may choose when starting a run of the case. It starts nothing."""
+    actor = resolve_actor(request)
+    use_case: ReadRunOptionsUseCase = request.app.state.read_run_options_use_case
+    options = use_case.execute(actor, case_id)
+    return RunOptionsResponse(
+        case_id=options.case_id,
+        as_of=options.as_of,
+        policies=[
+            PolicyOptionDTO(policy_id=p.policy_id, title=p.title, revision=p.revision)
+            for p in options.policies
+        ],
+        configurations=list(options.configurations),
     )
 
 

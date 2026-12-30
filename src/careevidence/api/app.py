@@ -33,8 +33,10 @@ from careevidence.application.cases import (
 )
 from careevidence.application.health import CheckHealthUseCase
 from careevidence.application.retrieval import ListRecordedRetrievalUseCase
+from careevidence.application.run_options import ReadRunOptionsUseCase
 from careevidence.application.worklist import GetCaseWorkUseCase, ListWorklistUseCase
 from careevidence.ingestion.cases import load_corpus_cases
+from careevidence.ingestion.policies import load_policy_registry
 from careevidence.telemetry.logging import configure_logging
 
 
@@ -73,7 +75,11 @@ def create_app(
     )
     app.state.list_worklist_use_case = ListWorklistUseCase(case_repo, run_repo)
     app.state.get_case_work_use_case = GetCaseWorkUseCase(case_repo, run_repo)
-    app.state.get_case_use_case = GetCaseUseCase(case_repo)
+    get_case = GetCaseUseCase(case_repo)
+    app.state.get_case_use_case = get_case
+    app.state.read_run_options_use_case = ReadRunOptionsUseCase(
+        get_case, load_policy_registry(resolved_settings.policies).get, clock
+    )
     get_run = GetRunUseCase(case_repo, run_repo)
     app.state.get_run_use_case = get_run
     app.state.read_run_permissions_use_case = ReadRunPermissionsUseCase(get_run, clock)
