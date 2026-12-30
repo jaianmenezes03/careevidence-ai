@@ -5,15 +5,18 @@ The queries here carry no filter of their own, so only row-level security can hi
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import uuid
+from dataclasses import asdict, dataclass
 from typing import Any
 
 import pytest
 from sqlalchemy import Connection, Engine, Table, create_engine, func, insert, select, text, update
 from sqlalchemy.exc import ProgrammingError
 
+from careevidence.adapters.audit import SqlAuditLog
 from careevidence.adapters.db import (
     PATIENT_TABLES,
+    audit_event_table,
     case_graph_table,
     document_table,
     document_version_table,
@@ -24,10 +27,17 @@ from careevidence.adapters.db import (
 from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.graph import SqlCaseGraphWriter
 from careevidence.agents.graph.ports import CaseScope
+from careevidence.domain.audit import AuditAction, AuditEvent, AuditOutcome
+from careevidence.domain.errors import ValidationError
 from careevidence.domain.fhir import FhirScope
 from tests.agents.graph_store_contract import graph_of
 from tests.agents.test_graph_derivation import AS_OF, view
-from tests.contract.document_repository_contract import FixedClock, new_scope, store_everything
+from tests.contract.document_repository_contract import (
+    NOW,
+    FixedClock,
+    new_scope,
+    store_everything,
+)
 from tests.integration.conftest import PostgresDatabase
 
 pytestmark = pytest.mark.integration
@@ -211,6 +221,32 @@ def test_an_unfiltered_delete_of_the_application_removes_only_the_graph_in_scope
         assert all(c.execute(table.delete()).rowcount >= 1 for table in GRAPH_TABLES)
         raise RuntimeError  # keep the rows for the other tests
     assert left() == before
+
+
+def test_the_application_only_appends_to_the_audit(postgres: PostgresDatabase) -> None:
+    event = AuditEvent(
+        audit_id=f"aud_{uuid.uuid4().hex}",
+        tenant_id="tenant_alpha",
+        actor_id="actor_1",
+        action=AuditAction.READ_EVIDENCE,
+        resource_ref="ev_1",
+        outcome=AuditOutcome.ALLOWED,
+        correlation_id="req_1",
+        created_at=NOW,
+    )
+    SqlAuditLog(postgres.app).record(event)
+    with postgres.admin.connect() as connection:
+        query = select(audit_event_table).where(audit_event_table.c.audit_id == event.audit_id)
+        assert dict(connection.execute(query).mappings().one()) == asdict(event)
+    table = audit_event_table
+    for statement in (select(table), update(table).values(outcome="denied"), table.delete()):
+        with (
+            pytest.raises(ProgrammingError, match="permission denied"),
+            postgres.app.begin() as connection,
+        ):
+            connection.execute(statement)
+    with pytest.raises(ValidationError):  # an event is never replaced
+        SqlAuditLog(postgres.app).record(event)
 
 
 def test_the_application_updates_only_its_columns_and_deletes_no_document(
