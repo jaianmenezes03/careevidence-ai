@@ -1,8 +1,8 @@
 # Frontend API Gaps
 
-What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `ed44499` on 2026-12-28, kept in `frontend/openapi/openapi.json`.
+What the screens need and the API does not offer yet. Checked against the OpenAPI document generated from `main` at `f879222` on 2026-12-29, kept in `frontend/openapi/openapi.json`.
 
-**Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`.
+**Available today:** `GET /healthz`, `GET /readyz`, `GET /v1/cases`, `GET /v1/cases/{case_id}`, `POST /v1/cases/{case_id}/runs`, `GET /v1/evidence/{evidence_id}`, `GET /v1/documents/{document_id}/versions/{version_id}/content`.
 
 "Phase" is when the backend is expected to deliver, taken from the spec and the H2 plan. It is not a commitment. "Spec" means the endpoint is proposed in spec section 10.2; "New" means no contract has been proposed and the backend must decide.
 
@@ -26,11 +26,13 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-14 | S01, S04 | `GET /v1/runs/{run_id}` | Spec | H5 |
 | GAP-15 | S01 | Policies and configurations allowed for a case. Today the UI sends the policy family as the policy ID, `baseline-hybrid-v1`, and the browser's time as `as_of`; the API does not check the first two | New | To be agreed |
 | GAP-16 | S01 | Runs of a case, so the UI can show an active run after a reload instead of offering a second one | New | To be agreed |
-| GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | H2 (T11) |
-| GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content`, with range requests | Spec | H2 (T11); range not in that task |
+| GAP-20 | S02, S03, S05 | `GET /v1/evidence/{evidence_id}` | Spec | Closed by pull request 94, for citations of a page |
+| GAP-21 | S02 | `GET /v1/documents/{document_id}/versions/{version_id}/content` | Spec | Closed by pull request 94, without range requests: the viewer downloads the whole file |
 | GAP-22 | S02, S08 | `GET /v1/runs/{run_id}/draft` with review eligibility and blockers | Spec; eligibility is new | H5 |
 | GAP-23 | S02, S08 | `POST /v1/runs/{run_id}/review` with the expected draft revision | Spec | H5 |
 | GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
+| GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}`. The real answer has only citations of a page, and its title is always null | Spec for the records | To be agreed |
+| GAP-26 | S02 | The evidence IDs of a case. Until the draft exists (GAP-22), the live build opens a citation only from an address with its ID | New | To be agreed |
 | GAP-30 | S03 | Authorized graph of claims, evidence and sources | New | H4 |
 | GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
 | GAP-32 | S03 | `GET /v1/admin/indexes` | Spec | H3 |
@@ -55,12 +57,13 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 - The server puts each case in exactly one queue: needs a run (no run, failed or cancelled), running (queued or running), needs evidence (awaiting review with something missing or contradictory), awaiting review, or closed (finalized or rejected)
 
 - For the link from a case to its review (part of GAP-16), a case also has `draft_run_id`: the run with its latest draft, or null when it has none
+- For the link from a case to its run (the rest of GAP-16), a case also has `latest_run_id`: the run that `run_status` is about, or null when it has none
 
 Sorting by the user and keyset pagination are not part of the proposal yet.
 
-## Proposal for the evidence review (GAP-20, GAP-22)
+## Proposal for the evidence review (GAP-22, GAP-25)
 
-`frontend/src/api/proposed/drafts.ts` has the shapes the fixture build uses. They follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
+`frontend/src/api/proposed/drafts.ts` and `recordEvidence.ts` have the shapes the fixture build uses. Citations of a page use the real contract, in `frontend/src/api/evidence.ts`. The proposed shapes follow spec 6.3 and 10.3 and the locators of `careevidence.domain.evidence`. Two fields are new. `supported`, in the checks of each requirement, says whether the evidence supports it: true, false, or null when nobody checked it. Spec 6.3 asks to show it, and the example in 10.3 leaves it out. The owner approved it in the proposed contract on 2026-12-28; the backend still has to accept it. The other is `source_title` in the evidence.
 
 For the comparison of two sources (F2.4), each evidence also has `recorded_at`, `effective_at` and `supersedes`, each one null when the source does not say. The names and meanings are those of `DocumentVersion` in `careevidence.domain.documents`. The screen shows them and never uses them to say which source applies.
 
@@ -87,6 +90,15 @@ Same file, for the backend to accept or change. The fixture rules are in `fronte
 - The UI reads the state first and asks for events only when `last_sequence` grew, so a round without news is one request. It checks every 5 seconds while the run works and every 30 seconds while a person decides. It stops when the run ends
 
 Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part of the proposal.
+
+## Proposal for the cancellation of a run (GAP-41)
+
+`cancel` in `frontend/src/api/proposed/runs.ts`, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/runs.ts`.
+
+- `POST /v1/runs/{run_id}/cancel` takes an `Idempotency-Key` and no body. It answers 202 with `run_id`, `status` and `cancel_requested`. It only records the request: the run stops at its next safe point, and only the status `CANCELLED` means that it stopped
+- A run that already has a request gets the same 202, whatever the key, and no second event
+- A run that is neither queued nor running gets 409. While a person reviews the draft, rejecting it is the way to end the run, because that decision has a reason
+- When the run stops, its open attempts end as `CANCELLED` and its queued tasks are skipped, both with a reason code. Then the status changes. Nobody can review or export its draft after that
 
 ## Names that differ from the handoff
 

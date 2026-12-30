@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import type { WorklistApi, WorklistFilters } from "./worklist";
 
@@ -16,9 +16,10 @@ export const worklistQueries = {
       queryKey: worklistKeys.list(workspaceId, filters),
       queryFn: ({ signal }) => api.list(filters, signal),
     }),
-  detail: (api: WorklistApi, workspaceId: string, caseId: string) =>
+  /** Without the API it never runs, as in the live build. */
+  detail: (api: WorklistApi | undefined, workspaceId: string, caseId: string) =>
     queryOptions({
       queryKey: worklistKeys.detail(workspaceId, caseId),
-      queryFn: ({ signal }) => api.get(caseId, signal),
+      queryFn: api ? ({ signal }) => api.get(caseId, signal) : skipToken,
     }),
 };
