@@ -59,6 +59,16 @@ None blocks T6 or T7.
 - **`docs/ROADMAP.md`, H4:** completed, with Neo4j measured and left out (ADR-032). The bounded corrective search moved to H5.
 - **`docs/LESSONS.md`:** compare a new structure with the simplest use of the data you already have. The graph beat a field filter, but for one hop it only tied with reading a link that was already in the record.
 
+### R21: every new MCP tool, a request to the evaluation lane (E)
+
+`tests/evaluation/test_mcp_security.py` belongs to lane E and arrives with pull request 98. This lane does not edit it. R14 to R20 are in the H5 plan (pull request 59).
+
+- **When:** before a pull request of this lane publishes a new MCP tool. Without the change, the test of the published tools fails, and that is intended.
+- **Ask, for every tool:** review it and add its name to `ALLOWED`, with valid arguments for its control test.
+- **Ask, if it returns the body of a document:** a test for SG-02 (`docs/evaluation/security-gates.md`), because hostile text in a body can then reach the model. This applies to `search_evidence` and `get_evidence_source`.
+- **Ask, for `get_aggregate_metrics`:** the same file lists it as forbidden, because no server registers it. If one does, it leaves that list.
+- **Status:** open. No new tool is planned before H5, so nothing is needed from lane E now.
+
 ### R9: coverage fails in CI depending on process numbers
 
 - **Seen:** `Quality Gates` failed twice on pull request 24 at `9a779fb`, with all 684 tests passing. Coverage stopped with `Can't combine statement coverage data with branch data`.
