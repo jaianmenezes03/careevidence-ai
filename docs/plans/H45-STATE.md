@@ -77,6 +77,21 @@ None blocks T6 or T7.
 - **Fix, partly verified:** with the path of `pyproject.toml` passed, a process in a temporary folder does write branch data. The full suite with this option has not run.
 - The tests of T1 start no process. They may change the order in which others start.
 
+## Independent Work While H5 Waits
+
+H5 has not started. D2 and D4 belong to Jaian, in pull request 59, and nothing here depends on them.
+
+| Task | Branch | Status |
+|---|---|---|
+| Prove that the H4 graph, tools and MCP server run without external tracing and without network | `test/h4-no-egress` | In review |
+| Mutation tests of the rules of T8 and T9 | `test/h4-no-egress` | T9 done, T8 inconclusive |
+
+- **No egress, 2026-12-29:** `pytest -n 2 tests/agents/test_no_egress.py`, 18 passed on Windows. A new process runs the graph, the tools, the SQL stores on SQLite and the MCP app, once with no tracing variable and once with those of LangSmith, OpenTelemetry and Sentry turned on. It made no attempt to connect, resolve a name or start a process, and loaded no tracing client. A connection was planted in 10 H4 modules, one at a time, with its error hidden, and the test failed each time.
+- **What it does not prove:** the graph of H4 is our own code, not LangGraph, and `langsmith` is not installed. When LangGraph enters (R17), this proof must cover it, and `langgraph` and `langchain_core` leave the list of forbidden clients. The guard does not see connections opened by C code, so PostgreSQL and uvloop are outside it.
+- **The guard:** 19 changes, 10 caught at once. Of the other 9, 6 are now caught with new cases, 1 was a redundant condition and was removed, and 2 (`sendmsg` and `posix_spawn`) do not exist on Windows. The cases for `sendmsg`, `posix_spawn` and Unix sockets run only in CI, and their changes were not tried.
+- **T9, second round:** 31 changes in `graph_comparison.py`, 27 caught at once and 3 more with new tests: a record of another tenant, the newest form and a link that names a version. The last one, the direction of the search, changes no answer of the six questions. T2 tests the direction.
+- **T8:** 14 changes on a temporary copy of the lab code, 3 caught by the tests that need no server. The other 11 need the T2 suite on a live Neo4j, which did not run, so nothing is concluded about them.
+
 ## Notes for the H5 Plan
 
 - The bounded corrective search comes from H4 (D4). It needs H3 retrieval and uses the H4 budget.
