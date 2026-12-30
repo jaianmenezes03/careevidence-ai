@@ -45,7 +45,7 @@ F7.0, F7.1, F7.3, F7.5, F7.4, F7.2 and then F7.6. The images of F7.2 come late, 
 5. **When F7 ends.** Recommended: F7.0 to F7.5 close as "hardened on fixtures", and F7.6 stays open until H5. The frontend is not called finished before F7.6
 
 ## Risks
-- The queue has 14 pull requests before this one, and none of the last ones ran in CI. If 101 changes, the fix goes up through all of them. No F7 code before the first results is the safest choice, except F7.1
+- The queue has 16 frontend pull requests before this one, and none of the last ones ran in CI. If 101 changes, the fix goes up through all of them. No F7 code before the first results is the safest choice, except F7.1
 - Images can fail for no reason. That is why F7.2 has few of them, without motion, and with a proof of three equal runs
 - Numbers of F7.4 measured on fixtures say nothing about the API. They are reported apart from it
 
