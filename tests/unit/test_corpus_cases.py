@@ -63,8 +63,10 @@ def _corpus(tmp_path: Path, change: Callable[[dict[str, Any]], object]) -> Path:
         lambda r: r.update(id="req.syn.002"),
         lambda r: r.update(id="other.1"),
         lambda r: r.pop("authoredOn"),
+        lambda r: r["code"]["coding"][0].update(display=" "),
+        lambda r: r["code"]["coding"][0].pop("display"),
     ],
-    ids=["service", "patient", "repeated", "id", "date"],
+    ids=["service", "patient", "repeated", "id", "date", "blank title", "no title"],
 )
 def test_a_request_that_cannot_be_a_case_stops_the_start(tmp_path: Path, change: Any) -> None:
     with pytest.raises(ValidationError):

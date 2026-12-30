@@ -46,11 +46,13 @@ def _to_case(
     try:
         request_id = from_fhir_id(request["id"])
         subject = from_fhir_id(request["subject"]["reference"].removeprefix("Patient/"))
-        code = request["code"]["coding"][0]["code"]
+        service = request["code"]["coding"][0]
+        code, title = service["code"], str(service["display"]).strip()
         authored = datetime.fromisoformat(request["authoredOn"])
     except (IndexError, KeyError, TypeError, ValueError) as error:
         raise ValidationError("A service request of the corpus is incomplete.") from error
     require(request_id.startswith(_REQUEST_PREFIX), "Unexpected service request ID.")
+    require(bool(title), "A service request of the corpus has no title.")
     if subject != patient_id:
         raise ValidationError("A service request is stored with another patient.")
     return SyntheticCase(
@@ -61,4 +63,5 @@ def _to_case(
         policy_family=f"fictional-policy-{service_family_of(code)}",
         created_at=authored,
         document_count=documents,
+        request_title=title,
     )

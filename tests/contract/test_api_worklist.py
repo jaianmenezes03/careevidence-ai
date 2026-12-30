@@ -124,6 +124,17 @@ def test_the_documents_are_counted_once_for_each_patient(client: TestClient) -> 
         assert item["document_count"] == len(counted[item["patient_id"]]) > 0
 
 
+def test_every_case_has_the_title_its_request_gives(client: TestClient) -> None:
+    titles = {
+        resource["identifier"][0]["value"]: resource["code"]["text"]
+        for bundle in load_corpus(Path("data/fixtures/h1/fhir")).bundles
+        for resource in bundle.resources
+        if resource["resourceType"] == "ServiceRequest"
+    }
+    for item in _list(client)["items"]:
+        assert item["request_title"] == titles[item["service_request_ref"]]
+
+
 def test_an_unknown_queue_is_refused(client: TestClient) -> None:
     assert client.get("/v1/cases", params={"queue": "x"}, headers=ALPHA).status_code == 422
 

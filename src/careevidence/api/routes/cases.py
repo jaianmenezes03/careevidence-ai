@@ -41,6 +41,7 @@ class CaseDTO(BaseModel):
     """``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.
 
     ``document_count`` is about the patient, so two cases of one patient have the same number.
+    ``request_title`` is null when no record names the requested service.
     """
 
     case_id: str
@@ -48,6 +49,7 @@ class CaseDTO(BaseModel):
     patient_id: str
     service_request_ref: str
     policy_family: str
+    request_title: str | None
     created_at: datetime
     latest_run_id: str | None
     run_status: RunStatus | None
@@ -133,6 +135,7 @@ def _to_case_dto(work: CaseWork) -> CaseDTO:
         patient_id=case.patient_id,
         service_request_ref=case.service_request_ref,
         policy_family=case.policy_family,
+        request_title=case.request_title,
         created_at=case.created_at,
         latest_run_id=None if latest is None else latest.run_id,
         run_status=None if latest is None else latest.status,

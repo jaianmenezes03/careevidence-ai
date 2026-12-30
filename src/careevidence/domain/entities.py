@@ -85,6 +85,7 @@ class SyntheticCase:
     """Synthetic prior-authorization documentation case.
 
     ``document_count`` is how many documents the records have for the patient of the case.
+    ``request_title`` is the name of the requested service, or None when no record gives it.
     """
 
     case_id: str
@@ -94,6 +95,7 @@ class SyntheticCase:
     policy_family: str
     created_at: datetime
     document_count: int = 0
+    request_title: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
