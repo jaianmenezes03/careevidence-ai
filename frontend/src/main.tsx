@@ -18,7 +18,10 @@ if (!container) {
 }
 
 const proposed: Partial<
-  Pick<Api, "drafts" | "evidence" | "evidenceGraph" | "recording" | "runs" | "worklist">
+  Pick<
+    Api,
+    "drafts" | "evidence" | "evidenceGraph" | "recording" | "retrieval" | "runs" | "worklist"
+  >
 > = {};
 
 // Vite replaces MODE at build time, so the live build drops this import entirely.
@@ -31,6 +34,8 @@ if (import.meta.env.MODE === "fixture") {
   proposed.evidence = createEvidenceApi(window.location.origin, { schema: anyEvidenceSchema });
   const { createEvidenceGraphApi } = await import("./api/proposed/evidenceGraph");
   proposed.evidenceGraph = createEvidenceGraphApi(window.location.origin);
+  const { createRetrievalApi } = await import("./api/proposed/retrieval");
+  proposed.retrieval = createRetrievalApi(window.location.origin);
   const { createRunsApi } = await import("./api/proposed/runs");
   proposed.runs = createRunsApi(window.location.origin);
   proposed.recording = (await import("./fixtures/runEvents")).recording;

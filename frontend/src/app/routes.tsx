@@ -5,6 +5,7 @@ import { CasesScreen } from "../features/cases/CasesScreen";
 import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
 import { MapScreen } from "../features/map/MapScreen";
+import { RetrievalScreen } from "../features/retrieval/RetrievalScreen";
 import { ChooseRun } from "../features/runs/ChooseRun";
 import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
@@ -20,6 +21,7 @@ import {
   MAP_PATH,
   navigation,
   REPLAY_PATH,
+  RETRIEVAL_PATH,
   RUN_PATH,
   type Screen,
 } from "./screens";
@@ -34,6 +36,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [MAP_PATH]: MapScreen,
   [RUN_PATH]: RunScreen,
   [REPLAY_PATH]: ReplayScreen,
+  [RETRIEVAL_PATH]: RetrievalScreen,
 };
 
 const goToCases = (
