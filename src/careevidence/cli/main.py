@@ -12,6 +12,7 @@ import typer
 from careevidence.adapters.config import Settings
 from careevidence.adapters.db import UnsafeDatabaseRoleError
 from careevidence.cli.documents import ingest_fixture_documents
+from careevidence.cli.evidence import draw_stored_evidence
 from careevidence.domain.errors import CareEvidenceError, ValidationError
 from careevidence.ingestion.corpus import load_corpus
 from careevidence.ingestion.dataset import build_dataset, render_dataset
@@ -160,6 +161,24 @@ def ingest_documents(
     typer.echo(json.dumps(summary, sort_keys=True))
     if summary["attention"] or summary["refused_listings"]:
         raise typer.Exit(code=1)
+
+
+@app.command("draw-evidence")
+def draw_evidence(
+    evidence_id: Annotated[str, typer.Argument(help="ID of a stored page citation.")],
+    tenant: Annotated[str, typer.Option(help="Tenant of the patient.")],
+    patient: Annotated[str, typer.Option(help="Patient of the citation.")],
+    output: Annotated[Path, typer.Option(help="New PNG file. An existing one is not replaced.")],
+) -> None:
+    """Draw the cited box on the image of its page; needs the docgen group."""
+    settings = Settings()
+    configure_logging(level=settings.log_level, json_logs=settings.log_json)
+    try:
+        page = draw_stored_evidence(settings, tenant, patient, evidence_id, output)
+    except (CareEvidenceError, UnsafeDatabaseRoleError, FileExistsError) as exc:
+        typer.echo(json.dumps({"error": str(exc)}), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(json.dumps({"evidence_id": evidence_id, "page": page}, sort_keys=True))
 
 
 @app.command("check-config")

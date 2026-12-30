@@ -16,7 +16,8 @@ from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
 from careevidence.evaluation.contracts import Name, Record
 from careevidence.evaluation.identity import canonical_sha256
-from careevidence.evaluation.metrics import CATALOG, MetricDefinition
+from careevidence.evaluation.metrics import CATALOG, QUERY_METRICS, MetricDefinition
+from careevidence.evaluation.queries import CountsQueries
 
 
 class Severity(StrEnum):
@@ -39,8 +40,11 @@ class PolicyStatus(StrEnum):
     FROZEN = "frozen"
 
 
-class Check(Record):
-    """One metric, the exact scorer that must have produced it, and what it must reach."""
+class Check(CountsQueries):
+    """One metric, the exact scorer that must have produced it, and what it must reach.
+
+    ``queries`` limits the check to some queries of each case.
+    """
 
     metric_id: Name
     metric_version: Annotated[int, Field(ge=1)]
@@ -66,6 +70,8 @@ class Check(Record):
             definition.minimum <= self.threshold <= definition.maximum
         ):
             raise ValueError("the threshold is outside the metric range")
+        if self.queries is not None and self.metric_id not in QUERY_METRICS:
+            raise ValueError("only a metric scored by query can choose its queries")
         return self
 
 

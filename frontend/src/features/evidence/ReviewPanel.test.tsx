@@ -4,7 +4,9 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
+import { createEvidenceApi, type EvidenceApi } from "../../api/evidence";
 import { createDraftsApi, type Draft, type DraftsApi } from "../../api/proposed/drafts";
+import { anyEvidenceSchema } from "../../api/proposed/recordEvidence";
 import { openApp } from "../../app/testing";
 import { createDraftHandlers, fixtureDraft, readyDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
@@ -14,6 +16,7 @@ vi.mock("../../shared/saveFile", () => ({ saveFile: vi.fn() }));
 
 const server = setupServer();
 let drafts: DraftsApi;
+let evidence: EvidenceApi;
 let sent: { key: string | null; body: unknown }[];
 const REVIEW = "*/v1/runs/:runId/review";
 const DRAFT = "*/v1/runs/:runId/draft";
@@ -25,6 +28,7 @@ const record = async (request: Request) => {
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
+  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
 });
 beforeEach(() => {
   sent = [];
@@ -47,7 +51,7 @@ afterAll(() => {
 });
 
 const open = ({ case_id, run_id }: Draft) =>
-  openApp(`/cases/${case_id}/evidence?run=${run_id}`, { drafts, fixture: true });
+  openApp(`/cases/${case_id}/evidence?run=${run_id}`, { drafts, evidence, fixture: true });
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
 const dialog = async () => within(await screen.findByRole("alertdialog"));
 

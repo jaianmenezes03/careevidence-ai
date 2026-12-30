@@ -3,10 +3,16 @@
 Progress of the frontend work only. The project state is in `docs/STATE.md`, which belongs to the backend work.
 
 - **Plan:** `docs/plans/FE-plan.md`, approved. One branch and one pull request per task, merged only with every check green
-- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"), F3.3 tasks and timeline (87; status "fixture"). F2 is complete, except for the live part
-- **In review:** F3.5 SSE, branch `feat/fe-run-sse`, on top of F3.4. Status "fixture". Review its CI screenshots before the merge. F3.4 cancel and the path to and from the run, branch `feat/fe-run-cancel`. Status "fixture". Its CI screenshots were reviewed
+- **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"), F3.3 tasks and timeline (87; status "fixture"), F3.4 cancel and the path to and from the run (96; status "fixture"), live evidence reads (125). F2 is complete, except for the live part
+- **In review:** F3.5 SSE, branch `feat/fe-run-sse` (101). Status "fixture". Its CI screenshots were reviewed
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
 - **Next:** F3.6, recorded replay (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
+- **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
+
+Notes for the evidence reads:
+- `src/api/evidence.ts` is the real contract. `src/api/proposed/recordEvidence.ts` adds the citations of records and policies (GAP-25), which only the fixture build accepts
+- `Api` always has `evidence`, so the components of the review take it from `useApi`, not from the drafts client
+- The API gives no title, so `sourceName.ts` shows the ID of the source instead
 
 Notes for F3:
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording

@@ -157,7 +157,7 @@ jobs:
   temporal-recovery:
     name: Temporal Recovery
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -178,10 +178,21 @@ jobs:
       - name: Run the recovery suite
         run: uv run poe test-temporal
 
+      - name: Start PostgreSQL and Garage on localhost and wait until they are healthy
+        run: |
+          uv run poe postgres-up
+          uv run poe objects-up
+
+      - name: Run the document ingestion suite
+        run: uv run poe test-ingestion
+
       - name: Show Temporal logs on failure
         if: failure()
-        run: docker compose --profile temporal logs --tail 200
+        run: docker compose --profile temporal --profile test --profile objects logs --tail 200
 
       - name: Stop Temporal
         if: always()
-        run: uv run poe temporal-down
+        run: |
+          uv run poe temporal-down
+          uv run poe postgres-down
+          uv run poe objects-down

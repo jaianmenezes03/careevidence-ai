@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
+from careevidence.domain.audit import AuditEvent
 from careevidence.domain.documents import (
     DocumentState,
     DocumentSummary,
@@ -87,6 +88,12 @@ class FhirReadPort(Protocol):
     def list_documents(
         self, scope: FhirScope, patient_id: str, filters: DocumentFilters
     ) -> tuple[ResourceView, ...]: ...
+
+
+class AuditLogPort(Protocol):
+    """Appends access events. It returns only when the event is stored, and raises otherwise."""
+
+    def record(self, event: AuditEvent) -> None: ...
 
 
 class ObjectStorePort(Protocol):
