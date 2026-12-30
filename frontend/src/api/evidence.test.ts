@@ -1,0 +1,81 @@
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+
+import { problem } from "../fixtures/handlers";
+import { createEvidenceApi, type EvidenceApi } from "./evidence";
+import type { components } from "./generated/schema";
+import { anyEvidenceSchema } from "./proposed/recordEvidence";
+
+// As the real API answers, typed by its OpenAPI document.
+const answer: components["schemas"]["EvidenceDTO"] = {
+  evidence_id: "ev_syn_1",
+  source_id: "labdoc_syn_1",
+  source_title: null,
+  source_version: "v1",
+  source_sha256: "0".repeat(64),
+  quote: "74.51",
+  recorded_at: "2026-03-01T00:00:00Z",
+  effective_at: null,
+  supersedes: null,
+  locator: { kind: "page", page: 1, box: [0.1, 0.2, 0.3, 0.4], cell: [1, 1], span: [0, 5] },
+};
+const record = {
+  ...answer,
+  locator: { kind: "fhir", reference: "Coverage/1", json_pointer: "/status" },
+};
+
+const server = setupServer();
+let api: EvidenceApi;
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: "error" });
+  api = createEvidenceApi("http://api.test", { headers: { "X-Test": "yes" } });
+});
+afterEach(() => {
+  server.resetHandlers();
+});
+afterAll(() => {
+  server.close();
+});
+
+const reply = (body: object) => {
+  server.use(http.get("*/v1/evidence/:id", () => HttpResponse.json(body)));
+};
+
+it("reads a citation of a page, without a title", async () => {
+  reply(answer);
+  expect(await api.get("ev_syn_1")).toEqual(answer);
+});
+
+it("refuses an answer outside the contract", async () => {
+  reply({ ...answer, locator: { ...answer.locator, box: [0.1, 0.2] } });
+  await expect(api.get("ev_syn_1")).rejects.toMatchObject({ kind: "contract" });
+});
+
+it("accepts the citation of a record only with the schema of the fixture build", async () => {
+  reply(record);
+  await expect(api.get("ev_syn_1")).rejects.toMatchObject({ kind: "contract" });
+  const fixtures = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
+  expect((await fixtures.get("ev_syn_1")).locator).toEqual(record.locator);
+});
+
+it("reads the bytes of one exact version", async () => {
+  server.use(
+    http.get("*/v1/documents/doc/versions/v2/content", ({ request }) =>
+      request.headers.get("X-Test") === "yes"
+        ? HttpResponse.arrayBuffer(new Uint8Array([37, 80, 68, 70]).buffer)
+        : problem(401, "Unauthorized", "No identity."),
+    ),
+  );
+  expect([...new Uint8Array(await api.getContent("doc", "v2"))]).toEqual([37, 80, 68, 70]);
+});
+
+it.each([
+  [404, "not-found", false],
+  [502, "unavailable", true],
+])("turns %i into %s", async (status, kind, canRetry) => {
+  server.use(http.get("*/v1/*", () => problem(status, "Title", "Detail")));
+  await expect(api.get("ev_syn_1")).rejects.toMatchObject({ kind, canRetry });
+  await expect(api.getContent("doc", "v1")).rejects.toMatchObject({ kind, canRetry });
+});

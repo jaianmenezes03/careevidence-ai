@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
-import type { Draft, Evidence, Locator, Verification } from "../api/proposed/drafts";
+import type { Draft, Verification } from "../api/proposed/drafts";
+import type { Evidence, Locator } from "../api/proposed/recordEvidence";
 import { caseDrafts, caseEvidence } from "./caseDrafts";
 import { problem } from "./handlers";
 import { createPdf, lineBox, type PdfLine } from "./pdf";
@@ -172,7 +173,6 @@ const evidence = (
   // Not a real digest: there is no file behind a fixture.
   source_sha256: "0".repeat(64),
   quote,
-  retrieved_at: "2026-01-19T10:20:00Z",
   ...(sourceDates[`${source}/${version}`] ?? unknownDates),
   locator,
 });
@@ -183,24 +183,28 @@ const fixtureEvidence: Evidence[] = [
     page: 1,
     box: lineBox(service),
     cell: null,
+    span: [0, service.text.length],
   }),
   evidence("signature", "form", "Referral form", "v2", signature.text, {
     kind: "page",
     page: 2,
     box: lineBox(signature),
     cell: null,
+    span: [0, signature.text.length],
   }),
   evidence("date_form", "form", "Referral form", "v2", serviceDate.text, {
     kind: "page",
     page: 1,
     box: lineBox(serviceDate),
     cell: [3, 1],
+    span: [0, serviceDate.text.length],
   }),
   evidence("date_form_v1", "form", "Referral form", "v1", firstServiceDate.text, {
     kind: "page",
     page: 1,
     box: lineBox(firstServiceDate),
     cell: [2, 1],
+    span: [0, firstServiceDate.text.length],
   }),
   evidence("date_record", "request", "Service request record", "1", "2026-01-21", {
     kind: "fhir",
@@ -230,9 +234,17 @@ const fixtureEvidence: Evidence[] = [
 
 const allEvidence = [...fixtureEvidence, ...caseEvidence];
 
-export function createDraftHandlers(onChange: (draft: Draft) => void = () => undefined) {
+export function createDraftHandlers(
+  onChange: (draft: Draft) => void = () => undefined,
+  isCancelled: (runId: string) => boolean = () => false,
+) {
   return [
-    ...createReviewHandlers([fixtureDraft, readyDraft, ...caseDrafts], allEvidence, onChange),
+    ...createReviewHandlers(
+      [fixtureDraft, readyDraft, ...caseDrafts],
+      allEvidence,
+      onChange,
+      isCancelled,
+    ),
     http.get("*/v1/evidence/:evidenceId", ({ params }) => {
       const found = allEvidence.find((item) => item.evidence_id === params.evidenceId);
       return found ? HttpResponse.json(found) : problem(404, "Not Found", "Evidence not found.");

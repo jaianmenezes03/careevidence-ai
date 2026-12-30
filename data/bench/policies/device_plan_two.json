@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "disclaimer": "Fictional administrative policy written for CareEvidence AI. Not a real coverage rule.",
+  "policy_id": "fictional-policy-device-plan-two",
+  "title": "Fictional home device documentation of the second health plan",
+  "revisions": [
+    {
+      "revision": "v1",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_to": "2026-04-01T00:00:00Z",
+      "requirements": [
+        {
+          "requirement_id": "device-order",
+          "description": "Order form of the second plan naming the requested device.",
+          "evidence_kind": "order_form"
+        },
+        {
+          "requirement_id": "active-coverage",
+          "description": "Synthetic coverage record of the second plan, active on the request date.",
+          "evidence_kind": "coverage_record"
+        }
+      ]
+    },
+    {
+      "revision": "v2",
+      "effective_from": null,
+      "effective_to": null,
+      "requirements": [
+        {
+          "requirement_id": "device-order",
+          "description": "Order form of the second plan, signed, naming the requested device.",
+          "evidence_kind": "order_form",
+          "signature_required": true
+        },
+        {
+          "requirement_id": "recent-visit-note",
+          "description": "Visit note recorded within 45 days before the device request.",
+          "evidence_kind": "clinical_note",
+          "max_age_days": 45
+        }
+      ]
+    }
+  ]
+}

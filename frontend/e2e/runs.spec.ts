@@ -79,3 +79,31 @@ test("the tasks share one scale of time and filter the events", async ({ page },
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("timeline.png"), fullPage: true });
 });
+
+test("a run is cancelled with the keyboard, from its case and back", async ({ page }, testInfo) => {
+  await page.goto("/cases?case=case_syn_fixture_03");
+  await page.getByRole("link", { name: "Open live execution" }).press("Enter");
+  const cancel = page.getByRole("button", { name: "Cancel run" });
+  await cancel.press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Cancel this run?" });
+  await expect(dialog.getByRole("button", { name: "Keep running" })).toBeFocused();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("cancel-run.png") });
+  await page.keyboard.press("Escape");
+  await expect(cancel).toBeFocused();
+
+  await cancel.press("Enter");
+  await dialog.getByRole("button", { name: "Cancel run" }).press("Enter");
+  // Requested first, and cancelled only when the server says so.
+  await expect(page.getByRole("status")).toHaveText("RunningCancel requested");
+  await expect(page.getByText("The cancel request was accepted")).toBeFocused();
+  await page.screenshot({ path: testInfo.outputPath("cancel-requested.png"), fullPage: true });
+  await expect(page.getByRole("status")).toHaveText("Cancelled", { timeout: 15_000 });
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("cancelled.png"), fullPage: true });
+
+  await page.getByRole("link", { name: "case_syn_fixture_03" }).press("Enter");
+  const progress = page.getByRole("region", { name: "Progress" });
+  await expect(progress.getByText("Cancelled")).toBeVisible();
+});

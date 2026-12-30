@@ -9,9 +9,12 @@ import { CASES_PATH, navigation } from "./screens";
 
 function findLocation(pathname: string) {
   for (const group of navigation) {
-    for (const screen of group.screens) {
+    for (const screen of [...group.screens, ...(group.extraScreens ?? [])]) {
       const match = matchPath(screen.path, pathname);
-      if (match) return { group, screen, recordId: match.params.caseId ?? match.params.runId };
+      if (match) {
+        const { caseId, runId, evidenceId } = match.params;
+        return { group, screen, recordId: caseId ?? runId ?? evidenceId };
+      }
     }
   }
   const group = navigation.find(({ landing }) => matchPath(landing, pathname));

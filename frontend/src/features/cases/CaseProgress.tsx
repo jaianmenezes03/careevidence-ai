@@ -8,6 +8,7 @@ import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RequirementSummary } from "./RequirementSummary";
 import { ReviewLink } from "./ReviewLink";
+import { RunLink } from "./RunLink";
 
 export function CaseProgress({ api, caseId }: { api: WorklistApi; caseId: string }) {
   const { workspaceId } = useApi();
@@ -22,8 +23,9 @@ export function CaseProgress({ api, caseId }: { api: WorklistApi; caseId: string
           <>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 [&_dt]:text-secondary">
               <dt>Latest run</dt>
-              <dd>
+              <dd className="flex flex-col items-start">
                 <RunStatusBadge status={item.run_status} />
+                {item.latest_run_id && <RunLink runId={item.latest_run_id} />}
               </dd>
               <dt>Requirements</dt>
               <dd>
