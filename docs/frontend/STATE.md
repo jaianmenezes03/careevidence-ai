@@ -7,6 +7,12 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review:** F3.4 cancel and the path to and from the run, branch `feat/fe-run-cancel`. Status "fixture". Review its CI screenshots before the merge, because nobody has seen it in a browser
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
 - **Next:** F3.5, SSE (`docs/plans/FE-F3-plan.md`, approved). It needs the agreement of the owner on `eventsource-parser` first. F4 to F7 need a short plan before code
+- **Live evidence reads:** branch `feat/fe-evidence-live`, from `main` at `f879222`, apart from the stack of F3 and F4. The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
+
+Notes for the evidence reads:
+- `src/api/evidence.ts` is the real contract. `src/api/proposed/recordEvidence.ts` adds the citations of records and policies (GAP-25), which only the fixture build accepts
+- `Api` always has `evidence`, so the components of the review take it from `useApi`, not from the drafts client
+- The API gives no title, so `sourceName.ts` shows the ID of the source instead
 
 Notes for F3:
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording

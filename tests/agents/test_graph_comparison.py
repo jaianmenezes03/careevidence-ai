@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
+from careevidence.domain.fhir import PatientContext
 from tests.agents import graph_comparison
 from tests.agents.graph_comparison import (
     Question,
@@ -80,6 +82,60 @@ def test_a_replaced_version_would_be_counted() -> None:
         assert score(question, "any").wrong_date == 1
         alone = Question(replace(context, as_of=as_of), set(), {"any": {wrong}})
         assert score(alone, "any").wrong_date == 1
+
+
+@pytest.mark.security
+def test_a_record_of_another_tenant_would_be_counted() -> None:
+    context = next(iter(corpus_contexts(DatasetSplit.TRAIN)))
+    own = {"any": {str(context.request.pointer.reference)}}
+    assert score(Question(context, set(), own), "any").wrong_patient == 0
+    # The patient has the same ID, so only the tenant is different.
+    elsewhere = replace(context, scope=replace(context.scope, tenant_id="tenant_other"))
+    assert score(Question(elsewhere, set(), own), "any").wrong_patient == 1
+
+
+def test_newest_by_fields_leaves_an_older_form_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = next(q for q in form_questions(DatasetSplit.TRAIN) if q.gold)
+    (gold,) = original.gold
+    form = next(d for d in original.context.documents if str(d.pointer.reference) == gold)
+    assert form.pointer.effective_at is not None
+    pointer = replace(
+        form.pointer,
+        reference=replace(form.pointer.reference, resource_id="doc.older"),
+        effective_at=form.pointer.effective_at - timedelta(seconds=1),
+    )
+    older = replace(form, pointer=pointer)
+    context = replace(original.context, documents=(older, *original.context.documents))
+    monkeypatch.setattr(graph_comparison, "corpus_contexts", lambda _: _with(context))
+    changed = next(q for q in form_questions(DatasetSplit.TRAIN) if q.context is context and q.gold)
+    assert changed.answers["fields"] == {gold, str(pointer.reference)}
+    assert changed.answers["newest by fields"] == {gold}
+
+
+def test_one_link_counts_a_link_that_names_a_version() -> None:
+    context = next(iter(corpus_contexts(DatasetSplit.TRAIN)))
+    request = context.request.pointer.reference
+    linked = graph_comparison._one_link(context, request)
+    versioned = tuple(
+        replace(
+            d,
+            links=tuple(
+                request if k.unversioned() == request.unversioned() else k for k in d.links
+            ),
+        )
+        for d in context.documents
+    )
+    assert versioned != context.documents
+    assert graph_comparison._one_link(replace(context, documents=versioned), request) == linked
+
+
+def _with(changed: PatientContext) -> list[PatientContext]:
+    """The contexts of ``train``, with one of them replaced."""
+    same = changed.request.pointer.reference
+    return [
+        changed if c.request.pointer.reference == same else c
+        for c in corpus_contexts(DatasetSplit.TRAIN)
+    ]
 
 
 def test_the_held_out_split_stays_closed() -> None:
