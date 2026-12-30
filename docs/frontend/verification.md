@@ -424,3 +424,14 @@ Status: **fixture**. The API has no audit events to read (GAP-81). The events ar
 Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
 
 Not covered: screen readers, a real audit, and a run with hundreds of events.
+
+## Run in the audit of a read (2026-12-30)
+
+Status: **not tested against the real API.** Local (Windows 11), only light checks:
+
+- `api:generate` on the backend branch of pull request 151 (`f6fa1be`), then `api:types`, `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest, 2 workers: 293 tests passed on `src/api`, `src/fixtures`, and the evidence, case and map screens
+- They cover `run_id` in the citation, its document and a comparison, no `run_id` outside a run, and a document read again when another run opens it
+- Two planted defects, the run left out of the query key and out of the document read: one test failed for each. Both were undone
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. The audit of the fixtures is written by hand, so a new read does not appear in it. Seeing one in S08 waits for `GET /v1/runs/{run_id}/audit-events`.

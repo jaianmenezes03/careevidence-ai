@@ -62,7 +62,7 @@ it("gives every reviewable case a draft with the same status and counts", async 
       unverified: count("UNVERIFIED"),
     });
     for (const id of draft.requirements.flatMap((requirement) => requirement.evidence_ids)) {
-      expect((await evidence.get(id)).evidence_id).toBe(id);
+      expect((await evidence.get(id, item.draft_run_id)).evidence_id).toBe(id);
     }
   }
 });

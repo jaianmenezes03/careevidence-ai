@@ -9,13 +9,15 @@ import { Badge } from "../../shared/ui/Badge";
 
 interface CitationViewProps {
   evidenceId: string;
+  /** The run it was opened from, or null outside a run. */
+  runId: string | null;
   children: (evidence: Evidence) => ReactNode;
 }
 
 /** Reads one citation. One that cannot be read must not look like a checked one. */
-export function CitationView({ evidenceId, children }: CitationViewProps) {
+export function CitationView({ evidenceId, runId, children }: CitationViewProps) {
   const { evidence, workspaceId } = useApi();
-  const query = useQuery(evidenceQueries.detail(evidence, workspaceId, evidenceId));
+  const query = useQuery(evidenceQueries.detail(evidence, workspaceId, evidenceId, runId));
   return (
     <>
       {query.error && (

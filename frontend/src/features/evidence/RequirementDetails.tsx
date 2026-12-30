@@ -4,10 +4,11 @@ import { CompareButton } from "./CompareButton";
 import { VerificationChecks } from "./VerificationChecks";
 
 interface RequirementDetailsProps {
+  runId: string;
   requirement: Requirement;
 }
 
-export function RequirementDetails({ requirement }: RequirementDetailsProps) {
+export function RequirementDetails({ runId, requirement }: RequirementDetailsProps) {
   const { status, evidence_ids: evidenceIds, verification } = requirement;
   return (
     <div className="flex flex-col gap-4 border-t border-line p-4">
@@ -26,7 +27,7 @@ export function RequirementDetails({ requirement }: RequirementDetailsProps) {
         <ul aria-label="Citations" className="flex flex-col gap-4">
           {evidenceIds.map((evidenceId) => (
             <li key={evidenceId}>
-              <CitationCard evidenceId={evidenceId} />
+              <CitationCard evidenceId={evidenceId} runId={runId} />
             </li>
           ))}
         </ul>

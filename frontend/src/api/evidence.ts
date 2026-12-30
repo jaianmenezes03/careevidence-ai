@@ -40,9 +40,18 @@ export const contentSchema = z.custom<ArrayBuffer>(
 );
 
 export interface EvidenceApi {
-  get(evidenceId: string, signal?: AbortSignal): Promise<Evidence>;
+  /**
+   * "runId" is the run that the person is looking at, so its audit has this read (GAP-81). Null
+   * outside a run: the read is still audited, but in no run.
+   */
+  get(evidenceId: string, runId: string | null, signal?: AbortSignal): Promise<Evidence>;
   /** The whole original of one exact version. */
-  getContent(documentId: string, versionId: string, signal?: AbortSignal): Promise<ArrayBuffer>;
+  getContent(
+    documentId: string,
+    versionId: string,
+    runId: string | null,
+    signal?: AbortSignal,
+  ): Promise<ArrayBuffer>;
 }
 
 interface EvidenceApiOptions {
@@ -55,20 +64,21 @@ export function createEvidenceApi(baseUrl: string, options: EvidenceApiOptions =
   const { headers = {}, schema = evidenceSchema } = options;
   const client = createClient<paths>({ baseUrl, headers });
   const abortable = (signal?: AbortSignal) => (signal ? { signal } : {});
+  const inRun = (runId: string | null) => (runId === null ? {} : { query: { run_id: runId } });
   return {
-    get: (evidenceId, signal) =>
+    get: (evidenceId, runId, signal) =>
       unwrap(
         client.GET("/v1/evidence/{evidence_id}", {
-          params: { path: { evidence_id: evidenceId } },
+          params: { path: { evidence_id: evidenceId }, ...inRun(runId) },
           ...abortable(signal),
         }),
         schema,
         signal,
       ),
-    getContent: (documentId, versionId, signal) =>
+    getContent: (documentId, versionId, runId, signal) =>
       unwrap(
         client.GET("/v1/documents/{document_id}/versions/{version_id}/content", {
-          params: { path: { document_id: documentId, version_id: versionId } },
+          params: { path: { document_id: documentId, version_id: versionId }, ...inRun(runId) },
           parseAs: "arrayBuffer",
           ...abortable(signal),
         }),

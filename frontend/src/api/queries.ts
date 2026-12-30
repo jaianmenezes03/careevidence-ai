@@ -36,16 +36,23 @@ export const caseQueries = {
     }),
 };
 
+/** The run is in each key: a copy read in another run would leave no trace in the audit of this one. */
 export const evidenceQueries = {
-  detail: (api: EvidenceApi, workspaceId: string, evidenceId: string) =>
+  detail: (api: EvidenceApi, workspaceId: string, evidenceId: string, runId: string | null) =>
     queryOptions({
-      queryKey: [workspaceId, "evidence", evidenceId] as const,
-      queryFn: ({ signal }) => api.get(evidenceId, signal),
+      queryKey: [workspaceId, "evidence", evidenceId, runId] as const,
+      queryFn: ({ signal }) => api.get(evidenceId, runId, signal),
     }),
-  content: (api: EvidenceApi, workspaceId: string, documentId: string, versionId: string) =>
+  content: (
+    api: EvidenceApi,
+    workspaceId: string,
+    documentId: string,
+    versionId: string,
+    runId: string | null,
+  ) =>
     queryOptions({
-      queryKey: [workspaceId, "document", documentId, versionId] as const,
-      queryFn: ({ signal }) => api.getContent(documentId, versionId, signal),
+      queryKey: [workspaceId, "document", documentId, versionId, runId] as const,
+      queryFn: ({ signal }) => api.getContent(documentId, versionId, runId, signal),
       // A version never changes, and each read of it is a download and an audit record. Lost access
       // is still noticed, because the document is shown only inside its evidence.
       staleTime: Infinity,

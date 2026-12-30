@@ -32,6 +32,8 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Authorization for F6:** on 2026-12-30 the owner allowed push and pull request for the plan and the tasks of F6, with the `jaianmenezes03` account per command.
 - **Request to the backend (H5), for the orchestrator to pass on:** accept or change the two reads of S08 (GAP-80 and GAP-81, in `docs/frontend/api-gaps.md`)
 - **In review, F6:** F6.1 what a run may do, `feat/fe-run-permissions` (147), F6.2 state of the review gate, `feat/fe-review-gate` (148), and F6.3 audit of one run, `feat/fe-run-audit`, each one on top of the one before. Status "fixture". Playwright has not run on them
+- **In review, run in the audit (GAP-81, first part):** branch `feat/fe-audit-run-id`, on top of F6.3 (149) and of the backend branch `feat/api-audit-run` (151). A citation or a document opened from a run sends `run_id`, so the read is in the audit of that run. Merge 151 and 149 first
+- **`api:generate` ran on 2026-12-30 on the branch of 151**, which also has the case list, the graph, the retrieval reads and the citations of records. Those screens did not move: `waitingOperations` in `src/api/proposed/operations.ts` lists the endpoints that are real and still use the proposed client. **Next for them:** the inbox (GAP-10 to GAP-13, GAP-16), the map (GAP-30) and the citations of records (GAP-25) can move. The retrieval laboratory (GAP-51) cannot yet: the real answer has no rank per stage, no context, no citation ID and no failure of the reranker
 - **F6 depends on 101:** the owner decided on 2026-12-30 to push without waiting for its CI, because GitHub Actions is down. The whole queue starts at 101, so a fix there has to go up through every branch, F6 included
 - **Next:** F7 (hardening) needs a plan approved by the owner before any code. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
 - **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
@@ -43,6 +45,7 @@ Notes for the evidence reads:
 - The API gives no title, so `sourceName.ts` shows the ID of the source instead
 
 Notes for F6:
+- `EvidenceApi` asks for a `runId` or null in each read, so no caller forgets it. The run is also in the query keys: the same document opened in another run is downloaded again, or the audit of that run would not have it. `/evidence/:evidenceId` has no run and sends null
 - S08 is at `/governance/permissions?run=`, reached from the run screen. `permissions.ts` in `src/api/proposed/` takes any state other than `allowed` for denied, and refuses a tool that writes
 - `labels.ts` in `src/features/governance/` names the known codes. A new code is shown as it is
 - `ReviewGate.tsx` only shows the draft and links to S02. `ReviewBlockers.tsx`, `ReviewOutcome.tsx` and `requirementCounts.ts` are in `src/shared/`, so S02 and S08 say the same

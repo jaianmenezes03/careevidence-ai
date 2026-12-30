@@ -10,11 +10,17 @@ import { sourceName } from "./sourceName";
 
 const DocumentViewer = lazy(() => import("./DocumentViewer"));
 
-function PageSource({ evidence, locator }: { evidence: Evidence; locator: PageLocator }) {
+interface EvidenceSourceProps {
+  evidence: Evidence;
+  /** The run it was opened from, or null outside a run. */
+  runId: string | null;
+}
+
+function PageSource({ evidence, runId, locator }: EvidenceSourceProps & { locator: PageLocator }) {
   const { evidence: api, workspaceId } = useApi();
   const { source_id: documentId, source_version: version } = evidence;
   const title = sourceName(evidence);
-  const query = useQuery(evidenceQueries.content(api, workspaceId, documentId, version));
+  const query = useQuery(evidenceQueries.content(api, workspaceId, documentId, version, runId));
   return (
     <>
       <p className="mb-3 break-words text-secondary">
@@ -32,9 +38,9 @@ function PageSource({ evidence, locator }: { evidence: Evidence; locator: PageLo
 }
 
 /** The document of a citation, open at the cited place. */
-export function EvidenceSource({ evidence }: { evidence: Evidence }) {
+export function EvidenceSource({ evidence, runId }: EvidenceSourceProps) {
   return evidence.locator.kind === "page" ? (
-    <PageSource evidence={evidence} locator={evidence.locator} />
+    <PageSource evidence={evidence} runId={runId} locator={evidence.locator} />
   ) : (
     <p>This source is a record, not a document. The citation shows its exact value.</p>
   );

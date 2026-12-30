@@ -69,10 +69,10 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
               <div className="min-w-0">
                 <h2 id="requirements">Requirements</h2>
                 <p className="mb-3 text-secondary">{countByStatus(draft.requirements)}</p>
-                <RequirementChecklist requirements={draft.requirements} />
+                <RequirementChecklist runId={runId} requirements={draft.requirements} />
                 <ReviewPanel api={api} draft={draft} review={review} />
               </div>
-              <SourceArea requirements={draft.requirements} />
+              <SourceArea runId={runId} requirements={draft.requirements} />
             </div>
           </>
         )}
