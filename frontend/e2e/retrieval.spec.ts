@@ -16,7 +16,7 @@ test("two variants are compared, and different inputs are not", async ({ page },
   await page.goto("/ai-lab/retrieval");
   const baseline = page.getByRole("region", { name: "Baseline: r0-bm25" });
   await expect(baseline.getByRole("table")).toBeVisible();
-  await page.getByLabel("Challenger").selectOption("r1-dense");
+  await page.getByLabel("Challenger", { exact: true }).selectOption("r1-dense");
   const challenger = page.getByRole("region", { name: "Challenger: r1-dense" });
   await expect(challenger.getByText("Up 2, from 3")).toBeVisible();
   await expect(challenger.getByText("Not retrieved by r0-bm25").first()).toBeVisible();
