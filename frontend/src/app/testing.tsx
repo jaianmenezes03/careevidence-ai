@@ -6,6 +6,7 @@ import { vi } from "vitest";
 
 import { ApiContext } from "../api/ApiContext";
 import type { CasesApi } from "../api/cases";
+import type { EvidenceApi } from "../api/evidence";
 import type { DraftsApi } from "../api/proposed/drafts";
 import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
 import type { RunsApi } from "../api/proposed/runs";
@@ -16,6 +17,7 @@ import { createRoutes } from "./routes";
 
 const never = () => new Promise<never>(() => undefined);
 const silentApi: CasesApi = { list: never, get: never, createRun: never };
+const silentEvidence: EvidenceApi = { get: never, getContent: never };
 
 /** Only polling, as when a proxy holds the live events: the connection never opens. */
 export const withoutStream = (runs: RunsApi): RunsApi => ({
@@ -33,6 +35,7 @@ interface OpenOptions {
   screens?: RouteObject[];
   /** Without one, every request stays pending. */
   cases?: CasesApi;
+  evidence?: EvidenceApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
   drafts?: DraftsApi;
   evidenceGraph?: EvidenceGraphApi;
@@ -48,6 +51,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     fixture = false,
     screens,
     cases = silentApi,
+    evidence = silentEvidence,
     drafts,
     evidenceGraph,
     runs,
@@ -66,6 +70,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
       <ApiContext
         value={{
           cases,
+          evidence,
           workspaceId: "test",
           ...(drafts && { drafts }),
           ...(evidenceGraph && { evidenceGraph }),

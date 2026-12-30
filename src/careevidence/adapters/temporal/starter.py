@@ -13,7 +13,7 @@ from temporalio.service import RPCError, RPCStatusCode
 from careevidence.domain.errors import UpstreamUnavailableError
 from careevidence.domain.ingestion_runs import IngestionRequest, WorkflowState
 
-# Started by name, because the workflow itself arrives with H2 T20.
+# Started by name, so that the dispatcher never loads workflow code.
 INGESTION_WORKFLOW = "DocumentIngestionWorkflow"
 RPC_TIMEOUT = timedelta(seconds=10)
 

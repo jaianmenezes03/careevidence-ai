@@ -123,11 +123,13 @@ Each task ends with `uv run poe check` at exit 0 and one local Conventional Comm
 ### T20. DocumentIngestionWorkflow
 - **Files:** `src/careevidence/workflows/document_ingestion.py`, `src/careevidence/workers/activities/`, `tests/integration/test_ingestion_workflow.py`, `tests/security/test_workflow_history.py`
 - **Work:** run the T10 steps as activities over the object store (T5) and the parser (T8), on the queues `case-orchestration` and `document-processing`. Each activity has a timeout, a maximum number of attempts, a heartbeat when it is long, and a list of errors that must not be retried. Embedding and indexing join in H3.
+- **Status (2026-12-29):** done in pull request 89. `Temporal Recovery` and `Document Parser` passed there (`docs/VERIFICATION.md`, T20).
 - **Proof:** the worker is killed during parsing, and again after a write but before its confirmation: the document ends in the same state as an undisturbed run, with no duplicated row, object, event or audit record, and finished steps do not run again. A hostile file goes to quarantine without retries. Cancelling stops the parser container and keeps the audit. Every activity refuses the wrong tenant or patient. A scan of the exported history finds no document text, patient name or secret.
 
 ### T11. Evidence and source reads
 - **Files:** `src/careevidence/evidence/{locator,verification}.py`, `application/evidence.py`, `api/routes/{evidence,documents}.py`, `tests/contract/test_api_evidence.py`, `tests/security/test_evidence_scope.py`
 - **Work:** `GET /v1/evidence/{evidence_id}` and `GET /v1/documents/{document_id}/versions/{version_id}/content`, using the T1 rule. Verify scope, version, hash, locator and quote on every read, and write an audit event. No public object URLs. A local command draws the cited box on the page image.
+- **Status (2026-12-29):** done in pull request 94 (`docs/VERIFICATION.md`, T11). Only page citations can be read, and the two routes never ran against real PostgreSQL and Garage together.
 - **Proof:** every generated locator resolves to its exact quote or cell; altered version, box, quote or hash is refused; wrong tenant, wrong patient, empty assignment, quarantined and missing all return the same 404; responses carry safe content headers.
 
 ### T12. Extraction report
@@ -174,9 +176,9 @@ Tick a task in the pull request that finishes it. The session start hook shows t
 - [x] T8
 - [x] T19
 - [x] T10
-- [ ] T20
-- [ ] T11
-- [ ] T12
+- [x] T20
+- [x] T11
+- [x] T12
 - [ ] T13
 - [ ] T14
 - [ ] T15

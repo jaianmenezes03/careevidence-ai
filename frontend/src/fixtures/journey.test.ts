@@ -2,7 +2,9 @@
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
+import { createEvidenceApi, type EvidenceApi } from "../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../api/proposed/drafts";
+import { anyEvidenceSchema } from "../api/proposed/recordEvidence";
 import { createRunsApi, type RunsApi } from "../api/proposed/runs";
 import { createWorklistApi, type RunStatus, type WorklistApi } from "../api/proposed/worklist";
 import { loadRun } from "../features/runs/loadRun";
@@ -13,6 +15,7 @@ import { createWorklistHandlers } from "./worklist";
 // The inbox and the drafts are written apart, so this keeps them telling the same story.
 const server = setupServer();
 let drafts: DraftsApi;
+let evidence: EvidenceApi;
 let runs: RunsApi;
 let fixtures: ReturnType<typeof createRunFixtures>;
 let worklist: WorklistApi;
@@ -20,6 +23,7 @@ let worklist: WorklistApi;
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
+  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
   runs = createRunsApi("http://api.test");
   worklist = createWorklistApi("http://api.test");
 });
@@ -58,7 +62,7 @@ it("gives every reviewable case a draft with the same status and counts", async 
       unverified: count("UNVERIFIED"),
     });
     for (const id of draft.requirements.flatMap((requirement) => requirement.evidence_ids)) {
-      expect((await drafts.getEvidence(id)).evidence_id).toBe(id);
+      expect((await evidence.get(id)).evidence_id).toBe(id);
     }
   }
 });

@@ -3,12 +3,6 @@
 // appears in the real OpenAPI, so it moves to the generated client.
 export const proposedOperations = [
   { gap: "GAP-14", method: "get", path: "/v1/runs/{run_id}" },
-  { gap: "GAP-20", method: "get", path: "/v1/evidence/{evidence_id}" },
-  {
-    gap: "GAP-21",
-    method: "get",
-    path: "/v1/documents/{document_id}/versions/{version_id}/content",
-  },
   { gap: "GAP-22", method: "get", path: "/v1/runs/{run_id}/draft" },
   { gap: "GAP-23", method: "post", path: "/v1/runs/{run_id}/review" },
   { gap: "GAP-24", method: "get", path: "/v1/runs/{run_id}/export" },

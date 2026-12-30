@@ -1,4 +1,5 @@
-import type { Draft, Evidence } from "../api/proposed/drafts";
+import type { Draft } from "../api/proposed/drafts";
+import type { Evidence } from "../api/proposed/recordEvidence";
 
 // Short drafts for the other cases of the inbox that have one, so every link opens its own case.
 // Hand-written and illustrative, with the same counts as worklist.ts.
@@ -29,7 +30,6 @@ function createCaseDraft({ number, total, status, unverified = false }: CaseDraf
     // Not a real digest: there is no file behind a fixture.
     source_sha256: "0".repeat(64),
     quote: "active",
-    retrieved_at: "2026-01-16T10:00:00Z",
     recorded_at: "2026-01-14T10:00:00Z",
     effective_at: null,
     supersedes: null,

@@ -27,6 +27,8 @@ export const RUN_PARAM = "run";
 export const REQUIREMENT_PARAM = "requirement";
 export const CITATION_PARAM = "citation";
 export const MAP_PATH = "/knowledge/evidence/:caseId";
+/** One citation by its ID, without a case: the API does not say which cases use it. */
+export const CITATION_PATH = "/evidence/:evidenceId";
 export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
@@ -42,9 +44,10 @@ export const navigation: NavigationGroup[] = [
       {
         title: "Evidence review",
         path: EVIDENCE_PATH,
-        unavailable: "The API does not provide drafts, documents or evidence yet.",
+        unavailable: "The API does not provide drafts yet.",
       },
     ],
+    extraScreens: [{ title: "Citation", path: CITATION_PATH }],
   },
   {
     label: "Knowledge",

@@ -16,7 +16,6 @@ from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
 from careevidence.evaluation.cases import (
     HELD_OUT,
-    OPEN_SPLITS,
     SplitManifest,
     load_cases,
     load_split_manifest,
@@ -43,6 +42,7 @@ class AuditKind(StrEnum):
     MIXED_SPLITS = "mixed_splits"
     WRONG_SPLIT = "wrong_split"
     UNKNOWN_CASE = "unknown_case"
+    UNKNOWN_SPLIT = "unknown_split"
     UNKNOWN_QUERY = "unknown_query"
     UNREADABLE = "unreadable"
 
@@ -63,11 +63,12 @@ class DerivedCase:
 
 
 def audit_open_splits(dataset_directory: Path) -> LeakageAudit:
-    """Run the dataset audit over the readable splits, without the patients held out."""
-    held_out = load_split_manifest(dataset_directory).held_out.patients
+    """Run the dataset audit over the splits it has, without the patients held out."""
+    manifest = load_split_manifest(dataset_directory)
+    held_out = manifest.held_out.patients
     corpus = load_corpus(dataset_directory / "fhir")
     open_corpus = Corpus(tuple(b for b in corpus.bundles if b.patient_id not in held_out))
-    return audit_leakage(open_corpus, load_cases(dataset_directory, OPEN_SPLITS))
+    return audit_leakage(open_corpus, load_cases(dataset_directory, manifest.open_splits))
 
 
 def audit_files(directory: Path, manifest: SplitManifest) -> tuple[AuditFinding, ...]:
@@ -126,6 +127,8 @@ def audit_records(
         splits.add(record.split)
         if record.split is HELD_OUT:
             findings.append(AuditFinding(AuditKind.HELD_OUT_SPLIT, where))
+        elif record.split not in manifest.splits and record.origin is Origin.MEASURED:
+            findings.append(AuditFinding(AuditKind.UNKNOWN_SPLIT, f"{record.split} in {where}"))
         findings += _held_out_identifiers(record.model_dump_json(), where, manifest)
         case_id, query_id = _case_and_query(record)
         if case_id is None:

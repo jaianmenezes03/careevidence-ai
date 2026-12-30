@@ -1,7 +1,8 @@
 import { http, HttpResponse } from "msw";
 
-import type { Draft, Evidence } from "../api/proposed/drafts";
+import type { Draft } from "../api/proposed/drafts";
 import type { EvidenceGraph, GraphEdge, GraphNode } from "../api/proposed/evidenceGraph";
+import type { Evidence } from "../api/proposed/recordEvidence";
 import { fixtureCases } from "./cases";
 import { allDrafts, allEvidence } from "./drafts";
 import { problem } from "./handlers";
