@@ -66,5 +66,13 @@ class InMemoryRunRepository:
         self._runs[(run.tenant_id, run.run_id)] = run
         self._by_idempotency[(run.tenant_id, run.actor_id, run.case_id, run.idempotency_key)] = run
 
+    def list_by_cases(self, *, tenant_id: str, case_ids: frozenset[str]) -> list[CaseRun]:
+        runs = [
+            run
+            for (owner, _), run in self._runs.items()
+            if owner == tenant_id and run.case_id in case_ids
+        ]
+        return sorted(runs, key=lambda run: run.created_at)
+
     def get_by_id(self, *, tenant_id: str, run_id: str) -> CaseRun | None:
         return self._runs.get((tenant_id, run_id))
