@@ -135,6 +135,14 @@ def request_id_of(number: int) -> str:
     return f"req_syn_{number:03d}"
 
 
+def service_family_of(code: str) -> ServiceFamily:
+    """Return the family of a fictional service code."""
+    for family, services in _SERVICES.items():
+        if code in {known for known, _ in services}:
+            return family
+    raise ValidationError("Unknown service code.")
+
+
 def load_corpus_inputs(data_directory: Path) -> CorpusInputs:
     templates = json.loads(
         (data_directory / "templates" / "documents.json").read_text(encoding="utf-8")

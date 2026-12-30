@@ -7,36 +7,44 @@ gives the same ``NotFoundError``. One that no longer matches its document is an
 
 from __future__ import annotations
 
-import hashlib
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
-from careevidence.application.audit import AuditedReader
+from careevidence.application.audit import AuditedReader, audit_reference
 from careevidence.domain.audit import AuditAction
-from careevidence.domain.documents import DocumentState, DocumentVersion
-from careevidence.domain.entities import ActorContext
+from careevidence.domain.documents import CITABLE_STATES, DocumentVersion
+from careevidence.domain.entities import ActorContext, SyntheticCase
 from careevidence.domain.errors import NotFoundError, UpstreamDataError, ValidationError
-from careevidence.domain.evidence import EvidenceRef, PageLocator
+from careevidence.domain.evidence import CitedSource, EvidenceRef, FhirLocator, PageLocator
 from careevidence.domain.fhir import FhirScope
-from careevidence.domain.ports import DocumentRepository, ObjectStorePort
+from careevidence.domain.ports import (
+    DocumentRepository,
+    ObjectStorePort,
+    PolicyCitationPort,
+    RecordCitationPort,
+)
 from careevidence.domain.validation import require_domain_id
-from careevidence.evidence.verification import require_verified
+from careevidence.evidence.verification import require_same_source, require_verified
 
 _EVIDENCE_ID = re.compile(r"ev_[0-9a-f]{40}")
-# Chunked and complete. A quarantined or unfinished document is not evidence of anything.
-_READABLE = frozenset({DocumentState.UNEMBEDDED, DocumentState.READY})
 _INVALID_ID = "invalid_id"
-_MAX_REFERENCE = 128
 
 
 @dataclass(frozen=True, slots=True)
 class VerifiedEvidence:
-    """A citation that matched its document at the time of the read."""
+    """A citation that matched its source at the time of the read."""
 
     evidence: EvidenceRef
-    locator: PageLocator
-    version: DocumentVersion
+    source: CitedSource
+
+
+@dataclass(frozen=True, slots=True)
+class EvidencePage:
+    """Some citations of a patient, and whether more come after the last one."""
+
+    items: tuple[EvidenceRef, ...]
+    has_more: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,10 +56,18 @@ class DocumentContent:
 
 
 class ReadEvidenceUseCase:
-    """Return a citation after checking it again. Only page citations can be checked yet."""
+    """Return a citation after checking it again against its page, record or policy."""
 
-    def __init__(self, repository: DocumentRepository, reader: AuditedReader) -> None:
+    def __init__(
+        self,
+        repository: DocumentRepository,
+        records: RecordCitationPort,
+        policies: PolicyCitationPort,
+        reader: AuditedReader,
+    ) -> None:
         self._repository = repository
+        self._records = records
+        self._policies = policies
         self._reader = reader
 
     def execute(self, actor: ActorContext, evidence_id: str) -> VerifiedEvidence:
@@ -68,12 +84,54 @@ class ReadEvidenceUseCase:
 
     def _read(self, scope: FhirScope, evidence_id: str) -> VerifiedEvidence:
         evidence = self._repository.get_evidence(scope, evidence_id)
-        if not isinstance(evidence.locator, PageLocator):
-            raise NotFoundError
+        locator = evidence.locator
+        if isinstance(locator, PageLocator):
+            return VerifiedEvidence(evidence, self._read_page(scope, evidence))
+        source = (
+            self._records.read_cited(scope, locator)
+            if isinstance(locator, FhirLocator)
+            else self._policies.read_cited(locator)
+        )
+        return VerifiedEvidence(evidence, require_same_source(evidence, locator, source))
+
+    def _read_page(self, scope: FhirScope, evidence: EvidenceRef) -> CitedSource:
         key = (scope, evidence.source_id, evidence.source_version)
         version = _readable_version(self._repository, *key)
         locator = require_verified(evidence, version, self._repository.get_parsed(*key))
-        return VerifiedEvidence(evidence, locator, version)
+        return CitedSource(
+            sha256=version.content_sha256,
+            quote=locator.quote,
+            recorded_at=version.recorded_at,
+            effective_at=version.effective_at,
+            supersedes=version.supersedes,
+        )
+
+
+class ListCaseEvidenceUseCase:
+    """List the citations stored for the patient of a case, without their quotes.
+
+    Nothing links a citation to one case before a run has a draft, so a patient with two cases
+    gets the same list in both.
+    """
+
+    def __init__(self, repository: DocumentRepository, reader: AuditedReader) -> None:
+        self._repository = repository
+        self._reader = reader
+
+    def execute(
+        self, actor: ActorContext, case: SyntheticCase, after: str | None, limit: int
+    ) -> EvidencePage:
+        def read() -> EvidencePage:
+            if case.tenant_id != actor.tenant_id:
+                raise NotFoundError
+            scope = FhirScope.for_actor(actor, case.patient_id)
+            try:
+                found = self._repository.list_evidence(scope, after, limit + 1)
+            except (ValidationError, ValueError) as error:
+                raise UpstreamDataError from error  # a stored citation cannot be read
+            return EvidencePage(found[:limit], len(found) > limit)
+
+        return self._reader.read(actor, AuditAction.LIST_EVIDENCE, case.case_id, read)
 
 
 class ReadDocumentUseCase:
@@ -94,7 +152,7 @@ class ReadDocumentUseCase:
                 raise NotFoundError
             return _first_visible(actor, lambda scope: self._read(scope, document_id, version_id))
 
-        resource = _reference(document_id, version_id) if known_form else _INVALID_ID
+        resource = audit_reference(document_id, version_id) if known_form else _INVALID_ID
         return self._reader.read(actor, AuditAction.READ_DOCUMENT, resource, read)
 
     def _read(self, scope: FhirScope, document_id: str, version_id: str) -> DocumentContent:
@@ -128,7 +186,7 @@ def _readable_version(
     repository: DocumentRepository, scope: FhirScope, document_id: str, version_id: str
 ) -> DocumentVersion:
     """A withdrawn document stays readable, because older citations must still resolve."""
-    if repository.get_state(scope, document_id, version_id) not in _READABLE:
+    if repository.get_state(scope, document_id, version_id) not in CITABLE_STATES:
         raise NotFoundError
     return repository.get_version(scope, document_id, version_id)
 
@@ -139,11 +197,3 @@ def _is_domain_id(value: str) -> bool:
     except ValidationError:
         return False
     return True
-
-
-def _reference(document_id: str, version_id: str) -> str:
-    """Name a version in the audit. Two IDs of the maximum length do not fit, so they are hashed."""
-    reference = f"{document_id}/{version_id}"
-    if len(reference) <= _MAX_REFERENCE:
-        return reference
-    return f"sha256:{hashlib.sha256(reference.encode()).hexdigest()}"
