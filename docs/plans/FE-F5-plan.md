@@ -1,6 +1,6 @@
 # F5 Plan: Evaluation studio (S06) and Routing & FinOps (S07)
 
-**Status:** Proposed on 2026-12-30. No code starts before the owner answers the four questions below.
+**Status:** Approved by the owner on 2026-12-30, with the four recommended answers below.
 **Base:** the code starts from the last branch of F4, `feat/fe-retrieval-stages` (pull request 128). This document starts from `main` at `ace64c9`.
 **Sources:** `FE-plan.md`, S06 and S07 in `docs/frontend/handoff/`, ADR-011, ADR-012, ADR-013, ADR-026, ADR-037, ADR-038, GAP-60 and GAP-70, `H6-STATE.md`
 
@@ -21,11 +21,11 @@
 - **F5.4 Cost of one run.** The ledger of a run by component, with a subtotal for actual, estimated and local costs. *Files:* `src/api/proposed/usage.ts`, `src/features/usage/`, `src/fixtures/usage.ts`. *Proof:* a repeated usage event changes nothing, a retry is a call of its own, a cached call is marked, an unknown cost makes the total partial and is never zero, two currencies are never added
 - **Live:** S06 after H6 gets an API, and S07 after H8. Each part then moves to the generated client
 
-## Questions for the owner
-1. **How much of S07 now?** Recommended: only F5.4, because ADR-011 already fixes its components. The comparison of routes waits for H8. Its contract would be a guess, and we would probably write it twice. The alternative is to leave all of S07 for H8, and F5 ends at F5.3
-2. **A chart library?** Recommended: no. An interval is one line and two marks, and a cost is a bar, so small SVG drawings beside a table are enough. ADR-026 lists Recharts, and it can enter later if a drawing needs it
-3. **Who computes the comparison?** Recommended: the server. The interval and the p-value depend on the seed, the clusters and the whole family of comparisons, so the browser only shows them. This needs a third endpoint, `GET /v1/evaluations/{eval_id}/comparison?baseline=`, as a proposal in GAP-60
-4. **What does the screen show of the `test` split?** Recommended: only the decision and the means, without any case ID. ADR-013 keeps that split locked, and a list of its failures would help someone to tune against it. The server has to enforce it, also in the field `imperfect` of a decision, which names cases. The UI refuses an answer that breaks the rule
+## Decisions approved by the owner (2026-12-30)
+1. **Only F5.4 of S07.** ADR-011 already fixes its components. The comparison of routes waits for H8, because its contract would be a guess
+2. **No chart library.** An interval is one line and two marks, and a cost is a bar, so small SVG drawings beside a table are enough. ADR-026 lists Recharts, and it can enter later if a drawing needs it
+3. **The server computes the comparison.** The interval and the p-value depend on the seed, the clusters and the whole family of comparisons, so the browser only shows them. This needs a third endpoint, `GET /v1/evaluations/{eval_id}/comparison?baseline=`, as a proposal in GAP-60
+4. **Only the decision and the means of the `test` split, without any case ID.** ADR-013 keeps that split locked, and a list of its failures would help someone to tune against it. The server has to enforce it, also in the field `imperfect` of a decision, which names cases. The UI refuses an answer that breaks the rule
 
 ## Fixtures
 The decisions come from the release command, run on the simulated candidates of `evals/fixtures/candidates/`. They keep `origin: simulated`, so nobody can take them for a result. The comparisons and the costs are written by hand and marked as illustrative. Nothing comes from the oracle or from the `test` split.
