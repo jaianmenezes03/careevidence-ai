@@ -13,6 +13,9 @@ class AuditAction(StrEnum):
     """What the caller tried to read."""
 
     READ_EVIDENCE = "evidence.read"
+    LIST_EVIDENCE = "evidence.list"
+    READ_GRAPH = "case_graph.read"
+    READ_RETRIEVAL = "retrieval_result.read"
     READ_DOCUMENT = "document.read_content"
 
 
