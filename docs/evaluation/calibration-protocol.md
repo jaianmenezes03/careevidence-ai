@@ -113,7 +113,14 @@ For each scorer, on the decision part, with a 95% interval that draws clusters:
 - **Spearman and calibration error** only for Context Precision and Context Recall, against the values computed from quote-level gold. The other labels are yes or no.
 - **Every false pass of an unsupported claim is read** and listed by error code, with its synthetic text.
 
-`careevidence.evaluation` has no kappa, no confusion matrix for a binary label and no interval for them yet. They are written and tested with values worked out by hand before the first judge call.
+**Implemented in `careevidence.evaluation.agreement` (T24),** and run only on values written by hand:
+
+- Confusion matrix, both error rates, kappa, coverage, stability, the cutoff and the paired difference of kappa for step 2 of section 8.
+- **A measure without a denominator has no value.** Kappa has none when both sides give one same answer to everything.
+- **The interval adds the counts of the drawn clusters,** so a cluster with more responses weighs more. This is not the mean over clusters of ADR-037, because kappa of one small cluster means little.
+- **A draw in which the measure has no value** counts as the worst value at the low end and the best at the high end. If there are too many, there is no interval, and the check of section 8 does not hold.
+- **The paired difference** uses only the responses that both scorers answered, and says how many were left out.
+- **Not implemented:** Spearman and calibration error for the context metrics, and cost and latency, which wait for the Cost Ledger (R18).
 
 ## 8. Rule for Choosing a Scorer
 

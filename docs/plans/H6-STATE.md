@@ -1,13 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. **Next:** T24, the agreement measures of the calibration. It needs no paid call
+- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, waits for review. **Next:** T25, if the orchestrator approves it. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-T24, in its own branch from `main`. T25 waits for the orchestrator, because it needs `gate-change`.
+T24 is stacked on the pull request of the decisions (170), so it is merged after it. T25 waits for the orchestrator, because it needs `gate-change`.
 
 ## Tasks
 
@@ -36,7 +36,7 @@ T24, in its own branch from `main`. T25 waits for the orchestrator, because it n
 
 - [x] T17 wording and channel of each query
 - [x] T22 contract test of the CareEvidenceBench label format
-- [ ] T24 agreement measures for the calibration
+- [x] T24 agreement measures for the calibration
 - [ ] T25 a test that holds the frozen hard gates, after an answer of the orchestrator
 
 ## Decisions of Jaian (2026-12-30)
