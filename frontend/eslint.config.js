@@ -24,6 +24,26 @@ export default tseslint.config(
     ignores: ["src/api/**", "src/fixtures/**"],
     rules: { "no-restricted-globals": ["error", "fetch", "EventSource", "XMLHttpRequest"] },
   },
+  {
+    // src/api/zod.ts configures Zod for the security policy (ADR-040).
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/api/zod.ts"],
+    rules: { "no-restricted-imports": ["error", { name: "zod", message: "Use src/api/zod." }] },
+  },
+  {
+    // Text of the API is never read as HTML (ADR-040).
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='dangerouslySetInnerHTML'], AssignmentExpression > MemberExpression.left[property.name=/^(inner|outer)HTML$/], CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: "Show it as text, not as HTML.",
+        },
+      ],
+    },
+  },
   { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
   prettier,
 );

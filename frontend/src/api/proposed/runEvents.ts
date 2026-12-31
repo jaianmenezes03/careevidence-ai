@@ -1,5 +1,4 @@
-import { z } from "zod";
-
+import { z } from "../zod";
 import { runStatusSchema } from "./worklist";
 
 // The state of a run (GAP-14, GAP-42) and its events (GAP-40). Events carry status only: no

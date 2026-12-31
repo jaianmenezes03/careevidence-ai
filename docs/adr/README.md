@@ -38,3 +38,4 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-032](ADR-032.md) | Case Graph from Typed, Derived Edges | Accepted (H4); Neo4j comparison not started |
 | [ADR-036](ADR-036.md) | Evaluation Contract, Tool Responsibilities and Metric Catalog | Accepted (H6) |
 | [ADR-037](ADR-037.md) | Paired Statistics by Cluster | Accepted (H6); no candidate compared yet |
+| [ADR-040](ADR-040.md) | Security Policy of the Browser | Proposed (frontend, F7) |

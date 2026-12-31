@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 import { type RunSnapshot, runSnapshotSchema } from "./runEvents";
 import { streamRunEvents, type StreamHandlers } from "./runStream";
 import { runStatusSchema } from "./worklist";
