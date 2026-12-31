@@ -4,6 +4,7 @@ import type { Recording } from "./proposed/runEvents";
 import type { CasesApi } from "./cases";
 import type { EvidenceApi } from "./evidence";
 import type { DraftsApi } from "./proposed/drafts";
+import type { EvaluationsApi } from "./proposed/evaluations";
 import type { EvidenceGraphApi } from "./proposed/evidenceGraph";
 import type { RetrievalApi } from "./proposed/retrieval";
 import type { RunsApi } from "./proposed/runs";
@@ -14,6 +15,7 @@ export interface Api {
   evidence: EvidenceApi;
   /** Not in the real API yet, so only the fixture build has it. */
   drafts?: DraftsApi;
+  evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;

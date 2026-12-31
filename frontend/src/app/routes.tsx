@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
+import { EvaluationsScreen } from "../features/evaluations/EvaluationsScreen";
 import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
 import { MapScreen } from "../features/map/MapScreen";
@@ -17,6 +18,7 @@ import {
   CHOOSE_CASE_PATH,
   CHOOSE_RUN_PATH,
   CITATION_PATH,
+  EVALUATIONS_PATH,
   EVIDENCE_PATH,
   MAP_PATH,
   navigation,
@@ -37,6 +39,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [RUN_PATH]: RunScreen,
   [REPLAY_PATH]: ReplayScreen,
   [RETRIEVAL_PATH]: RetrievalScreen,
+  [EVALUATIONS_PATH]: EvaluationsScreen,
 };
 
 const goToCases = (

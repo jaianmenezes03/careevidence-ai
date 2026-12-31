@@ -334,3 +334,28 @@ Status: **fixture**, as F4.3. Local (Windows 11), only light checks:
 Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions, which was degraded on this day. The screen has not run in a browser yet, and neither has F4.3.
 
 Not covered: screen readers, a list with 50 passages, and a result with sub-queries.
+
+## F5.1 Decision of one candidate (2026-12-30)
+
+Status: **fixture**. The API has no evaluations (GAP-60), and no real candidate was evaluated. The two decisions are the output of `python -m careevidence.evaluation.release` for the simulated candidates `clean` (exit 3, inconclusive) and `late_context` (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 78 tests passed
+- They cover the unchanged output of the command, the three states, the mark of a simulated result, a missing value, a metric where lower is better, a value just below or above its target, a provisional policy that cannot approve, a named case of the `test` split that is refused, the filter in the address and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, a real evaluation, and a long list of evaluations.
+
+## F5.2 Comparison of two candidates (2026-12-30)
+
+Status: **fixture**. The API has no comparison (GAP-60). The numbers are written by hand and illustrative, between the two simulated candidates of F5.1. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 111 tests passed
+- They cover both reasons for no estimate, sides that cannot be compared, a metric where lower is better, a gain that the correction takes away, no drawing without an interval, the numbers of the drawing against the text, and 15 answers that the client refuses, among them a gain on the `test` split
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px, four drawings and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real comparison, and a long list of candidates.
