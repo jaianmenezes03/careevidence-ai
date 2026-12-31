@@ -44,8 +44,8 @@ def test_only_the_proxy_reaches_its_database_and_the_provider_credential() -> No
 
 
 def test_local_is_the_default_and_the_profiles_never_mix() -> None:
-    (mount,) = SERVICES["llm-proxy"]["volumes"]
-    assert mount.startswith("./deploy/litellm/${CAREEVIDENCE_MODEL_PROFILE:-local}.yaml:")
+    mounts = SERVICES["llm-proxy"]["volumes"]
+    assert mounts[0].startswith("./deploy/litellm/${CAREEVIDENCE_MODEL_PROFILE:-local}.yaml:")
     names = {p: [m["model_name"] for m in profile(p)["model_list"]] for p in PROFILES}
     assert names == {"local": ["careevidence-local"], "reference": ["careevidence-reference"]}
     local = profile("local")["model_list"][0]["litellm_params"]
@@ -74,6 +74,14 @@ def test_prompts_stay_out_of_its_records_and_it_sends_no_telemetry(name: str) ->
     environment = SERVICES["llm-proxy"]["environment"]
     assert environment["LITELLM_TELEMETRY_DISABLED"] == "true"
     assert environment["LITELLM_LOCAL_MODEL_COST_MAP"] == "True"
+
+
+@pytest.mark.parametrize("name", PROFILES)
+def test_every_profile_checks_the_fields_of_a_request(name: str) -> None:
+    assert profile(name)["litellm_settings"]["callbacks"] == "request_guard.guard"
+    guard = "./deploy/litellm/request_guard.py"
+    assert f"{guard}:/etc/litellm/request_guard.py:ro" in SERVICES["llm-proxy"]["volumes"]
+    assert (ROOT / guard).is_file()
 
 
 def test_the_reference_is_pinned_to_one_provider() -> None:
