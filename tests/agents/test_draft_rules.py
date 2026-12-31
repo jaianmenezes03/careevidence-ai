@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 from itertools import product
 from pathlib import Path
+from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -53,9 +54,9 @@ FHIR = FhirLocator(FhirReference.parse("DocumentReference/form.a/_history/1"), "
 POLICY = PolicyLocator("fictional-policy-referral", "v2", "s1", AS_OF - timedelta(days=90))
 
 
-def evidence(source: str = "doc_a", version: str = "1", **changes: object) -> EvidenceRef:
+def evidence(source: str = "doc_a", version: str = "1", **changes: Any) -> EvidenceRef:
     ref = EvidenceRef("tenant_a", "patient_a", source, version, "a" * 64, FHIR)
-    return replace(ref, **changes)  # type: ignore[arg-type]
+    return replace(ref, **changes)
 
 
 def present(name: str = "signed-referral", *refs: EvidenceRef) -> RequirementResult:
@@ -84,8 +85,8 @@ def unverified(*refs: EvidenceRef) -> RequirementResult:
     )
 
 
-def draft(*results: RequirementResult, **changes: object) -> DocumentationDraft:
-    fields: dict[str, object] = {
+def draft(*results: RequirementResult, **changes: Any) -> DocumentationDraft:
+    fields: dict[str, Any] = {
         "tenant_id": "tenant_a",
         "patient_id": "patient_a",
         "case_id": "case_a",
@@ -96,7 +97,7 @@ def draft(*results: RequirementResult, **changes: object) -> DocumentationDraft:
         "policy": AppliedPolicy("fictional-policy-referral", "v2"),
         "requirements": results or (present(),),
     }
-    return DocumentationDraft(**(fields | changes))  # type: ignore[arg-type]
+    return DocumentationDraft(**(fields | changes))
 
 
 def abstained() -> DocumentationDraft:
@@ -106,7 +107,7 @@ def abstained() -> DocumentationDraft:
 def review(
     about: DocumentationDraft,
     decision: ReviewDecision = ReviewDecision.ACCEPT_DRAFT,
-    **changes: object,
+    **changes: Any,
 ) -> DraftReview:
     correction = Correction("signed-referral", CorrectionReason.WRONG_CITATION, "Check page 2.")
     is_correction = decision is ReviewDecision.REQUEST_CORRECTION
@@ -121,12 +122,12 @@ def review(
         corrections=(correction,) if is_correction else (),
         rejection_reason="Wrong." if decision is ReviewDecision.REJECT_DRAFT else None,
     )
-    return replace(base, **changes)  # type: ignore[arg-type]
+    return replace(base, **changes)
 
 
-def pending(about: DocumentationDraft, **changes: object) -> PendingReview:
+def pending(about: DocumentationDraft, **changes: Any) -> PendingReview:
     base = PendingReview(about, RunStatus.AWAITING_REVIEW, OPENED, 0)
-    return replace(base, **changes)  # type: ignore[arg-type]
+    return replace(base, **changes)
 
 
 class TestRequirementResult:
@@ -184,10 +185,10 @@ class TestRequirementResult:
         with pytest.raises(ValidationError, match="repeated"):
             present("r", evidence(), evidence())
 
-    @pytest.mark.parametrize("field", ["requirement_id", "summary"])
-    def test_text_is_mandatory(self, field: str) -> None:
+    @pytest.mark.parametrize("blank", [{"requirement_id": " "}, {"summary": " "}])
+    def test_text_is_mandatory(self, blank: dict[str, Any]) -> None:
         with pytest.raises(ValidationError):
-            replace(missing(), **{field: " "})  # type: ignore[arg-type]
+            replace(missing(), **blank)
 
     def test_the_summary_stays_out_of_logs(self) -> None:
         assert "Found." not in repr(present())
@@ -221,7 +222,7 @@ class TestDraft:
             {"case_id": ""},
         ],
     )
-    def test_invalid_fields_are_refused(self, change: dict[str, object]) -> None:
+    def test_invalid_fields_are_refused(self, change: dict[str, Any]) -> None:
         with pytest.raises(ValidationError):
             draft(**change)
 
@@ -346,9 +347,9 @@ class TestReview:
     @pytest.mark.parametrize(
         "change", [{"draft_revision": 2}, {"draft_sha256": "b" * 64}, {"run_id": "run_b"}]
     )
-    def test_a_decision_about_another_draft_is_stale(self, change: dict[str, object]) -> None:
+    def test_a_decision_about_another_draft_is_stale(self, change: dict[str, Any]) -> None:
         current = draft()
-        found = self.refusal(pending(current), replace(review(current), **change))  # type: ignore[arg-type]
+        found = self.refusal(pending(current), replace(review(current), **change))
         assert found is ReviewRefusal.STALE_DRAFT
 
     def test_the_review_period_is_half_open(self) -> None:
@@ -400,7 +401,7 @@ class TestReview:
         ],
     )
     def test_an_incomplete_decision_is_refused(
-        self, decision: ReviewDecision, change: dict[str, object]
+        self, decision: ReviewDecision, change: dict[str, Any]
     ) -> None:
         with pytest.raises(ValidationError):
             review(draft(), decision, **change)
@@ -418,7 +419,7 @@ class TestReview:
     @pytest.mark.parametrize(
         "change", [{"correction_rounds": -1}, {"opened_at": OPENED.replace(tzinfo=None)}]
     )
-    def test_an_invalid_wait_is_refused(self, change: dict[str, object]) -> None:
+    def test_an_invalid_wait_is_refused(self, change: dict[str, Any]) -> None:
         with pytest.raises(ValidationError):
             pending(draft(), **change)
 
