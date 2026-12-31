@@ -1,10 +1,18 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-30
-- **Now:** H4 is complete. T9 is merged (pull request 86). Jaian decided D2, D4 and the budget of H5 on 2026-12-30. The plan (pull request 59) has them and waits for the merge.
-- **Next:** after the merge of pull request 59, H5 T1 and T2, then T4 and T5. None needs a paid key. No paid model call until the LiteLLM Proxy runs and Jaian has added the key. The shared documents still need the text of R13, R22 and R24.
+- **Now:** H4 is complete. H5 T1 and T2 are in progress on `feat/h5-graph-check-and-draft-rules`, which starts from the branch of pull request 59, before its merge (approved on 2026-12-30).
+- **Next:** see Resume H5 Here. No paid model call until the LiteLLM Proxy runs and Jaian has added the key. The shared documents still need the text of R13, R22 and R24.
 - **Mutation tests:** done for T3 to T7 and T9 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
+
+## Resume H5 Here
+
+- **Rule (Jaian, 2026-12-30):** small subtasks. After each one: commit, push and write the exact next step here, so that nothing is lost if the session stops.
+- **CPU:** only quick checks on the PC, with at most 2 workers. Docker stays off.
+- **T1 lab, outside the repository:** `C:/Users/User/Documents/careevidence-lab/h5-t1-langgraph-temporal`. It uses the development server of the Temporal CLI, a small program without Docker.
+- **Next step:** T1, write and run the checks of the plan in the lab.
+- **At the end:** one pull request with T1 and T2, based on `docs/h5-plan`, and then stop.
 
 ## Tasks
 
@@ -41,6 +49,8 @@
 - **D4:** two profiles. The default is a local model. The reference is a commercial model through OpenRouter, behind a LiteLLM Proxy that runs as an independent service. Model and effective provider are pinned, and fallback to an unlisted provider is blocked.
 - **Budget:** USD 15 for H5, reserved before a call and reconciled after it. More needs a new approval. Jaian adds the key, and nobody writes its name or value.
 - **LangGraph Studio (23:08):** the H5 graph also runs in Studio with `langgraph dev`, only in development, with synthetic data and no required paid key (H5 T13, R25).
+- **Fallback, confirmed on 2026-12-30:** only between listed routes, always marked, and never counted as a result of the main model.
+- **T13 waits for Jaian:** the LangSmith account and the Elastic 2.0 license of the Studio server. No work on it before the answer.
 - The details, and how this lane reads them, are in `H5-plan.md`, under Decisions.
 
 ## Requests to the Orchestrator
