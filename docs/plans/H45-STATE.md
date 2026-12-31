@@ -11,8 +11,7 @@
 - **Rule (Jaian, 2026-12-30):** small subtasks. After each one: commit, push and write the exact next step here, so that nothing is lost if the session stops.
 - **CPU:** only quick checks on the PC, with at most 2 workers. Docker stays off.
 - **T1 lab, outside the repository:** `C:/Users/User/Documents/careevidence-lab/h5-t1-langgraph-temporal`. It uses the development server of the Temporal CLI, a small program without Docker.
-- **Next step:** open the pull request with T1 and T2 to `main`, confirm its checks and stop. After it: T4 and T5.
-- **At the end:** one pull request with T1 and T2 to `main`, and then stop. Pull request 59 is merged.
+- **Next step:** T1 and T2 are in review in the pull request of this branch. When Jaian says to go on, start T4 (evidence verifier) and T5 (model port with a scripted model), one small subtask at a time.
 
 ## Tasks
 
