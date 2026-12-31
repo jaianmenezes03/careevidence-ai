@@ -45,6 +45,10 @@ search-gpu = [
   "torch==2.14.1",
   "transformers==5.27.1",
 ]
+# The optional MongoDB projection, never installed by default (ADR-021).
+mongo = [
+  "pymongo>=4.20.3,<5.0.0",
+]
 dev = [
   { include-group = "docgen" },
   "httpx2==2.18.4",
@@ -112,7 +116,9 @@ packages = ["careevidence"]
 module = [
   "boto3.*",
   "botocore.*",
+  "bson.*",
   "onnxruntime.*",
+  "pymongo.*",
   "pypdfium2.*",
   "reportlab.*",
   "tokenizers.*",
@@ -166,6 +172,7 @@ forbidden_modules = [
   "fastapi",
   "sqlalchemy",
   "alembic",
+  "bson",
   "httpx",
   "jsonschema",
   "boto3",
@@ -179,6 +186,7 @@ forbidden_modules = [
   "onnxruntime",
   "PIL",
   "psycopg",
+  "pymongo",
   "pypdf",
   "pypdfium2",
   "reportlab",
@@ -202,6 +210,7 @@ forbidden_modules = [
   "fastapi",
   "sqlalchemy",
   "alembic",
+  "bson",
   "httpx",
   "jsonschema",
   "boto3",
@@ -215,6 +224,7 @@ forbidden_modules = [
   "onnxruntime",
   "PIL",
   "psycopg",
+  "pymongo",
   "pypdf",
   "pypdfium2",
   "reportlab",
@@ -282,12 +292,17 @@ test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
 postgres-up = "docker compose --profile test up -d --wait postgres"
 postgres-down = "docker compose --profile test stop postgres"
-test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py -m integration -n 2 --dist loadfile"
+test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py tests/integration/test_postgres_projections.py -m integration -n 2 --dist loadfile"
+mongo-up = "docker compose --profile mongo up -d --wait mongot"
+mongo-down = "docker compose --profile mongo down"
+test-mongo = { cmd = "pytest tests/integration/test_mongo_projections.py -m integration", help = "Projection contract, isolation and recovery on real MongoDB; run uv sync --group mongo and mongo-up first. Stops and starts the local server" }
 hooks-install = "python tools/install_hooks.py"
 data-fixture = "careevidence generate-fixture"
 data-generate = "careevidence generate-dataset"
 data-validate = "careevidence validate-dataset"
 docs-generate = "careevidence generate-documents"
+bench-generate = "careevidence generate-bench"
+bench-check = "careevidence generate-bench --check"
 synthea-verify = "python scripts/synthea/regenerate.py"
 fhir-up = "docker compose --profile fhir up -d hapi-fhir"
 fhir-import = "careevidence import-fhir"

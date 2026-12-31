@@ -12,6 +12,7 @@ import pypdfium2
 import pytest
 
 from careevidence.domain.bench import BenchCase, CellRange, SliceTag, SourceTable
+from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.documents import (
     BlockKind,
     DocumentBlock,
@@ -134,9 +135,16 @@ def _dark_share(content: bytes, area: tuple[float, float, float, float], below: 
 
 def test_a_partial_page_lost_its_first_lines_and_keeps_every_quote() -> None:
     gold = {str(e.gold.reference): e for bench in CASES for e in bench.evidence}
-    for resource, page in _with(PageLayout.PARTIAL_SCAN):
+    # A version signed after the review is drawn too, and it is no evidence.
+    drawn = [
+        (resource, page, gold[str(reference_of(resource))])
+        for resource, page in _with(PageLayout.PARTIAL_SCAN)
+        if str(reference_of(resource)) in gold
+    ]
+    assert len(drawn) == 17
+    for resource, page, label in drawn:
         content, _ = render_page(resource, page)
-        first = min(p.box.y0 for q in gold[str(reference_of(resource))].quotes for p in q.places)
+        first = min(p.box.y0 for q in label.quotes for p in q.places)
         assert first > 0.09
         assert _dark_share(content, (0, 0, 1, first - 0.01), 120) > 0.99
         assert _dark_share(content, (0, first, 1, 1), 120) < 0.1
@@ -162,7 +170,10 @@ def test_the_file_depends_only_on_the_record_and_its_layout() -> None:
 
 
 def _unreadable() -> Iterator[tuple[BenchCase, int]]:
+    """No test asserts a label of ``confirmation``."""
     for bench in CASES:
+        if bench.case.split is DatasetSplit.CONFIRMATION:
+            continue
         for index, expected in enumerate(bench.case.expected):
             if expected.status is RequirementStatus.UNVERIFIED:
                 yield bench, index

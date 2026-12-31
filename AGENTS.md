@@ -37,11 +37,13 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe data-fixture` | Deterministic H0 synthetic fixture manifest + SHA-256 | Fixture or ingestion changes |
 | `uv run poe data-generate` | Rebuild the H1 corpus, oracle, splits and manifest | Corpus, policy or template changes |
 | `uv run poe docs-generate` | Rebuild the H2 PDFs, scans, hostile samples and their truth | Renderer, scan or corpus changes |
+| `uv run poe bench-generate`, `bench-check` | Rebuild CareEvidenceBench with its labels, hashes and sample; `bench-check` only compares, and CI runs it | Bench generator, style, policy, renderer or splitter changes |
 | `uv run poe data-validate` | Validate files, rights, FHIR schema, labels and leakage | Any change under `data/` |
 | `uv run poe synthea-verify` | Regenerate the Synthea seed twice and compare it with the pin (Docker) | Synthea pin or normalizer changes |
 | `uv run poe fhir-up`, `test-integration`, `fhir-down` | Contract, parity and `$validate` against real HAPI (Docker) | FHIR adapter, importer or corpus changes |
 | `uv run poe objects-up`, `test-objects`, `objects-down` | Object store contract against real Garage (Docker) | Object store adapter or Garage config changes |
 | `uv run poe search-up`, `test-search`, `search-down` | OpenSearch version, limits and live search tests (Docker) | Search adapter, engine version or Compose limit changes |
+| `uv run poe mongo-up`, `test-mongo`, `mongo-down` | Projection contract, isolation and recovery on real MongoDB (Docker); run `uv sync --group mongo` first; it stops and starts the local server | MongoDB adapter, `deploy/mongo/` or image changes |
 | `uv run poe temporal-up`, `test-temporal`, `temporal-down` | Recovery suite against real Temporal (Docker); it restarts the local server | Workflow, worker, Temporal config or version changes |
 | `uv run poe test-ingestion` | Ingestion workflow on real Temporal, PostgreSQL and Garage (Docker); run `temporal-up`, `postgres-up` and `objects-up` first | Ingestion steps, activities or workflow changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |

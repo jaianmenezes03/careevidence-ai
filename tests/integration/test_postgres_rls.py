@@ -22,10 +22,12 @@ from careevidence.adapters.db import (
     document_version_table,
     evidence_reference_table,
     graph_edge_table,
+    projection_record_table,
     scoped_transaction,
 )
 from careevidence.adapters.documents import SqlDocumentRepository
 from careevidence.adapters.graph import SqlCaseGraphWriter
+from careevidence.adapters.projections.postgres import SqlProjectionStore
 from careevidence.agents.graph.ports import CaseScope
 from careevidence.domain.audit import AuditAction, AuditEvent, AuditOutcome
 from careevidence.domain.errors import ValidationError
@@ -38,6 +40,7 @@ from tests.contract.document_repository_contract import (
     new_scope,
     store_everything,
 )
+from tests.contract.projection_contract import entity
 from tests.integration.conftest import PostgresDatabase
 
 pytestmark = pytest.mark.integration
@@ -66,6 +69,7 @@ def patients(postgres: PostgresDatabase) -> Patients:
         store_everything(repository, scope)
         graph = graph_of(request=request, scope=CaseScope(scope, "request_1", AS_OF))
         SqlCaseGraphWriter(postgres.app).replace(scope, graph)
+        SqlProjectionStore(postgres.app).apply(scope, entity("shared", 1, "text"))
     return found
 
 
@@ -263,7 +267,8 @@ def test_the_application_updates_only_its_columns_and_deletes_no_document(
     ]
     with scoped_transaction(postgres.app, mine) as connection:
         assert [connection.execute(statement).rowcount for statement in allowed] == [1] * 4
-    refused = [table.delete() for table in PATIENT_TABLES if table not in GRAPH_TABLES]
+    derived = (*GRAPH_TABLES, projection_record_table)
+    refused = [table.delete() for table in PATIENT_TABLES if table not in derived]
     refused += [update(table).values(patient_id=mine.patient_id) for table in PATIENT_TABLES]
     refused += [update(document_version_table).values(content_sha256="0" * 64)]
     refused += [text("ALTER TABLE document DISABLE ROW LEVEL SECURITY")]

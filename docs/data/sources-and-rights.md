@@ -5,7 +5,7 @@ Reviewed on 2026-12-28. `data/sources.json` is the machine-readable registry and
 | Source | License | Use here | Status |
 |---|---|---|---|
 | Policies, templates, scenarios | MIT (this repository) | Written for this project | Approved |
-| Styles, policies and public texts of CareEvidenceBench (`data/bench/`) | MIT (this repository) | Written for this project | Approved |
+| Styles, policies, public texts, labels and generated records of CareEvidenceBench (`data/bench/`) | MIT (this repository) | Written for this project | Approved |
 | Synthea v3.4.0 | Apache-2.0 (generator) | Normalized output only | Approved |
 | LOINC laboratory terms | LOINC License | 26 reviewed codes with names | Approved, notice required |
 | FHIR R4 JSON Schema 4.0.1 | CC0 | Unmodified archive for validation | Approved |
@@ -69,6 +69,8 @@ None of these is redistributed here; they are installed from their own sources. 
 
 | Tool | License |
 |---|---|
+| `pymongo` (optional group `mongo`) | Apache-2.0 |
+| `dnspython`, needed by `pymongo` | ISC |
 | Docling, `docling-core`, `docling-parse`, `docling-ibm-models` | MIT |
 | Layout model `docling-layout-heron` | Apache-2.0 |
 | Table model `docling-models` | CDLA-Permissive-2.0 |

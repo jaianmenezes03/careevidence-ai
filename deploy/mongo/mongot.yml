@@ -1,0 +1,29 @@
+# Same shape as the file inside mongodb-community-search 1.80.0. There is no TLS: this traffic
+# stays in the private Compose network of one machine (ADR-021).
+syncSource:
+  replicaSet:
+    hostAndPort: "mongo:27017"
+    scramAuth:
+      username: careevidence_search
+      authSource: admin
+      passwordFile: /tmp/mongot-password
+      tls:
+        enabled: false
+
+storage:
+  dataPath: /data/mongot
+
+server:
+  grpc:
+    address: "mongot:27028"
+    tls:
+      mode: disabled
+
+metrics:
+  enabled: false
+
+healthCheck:
+  address: "127.0.0.1:8080"
+
+logging:
+  verbosity: INFO

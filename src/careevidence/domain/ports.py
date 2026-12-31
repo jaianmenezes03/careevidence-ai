@@ -29,6 +29,15 @@ from careevidence.domain.ingestion_runs import (
     PendingIngestion,
     WorkflowState,
 )
+from careevidence.domain.projections import (
+    DocumentKey,
+    DocumentSnapshot,
+    PendingProjection,
+    ProjectedEntity,
+    ProjectionKind,
+    ProjectionLag,
+    ProjectionRecord,
+)
 
 
 class ClockPort(Protocol):
@@ -245,3 +254,52 @@ class DocumentParserPort(Protocol):
     """Turns original bytes into structured blocks. The output is untrusted."""
 
     def parse(self, content: bytes, media_type: str) -> ParsedDocument: ...
+
+
+class DocumentSnapshotSource(Protocol):
+    """Read a whole document from the system of record."""
+
+    def read_snapshot(self, scope: FhirScope, document_id: str) -> DocumentSnapshot:
+        """Return one consistent state, or raise ``NotFoundError``."""
+        ...
+
+
+class ProjectionEventSource(Protocol):
+    """The outbox as one projection backend sees it. It holds IDs only, never patient text."""
+
+    def pending(
+        self, backend: str, after: PendingProjection | None, limit: int
+    ) -> list[PendingProjection]:
+        """Return events that the backend has not acknowledged, in a stable order."""
+        ...
+
+    def acknowledge(self, backend: str, event_id: str) -> None:
+        """Remember that the backend applied an event. Repeating it changes nothing."""
+        ...
+
+    def lag(self, backend: str) -> ProjectionLag: ...
+
+    def documents(self, after: DocumentKey | None, limit: int) -> list[DocumentKey]:
+        """Return every document that ever had an event, in a stable order."""
+        ...
+
+
+class ProjectionStore(Protocol):
+    """A derived copy of patient data. The scope is mandatory in every call."""
+
+    @property
+    def name(self) -> str: ...
+
+    def apply(self, scope: FhirScope, entity: ProjectedEntity) -> bool:
+        """Replace the entity if this one is newer. Return whether it was written."""
+        ...
+
+    def repair(self, scope: FhirScope, entity: ProjectedEntity) -> bool:
+        """Like ``apply``, but also replace a copy of the same version."""
+        ...
+
+    def get(self, scope: FhirScope, entity_id: str) -> ProjectedEntity | None: ...
+
+    def find(self, scope: FhirScope, kind: ProjectionKind) -> tuple[ProjectionRecord, ...]:
+        """Return the records of one kind, ordered by entity and record ID."""
+        ...
