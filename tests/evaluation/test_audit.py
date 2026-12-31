@@ -127,6 +127,16 @@ def test_results_that_mix_splits_are_found(manifest: SplitManifest) -> None:
     assert [f.kind for f in audit_records(records, manifest)] == [AuditKind.MIXED_SPLITS]
 
 
+def test_simulated_and_measured_records_reported_together_are_found(
+    manifest: SplitManifest,
+) -> None:
+    measured = _of_case(TRAIN_CASE, origin=Origin.MEASURED)
+    for simulated in (_of_case(TRAIN_CASE), execution(case_id=TRAIN_CASE)):
+        findings = audit_records([measured, simulated], manifest)
+        assert [f.kind for f in findings] == [AuditKind.MIXED_ORIGINS]
+    assert audit_records([measured], manifest) == ()
+
+
 def test_result_under_the_wrong_split_is_found(manifest: SplitManifest) -> None:
     findings = audit_records([_of_case(SELECTION_CASE, TRAIN)], manifest)
     assert [finding.kind for finding in findings] == [AuditKind.WRONG_SPLIT]

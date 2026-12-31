@@ -15,7 +15,7 @@ from careevidence.evaluation.comparison import (
     Inconclusive,
     compare,
 )
-from careevidence.evaluation.contracts import MetricResult
+from careevidence.evaluation.contracts import MetricResult, Origin
 from careevidence.evaluation.gate_policy import Severity
 from careevidence.evaluation.gates import Decision, GateStatus
 from careevidence.evaluation.results import case_scores
@@ -35,6 +35,7 @@ class PromotionReason(StrEnum):
     NOT_BETTER = "not_better"
     HARD_GATE_UNDECIDED = "hard_gate_undecided"
     NO_ESTIMATE = "no_estimate"
+    SIMULATED_RESULTS = "simulated_results"
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,9 +65,15 @@ def decide_promotion(
 
     The family holds every planned comparison, also those of other challengers, because all of
     them enter the Holm correction. A win needs the corrected p-value and the interval together.
+    The gates and the family share one origin, and simulated results promote nobody.
     """
     require(len(family) == plan.comparisons, "The family must hold every planned comparison.")
     tested = _test(family, clusters, plan)
+    origins = {r.origin for pair in family for r in (*pair.baseline, *pair.challenger)}
+    require(
+        origins == {decision.origin},
+        "The gates and the comparisons must have the same origin.",
+    )
     own = [item for item in tested if item.candidate_sha256 == decision.candidate_sha256]
     require(bool(own), "The family has no comparison of this challenger.")
     reasons = tuple(dict.fromkeys(_reasons(decision, own)))
@@ -110,6 +117,8 @@ def _reasons(decision: Decision, own: Iterable[TestedComparison]) -> Iterable[Pr
         yield PromotionReason.HARD_GATE_FAILED
     if GateStatus.INCONCLUSIVE in hard or not hard:
         yield PromotionReason.HARD_GATE_UNDECIDED
+    if decision.origin is not Origin.MEASURED:
+        yield PromotionReason.SIMULATED_RESULTS
     for item in own:
         if isinstance(item.comparison.outcome, Inconclusive):
             yield PromotionReason.NO_ESTIMATE

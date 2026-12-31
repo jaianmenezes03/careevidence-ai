@@ -7,7 +7,7 @@
 
 ## Next Action
 
-T26 is in progress on `test/h6-acceptance-proof`, stacked on T25 (176). Next exact step: remove each safeguard in a temporary copy, one criterion at a time, starting with criterion 1 of the Acceptance section of the plan.
+T26 is in progress on `test/h6-acceptance-proof`, stacked on T25 (176). Criteria 1 to 7 were proven in temporary copies, and the gaps found are fixed. Next exact step: check criterion 8 (no number of a real candidate), write `docs/evaluation/acceptance.md`, tick what passed and open the pull request.
 
 The merge order is 170, 172, 176 and then T26. All checks of the first three were green on 2026-12-30, and 176 already has `gate-change`. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`.
 

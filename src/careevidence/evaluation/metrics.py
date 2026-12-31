@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from math import isfinite
 
 from careevidence.domain.errors import ValidationError
+from careevidence.domain.validation import require
 
 
 class SubjectKind(StrEnum):
@@ -34,6 +36,17 @@ class MetricDefinition:
     minimum: float = 0.0
     maximum: float = 1.0
     owner: str = "h6-evalops"
+
+    def __post_init__(self) -> None:
+        texts = [self.metric_id, self.definition, self.unit, self.owner]
+        if self.not_applicable_when is not None:
+            texts.append(self.not_applicable_when)
+        require(all(text.strip() for text in texts), "A metric has an empty field.")
+        require(self.version >= 1, "A metric version starts at 1.")
+        require(
+            isfinite(self.minimum) and isfinite(self.maximum) and self.minimum < self.maximum,
+            "A metric needs a finite range.",
+        )
 
 
 @dataclass(frozen=True, slots=True)
