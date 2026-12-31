@@ -1,0 +1,36 @@
+import { useSearchParams } from "react-router";
+
+import { useApi } from "../../api/ApiContext";
+import type { EvaluationsApi } from "../../api/proposed/evaluations";
+import type { Screen } from "../../app/screens";
+import { UnavailableScreen } from "../../app/UnavailableScreen";
+import { useDocumentTitle } from "../../shared/useDocumentTitle";
+import { EVALUATION_PARAM } from "./evaluationAddress";
+import { EvaluationDetails } from "./EvaluationDetails";
+import { EvaluationList } from "./EvaluationList";
+
+export function EvaluationsScreen(screen: Screen) {
+  const { evaluations } = useApi();
+  if (!evaluations) return <UnavailableScreen {...screen} />;
+  return <EvaluationStudio api={evaluations} title={screen.title} />;
+}
+
+function EvaluationStudio({ api, title }: { api: EvaluationsApi; title: string }) {
+  useDocumentTitle(title);
+  const [params] = useSearchParams();
+  const evaluationId = params.get(EVALUATION_PARAM);
+  return (
+    <div>
+      <h1 className="mb-2">{title}</h1>
+      <p className="mb-4 text-secondary">
+        What the release gates say about a candidate. The API does not provide it yet, and no real
+        candidate was evaluated.
+      </p>
+      {evaluationId ? (
+        <EvaluationDetails key={evaluationId} api={api} evaluationId={evaluationId} />
+      ) : (
+        <EvaluationList api={api} />
+      )}
+    </div>
+  );
+}

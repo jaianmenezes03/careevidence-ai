@@ -133,6 +133,16 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - The UI refuses stages that do not fit the final order, such as a leg that the variant does not use
 - The UI refuses a ranking with a repeated passage, a rank out of order or more passages than `pool_limit`
 
+## Proposal for the evaluation studio (GAP-60)
+
+`frontend/src/api/proposed/evaluations.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The rules are those of ADR-037 and ADR-038.
+
+- `GET /v1/evaluations` answers with the candidate, dataset, split, origin, status and time of each evaluation
+- `GET /v1/evaluations/{eval_id}` answers with `decision`, which is the JSON of `careevidence.evaluation.release` without a change, and with `directions`, which says for each metric if higher or lower is better. That comes from the metric catalog, and the decision does not have it
+- On the `test` split, `imperfect` has to be empty in every check, because it names cases and that split is locked (ADR-013, approved by the owner on 2026-12-30). Today the release command fills it for every split, so the API has to empty it. The UI refuses an answer that names a case
+- The UI also refuses a status that does not fit the gates, or a provisional policy or simulated result that blocks nothing
+- The comparison of two candidates comes with F5.2, computed by the server in a third endpoint
+
 ## Names that differ from the handoff
 
 The backend enums win.
