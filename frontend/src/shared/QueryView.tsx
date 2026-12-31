@@ -1,4 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
+import type { FetchStatus } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { ApiError, type ApiErrorKind } from "../api/errors";
@@ -25,7 +25,14 @@ export const isRefused = (kind: ApiErrorKind) =>
   isDenied(kind) || kind === "conflict" || kind === "invalid";
 
 interface QueryViewProps<T> {
-  query: UseQueryResult<T>;
+  /** Any query, also one that loads page by page. */
+  query: {
+    data: T | undefined;
+    error: Error | null;
+    isFetching: boolean;
+    fetchStatus: FetchStatus;
+    refetch: () => Promise<unknown>;
+  };
   /** What is loading, as in "case list". */
   subject: string;
   children: (data: T) => ReactNode;

@@ -4,6 +4,7 @@ import { setupWorker } from "msw/browser";
 import type { Draft } from "../api/proposed/drafts";
 import type { RunStatus } from "../api/proposed/worklist";
 import { createDraftHandlers } from "./drafts";
+import { evaluationHandlers } from "./evaluations";
 import { createEvidenceGraphHandlers } from "./evidenceGraph";
 import { retrievalHandlers } from "./retrieval";
 import { createRunFixtures } from "./runs";
@@ -31,6 +32,7 @@ export async function startFixtures(): Promise<void> {
     }, runs.isCancelled),
     ...createEvidenceGraphHandlers(changedDrafts),
     ...retrievalHandlers,
+    ...evaluationHandlers,
     ...createWorklistHandlers(statuses, runs.accept),
     ...runs.handlers,
     // An API call without a fixture must fail, never reach a real server.
