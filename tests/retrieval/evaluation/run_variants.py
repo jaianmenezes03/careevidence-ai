@@ -1,6 +1,7 @@
 """Run R0, R1, R2 and the rerankers over one open split, and write what was measured.
 
-uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT
+git status --porcelain=v2 --branch | uv run --group search \\
+    python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT
     [--split train] [--reranker NAME=DEPTH ...] [--device cuda] [--timeout SECONDS]
 
 Run ``uv run poe search-up`` first. MODELS_DIR has ``owner--name/revision`` folders. A reranker
@@ -13,7 +14,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -208,18 +208,16 @@ def _values(scores: Mapping[str, object]) -> dict[str, object]:
     return {name: getattr(score, "value", None) for name, score in scores.items()}
 
 
-def committed_code() -> str:
-    """Name the commit that runs. A changed tree has no commit, so its numbers are refused."""
-    changed = _git("status", "--porcelain")
-    require(not changed, "Commit the changes before a measurement.")
-    return _git("rev-parse", "HEAD")
+def committed_code(status: str) -> str:
+    """Read the commit from ``git status --porcelain=v2 --branch``.
 
-
-def _git(*arguments: str) -> str:
-    command = ["git", *arguments]
-    return subprocess.run(  # noqa: S603
-        command, cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    A changed tree has no commit, so its numbers are refused.
+    """
+    lines = status.splitlines()
+    require(all(line.startswith("# ") for line in lines), "Commit the changes first.")
+    found = [line.split()[-1] for line in lines if line.startswith("# branch.oid ")]
+    require(len(found) == 1, "Send the output of git status to this command.")
+    return found[0]
 
 
 def model_folder(models: Path, name: str, revision: str) -> Path:
@@ -259,7 +257,7 @@ def main(arguments: Sequence[str]) -> None:
     require(split in MEASURED_SPLITS, "Only train and selection can be measured here.")
     require(not output.exists(), "The output exists. A measurement is never overwritten.")
     rerankers = chosen_rerankers(options.models, options.reranker, options.device, options.timeout)
-    source = RunSource(Origin.MEASURED, committed_code())
+    source = RunSource(Origin.MEASURED, committed_code(sys.stdin.read()))
     manifests = [load_manifest(ROOT / "config" / "retrieval" / f"{name}.json") for name in VARIANTS]
     bench = open_artifact(ROOT / "data", (split,))
     encoder = load_encoder(model_folder(options.models, BGE_BASE_EN.name, BGE_BASE_EN.revision))

@@ -70,7 +70,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Degraded runs** are counted apart in every comparison, which was the open part of T7. T7 is ticked when the report has them.
 - **Proof:** 32 new tests without an engine. Each of 24 safeguards was removed or weakened once. The first round missed two (the cutoffs 8 and 50), and a new test covers them. One live test runs the whole path in `integration.yml`, with vectors that mean nothing.
 - **Rerankers:** `--reranker NAME=DEPTH` adds a pinned candidate over the top of the list of R2, one model in memory at a time. Tried only with a fake model.
-- **To run it:** `uv run poe search-up`, then `uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT`, with `--group search-gpu` too for a reranker. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
+- **To run it:** `uv run poe search-up`, then `git status --porcelain=v2 --branch | uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT`, with `--group search-gpu` too for a reranker. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
 - **Missing for T9:** step 1 (depth by speed), the report from the results, and step 5.
 
 ## T3 Bench Labels (2026-12-29)
