@@ -2,11 +2,11 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78) and T6 (82).
+- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
-- **Now:** T3, table rows, in `feat/h3-bench-table-rows`.
-- **Next:** T3 reads the real artifact after B7 (request 12), then T9. T10 waits for request 8.
-- **Waiting for other lanes:** T3 and T9 (requests 12 and 13).
+- **Now:** nothing open. T3 is closed in `feat/h3-bench-artifact` (pull request 123).
+- **Next:** T9. No quality comparison runs before Jaian records the minimum gain in ADR-031. The runs with real reranker weights also need a free PC. T10 waits for request 8.
+- **Waiting for other lanes:** T10 (request 8). Pull request 123 needs 115, 120, 117 and 119 merged first.
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
@@ -14,6 +14,7 @@
 - **T7, adapter (owner, 2026-12-29):** build the adapter of the local rerankers before T9, for all the cross-encoder candidates and Qwen3, without choosing one. Only quick checks for now.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **ADR-031 early (owner, 2026-12-29):** approved before T3, on a new branch from `origin/main`. It fixes the primary metric, the pool sizes and the reranker selection rule before any result is seen. The minimum gain stays open, as a decision of the owner.
+- **Real artifact (2026-12-29):** `feat/h3-bench-artifact` is stacked on `feat/h3-bench-table-rows` (pull request 120), with `main` at `5e19a1f`, `feat/h2-bench-confirmation` (119, `1977251`) and `docs/h3-evaluation-protocol` (104) merged in. Merge 109, 115, 120, 119 with its own bases, and 104 first, then this one.
 - **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. Nobody uses these values before Jaian decides.
 - **Order of request 8 (owner, 2026-12-29):** `pgvector` enters the backend queue after the bench generator.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
@@ -55,8 +56,9 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
 11. **Backend generator, before B6 writes the splits:** the position of every table cell in the decoded source text, as `[start, end)` in Unicode characters, together with its row and column. Needed by T3. A chunk with table rows names rows and not characters, so without these positions the passage scorer gives an error for every query that retrieves one. The orchestrator passed it on 2026-12-29. **Done in pull request 111.**
-12. **Settled by the orchestrator on 2026-12-29:** version 0.1 of the bench would have only `train` and `selection`, and `SplitManifest` version 2 refuses a manifest without `confirmation`. The H6 reader stays as it is. The backend lane builds `confirmation` in B7 (32 styles, 64 cases), right after B6c, and T3 reads the real artifact after B7.
-13. **Backend generator, `parsed_page` in `ingestion/bench/pages.py`:** the line just before a table is lost when no blank line is between them, because the test is `first <= start + len(line)` and should be `<`. It happens in one document, in cluster 27, where the title "ARTICLE TO BE ISSUED" disappears. The chunks of that page then miss a line that the page shows. With `<`, in memory only, no label changes. Until it is fixed, `page_places` refuses that page. The same line is on `feat/h2-bench-artifact` (pull request 117).
+12. **Settled by the orchestrator on 2026-12-29:** version 0.1 of the bench would have only `train` and `selection`, and `SplitManifest` version 2 refuses a manifest without `confirmation`. The H6 reader stays as it is. The backend lane builds `confirmation` in B7 (32 styles, 64 cases), right after B6c, and T3 reads the real artifact after B7. **Done in pull request 119:** version 0.2 has `confirmation`, and this lane reads it.
+13. **Backend generator, `parsed_page` in `ingestion/bench/pages.py`:** the line just before a table is lost when no blank line is between them, because the test is `first <= start + len(line)` and should be `<`. It happens in one document, in cluster 27, where the title "ARTICLE TO BE ISSUED" disappears. The chunks of that page then miss a line that the page shows. With `<`, in memory only, no label changes. Until it is fixed, `page_places` refuses that page. The same line is on `feat/h2-bench-artifact` (pull request 117). **Wider in version 0.2, and now it blocks T9:** 20 pages, one in cluster 27 (`selection`) and 19 in clusters 30, 36, 38, 46, 52, 54 and 60 (`confirmation`). Three queries of `selection` need the page of cluster 27. With `<`, in memory only, no page is refused, all the quotes of `train` and `selection` are in reach, and the records hash and chart sizes stay equal. **Done in pull request 111 (`b33df0e`).** The old line cut 29 pages and not 20: in nine more, the lost title was the first line of the page, and `page_places` did not notice.
+14. **Backend, before pull request 108 is merged:** `tests/agents/test_contradiction_fixtures.py` builds the review record of `oracle.py` by hand. Pull request 103 renames `_Review` to `Review` and corrects the test. Pull request 108 then adds the mandatory field `encounter`, and nobody passes it there. The checks of 108 are green only because that test is not in its branch yet. 13 cases fail in `Quality Gates` of pull request 123, and will fail in 117, 119 and `main`. With the new name and an `encounter` in the test, all of them pass. This lane tried it and did not keep it. **Done in pull request 108 (`964bfb9`).**
 
 ## T3 Bench Labels (2026-12-29)
 - **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
@@ -70,7 +72,10 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Proof of table rows:** 5 new tests, one over the pages of cluster 6. Each of 15 safeguards was removed or weakened once, and a test failed every time.
 - **All 28 clusters, with a throwaway script and the correction of request 13 in memory:** the 460 questions reach every quote, 38 of them in tables, on plain, rotated, scanned, partial and table pages. The labels and tables of pull request 117 equal the ones used. Pages are the ones of a perfect reader (`parsed_page`), with no OCR.
 - **Limit:** a table with a header row is refused, because a chunk repeats the header and its row span leaves it out. The bench has none.
-- **Open, so T3 stays unticked:** after B7 (request 12) and request 13, read the real artifact, repeat both checks over all clusters in a test, and record its version and hash in ADR-031.
+- **Real artifact:** `artifact.py` pins version 0.2.0 by the hashes of its two manifests, builds the records again and compares them with the manifest. The labels of `confirmation` are never opened: only its records and pages are checked.
+- **Checked over the whole artifact, in the gate:** 460 questions of 172 cases, 132 of them primary. All 418 quotes are in reach, every page and every chunk has its place, and only a partial scan loses its first lines. The chunks that each case sees equal the number in its label. No ranking was measured.
+- **Proof:** 11 tests. Each of 7 safeguards was removed once, and a test failed every time. With the old line of request 13, four tests fail.
+- **T3 is closed:** the corrections of requests 13 and 14 are merged into this branch, and the tests no longer accept a lost line.
 
 ## T7 Adapter (2026-12-29)
 - **Adapter:** `adapters/search/reranker.py` runs all five candidates on PyTorch, on the CPU or the GPU. `reranker_candidates.py` pins them by revision and hashes. None is a default, and nothing uses the adapter yet.
@@ -100,7 +105,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Bridge to the H6 scorers:** `tests/retrieval/evaluation/executions.py` turns a retrieval result into a `CandidateExecution`, with passages counted in the whole source text. It computes no metric and keeps degraded runs marked, for T9.
 - **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
 - **Limits:** a part of a chunk without a known place makes passage relevance an error, not a zero. A quote that crosses a blank line counts as missed.
-- **Open, so T3 stays unticked:** reading the CareEvidenceBench artifact and its labels (request 10), and its version and hash in ADR-031.
+- **Artifact and ADR-031:** see T3 Bench Labels.
 - **ADR-031 (Proposed):** metric, pool sizes and selection rule are written, before any result. **Waiting for the owner:** the minimum gain. No quality comparison runs on `selection` before it is recorded there.
 - **For the H6 lane:** G-RETRIEVAL counts the right source version, and ADR-031 compares rerankers by passage. Both are reported. Nothing changes in the gate.
 

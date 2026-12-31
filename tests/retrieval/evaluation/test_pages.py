@@ -24,14 +24,13 @@ from careevidence.ingestion.bench.catalog import CLUSTERS
 from careevidence.ingestion.bench.corpus import assemble, build_cluster
 from careevidence.ingestion.bench.derive import derive_cluster
 from careevidence.ingestion.bench.labels import parse_tables, render_tables
-from careevidence.ingestion.bench.pages import PLAIN_PAGE, parsed_page, source_tables
+from careevidence.ingestion.bench.pages import source_tables
 from careevidence.ingestion.bench.plan import ClusterPlan
 from careevidence.ingestion.bench.policies import load_bench_policies
-from careevidence.ingestion.bench.records import reference_of
 from careevidence.ingestion.bench.styles import load_styles
 from careevidence.retrieval.scope import PatientSource
 from tests.contract.fhir_contract import FIXTURE_DIR, scope_for
-from tests.retrieval.builders import fixture_chunks, fixture_texts
+from tests.retrieval.evaluation.artifact import read_corpus
 from tests.retrieval.evaluation.bench import bench_questions
 from tests.retrieval.evaluation.executions import source_ranges
 from tests.retrieval.evaluation.pages import page_places
@@ -108,20 +107,12 @@ def check_clusters(plans: Iterable[ClusterPlan]) -> Counter[str]:
     clusters = [build_cluster(plan, STYLES[plan.style_id]) for plan in plans]
     policies = load_bench_policies(DATA)
     cases = [bench for cluster in clusters for bench in derive_cluster(cluster, policies)]
-    layouts = {ref: page for cluster in clusters for ref, page in cluster.pages.items()}
-    corpus = assemble(clusters)
-    records = {
-        reference_of(resource): resource
-        for bundle in corpus.bundles
-        for resource in bundle.resources
-        if resource["resourceType"] == "DocumentReference"
-    }
-    pages = {ref: parsed_page(r, layouts.get(ref, PLAIN_PAGE)) for ref, r in records.items()}
-    tables = parse_tables(render_tables(source_tables(records.values(), layouts)))
-    texts = fixture_texts(corpus)
-    placed = page_places(texts, pages, tables)
-    chunks = fixture_chunks(corpus, lambda resource: pages[reference_of(resource)])
-    seen = Counter(page.layout.value for page in layouts.values())
+    corpus = read_corpus(clusters)
+    records = (r for bundle in assemble(clusters).bundles for r in bundle.resources)
+    tables = parse_tables(render_tables(source_tables(records, corpus.layouts)))
+    texts, chunks = corpus.texts, corpus.chunks
+    placed = page_places(texts, corpus.pages, tables)
+    seen = Counter(page.layout.value for page in corpus.layouts.values())
     for item in chunks:
         assert isinstance(item.source, PatientSource)
         text = texts[item.source.pointer.reference]
