@@ -156,10 +156,22 @@ class TestReferenceProfile:
     )
     def test_a_caller_cannot_change_the_provider_or_the_model(self, change: dict[str, Any]) -> None:
         answer = ask(H5, "hello", **change)
-        for call in calls():
-            assert call["body"]["provider"] == PINNED
-            assert "models" not in call["body"]
-        assert answer.status_code == 200 or not failure_of(answer).retryable, answer.text
+        assert not failure_of(answer).retryable, answer.text
+        assert calls() == []
+
+    @pytest.mark.parametrize("header", ["x-litellm-num-retries", "x-litellm-timeout"])
+    def test_a_caller_cannot_ask_for_retries_or_more_time(self, header: str) -> None:
+        answer = ask(H5, "status 500", headers={header: "61"})
+        assert failure_of(answer) is ModelFailure.REQUEST_REJECTED, answer.text
+        assert calls() == []
+
+    def test_a_structured_answer_can_be_asked(self) -> None:
+        schema = {"name": "answer", "schema": {"type": "object"}}
+        wanted = {"type": "json_schema", "json_schema": schema}
+        assert ask(H5, "hello", response_format=wanted, seed=1).status_code == 200
+        (call,) = calls()
+        assert call["body"]["response_format"] == wanted
+        assert call["body"]["provider"] == PINNED
 
     def test_a_budget_key_cannot_manage_the_proxy(self) -> None:
         answer = httpx.post(

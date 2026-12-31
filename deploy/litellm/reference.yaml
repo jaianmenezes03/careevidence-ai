@@ -21,6 +21,7 @@ model_list:
           max_price: { prompt: 2, completion: 10 }
 
 litellm_settings:
+  callbacks: request_guard.guard
   request_timeout: 60
   num_retries: 0
   drop_params: false

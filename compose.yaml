@@ -333,6 +333,7 @@ services:
       - "127.0.0.1:${LLM_PROXY_PORT:-4000}:4000"
     volumes:
       - ./deploy/litellm/${CAREEVIDENCE_MODEL_PROFILE:-local}.yaml:/etc/litellm/config.yaml:ro
+      - ./deploy/litellm/request_guard.py:/etc/litellm/request_guard.py:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/readiness', timeout=4)"]
       interval: 5s
