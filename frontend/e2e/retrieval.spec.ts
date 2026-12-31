@@ -37,3 +37,26 @@ test("two variants are compared, and different inputs are not", async ({ page },
   await expectAccessible(page);
   await page.screenshot({ path: testInfo.outputPath("retrieval-blocked.png"), fullPage: true });
 });
+
+test("a passage shows its stages and leads to its source", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/retrieval?challenger=fixture-rerank");
+  const challenger = page.getByRole("region", { name: "Challenger: fixture-rerank" });
+  await challenger
+    .getByRole("button", { name: /^Referral form/ })
+    .first()
+    .press("Enter");
+  const stages = page.getByRole("region", { name: "Stages of this passage" });
+  await expect(stages.getByText("Did not run").first()).toBeVisible();
+  const cut = await stages.evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(cut).toBe(false);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("retrieval-passage.png") });
+
+  await page.getByRole("link", { name: "Open the source at this passage" }).press("Enter");
+  await expect(page.getByTestId("cited-place")).toBeVisible();
+
+  await page.goto("/ai-lab/retrieval?case=case_syn_fixture_02&challenger=fixture-rerank");
+  await expect(page.getByText("Reranker failed", { exact: true })).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("retrieval-failed.png"), fullPage: true });
+});
