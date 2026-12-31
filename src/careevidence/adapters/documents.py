@@ -66,11 +66,17 @@ from careevidence.domain.events import SCHEMA_VERSION, DocumentEvent, DocumentEv
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.ports import ClockPort
+from careevidence.domain.projections import DocumentSnapshot, VersionSnapshot
 from careevidence.domain.validation import require, require_aware
 
 
 def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocumentRepository:
-    """Open the repository with the application login, refused when it could bypass RLS."""
+    """Open the repository with the application login."""
+    return SqlDocumentRepository(open_document_engine(database_url), clock)
+
+
+def open_document_engine(database_url: str) -> Engine:
+    """Connect with the application login, refused when it could bypass RLS."""
     engine = build_engine(database_url)
     try:
         with database_errors():
@@ -78,7 +84,7 @@ def open_document_repository(database_url: str, clock: ClockPort) -> SqlDocument
     except Exception:
         engine.dispose()
         raise
-    return SqlDocumentRepository(engine, clock)
+    return engine
 
 
 class SqlDocumentRepository:
@@ -305,6 +311,30 @@ class SqlDocumentRepository:
         with self._transaction(scope) as connection:
             row = _get_version(connection, scope, document_id, version_id)
             return _read_chunks(connection, scope, row)
+
+    def read_snapshot(self, scope: FhirScope, document_id: str) -> DocumentSnapshot:
+        """Read a whole document while its writers wait, so the number fits what is returned."""
+        table = document_version_table
+        query = select(table).where(_owned(table, scope, document_id=document_id))
+        with self._transaction(scope) as connection:
+            document = _lock_document(connection, scope, document_id)
+            if document is None:
+                raise NotFoundError
+            rows = connection.execute(query.order_by(table.c.recorded_at, table.c.version_id))
+            versions = tuple(
+                VersionSnapshot(
+                    version_from_row(row),
+                    DocumentState(row["state"]),
+                    _read_chunks(connection, scope, row),
+                )
+                for row in rows.mappings().all()
+            )
+            return DocumentSnapshot(
+                document_id,
+                document["projection_version"],
+                document["tombstoned_at"],
+                versions,
+            )
 
     def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None:
         """Store a citation once. The ID already covers its whole content."""

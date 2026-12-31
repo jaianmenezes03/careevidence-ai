@@ -2,20 +2,33 @@
 
 - **Phase:** H3. The plan was approved on 2026-12-28 (pull request 22).
 - **Plan:** `docs/plans/H3-plan.md`
-- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72) and T5 (75).
-- **Now:** T4, in `feat/h3-opensearch`. **Next:** T6.
-- **Waiting for other lanes:** T3 and T9 (request 10).
+- **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
+- **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
+- **Now:** nothing open. T3 is closed in `feat/h3-bench-artifact` (pull request 123).
+- **Next:** T9. No quality comparison runs before Jaian records the minimum gain in ADR-031. The runs with real reranker weights also need a free PC. T10 waits for request 8.
+- **Waiting for other lanes:** T10 (request 8). Pull request 123 needs 115, 120, 117 and 119 merged first.
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
 - **T9, reranker selection (owner):** the plan is in `H3-T9-plan.md`. It compares no reranker, MiniLM, BGE, two GTE models and Qwen3 0.6B, then ColBERT last. No reranker is chosen before it. About 3 GB of downloads beyond D1 are approved for these models.
+- **T7, adapter (owner, 2026-12-29):** build the adapter of the local rerankers before T9, for all the cross-encoder candidates and Qwen3, without choosing one. Only quick checks for now.
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
+- **ADR-031 early (owner, 2026-12-29):** approved before T3, on a new branch from `origin/main`. It fixes the primary metric, the pool sizes and the reranker selection rule before any result is seen. The minimum gain stays open, as a decision of the owner.
+- **Real artifact (2026-12-29):** `feat/h3-bench-artifact` is stacked on `feat/h3-bench-table-rows` (pull request 120), with `main` at `5e19a1f`, `feat/h2-bench-confirmation` (119, `1977251`) and `docs/h3-evaluation-protocol` (104) merged in. Merge 109, 115, 120, 119 with its own bases, and 104 first, then this one.
+- **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. Nobody uses these values before Jaian decides.
+- **Order of request 8 (owner, 2026-12-29):** `pgvector` enters the backend queue after the bench generator.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
 - **D3, OpenSearch version:** settled. 2.19.9 passed the T2 probe on 2026-12-29 and replaced 2.18.0 in Compose, in CI and in the version test (ADR-028).
 - **T4 (owner, 2026-12-29):** the download of OpenSearch 2.19.9 was approved: free, pinned by digest, outside the repository, on 127.0.0.1 only and with a memory limit. The container runs only when nothing else heavy does, and is removed at the end.
+- **Variant guards (2026-12-29):** done as a stacked branch, without waiting for the merges. This is an exception to starting from `main`.
+- **Real reranker weights (2026-12-29):** not on the PC for now, because of the CPU rule. `reranker_check.py --real` stays pending.
 - **Merges and labels:** only the orchestrator merges and applies labels. This lane opens the pull request, confirms the checks and stops.
 - **Shared files:** requests stay in this file, and the orchestrator passes them to the backend.
+- **T3 label reader (2026-12-29):** `feat/h3-bench-labels` is stacked on `feat/h2-bench-generator` (pull request 97, `fc0aac8`), because it needs the label types of that branch. This is an exception to starting from `main`. When 97 is merged, this lane merges `main` into the branch. Until then, this file is older here than on `main`.
+- **T3 goes on without waiting (orchestrator, 2026-12-29):** `feat/h3-bench-query-kinds` is stacked on `feat/h3-bench-labels` (pull request 109), with `main` at `9e1bf84` merged in. Merge 97 first, then 109, then this one.
+- **Table rows (2026-12-29):** `feat/h3-bench-table-rows` is stacked on `feat/h3-bench-query-kinds` (pull request 115), with `main` at `a7b4951` and `feat/h2-bench-pages` (pull request 111, `2b19510`) merged in. Merge 109, 115 and 111 first, then this one.
+- **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. It is recorded in the ADR (pull request 104). Nobody uses these values before Jaian decides.
 
 ## Requests to the Orchestrator
 
@@ -29,7 +42,9 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 5. **`.github/workflows/integration.yml` (gate-change):** an OpenSearch job. Done in pull request 69.
 6. **Path `reports/h3/`:** add it to this lane. Needed by T9.
 7. **`api/`, `application/`:** the evidence retrieval route (G5), after T8.
-8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8).
+   - The `index-build` command also belongs here. It needs a reader of stored chunks from H2, with `superseded_at` set to the withdrawal time for withdrawn documents.
+   - Whoever calls `IndexPublisher` (H2 or H5) must run one operation per alias at a time, and send each withdrawal to it (ADR-030).
+8. **Migration and image with `pgvector`:** after H2 T6, needed by T10 (G8). H2 T6 is merged, so nothing blocks it. The orchestrator passes it to the backend (2026-12-29).
 9. **Done in pull request 30:** the random coverage failure of `poe check`. `test-unit` now names `pyproject.toml` as its coverage configuration.
 10. **H6 T11, then the backend generator:** what retrieval needs from CareEvidenceBench. Needed by T3 and T9.
     - Some patients with more than 50 visible chunks at `as_of`. With fewer, the candidate pool holds everything and the variants cannot be told apart. The H1 patients have at most 8.
@@ -40,17 +55,59 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
     - Queries with no answer, and queries by exact identifier next to paraphrases.
     - Document type, encounter, recorded and effective dates for every version.
     - A version, a manifest hash, and splits grouped by patient and template.
+11. **Backend generator, before B6 writes the splits:** the position of every table cell in the decoded source text, as `[start, end)` in Unicode characters, together with its row and column. Needed by T3. A chunk with table rows names rows and not characters, so without these positions the passage scorer gives an error for every query that retrieves one. The orchestrator passed it on 2026-12-29. **Done in pull request 111.**
+12. **Settled by the orchestrator on 2026-12-29:** version 0.1 of the bench would have only `train` and `selection`, and `SplitManifest` version 2 refuses a manifest without `confirmation`. The H6 reader stays as it is. The backend lane builds `confirmation` in B7 (32 styles, 64 cases), right after B6c, and T3 reads the real artifact after B7. **Done in pull request 119:** version 0.2 has `confirmation`, and this lane reads it.
+13. **Backend generator, `parsed_page` in `ingestion/bench/pages.py`:** the line just before a table is lost when no blank line is between them, because the test is `first <= start + len(line)` and should be `<`. It happens in one document, in cluster 27, where the title "ARTICLE TO BE ISSUED" disappears. The chunks of that page then miss a line that the page shows. With `<`, in memory only, no label changes. Until it is fixed, `page_places` refuses that page. The same line is on `feat/h2-bench-artifact` (pull request 117). **Wider in version 0.2, and now it blocks T9:** 20 pages, one in cluster 27 (`selection`) and 19 in clusters 30, 36, 38, 46, 52, 54 and 60 (`confirmation`). Three queries of `selection` need the page of cluster 27. With `<`, in memory only, no page is refused, all the quotes of `train` and `selection` are in reach, and the records hash and chart sizes stay equal. **Done in pull request 111 (`b33df0e`).** The old line cut 29 pages and not 20: in nine more, the lost title was the first line of the page, and `page_places` did not notice.
+14. **Backend, before pull request 108 is merged:** `tests/agents/test_contradiction_fixtures.py` builds the review record of `oracle.py` by hand. Pull request 103 renames `_Review` to `Review` and corrects the test. Pull request 108 then adds the mandatory field `encounter`, and nobody passes it there. The checks of 108 are green only because that test is not in its branch yet. 13 cases fail in `Quality Gates` of pull request 123, and will fail in 117, 119 and `main`. With the new name and an `encounter` in the test, all of them pass. This lane tried it and did not keep it. **Done in pull request 108 (`964bfb9`).**
+
+## T3 Bench Labels (2026-12-29)
+- **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
+- **Rules:** an alternative needs every quote of its text evidence. A query without an answer keeps an empty label, so it is never a zero. `is_primary` selects the queries of the primary metric of ADR-031.
+- **Proof:** 17 tests on cases written by hand. Each of 16 safeguards was removed once, and a test failed every time. The first round missed two that covered for each other, so one was deleted and the other got a test.
+- **Kind of each query:** the wording and channel in `query_kinds` (pull request 92) must be the ones of the labels, for every query. A manifest without them is refused, although the H6 reader accepts it.
+- **Quotes in reach:** `reachability.py` gives every quote that no visible chunk holds whole, in every alternative. The H6 scorer decides, over the bridge of pull request 90. Table rows are covered since request 11 (below).
+- **Proof of these two:** 15 new tests by hand. Each of 13 safeguards was removed or weakened once, and a test failed every time.
+- **Tried on the unmerged generator (pull request 108), with a throwaway script:** 172 cases gave 460 questions, 136 of them primary. All 426 quotes to find are in reach, and the visible chunks equal `chart_chunks` in every case. The manifest was written by the script, with a placeholder for `confirmation` (request 12). This is not the artifact, and it has no pages or tables yet.
+- **Table rows:** `pages.py` places every block of a read page in the source text, with the cell ranges of the bench. `source_ranges` then gives one range for each cell of the rows of a chunk. A page that differs from the bench is refused, and rows without a known cell still give an error, never a miss.
+- **Proof of table rows:** 5 new tests, one over the pages of cluster 6. Each of 15 safeguards was removed or weakened once, and a test failed every time.
+- **All 28 clusters, with a throwaway script and the correction of request 13 in memory:** the 460 questions reach every quote, 38 of them in tables, on plain, rotated, scanned, partial and table pages. The labels and tables of pull request 117 equal the ones used. Pages are the ones of a perfect reader (`parsed_page`), with no OCR.
+- **Limit:** a table with a header row is refused, because a chunk repeats the header and its row span leaves it out. The bench has none.
+- **Real artifact:** `artifact.py` pins version 0.2.0 by the hashes of its two manifests, builds the records again and compares them with the manifest. The labels of `confirmation` are never opened: only its records and pages are checked.
+- **Checked over the whole artifact, in the gate:** 460 questions of 172 cases, 132 of them primary. All 418 quotes are in reach, every page and every chunk has its place, and only a partial scan loses its first lines. The chunks that each case sees equal the number in its label. No ranking was measured.
+- **Proof:** 11 tests. Each of 7 safeguards was removed once, and a test failed every time. With the old line of request 13, four tests fail.
+- **T3 is closed:** the corrections of requests 13 and 14 are merged into this branch, and the tests no longer accept a lost line.
+
+## T7 Adapter (2026-12-29)
+- **Adapter:** `adapters/search/reranker.py` runs all five candidates on PyTorch, on the CPU or the GPU. `reranker_candidates.py` pins them by revision and hashes. None is a default, and nothing uses the adapter yet.
+- **Proof in the gate:** 21 tests with a fake model. Each of 25 safeguards was removed once, and a test failed every time.
+- **Proof outside the gate:** `tests/retrieval/reranker_check.py --tiny` compares the adapter with the usual code of each model, on small models with random weights and the real tokenizers. All five agree within 1e-7. Eight more safeguards were removed once there, and the check failed every time.
+- **Found on the way:** a document with `</s>` in its text could forge the separator of BGE v2 M3 and GTE Multilingual. The adapter drops such markers.
+- **Not run:** the real weights with this adapter (`--real`), and the GPU. **Pending** by decision of the orchestrator on 2026-12-29. Nothing was measured about quality or speed.
+- **Open, so T7 stays unticked:** degraded runs counted apart in the report, which is T9.
+
+## T6 Result (2026-12-29)
+- **Lifecycle:** `retrieval/index_lifecycle.py` builds, checks, publishes, undoes, withdraws and cleans. `adapters/search/opensearch_index.py` is the OpenSearch side.
+- **Proof:** one suite runs in memory, in the gate, and on OpenSearch, in `integration.yml`. The live part passed there on 2026-12-29 (commit `12cca3a`), and has not run on this PC. Each of 46 safeguards was removed once against the tests without an engine, and a test failed every time.
+- **Not done here:** no document is set to `READY` (request 1), and no command builds an index from stored documents (request 7).
 
 ## T4 Result (2026-12-29)
 - **Adapter:** `adapters/search/opensearch.py` and `opensearch_documents.py`, with one index for patients and another for policies. It also gives the neighbours of a chunk (`SiblingPort`).
 - **Proof:** the same contract suite passes in memory and on OpenSearch 2.19.9. Each of 43 safeguards was removed once, 17 of them against the live engine, and a test failed every time.
-- **Pending:** memory and time with 40,000 chunks. The run was stopped on 2026-12-29 before any result, because another lane needed the PC.
+- **40,000 chunks (2026-12-29):** one patient keeps 100% of the exact results, with p95 near 22 ms, but the container reaches its limit of 1.5 GB. Over a whole tenant, which no scope allows, vector search keeps only 87%. ADR-028 says when to measure again.
 - **For T6:** `OpenSearchIndex` creates and fills an index, and does not publish it. `OpenSearchRetriever.open` resolves an alias once and then stays on that index.
 
 ## T5 Result (2026-12-29)
 - **Encoder:** `adapters/search/encoder.py`, checked against PyTorch with the real model. To repeat it: `uv run --isolated --group search python -m tests.retrieval.encoder_check MODEL_DIR`. It is outside the gate, because CI has no model files.
 - **Embeddings and cache:** `retrieval/embeddings.py`. Each of 40 safeguards in both files was removed once, and a test failed every time. A 41st was redundant and was deleted.
 - **For T4 and T6:** every index writer calls `require_space` before writing, and the index stores the model ID and the dimension.
+
+## T3 Progress (2026-12-29)
+- **Bridge to the H6 scorers:** `tests/retrieval/evaluation/executions.py` turns a retrieval result into a `CandidateExecution`, with passages counted in the whole source text. It computes no metric and keeps degraded runs marked, for T9.
+- **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
+- **Limits:** a part of a chunk without a known place makes passage relevance an error, not a zero. A quote that crosses a blank line counts as missed.
+- **Artifact and ADR-031:** see T3 Bench Labels.
+- **ADR-031 (Proposed):** metric, pool sizes and selection rule are written, before any result. **Waiting for the owner:** the minimum gain. No quality comparison runs on `selection` before it is recorded there.
+- **For the H6 lane:** G-RETRIEVAL counts the right source version, and ADR-031 compares rerankers by passage. Both are reported. Nothing changes in the gate.
 
 ## T2 Result (2026-12-29)
 - **Encoder:** `bge-base-en-v1.5` on ONNX Runtime. **Default profile:** CPU, without a reranker.
@@ -65,6 +122,20 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Open, so T8 stays unticked:** the comparison with a recorded baseline, which needs T3. Today the output with every option off equals the fused order for every H1 patient.
 - **For T4:** the search adapter also implements `SiblingPort`.
 - **For the caller (H4, H5):** the service takes ready queries. Structured records, such as coverage, go to the FHIR reader. The H4 planner already makes that split.
+
+## T3 Variant Manifests (2026-12-29)
+- **Files:** `config/retrieval/` holds R0 (BM25), R1 (dense) and R2 (hybrid). They differ only in name and legs. The pool sizes are the initial ones of ADR-005, not tuned.
+- **Code:** `retrieval/manifest.py` reads a variant, gives its hash, and builds the service only when the encoder, the splitter of the index, the scope filters and the reranker are the ones it names.
+- **Proof:** 43 tests. Each of 24 safeguards was removed once, and a test failed every time. The first round missed three, so the tests were corrected. A fourth was redundant and was deleted.
+- **Limit:** the HNSW settings are compared with the code by a test, not with a running index.
+- **Open:** R3 and R4 need the adapter of T7 and the choice of T9. ADR-031 and the benchmark labels wait for request 10.
+
+## Variant Guards (2026-12-29)
+- **Time limit:** a manifest names the reranker and its time limit together, in `reranker`. `build_service` refuses a reranker with another limit, so `RerankerPort` now shows its own.
+- **Configuration hash:** a retrieval result carries the hash of its manifest. The evaluation bridge refuses a result of another configuration, or one made without a manifest.
+- **Format:** `reranker` replaces `reranker_model_id`, and `schema_version` stays 1, because no run was recorded with the old files. The hashes of R0, R1 and R2 change.
+- **Proof:** 142 tests of the changed files pass on the PC. Seven changes that weaken these checks were tried, and a test failed every time.
+- **Open:** the manifest does not name the batch size or the device of the reranker, which also change how often it reaches its limit. T9 must record them.
 
 ## Verified
 - Corpus measurements in the plan, on 2026-12-28, over `train` and `selection` labels only.

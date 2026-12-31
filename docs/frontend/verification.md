@@ -197,3 +197,128 @@ Status: **fixture**. The API has no run state or events yet (GAP-14, GAP-40). Lo
 Pending: the full gate, both builds, and Playwright at the four widths, in GitHub Actions after a push. `e2e/runs.spec.ts` has never run.
 
 Not covered: screen readers, and a run with thousands of events.
+
+## F3.3 Tasks and timeline (2026-12-29)
+
+Status: **fixture**. The API has no tasks yet (GAP-42). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/runs`: 67 tests passed. They cover overlap, both attempts of a retry, an interrupted attempt, an open one before and after the end of the run, a wrong clock, a missing parent and a cycle in the tree, the table, and the events of one task with the keyboard
+
+In GitHub Actions, pull request 87 at `1fba24d`: 266 unit tests and 108 browser tests passed, with axe at the four widths. The screenshots at 1440, 1280 and 360 px showed two problems that no test had found: tall rows in the table on a phone, with the duration out of sight, and no explanation of the colors of the bars. Both were fixed in `14cc41c`, where 266 unit tests and 108 browser tests passed. Its screenshots at 1440 and 360 px show short rows and a legend. On a phone, the duration and the times still need a sideways scroll inside the table.
+
+Not covered: screen readers, and a run with many tasks.
+
+## F3.4 Cancel, and the path to and from the run (2026-12-29)
+
+Status: **fixture**. The API cannot cancel a run (GAP-41) or say which run is the latest of a case (GAP-16). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/app`, `src/features` and `src/fixtures`: 224 tests passed. They cover the confirmation, requested and cancelled shown apart, the same key after a network failure and a 503, a lost answer that had worked, 409, 401, a failed update with the dialog open, the navigation after a run is accepted with and without the drawer, a dialog closed before the answer, and a second run after a cancelled one
+
+In GitHub Actions, pull request 96 at `68c8152`: 283 unit tests and 112 browser tests passed, with axe at the four widths. Screenshots reviewed: the dialog and the requested cancel at 360 px, and the cancelled run and the case with its accepted run at 1440 px.
+
+Not covered: screen readers, and a cancel request that arrives at the same time as a review.
+
+## F3.5 Live events by SSE (2026-12-29)
+
+Status: **fixture**. The API has no events yet (GAP-40). New dependency `eventsource-parser` 4.1.4, exact version:
+
+- MIT confirmed in its `LICENSE` and `package.json`; `npm run licenses`: 573 packages, 0 problems. `npm audit`: 0 vulnerabilities. It has no dependencies of its own
+- 4.1.4 was three days old, so its changes since 4.1.3 were read one by one: a memory fix for the size limit that this client uses, and cleaning after an error
+
+Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/features` and `src/fixtures`: 235 tests passed. Against a real local HTTP server: an event cut in the middle, a letter cut in the middle, resume with `Last-Event-ID`, 401, 404, 500 and 503, an answer that is not a stream, an event with no end, silence, and the connection closed when the person leaves. For the screen: no duplicate, a hole, another version, back to polling and live again, access that ended, and no connection during the review
+
+In GitHub Actions, pull request 101 at `bae9f50`: 315 unit tests and 116 browser tests passed, with both builds, and axe at the four widths. The stream ran in Chromium, served by the fixtures: the running run said that its updates arrive live, and a cancelled run changed its status before the next check of the page. Screenshots reviewed: the live run at 360 and 1440 px, the run with polling only at 1440 px, and the cancelled run at 360 px.
+
+Not covered: a proxy that holds the events, many tabs open at once over HTTP/1.1, and a real server.
+
+## F3.6 Recorded replay (2026-12-29)
+
+Status: **fixture**. The recording is hand-written, and the live build has none. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, on `src/app`, `src/fixtures`, `src/api/proposed/runEvents.test.ts` and four files of `src/features/runs`: 88 tests passed. They cover the same state as the live reducer at each position, the recorded pace, no start by itself, pause, step, reset, the end, the timer stopped when the person leaves, and no call to the API
+
+In GitHub Actions, pull request 110 at `b2c20e4`: 326 unit tests and 120 browser tests passed, with both builds, and axe at the four widths. The browser test runs the replay with reduced motion. Screenshots reviewed: the start at 360 px, the pause at 360 and 1440 px, and the end at 1440 px.
+
+Not covered: screen readers, and a recording with long waits, which would play at its real pace.
+
+## F4.1 Evidence map as a table (2026-12-29)
+
+Status: **fixture**. The API has no graph of a run (GAP-30). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`, `src/fixtures`, `src/app` and the screens of the review, the run and the replay: 103 tests passed
+- They cover a graph equal to its draft, an unknown record, a link between the wrong kinds of record, repeated IDs, another case or run, a requirement without a citation, a record without a link, a record outside the case, the filters and the record in the address, the exact citation in the review, the keyboard, the drawer and access that ended
+
+In GitHub Actions, pull request 116:
+
+- At `deac90e`, axe failed at the four widths: the section and its table had the same name. Fixed in `5ad3068`, with a unit test
+- At `5ad3068`: 352 unit tests and 124 browser tests passed, with both builds, and axe at the four widths. The screenshots at 360 and 1440 px showed that, on a phone, the second record of each relation was out of sight. The next commit puts it under the relation, with a browser test for it
+
+At `64ad717`: 352 unit tests and 124 browser tests passed, and the screenshot at 360 px shows both records of each relation.
+
+Not covered: screen readers, and a graph with hundreds of links.
+
+## F4.2 Evidence map as a graph (2026-12-29)
+
+Status: **fixture**. New dependency `@xyflow/react` 13.1.0, exact version, installed with Node 24.24.0 and npm 11.21.3:
+
+- MIT confirmed in its `LICENSE` and `package.json`. It adds 20 packages, all MIT, ISC or BSD-3-Clause; license check: 593 packages, 0 problems. `npm audit`: 0 vulnerabilities
+- `zustand` comes with it. Our code does not import it
+
+Local (Windows 11, Node 24.13.0), only light checks:
+
+- ESLint and Prettier on `src/features/map` and `e2e/map.spec.ts`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`: 24 tests passed. They cover the same records and relations as the table, the same places for the same graph, 200 records without one over another, a name for each line, the filters, the first view of each width, and the chosen record kept between views
+
+In GitHub Actions, pull request 122 at `346d6e4`: 361 unit tests passed. The library is in a separate file of 251 kB (86 kB gzip), loaded only with the graph. The browser test of the graph failed at the four widths:
+
+- At 1280 and 1440 px, a focused box stayed out of sight. The likely cause is that the browser scrolls it into view and React Flow undoes that, so the page was measured in between. The next commit uses the numbers of the graph instead
+- At 360 and 390 px, axe found boxes 19 px high, too small to touch. The next commit starts at 60% or more, so a phone first shows a part of the graph
+- The screenshot at 1440 px also showed a badge over the type of a requirement, and the name of a line over a box. Both changed in the same commit
+
+At `dc95f1c`, the test passed at 1280 px, so the focus is fixed. What was left:
+
+- At 1440 px, axe said that a box covered "Zoom in". The frame cuts that box, and the screenshot at the same zoom at 1280 px shows nothing over the button. The check with axe now runs before the zoom
+- At 360 and 390 px, the test looked for the graph behind the open drawer, where it is hidden on purpose. The test was wrong
+- The screenshots showed a long name cut in its box, and a word broken in the details. Both changed
+
+At `9c74456`, 126 of 128 browser tests passed. The two that failed, at 360 and 390 px, had found a real defect: a tap on a box that was partly out of sight did nothing. The focus moved the graph before the finger was up, so the tap ended outside the box. The graph now moves only for a focus from the keyboard. A script in Chromium on the fixture development server, at both widths, with touch, mouse and the click of Playwright: 0 of 6 opened the record before the fix, and 6 of 6 after it. The keyboard still brought a hidden box into view in all of them.
+
+At `05b3158`, 362 unit tests and 128 browser tests passed, with axe at the four widths. The screenshots after the tap and after the zoom, at 360 and 1440 px, were reviewed. `Frontend Quality` still failed, in its last comparison: `main` has two new endpoints since pull request 94, and the client of this branch does not. Pull request 125 brings them.
+
+Pending: a green `Frontend Quality`, after 125 is merged and `main` comes into this branch.
+
+Not covered: axe with the graph zoomed in, screen readers, touch gestures, and the speed of the drawing with 200 records.
+
+## Evidence reads on the real API (2026-12-29)
+
+Status: **live** for one citation of a page and its document. The review around it is still **fixture**, because there is no draft (GAP-22). Local (Windows 11):
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/api`, `src/app`, `src/features/evidence` and `src/fixtures/journey.test.ts`: 113 tests passed. They cover the real shape without a title, an answer outside the contract, 404 and 502, one download for each version, and a document that leaves the screen when the access ends
+- The live development build in Chromium, at 1440 and 360 px, against the real FastAPI application. It had one H2 document in SQLite and the file system, stored by `tests/contract/evidence_support.py`. The citation and the document answered 200, the mark was over the drawn text "74.51", an unknown ID answered 404 and showed no data, axe found no problem and there was no sideways scroll. Both screenshots were reviewed
+- The screenshots showed 491 px of empty space under the page at 1440 px, from the hidden words of the document. After the fix it is 0, and a browser test covers it
+
+This proof is local only, because no workflow starts the API for the frontend.
+
+Pending: the full gate, both builds and Playwright at the four widths, in GitHub Actions.
+
+Not covered: PostgreSQL and Garage behind the screen, a document of many pages from the API, and screen readers.
+
+## F4.3 Comparison of two variants (2026-12-30)
+
+Status: **fixture**. The API has no search results (GAP-51), and no search ran: the ranks are hand-written. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/retrieval`, `src/api/proposed/retrieval.test.ts`, `src/app` and `src/fixtures`: 76 tests passed
+- They cover a passage in one list only, each input that can differ, a comparison blocked with its reason, a missing score, a variant that found nothing, broken rankings, an address with a value that is not in the list, one result that fails and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, and a list with 50 passages.

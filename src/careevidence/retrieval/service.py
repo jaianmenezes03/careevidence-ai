@@ -59,7 +59,10 @@ class SubQueryOutcome(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class RetrievalResult:
-    """Evidence for one request, with the whole ranking behind it."""
+    """Evidence for one request, with the whole ranking behind it.
+
+    ``config_sha256`` is the hash of the manifest, or nothing when no manifest was used.
+    """
 
     context: EvidenceContext
     ranking: tuple[RerankedCandidate, ...]
@@ -68,6 +71,7 @@ class RetrievalResult:
     index_version: str
     reranker_id: str | None
     degradation: Degradation | None
+    config_sha256: str | None
 
 
 class RetrievalService[S: (PatientSearchScope, PolicySearchScope)]:
@@ -83,11 +87,13 @@ class RetrievalService[S: (PatientSearchScope, PolicySearchScope)]:
         *,
         reranker: RerankerPort | None = None,
         config: RetrievalConfig | None = None,
+        config_sha256: str | None = None,
     ) -> None:
         self._retriever: RetrieverPort[S] = retriever
         self._siblings = siblings
         self._reranker = reranker
         self._config = config or RetrievalConfig()
+        self._config_sha256 = config_sha256
 
     def retrieve(
         self,
@@ -139,6 +145,7 @@ class RetrievalService[S: (PatientSearchScope, PolicySearchScope)]:
             index_version=first.index_version,
             reranker_id=None if self._reranker is None else self._reranker.model_id,
             degradation=degradation,
+            config_sha256=self._config_sha256,
         )
 
     def _search(self, scope: S, query: SearchQuery, leg: Leg) -> LegResult:

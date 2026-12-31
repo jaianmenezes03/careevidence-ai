@@ -21,6 +21,19 @@
       ]
     },
     {
+      "source_id": "careevidence-bench",
+      "title": "Styles, policies, public texts, labels and generated records of CareEvidenceBench, written for this repository",
+      "uri": "https://careevidence.example",
+      "license": "MIT",
+      "version": "bench-0.2",
+      "retrieved_on": "2026-12-29",
+      "status": "approved",
+      "restrictions": "Synthetic data; not for clinical or coverage decisions.",
+      "paths": [
+        "bench/"
+      ]
+    },
+    {
       "source_id": "synthea",
       "title": "Synthea patient generator output, normalized",
       "uri": "https://github.com/synthetichealth/synthea",

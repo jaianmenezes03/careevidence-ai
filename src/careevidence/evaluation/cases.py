@@ -15,6 +15,7 @@ from pydantic import ValidationError as PydanticValidationError
 from careevidence.domain.dataset import DatasetSplit, OracleCase
 from careevidence.domain.errors import ValidationError
 from careevidence.evaluation.contracts import Name, Record, Sha256
+from careevidence.evaluation.queries import QueryKind
 from careevidence.ingestion.oracle import load_oracle
 
 HELD_OUT = DatasetSplit.TEST
@@ -26,7 +27,8 @@ type _Members = Annotated[tuple[Name, ...], Field(min_length=1)]
 class SplitMembers(Record):
     """Who is in one split. It holds identifiers, never labels.
 
-    ``queries`` lists the queries of each case that has any.
+    ``queries`` lists the queries of each case that has any. ``query_kinds`` gives the wording
+    and the channel of every one of them, or of none.
     """
 
     groups: _Members
@@ -35,12 +37,25 @@ class SplitMembers(Record):
     cases: _Members
     oracle_sha256: Sha256
     queries: dict[Name, _Members] = Field(default_factory=dict)
+    query_kinds: dict[Name, QueryKind] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         if not self.queries.keys() <= set(self.cases):
             raise ValueError("a query belongs to a case of another split")
+        listed = {query_id for found in self.queries.values() for query_id in found}
+        if self.query_kinds and self.query_kinds.keys() != listed:
+            raise ValueError("the kinds name every query of the split, and no other")
         return self
+
+    def planned_queries(self) -> dict[str, tuple[str, ...]]:
+        """Give the queries of every case, as an ``EvaluationPlan`` of the whole split needs them.
+
+        A case without queries is there with none. A split without queries gives nothing.
+        """
+        if not self.queries:
+            return {}
+        return {case_id: self.queries.get(case_id, ()) for case_id in self.cases}
 
 
 class SealedMembers(Record):
@@ -68,8 +83,9 @@ class HeldOutIdentifiers:
 class SplitManifest(Record):
     """Split membership written by the dataset build.
 
-    Version 1 lists the four splits, each with the hash of its labels. In version 2 the test
-    split is absent, or sealed once it exists, and cases can have queries.
+    Version 1 lists the four splits, each with the hash of its labels. Version 2 lists the open
+    splits that the dataset already has, at least one. There the test split is absent, or sealed
+    once it exists, and cases can have queries.
     """
 
     schema_version: Literal[1, 2]
@@ -89,8 +105,8 @@ class SplitManifest(Record):
                 raise ValueError("every split must be listed")
             if self.sealed is not None or any(m.queries for m in members):
                 raise ValueError("queries and a sealed split need version 2")
-        elif set(self.splits) != set(OPEN_SPLITS):
-            raise ValueError("version 2 lists the open splits, and seals the test split")
+        elif not self.splits or HELD_OUT in self.splits:
+            raise ValueError("version 2 lists open splits only, and seals the test split")
         sealed = HeldOutIdentifiers() if self.sealed is None else self.held_out
         _require_disjoint([*(m.cases for m in members), sealed.cases])
         _require_disjoint([*(m.patients for m in members), sealed.patients])
@@ -98,6 +114,11 @@ class SplitManifest(Record):
         _require_disjoint([*(m.template_families for m in members), sealed.groups])
         _require_disjoint(ids for m in members for ids in m.queries.values())
         return self
+
+    @property
+    def open_splits(self) -> tuple[DatasetSplit, ...]:
+        """Give the readable splits that this dataset has, in the order of ``OPEN_SPLITS``."""
+        return tuple(split for split in OPEN_SPLITS if split in self.splits)
 
     @property
     def held_out(self) -> HeldOutIdentifiers:
@@ -139,6 +160,9 @@ def load_cases(dataset_directory: Path, splits: Collection[DatasetSplit]) -> tup
     if not splits:
         raise ValidationError("Name at least one split.")
     manifest = load_split_manifest(dataset_directory)
+    for split in splits:
+        if split not in manifest.splits:
+            raise ValidationError(f"The dataset does not have the {split} split.")
     contents = {
         split: _verified_content(dataset_directory, split, manifest.splits[split])
         for split in splits

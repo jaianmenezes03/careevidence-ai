@@ -2,7 +2,12 @@ import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
+import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
+import { MapScreen } from "../features/map/MapScreen";
+import { RetrievalScreen } from "../features/retrieval/RetrievalScreen";
+import { ChooseRun } from "../features/runs/ChooseRun";
+import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
@@ -11,8 +16,12 @@ import {
   CASES_PATH,
   CHOOSE_CASE_PATH,
   CHOOSE_RUN_PATH,
+  CITATION_PATH,
   EVIDENCE_PATH,
+  MAP_PATH,
   navigation,
+  REPLAY_PATH,
+  RETRIEVAL_PATH,
   RUN_PATH,
   type Screen,
 } from "./screens";
@@ -21,9 +30,13 @@ import { UnavailableScreen } from "./UnavailableScreen";
 /** Screens with real content. Every other one says why it is unavailable. */
 const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CASES_PATH]: CasesScreen,
+  [CITATION_PATH]: CitationScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
+  [MAP_PATH]: MapScreen,
   [RUN_PATH]: RunScreen,
+  [REPLAY_PATH]: ReplayScreen,
+  [RETRIEVAL_PATH]: RetrievalScreen,
 };
 
 const goToCases = (
@@ -33,7 +46,7 @@ const goToCases = (
 );
 
 const screenRoutes: RouteObject[] = navigation
-  .flatMap((group) => group.screens)
+  .flatMap(({ screens, extraScreens = [] }) => [...screens, ...extraScreens])
   .map((screen) => {
     const BuiltScreen = builtScreens[screen.path] ?? UnavailableScreen;
     return { path: screen.path, element: <BuiltScreen {...screen} /> };
@@ -45,20 +58,12 @@ const messageRoutes: RouteObject[] = [
     path: CHOOSE_CASE_PATH,
     element: (
       <ScreenMessage title="Evidence map" status="No case selected">
-        <p>The map shows the evidence of one case. Choose a case first.</p>
+        <p>The map shows the evidence of one run. Open it from the evidence review of a case.</p>
         {goToCases}
       </ScreenMessage>
     ),
   },
-  {
-    path: CHOOSE_RUN_PATH,
-    element: (
-      <ScreenMessage title="Live execution" status="No run selected">
-        <p>This screen follows one run. Start or open a run from its case.</p>
-        {goToCases}
-      </ScreenMessage>
-    ),
-  },
+  { path: CHOOSE_RUN_PATH, element: <ChooseRun /> },
   {
     path: "*",
     element: (

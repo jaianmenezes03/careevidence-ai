@@ -32,7 +32,23 @@ test("the events of a run lead to its evidence with the keyboard", async ({ page
   await expect(page.getByText("Page 1, row 4, column 2")).toBeVisible();
 });
 
+test("a running run shows its updates as they happen", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_case_03");
+  await expect(page.getByRole("status")).toHaveText("Running");
+  await expect(page.getByText("Updates appear here as they happen.")).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("live.png"), fullPage: true });
+});
+
 test("a running run says how often the page checks for updates", async ({ page }, testInfo) => {
+  // As a server without live events, so only the checks are left.
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = (input, init) =>
+      new Headers(init?.headers).get("Accept") === "text/event-stream"
+        ? Promise.resolve(new Response(null, { status: 404 }))
+        : original(input, init);
+  });
   await page.goto("/ai-lab/runs/run_syn_fixture_case_03");
   await expect(page.getByRole("status")).toHaveText("Running");
   await expect(page.getByText("every 5 seconds")).toBeVisible();
@@ -41,7 +57,7 @@ test("a running run says how often the page checks for updates", async ({ page }
     response.url().endsWith("/v1/runs/run_syn_fixture_case_03"),
   );
   await expectAccessible(page);
-  await page.screenshot({ path: testInfo.outputPath("running.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("polling.png"), fullPage: true });
 });
 
 test("an unknown run with a long ID is refused and fits the page width", async ({ page }) => {
@@ -49,4 +65,100 @@ test("an unknown run with a long ID is refused and fits the page width", async (
   await expect(page.getByRole("alert")).toContainText("No access");
   await expectNoOverflow(page);
   await expectAccessible(page);
+});
+
+test("the tasks share one scale of time and filter the events", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_review");
+  const box = async (id: string) => {
+    const found = await page.getByTestId(`span-${id}`).boundingBox();
+    if (!found) throw new Error(`No span ${id}`);
+    return { left: found.x, right: found.x + found.width };
+  };
+  await expect(page.getByTestId("span-run-1")).toBeVisible();
+  const [run, first, second, verification] = await Promise.all(
+    ["run-1", "retrieval-1", "retrieval-2", "verification-1"].map(box),
+  );
+  if (!run || !first || !second || !verification) throw new Error("Missing spans");
+  expect(first.right).toBeLessThan(second.left);
+  // These two ran at the same time.
+  expect(verification.left).toBeLessThan(second.right);
+  expect(verification.right).toBeLessThanOrEqual(run.right);
+
+  await page.getByText("Times of each attempt").press("Enter");
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(7);
+  // The times stay on one line, so the rows do not get tall on a narrow screen.
+  expect((await rows.nth(1).boundingBox())?.height).toBeLessThan(60);
+  await page.getByRole("button", { name: /^retrieval/ }).press("Enter");
+  await expect(page.getByRole("list", { name: "Events" }).getByRole("listitem")).toHaveCount(5);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("timeline.png"), fullPage: true });
+});
+
+test("a run is cancelled with the keyboard, from its case and back", async ({ page }, testInfo) => {
+  await page.goto("/cases?case=case_syn_fixture_03");
+  await page.getByRole("link", { name: "Open live execution" }).press("Enter");
+  const cancel = page.getByRole("button", { name: "Cancel run" });
+  await cancel.press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Cancel this run?" });
+  await expect(dialog.getByRole("button", { name: "Keep running" })).toBeFocused();
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("cancel-run.png") });
+  await page.keyboard.press("Escape");
+  await expect(cancel).toBeFocused();
+
+  await cancel.press("Enter");
+  await dialog.getByRole("button", { name: "Cancel run" }).press("Enter");
+  // Requested first, and cancelled only when the server says so.
+  await expect(page.getByRole("status")).toHaveText("RunningCancel requested");
+  await expect(page.getByText("The cancel request was accepted")).toBeFocused();
+  await page.screenshot({ path: testInfo.outputPath("cancel-requested.png"), fullPage: true });
+  // Well before the next check of the page, so this came with the live events.
+  await expect(page.getByRole("status")).toHaveText("Cancelled", { timeout: 10_000 });
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("cancelled.png"), fullPage: true });
+
+  await page.getByRole("link", { name: "case_syn_fixture_03" }).press("Enter");
+  const progress = page.getByRole("region", { name: "Progress" });
+  await expect(progress.getByText("Cancelled")).toBeVisible();
+});
+
+test("a recorded run plays, pauses, steps and resets without a request", async ({
+  page,
+}, testInfo) => {
+  // Without motion, the events still move forward.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ai-lab/runs");
+  await page.getByRole("link", { name: "Open the recorded simulation" }).press("Enter");
+  await expect(page.getByText("Recorded simulation", { exact: true })).toBeVisible();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/v1/")) requests.push(request.url());
+  });
+
+  await page.getByRole("button", { name: "Step" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Step" })).toBeFocused();
+  await expect(page.getByText(/^Event 1 of/)).toBeVisible();
+  await page.getByRole("button", { name: "Play" }).press("Enter");
+  await expect(page.getByRole("list", { name: "Tasks" })).toContainText("Succeeded");
+  await page.getByRole("button", { name: "Pause" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Play" })).toBeFocused();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("replay-paused.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Play" }).press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Awaiting review", { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-disabled", "true");
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("replay-ended.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Reset" }).press("Enter");
+  await expect(page.getByText("Before the first event")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("replay-start.png"), fullPage: true });
+  expect(requests).toEqual([]);
 });

@@ -12,9 +12,12 @@ from careevidence.adapters.memory import (
     StaticHealthProbe,
     SystemClock,
 )
+from careevidence.api.document_reads import OpenDocumentReads, lazy_document_reads
 from careevidence.api.middleware import correlation_id_middleware, register_exception_handlers
 from careevidence.api.openapi import CareEvidenceAPI
 from careevidence.api.routes.cases import router as cases_router
+from careevidence.api.routes.documents import router as documents_router
+from careevidence.api.routes.evidence import router as evidence_router
 from careevidence.api.routes.health import router as health_router
 from careevidence.application.cases import (
     CreateRunUseCase,
@@ -26,8 +29,10 @@ from careevidence.ingestion.fixtures import generate_h0_fixture
 from careevidence.telemetry.logging import configure_logging
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build and wire the CareEvidence AI FastAPI application."""
+def create_app(
+    settings: Settings | None = None, document_reads: OpenDocumentReads | None = None
+) -> FastAPI:
+    """Build and wire the application. Tests may give their own document reads."""
     resolved_settings = settings if settings is not None else Settings()
     configure_logging(
         level=resolved_settings.log_level,
@@ -60,10 +65,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.list_cases_use_case = ListCasesUseCase(case_repo)
     app.state.get_case_use_case = GetCaseUseCase(case_repo)
     app.state.create_run_use_case = CreateRunUseCase(case_repo, run_repo, clock)
+    app.state.open_document_reads = document_reads or lazy_document_reads(resolved_settings)
 
     app.middleware("http")(correlation_id_middleware)
     register_exception_handlers(app)
 
     app.include_router(health_router)
     app.include_router(cases_router)
+    app.include_router(evidence_router)
+    app.include_router(documents_router)
     return app

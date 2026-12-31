@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { generatePath, Link } from "react-router";
 
-import type { RunSnapshot } from "../../api/proposed/runEvents";
-import { CITATION_PARAM, EVIDENCE_PATH, REQUIREMENT_PARAM, RUN_PARAM } from "../../app/screens";
+import { CITATION_PARAM, EVIDENCE_PATH, REQUIREMENT_PARAM, RUN_PARAM } from "../app/screens";
+import { inlineLink } from "./ui/inlineLink";
 
 interface DraftLinkProps {
-  run: RunSnapshot;
+  run: { run_id: string; case_id: string };
   requirementId?: string;
   evidenceId?: string;
   children: ReactNode;
@@ -22,7 +22,7 @@ export function DraftLink({ run, requirementId, evidenceId, children }: DraftLin
         pathname: generatePath(EVIDENCE_PATH, { caseId: run.case_id }),
         search: search.toString(),
       }}
-      className="inline-flex min-h-6 items-center break-all text-forest underline underline-offset-4 pointer-coarse:min-h-11"
+      className={inlineLink}
     >
       {children}
     </Link>

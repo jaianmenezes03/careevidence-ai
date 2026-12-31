@@ -16,6 +16,7 @@ type Work = [
   requirements: RequirementCounts | null,
   documents: number,
   updated: string,
+  runId: string | null,
   draftRunId: string | null,
 ];
 
@@ -28,14 +29,42 @@ const counts = (
 
 // Hand-written and illustrative, in the order of fixtureCases.
 const work: Work[] = [
-  ["AWAITING_REVIEW", counts(4, 1, 1, 0), 3, "2026-01-19T10:24:00Z", "run_syn_fixture_review"],
-  [null, null, 2, "2026-01-15T12:00:00Z", null],
-  ["RUNNING", null, 4, "2026-01-19T11:05:00Z", null],
-  ["AWAITING_REVIEW", counts(5, 0, 0, 0), 5, "2026-01-18T16:37:00Z", "run_syn_fixture_case_04"],
-  ["FINALIZED", counts(6, 0, 0, 0), 6, "2026-01-17T13:20:00Z", "run_syn_fixture_case_05"],
-  ["FAILED", null, 1, "2026-01-18T09:58:00Z", null],
-  ["QUEUED", null, 2, "2026-01-19T11:12:00Z", null],
-  ["AWAITING_REVIEW", counts(4, 0, 0, 1), 3, "2026-01-16T17:06:00Z", "run_syn_fixture_case_08"],
+  [
+    "AWAITING_REVIEW",
+    counts(4, 1, 1, 0),
+    3,
+    "2026-01-19T10:24:00Z",
+    "run_syn_fixture_review",
+    "run_syn_fixture_review",
+  ],
+  [null, null, 2, "2026-01-15T12:00:00Z", null, null],
+  ["RUNNING", null, 4, "2026-01-19T11:05:00Z", "run_syn_fixture_case_03", null],
+  [
+    "AWAITING_REVIEW",
+    counts(5, 0, 0, 0),
+    5,
+    "2026-01-18T16:37:00Z",
+    "run_syn_fixture_case_04",
+    "run_syn_fixture_case_04",
+  ],
+  [
+    "FINALIZED",
+    counts(6, 0, 0, 0),
+    6,
+    "2026-01-17T13:20:00Z",
+    "run_syn_fixture_case_05",
+    "run_syn_fixture_case_05",
+  ],
+  ["FAILED", null, 1, "2026-01-18T09:58:00Z", "run_syn_fixture_case_06", null],
+  ["QUEUED", null, 2, "2026-01-19T11:12:00Z", "run_syn_fixture_case_07", null],
+  [
+    "AWAITING_REVIEW",
+    counts(4, 0, 0, 1),
+    3,
+    "2026-01-16T17:06:00Z",
+    "run_syn_fixture_case_08",
+    "run_syn_fixture_case_08",
+  ],
 ];
 
 /** The rule proposed to the backend: every case is in exactly one queue. */
@@ -60,28 +89,34 @@ function queueOf({ run_status, requirements }: WorklistCase): Queue {
 
 /**
  * The handlers of the real endpoints, with the proposed fields and filters in front.
- * "reviewed" has the status of each run whose draft got a decision.
+ * "statuses" has the status of each run that changed after the page was loaded.
  */
 export function createWorklistHandlers(
-  reviewed = new Map<string, RunStatus>(),
+  statuses = new Map<string, RunStatus>(),
   onRunAccepted: (run: RunAccepted) => void = () => undefined,
 ) {
   const cases = new Map<string, WorklistCase>();
-  work.forEach(([run_status, requirements, document_count, updated_at, draft_run_id], index) => {
-    const base = fixtureCases[index];
-    if (!base) throw new Error("More work than fixture cases");
-    cases.set(base.case_id, {
-      ...base,
-      run_status,
-      requirements,
-      document_count,
-      updated_at,
-      draft_run_id,
-    });
-  });
+  work.forEach(
+    (
+      [run_status, requirements, document_count, updated_at, latest_run_id, draft_run_id],
+      index,
+    ) => {
+      const base = fixtureCases[index];
+      if (!base) throw new Error("More work than fixture cases");
+      cases.set(base.case_id, {
+        ...base,
+        run_status,
+        requirements,
+        document_count,
+        updated_at,
+        latest_run_id,
+        draft_run_id,
+      });
+    },
+  );
   const current = (item: WorklistCase): WorklistCase => ({
     ...item,
-    run_status: reviewed.get(item.draft_run_id ?? "") ?? item.run_status,
+    run_status: statuses.get(item.latest_run_id ?? "") ?? item.run_status,
   });
 
   return [
@@ -118,10 +153,9 @@ export function createWorklistHandlers(
       onRunAccepted(run);
       const found = cases.get(run.case_id);
       if (!found) return;
-      // The new run is now the latest one.
-      reviewed.delete(found.draft_run_id ?? "");
       cases.set(run.case_id, {
         ...found,
+        latest_run_id: run.run_id,
         run_status: "QUEUED",
         requirements: null,
         updated_at: new Date().toISOString(),

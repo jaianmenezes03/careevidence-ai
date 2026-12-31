@@ -153,7 +153,7 @@ def _shared_bundle(tenant: _Tenant) -> CorpusBundle:
             for index, (family, given) in enumerate(_PRACTITIONERS[tenant.tenant_id])
         ),
     ]
-    return _bundle(
+    return make_bundle(
         tenant.tenant_id,
         None,
         [
@@ -168,7 +168,7 @@ def _shared_bundle(tenant: _Tenant) -> CorpusBundle:
     )
 
 
-def _bundle(tenant_id: str, patient_id: str | None, resources: list[Resource]) -> CorpusBundle:
+def make_bundle(tenant_id: str, patient_id: str | None, resources: list[Resource]) -> CorpusBundle:
     ordered = sorted(
         resources, key=lambda r: (r["resourceType"], r["id"], int(r["meta"]["versionId"]))
     )
@@ -207,7 +207,7 @@ class _PatientBuilder:
         self._add_coverage()
         for request_number, scenario in scenarios:
             self._add_request(request_number, scenario)
-        return _bundle(self._tenant.tenant_id, self._patient_id, self._resources)
+        return make_bundle(self._tenant.tenant_id, self._patient_id, self._resources)
 
     def _add(self, domain_id: str, body: Resource, recorded_at: str, version: int = 1) -> None:
         self._resources.append(

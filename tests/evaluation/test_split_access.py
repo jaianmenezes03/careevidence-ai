@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from collections.abc import Callable
@@ -24,8 +25,9 @@ from careevidence.evaluation.cases import (
     load_cases,
     load_split_manifest,
 )
-from careevidence.evaluation.contracts import Origin, Task
-from tests.evaluation.builders import execution
+from careevidence.evaluation.contracts import Origin, SetSubject, Task
+from careevidence.evaluation.scorers.abstention import AbstentionLabel
+from tests.evaluation.builders import execution, result
 
 DATASET = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "h1"
 
@@ -171,7 +173,7 @@ def test_a_sealed_test_split_is_known_by_its_ids_only(dataset: Path, tmp_path: P
 @pytest.mark.parametrize(
     "edit",
     [
-        lambda p: p["splits"].pop("confirmation"),
+        lambda p: p["splits"].clear(),
         lambda p: p["splits"].update(test=p["splits"]["selection"] | {"cases": ["case_x"]}),
         lambda p: p["sealed"].update(commitments_hmac_sha256={}),
         lambda p: p["sealed"].update(commitments_hmac_sha256={"oracle/test.jsonl": "short"}),
@@ -199,6 +201,76 @@ def test_unusable_second_version_is_refused(
         load_split_manifest(dataset)
 
 
+def without_confirmation(payload: dict[str, Any]) -> None:
+    second_version(payload)
+    del payload["splits"]["confirmation"]
+
+
+def test_a_dataset_can_list_only_some_open_splits(dataset: Path) -> None:
+    _edit_manifest(dataset, without_confirmation)
+    found = load_split_manifest(dataset)
+    assert found.open_splits == (DatasetSplit.TRAIN, DatasetSplit.SELECTION)
+    assert found.split_of("case_syn_001") is DatasetSplit.TRAIN
+    # The oracle file is still on disk, but the manifest does not vouch for it.
+    assert (dataset / "oracle" / "confirmation.jsonl").is_file()
+    with pytest.raises(ValidationError, match="does not have the confirmation split"):
+        load_cases(dataset, OPEN_SPLITS)
+
+
+def test_an_absent_split_is_refused_before_any_label_is_opened(dataset: Path) -> None:
+    _edit_manifest(dataset, without_confirmation)
+    shutil.rmtree(dataset / "oracle")
+    with pytest.raises(ValidationError, match="does not have the confirmation split"):
+        load_cases(dataset, [DatasetSplit.TRAIN, DatasetSplit.CONFIRMATION])
+
+
+def test_the_first_version_reads_its_open_splits_only(dataset: Path) -> None:
+    assert load_split_manifest(dataset).open_splits == OPEN_SPLITS
+
+
+def test_a_partial_dataset_is_audited_and_its_missing_patients_are_found(dataset: Path) -> None:
+    contents: dict[str, bytes] = {}
+    for split in (DatasetSplit.TRAIN, DatasetSplit.SELECTION):
+        path = dataset / "oracle" / f"{split}.jsonl"
+        cases = [json.loads(line) for line in path.read_bytes().splitlines()]
+        for case in cases:
+            case |= {"schema_version": 2, "must_abstain": True, "expected_requirements": []}
+        contents[split] = "".join(json.dumps(case) + "\n" for case in cases).encode()
+        path.write_bytes(contents[split])
+    absent: list[str] = []
+
+    def edit(payload: dict[str, Any]) -> None:
+        absent.extend(payload["splits"]["confirmation"]["patients"])
+        absent.extend(payload["splits"]["test"]["patients"])
+        without_confirmation(payload)
+        for split, content in contents.items():
+            payload["splits"][split]["oracle_sha256"] = hashlib.sha256(content).hexdigest()
+
+    _edit_manifest(dataset, edit)
+    shutil.copytree(DATASET / "fhir", dataset / "fhir")
+    findings = audit_open_splits(dataset).findings
+    assert absent
+    assert {finding.kind for finding in findings} == {"unassigned_patient"}
+    assert len(findings) == len(absent)
+
+
+def test_a_measured_record_of_an_absent_split_is_found(dataset: Path) -> None:
+    """A result over a set of cases is known only by a hash, so its split is all there is."""
+    _edit_manifest(dataset, without_confirmation)
+    found = load_split_manifest(dataset)
+
+    def kinds(split: DatasetSplit, origin: Origin = Origin.MEASURED) -> list[AuditKind]:
+        subject = SetSubject(kind="set", members_sha256="d" * 64, size=4)
+        metric = "requirements.f1_micro"
+        aggregate = result(subject=subject, metric_id=metric, split=split, origin=origin)
+        return [finding.kind for finding in audit_records([aggregate], found)]
+
+    assert kinds(DatasetSplit.TRAIN) == []
+    assert kinds(DatasetSplit.CONFIRMATION) == [AuditKind.UNKNOWN_SPLIT]
+    assert kinds(DatasetSplit.CONFIRMATION, Origin.SIMULATED) == []
+    assert kinds(DatasetSplit.TEST) == [AuditKind.HELD_OUT_SPLIT]
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -223,6 +295,24 @@ def test_the_second_version_must_say_which_cases_abstain(dataset: Path) -> None:
     manifest(dataset)
     with pytest.raises(ValidationError, match="must_abstain"):
         load_cases(dataset, [DatasetSplit.TRAIN])
+
+
+def test_a_dataset_of_the_second_version_is_read_with_its_labels(dataset: Path) -> None:
+    path = dataset / "oracle" / "train.jsonl"
+    cases = [json.loads(line) for line in path.read_bytes().splitlines()]
+    for case in cases:
+        case |= {"schema_version": 2, "must_abstain": True, "expected_requirements": []}
+    content = "".join(json.dumps(case) + "\n" for case in cases).encode()
+    path.write_bytes(content)
+
+    def edit(payload: dict[str, Any]) -> None:
+        second_version(payload)
+        payload["splits"]["train"]["oracle_sha256"] = hashlib.sha256(content).hexdigest()
+
+    _edit_manifest(dataset, edit)
+    loaded = load_cases(dataset, [DatasetSplit.TRAIN])
+    assert len(loaded) == len(cases)
+    assert all(AbstentionLabel.from_oracle(case).must_abstain for case in loaded)
 
 
 def test_a_measured_query_must_belong_to_its_case(dataset: Path) -> None:

@@ -1,5 +1,5 @@
 import { BookOpenIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Link, matchPath, Outlet, ScrollRestoration, useLocation } from "react-router";
 
 import { Badge } from "../shared/ui/Badge";
@@ -9,9 +9,12 @@ import { CASES_PATH, navigation } from "./screens";
 
 function findLocation(pathname: string) {
   for (const group of navigation) {
-    for (const screen of group.screens) {
+    for (const screen of [...group.screens, ...(group.extraScreens ?? [])]) {
       const match = matchPath(screen.path, pathname);
-      if (match) return { group, screen, recordId: match.params.caseId ?? match.params.runId };
+      if (match) {
+        const { caseId, runId, evidenceId } = match.params;
+        return { group, screen, recordId: caseId ?? runId ?? evidenceId };
+      }
     }
   }
   const group = navigation.find(({ landing }) => matchPath(landing, pathname));
@@ -29,8 +32,9 @@ export function App({ fixture }: { fixture: boolean }) {
     main.current?.focus({ preventScroll: true });
   };
 
-  // Without a page load, a screen reader would not notice the new screen.
-  useEffect(() => {
+  // Without a page load, a screen reader would not notice the new screen. The focus moves together
+  // with the screen: a later move could take it from a control that the person already uses.
+  useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     focusMain();

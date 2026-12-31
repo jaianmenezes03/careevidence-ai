@@ -12,7 +12,12 @@ from enum import StrEnum
 from statistics import fmean
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.validation import require
@@ -35,15 +40,26 @@ from careevidence.evaluation.gate_policy import (
     Severity,
 )
 from careevidence.evaluation.identity import canonical_sha256, result_key, set_subject
-from careevidence.evaluation.metrics import Direction, SubjectKind
-from careevidence.evaluation.results import ResultSet
+from careevidence.evaluation.metrics import QUERY_METRICS, SHARED_METRICS, Direction, SubjectKind
+from careevidence.evaluation.queries import CountsQueries, QueryFilter, QueryKind
+from careevidence.evaluation.results import ResultSet, mean_by_case
 from careevidence.evaluation.scorers.outcomes import ENGINE
 
 _PLANNED_FIELDS = ("origin", "dataset_version", "split", "candidate_id", "candidate_sha256")
 
+# A case, and one query of it or none.
+type _Unit = tuple[str, str | None]
+
 
 class EvaluationPlan(Record):
-    """What had to run, written before the results, so nothing can go missing unnoticed."""
+    """What had to run, written before the results, so nothing can go missing unnoticed.
+
+    With ``queries``, the metrics in ``QUERY_METRICS`` are planned by query, the ones in
+    ``SHARED_METRICS`` by query and by whole case, and all others by whole case. It names every
+    case, also one without queries, so none can be forgotten. Take it from
+    ``SplitMembers.planned_queries``, and ``query_kinds`` from the same split. Without the
+    kinds, a check that chooses its queries cannot pass.
+    """
 
     schema_version: Literal[1]
     origin: Origin
@@ -54,12 +70,49 @@ class EvaluationPlan(Record):
     cases: Annotated[tuple[Name, ...], Field(min_length=1)]
     seeds: Annotated[tuple[Count, ...], Field(min_length=1)]
     repetitions: Annotated[int, Field(ge=1)]
+    queries: dict[Name, tuple[Name, ...]] = Field(default_factory=dict)
+    query_kinds: dict[Name, QueryKind] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         if len(set(self.cases)) != len(self.cases) or len(set(self.seeds)) != len(self.seeds):
             raise ValueError("a case or a seed is repeated")
+        if not self.queries:
+            if self.query_kinds:
+                raise ValueError("a plan without queries has no kinds")
+            return self
+        if self.queries.keys() != set(self.cases):
+            raise ValueError("a plan with queries names every case, and no other")
+        query_ids = [query_id for found in self.queries.values() for query_id in found]
+        if not query_ids or len(set(query_ids)) != len(query_ids):
+            raise ValueError("a query is repeated, or no case has any")
+        if self.query_kinds and self.query_kinds.keys() != set(query_ids):
+            raise ValueError("the kinds name every query of the plan, and no other")
         return self
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
+        """Leave absent fields out, so a plan without them keeps its text and its hash."""
+        fields: dict[str, object] = handler(self)
+        for name in ("queries", "query_kinds"):
+            if not getattr(self, name):
+                del fields[name]
+        return fields
+
+    def units(self, metric_id: str, chosen: QueryFilter | None = None) -> frozenset[_Unit]:
+        """Everything that needs a score of this metric in each run, or only the chosen queries."""
+        by_query: frozenset[_Unit] = frozenset(
+            (c, query_id)
+            for c, found in self.queries.items()
+            for query_id in found
+            if chosen is None or chosen.accepts(self.query_kinds.get(query_id))
+        )
+        if self.queries and metric_id in QUERY_METRICS:
+            return by_query
+        if chosen is not None:
+            return frozenset()  # a whole case has no wording and no channel
+        whole: frozenset[_Unit] = frozenset((case_id, None) for case_id in self.cases)
+        return whole | by_query if metric_id in SHARED_METRICS else whole
 
 
 class GateStatus(StrEnum):
@@ -77,6 +130,7 @@ class Reason(StrEnum):
     UNSCORED_RESULTS = "unscored_results"
     TOO_FEW_SCORES = "too_few_scores"
     NOT_COVERED = "not_covered"
+    NO_PLANNED_QUERY = "no_planned_query"
 
 
 class Blocker(StrEnum):
@@ -87,8 +141,12 @@ class Blocker(StrEnum):
     NOT_THE_RELEASE_SPLIT = "not_the_release_split"
 
 
-class CheckDecision(Record):
-    """One check with the counts behind it. ``value`` is the mean, also for a hard gate."""
+class CheckDecision(CountsQueries):
+    """One check with the counts behind it. ``value`` is the mean, also for a hard gate.
+
+    ``imperfect`` names cases, and queries when the metric was planned by query. With
+    ``queries``, every number except ``other_scorers`` is about the chosen queries only.
+    """
 
     metric_id: Name
     rule: Rule
@@ -185,14 +243,15 @@ def _blockers(policy: GatePolicy, plan: EvaluationPlan) -> Iterable[Blocker]:
 def _require_planned(plan: EvaluationPlan, scores: ResultSet) -> None:
     """Refuse foreign results aloud: ignoring them could hide a failure."""
     planned_set = set_subject(plan.cases)
-    cases, seeds = set(plan.cases), set(plan.seeds)
+    seeds = set(plan.seeds)
+    units = {metric_id: plan.units(metric_id) for metric_id in {r.metric_id for r in scores}}
     foreign = sum(
         any(getattr(result, name) != getattr(plan, name) for name in _PLANNED_FIELDS)
         or result.seed not in seeds
         or result.repetition > plan.repetitions
         or (
-            # A plan lists whole cases, so a query must not pass for its case.
-            result.subject.query_id is not None or result.subject.case_id not in cases
+            # A query must not pass for its case, nor a case for its queries.
+            _unit(result.subject) not in units[result.metric_id]
             if isinstance(result.subject, CaseSubject)
             else result.subject != planned_set
         )
@@ -203,21 +262,26 @@ def _require_planned(plan: EvaluationPlan, scores: ResultSet) -> None:
 
 def _require_one_output_per_run(scores: ResultSet) -> None:
     """Refuse a good score that was taken from another output than the bad one."""
-    outputs: dict[tuple[int, int], dict[str, str]] = defaultdict(dict)
+    outputs: dict[tuple[int, int], dict[_Unit, str]] = defaultdict(dict)
     set_outputs: dict[tuple[int, int], str] = {}
     for result in scores:
         if isinstance(result.subject, CaseSubject):
             run = outputs[result.seed, result.repetition]
-            known = run.setdefault(result.subject.case_id, result.output_sha256)
-            require(known == result.output_sha256, "A case has two outputs for one run.")
+            known = run.setdefault(_unit(result.subject), result.output_sha256)
+            require(known == result.output_sha256, "A case or a query has two outputs for one run.")
     for result in scores:
         if isinstance(result.subject, CaseSubject):
             continue
-        run = outputs[result.seed, result.repetition]
+        # A set is scored on the drafts, and a draft answers a whole case.
+        drafts = {
+            case_id: output
+            for (case_id, query_id), output in outputs[result.seed, result.repetition].items()
+            if query_id is None
+        }
         known = set_outputs.setdefault((result.seed, result.repetition), result.output_sha256)
         require(known == result.output_sha256, "A set has two outputs for one run.")
-        if len(run) == result.subject.size:
-            expected = canonical_sha256(sorted([case, output] for case, output in run.items()))
+        if len(drafts) == result.subject.size:
+            expected = canonical_sha256(sorted([case, output] for case, output in drafts.items()))
             require(
                 result.output_sha256 == expected,
                 "A set was scored on other outputs than its cases.",
@@ -247,17 +311,25 @@ def _decide_gate(gate: Gate, plan: EvaluationPlan, scores: ResultSet) -> GateDec
 
 def _decide_check(check: Check, plan: EvaluationPlan, scores: ResultSet) -> CheckDecision:
     same_metric = [r for r in scores if r.metric_id == check.metric_id]
-    results = ResultSet(r for r in same_metric if _is_from(check, r))
+    pinned = [r for r in same_metric if _is_from(check, r)]
+    units = plan.units(check.metric_id, check.queries)
+    results = ResultSet(r for r in pinned if check.queries is None or _is_in(units, r))
     runs = len(plan.seeds) * plan.repetitions
-    planned = runs * (len(plan.cases) if check.definition.subject is SubjectKind.CASE else 1)
+    by_case = check.definition.subject is SubjectKind.CASE
+    planned = runs * (len(units) if by_case else 1)
     scored = [r for r in results if r.value is not None]
     values = [r.value for r in scored if r.value is not None]
-    imperfect = sorted({_subject_id(r) for r in scored if r.value != _best(check)})
+    imperfect = sorted({_unit_id(r) for r in scored if r.value != _best(check)})
+    if plan.queries and check.metric_id in QUERY_METRICS | SHARED_METRICS:
+        # A case with many queries weighs the same as another.
+        values = list(_case_means(scored))
     value = fmean(values) if values else None
     missing = planned - len(results)
     counts = results.status_counts()
     reason: Reason | None = None
-    if check.rule is Rule.PERFECT and imperfect:
+    if not planned:
+        reason = Reason.NO_PLANNED_QUERY
+    elif check.rule is Rule.PERFECT and imperfect:
         # One proven error is enough, even while other results are missing.
         reason = Reason.NOT_PERFECT
     elif missing:
@@ -266,9 +338,14 @@ def _decide_check(check: Check, plan: EvaluationPlan, scores: ResultSet) -> Chec
         reason = Reason.UNSCORED_RESULTS
     elif len({_subject_id(r) for r in scored}) < check.minimum_scored:
         reason = Reason.TOO_FEW_SCORES
-    elif check.threshold is not None and not _reaches(check, fmean(values), check.threshold):
+    elif (
+        check.threshold is not None
+        and value is not None
+        and not _reaches(check, value, check.threshold)
+    ):
         reason = Reason.TARGET_MISSED
     return CheckDecision(
+        queries=check.queries,
         metric_id=check.metric_id,
         rule=check.rule,
         threshold=check.threshold,
@@ -278,7 +355,7 @@ def _decide_check(check: Check, plan: EvaluationPlan, scores: ResultSet) -> Chec
         planned=planned,
         missing=missing,
         status_counts=counts,
-        other_scorers=len(same_metric) - len(results),
+        other_scorers=len(same_metric) - len(pinned),
         imperfect=tuple(imperfect) if check.rule is Rule.PERFECT else (),
     )
 
@@ -295,7 +372,32 @@ def _is_from(check: Check, result: MetricResult) -> bool:
     )
 
 
+def _unit(subject: CaseSubject) -> _Unit:
+    return subject.case_id, subject.query_id
+
+
+def _is_in(units: frozenset[_Unit], result: MetricResult) -> bool:
+    return isinstance(result.subject, CaseSubject) and _unit(result.subject) in units
+
+
+def _case_means(scored: Iterable[MetricResult]) -> Iterable[float]:
+    return mean_by_case(
+        (*_unit(r.subject), r.value)
+        for r in scored
+        if isinstance(r.subject, CaseSubject) and r.value is not None
+    ).values()
+
+
+def _unit_id(result: MetricResult) -> str:
+    """Name the query, if there is one. A plan never repeats a query, so the case is known."""
+    subject = result.subject
+    if isinstance(subject, CaseSubject) and subject.query_id is not None:
+        return subject.query_id
+    return _subject_id(result)
+
+
 def _subject_id(result: MetricResult) -> str:
+    """Name the case, so its queries and repetitions count once as coverage."""
     subject = result.subject
     return subject.case_id if isinstance(subject, CaseSubject) else subject.members_sha256
 

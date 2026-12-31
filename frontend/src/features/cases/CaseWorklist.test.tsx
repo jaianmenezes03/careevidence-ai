@@ -5,9 +5,11 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type CasesApi, createCasesApi } from "../../api/cases";
-import { createWorklistApi, type WorklistApi } from "../../api/proposed/worklist";
-import { openApp } from "../../app/testing";
+import { createRunsApi } from "../../api/proposed/runs";
+import { createWorklistApi, type RunStatus, type WorklistApi } from "../../api/proposed/worklist";
+import { openApp, withoutStream } from "../../app/testing";
 import { problem } from "../../fixtures/handlers";
+import { createRunFixtures } from "../../fixtures/runs";
 import { createWorklistHandlers } from "../../fixtures/worklist";
 
 const server = setupServer();
@@ -167,5 +169,92 @@ describe("case progress", () => {
     expect(
       within(screen.getByRole("region", { name: "Progress" })).getByText("Queued"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("from a case to its run and back", () => {
+  const statuses = new Map<string, RunStatus>();
+  let fixtures: ReturnType<typeof createRunFixtures>;
+
+  beforeEach(() => {
+    statuses.clear();
+    fixtures = createRunFixtures({ onCancelled: (runId, status) => statuses.set(runId, status) });
+    server.resetHandlers(
+      ...createWorklistHandlers(statuses, fixtures.accept),
+      ...fixtures.handlers,
+    );
+  });
+
+  const openAll = (path: string, desktop = true) =>
+    openApp(path, {
+      cases,
+      worklist,
+      runs: withoutStream(createRunsApi("http://api.test")),
+      fixture: true,
+      desktop,
+    });
+  const start = async () => {
+    await userEvent.click(await screen.findByRole("button", { name: "Start run" }));
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Start run" }),
+    );
+  };
+
+  it("links the latest run, and nothing for a case without one", async () => {
+    const router = openAll(`/cases?case=${id("06")}`);
+    expect(await screen.findByRole("link", { name: "Open live execution" })).toHaveAttribute(
+      "href",
+      "/ai-lab/runs/run_syn_fixture_case_06",
+    );
+    await act(() => router.navigate(`/cases?case=${id("02")}`));
+    expect(await screen.findByText("No draft to review yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open live execution" })).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])("goes to the accepted run, desktop %s", async (desktop) => {
+    const router = openAll(`/cases?case=${id("02")}`, desktop);
+    await start();
+    expect(await screen.findByRole("heading", { name: "Live execution" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/ai-lab/runs/run_syn_fixture_1");
+    await vi.waitFor(() => {
+      expect(screen.getByRole("main")).toHaveFocus();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    // Going back shows the accepted run and does not navigate again.
+    await act(() => router.navigate(-1));
+    const run = await screen.findByRole("region", { name: "Run accepted" });
+    expect(run).toHaveTextContent("The live execution has the current one.");
+    expect(router.state.location.pathname).toBe("/cases");
+  });
+
+  it("stays on the case when the dialog was closed before the answer", async () => {
+    let release: () => void = () => undefined;
+    const wait = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(http.post("*/v1/cases/:caseId/runs", () => wait));
+    const router = openAll(`/cases?case=${id("02")}`);
+    await start();
+    await userEvent.click(await screen.findByRole("button", { name: "Close" }));
+    release();
+    expect(await screen.findByRole("region", { name: "Run accepted" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/cases");
+  });
+
+  it("offers another run after the accepted one was cancelled", async () => {
+    const router = openAll(`/cases?case=${id("02")}`);
+    await start();
+    await screen.findByRole("heading", { name: "Live execution" });
+    await createRunsApi("http://api.test").cancel("run_syn_fixture_1", "key");
+    fixtures.finishCancel("run_syn_fixture_1");
+    await act(() => router.navigate(-1));
+    const progress = await screen.findByRole("region", { name: "Progress" });
+    expect(await within(progress).findByText("Cancelled")).toBeInTheDocument();
+    await start();
+    // A new key, so it is a second run and not the answer about the first.
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe("/ai-lab/runs/run_syn_fixture_2");
+    });
   });
 });

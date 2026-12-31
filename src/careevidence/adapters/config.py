@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     log_json: bool = Field(default=True)
     enable_dev_identity: bool = Field(default=True)
     database_url: str = Field(default="sqlite+pysqlite:///:memory:")
+    # Login of the role careevidence_dispatcher, for the command that needs both logins.
+    outbox_database_url: str | None = Field(default=None)
     redis_url: str = Field(default="redis://127.0.0.1:6379/0")
     opensearch_url: str = Field(default="http://127.0.0.1:9200")
     fhir_base_url: str = Field(default="http://127.0.0.1:8080/fhir")
@@ -50,7 +52,7 @@ class Settings(BaseSettings):
     parser_models: Path = Field(default=Path(".local/parser-models"))
     temporal_address: str = Field(default="127.0.0.1:7233")
     temporal_namespace: str = Field(default="careevidence", min_length=1)
-    temporal_task_queue: str = Field(default="careevidence", min_length=1)
+    temporal_task_queue: str = Field(default="case-orchestration", min_length=1)
 
     @model_validator(mode="after")
     def _enforce_security_boundaries(self) -> Settings:

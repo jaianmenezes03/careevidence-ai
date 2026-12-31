@@ -13,18 +13,27 @@ export interface NavigationGroup {
   /** Second-level links. Screens that need a case or run ID are reached from their parent. */
   links: { label: string; to: string }[];
   screens: Screen[];
+  /** Screens that the design contract does not have. */
+  extraScreens?: Screen[];
 }
 
 export const CASES_PATH = "/cases";
+/** The selected case lives in the address, so a link opens the same case. */
+export const CASE_PARAM = "case";
 export const EVIDENCE_PATH = "/cases/:caseId/evidence";
 /** The run whose draft the evidence review shows. */
 export const RUN_PARAM = "run";
 /** The requirement it opens and the citation it shows, so a link shows the same evidence. */
 export const REQUIREMENT_PARAM = "requirement";
 export const CITATION_PARAM = "citation";
+export const MAP_PATH = "/knowledge/evidence/:caseId";
+/** One citation by its ID, without a case: the API does not say which cases use it. */
+export const CITATION_PATH = "/evidence/:evidenceId";
 export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
+export const REPLAY_PATH = "/ai-lab/replay";
+export const RETRIEVAL_PATH = "/ai-lab/retrieval";
 
 export const navigation: NavigationGroup[] = [
   {
@@ -36,9 +45,10 @@ export const navigation: NavigationGroup[] = [
       {
         title: "Evidence review",
         path: EVIDENCE_PATH,
-        unavailable: "The API does not provide drafts, documents or evidence yet.",
+        unavailable: "The API does not provide drafts yet.",
       },
     ],
+    extraScreens: [{ title: "Citation", path: CITATION_PATH }],
   },
   {
     label: "Knowledge",
@@ -47,7 +57,7 @@ export const navigation: NavigationGroup[] = [
     screens: [
       {
         title: "Evidence map",
-        path: "/knowledge/evidence/:caseId",
+        path: MAP_PATH,
         unavailable: "The API does not provide the links between claims and sources yet.",
       },
     ],
@@ -57,7 +67,7 @@ export const navigation: NavigationGroup[] = [
     landing: CHOOSE_RUN_PATH,
     links: [
       { label: "Live execution", to: CHOOSE_RUN_PATH },
-      { label: "Retrieval", to: "/ai-lab/retrieval" },
+      { label: "Retrieval", to: RETRIEVAL_PATH },
       { label: "Evaluations", to: "/ai-lab/evaluations" },
       { label: "Routing", to: "/ai-lab/routing" },
     ],
@@ -69,7 +79,7 @@ export const navigation: NavigationGroup[] = [
       },
       {
         title: "Retrieval laboratory",
-        path: "/ai-lab/retrieval",
+        path: RETRIEVAL_PATH,
         unavailable: "The API does not provide retrieval comparisons yet.",
       },
       {
@@ -81,6 +91,13 @@ export const navigation: NavigationGroup[] = [
         title: "Model routing & FinOps",
         path: "/ai-lab/routing",
         unavailable: "The API does not provide routing decisions or usage records yet.",
+      },
+    ],
+    extraScreens: [
+      {
+        title: "Recorded run",
+        path: REPLAY_PATH,
+        unavailable: "This profile has no recorded run.",
       },
     ],
   },

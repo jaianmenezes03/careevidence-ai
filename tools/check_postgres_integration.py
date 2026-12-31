@@ -40,6 +40,9 @@ EXPECTED_TABLES: frozenset[str] = frozenset(
         "ingestion_run",
         "case_graph",
         "graph_edge",
+        "projection_entity",
+        "projection_record",
+        "projection_receipt",
     }
 )
 
