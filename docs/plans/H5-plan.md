@@ -64,7 +64,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Stop:** if one needed item fails, the graph runs behind explicit activities. T7 changes and the others do not.
 
 ### T2. Draft, proposals and state rules
-- **Files:** `docs/adr/ADR-034.md`, `src/careevidence/domain/{draft,review}.py`, `tests/agents/test_draft_rules.py`
+- **Files:** `docs/adr/ADR-034.md`, `src/careevidence/domain/{draft,draft_output,review}.py`, `tests/agents/test_draft_rules.py`
 - **Work:** pure types for draft, requirement result, checks, blocker, review decision and export. The run transition table. The draft hash. A converter to the H6 draft schema.
 - **Proof:** every pair of states is tested; each part of a draft changes its hash; a contradiction with one source is refused; a policy gap gives `abstained` with no requirement; the converted output passes `draft_output.v1.json`.
 
