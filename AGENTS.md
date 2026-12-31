@@ -45,6 +45,7 @@ uv run pytest -n 2 tests/unit/test_<changed>.py
 | `uv run poe identity-up`, `test-identity`, `identity-down` | Login on real Keycloak (Docker) | Token check, realm or Keycloak version changes |
 | `uv run poe search-up`, `test-search`, `search-down` | OpenSearch version, limits and live search tests (Docker) | Search adapter, engine version or Compose limit changes |
 | `uv run poe mongo-up`, `test-mongo`, `mongo-down` | Projection contract, isolation and recovery on real MongoDB (Docker); run `uv sync --group mongo` first; it stops and starts the local server | MongoDB adapter, `deploy/mongo/` or image changes |
+| `uv run poe models-up`, `test-models-local`; `models-test-up`, `test-models`; `models-down` | LiteLLM Proxy with the local profile, then with the reference profile against a simulated provider (Docker) | `deploy/litellm/`, budget keys, proxy version or failure policy changes |
 | `uv run poe temporal-up`, `test-temporal`, `temporal-down` | Recovery suite against real Temporal (Docker); it restarts the local server | Workflow, worker, Temporal config or version changes |
 | `uv run poe test-ingestion` | Ingestion workflow on real Temporal, PostgreSQL and Garage (Docker); run `temporal-up`, `postgres-up` and `objects-up` first | Ingestion steps, activities or workflow changes |
 | `uv run poe worker-ping` | Worker skeleton heartbeat check | Worker/config changes |

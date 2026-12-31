@@ -1,0 +1,39 @@
+# The commercial reference, through OpenRouter (ADR-011). Every call costs money.
+# The proposed model is confirmed in H5 T10b, before the first paid call.
+model_list:
+  - model_name: careevidence-reference
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-5.6
+      api_base: os.environ/LLM_REFERENCE_URL
+      timeout: 60
+      stream_timeout: 60
+      num_retries: 0
+      max_retries: 0
+      # Prices of 2026-12-30, in USD. OpenRouter refuses the call if the provider asks for more.
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      extra_body:
+        provider:
+          order: ["anthropic"]
+          only: ["anthropic"]
+          allow_fallbacks: false
+          require_parameters: true
+          data_collection: deny
+          max_price: { prompt: 2, completion: 10 }
+
+litellm_settings:
+  request_timeout: 60
+  num_retries: 0
+  drop_params: false
+  turn_off_message_logging: true
+
+router_settings:
+  timeout: 60
+  num_retries: 0
+  disable_cooldowns: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_prompts_in_spend_logs: false
+  disable_error_logs: true

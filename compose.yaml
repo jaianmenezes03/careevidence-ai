@@ -7,6 +7,7 @@
 #   uv run poe temporal-up                       # Temporal server and UI only
 #   uv run poe identity-up                       # Keycloak only
 #   uv run poe mongo-up                          # MongoDB only
+#   uv run poe models-up                         # LiteLLM Proxy only, with the local profile
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
 name: careevidence-ai
@@ -286,9 +287,97 @@ services:
       timeout: 5s
       retries: 30
 
+  llm-postgres:
+    # The spending records of the proxy, apart from the application database.
+    image: postgres:16.6-alpine@sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
+    profiles: ["models"]
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LLM_POSTGRES_PASSWORD:-litellm_local_dev_only}
+    networks: [llm-data]
+    volumes:
+      - llm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "litellm", "-d", "litellm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  llm-proxy:
+    # The only way to a model (ADR-011). One profile at a time: local, or reference, which is paid.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models"]
+    mem_limit: 2g
+    depends_on:
+      llm-postgres: { condition: service_healthy }
+    command: ["--config", "/etc/litellm/config.yaml", "--port", "4000"]
+    # Git ignores this file. The owner writes it, only for the reference, and only the proxy reads it.
+    env_file:
+      - path: .local/llm-${CAREEVIDENCE_MODEL_PROFILE:-local}.env
+        required: false
+    environment:
+      LITELLM_MASTER_KEY: ${LLM_ADMIN_KEY:-sk-careevidence-admin-local-dev-only}
+      DATABASE_URL: postgresql://litellm:${LLM_POSTGRES_PASSWORD:-litellm_local_dev_only}@llm-postgres:5432/litellm
+      LLM_LOCAL_URL: ${LLM_LOCAL_URL:-http://model-runtime.invalid/v1}
+      LLM_REFERENCE_URL: ${LLM_REFERENCE_URL:-https://openrouter.ai/api/v1}
+      LITELLM_MODE: PRODUCTION
+      LITELLM_LOG: ERROR
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_TELEMETRY_DISABLED: "true"
+      NO_DOCS: "True"
+      NO_OPENAPI: "True"
+    networks: [llm-data, default]
+    ports:
+      - "127.0.0.1:${LLM_PROXY_PORT:-4000}:4000"
+    volumes:
+      - ./deploy/litellm/${CAREEVIDENCE_MODEL_PROFILE:-local}.yaml:/etc/litellm/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/readiness', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  llm-keys:
+    # One key for each approved budget. It ends when both exist.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models"]
+    mem_limit: 256m
+    depends_on:
+      llm-proxy: { condition: service_healthy }
+    entrypoint: ["python", "/scripts/create_keys.py"]
+    environment:
+      LLM_PROXY_URL: http://llm-proxy:4000
+      LITELLM_MASTER_KEY: ${LLM_ADMIN_KEY:-sk-careevidence-admin-local-dev-only}
+      LLM_H5_KEY: ${LLM_H5_KEY:-sk-careevidence-h5-local-dev-only}
+      LLM_H6_KEY: ${LLM_H6_KEY:-sk-careevidence-h6-local-dev-only}
+    volumes:
+      - ./scripts/litellm/create_keys.py:/scripts/create_keys.py:ro
+
+  llm-stub:
+    # A simulated provider for the live tests. It never answers with a real model.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models-test"]
+    mem_limit: 128m
+    entrypoint: ["python", "/scripts/stub.py"]
+    ports:
+      - "127.0.0.1:${LLM_STUB_PORT:-4010}:4010"
+    volumes:
+      - ./tests/integration/model_stub.py:/scripts/stub.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4010/calls', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
 networks:
   # Only the Temporal server and its schema job reach the Temporal database.
   temporal-data:
+    internal: true
+  # Only the model proxy reaches its spending records.
+  llm-data:
     internal: true
 
 volumes:
@@ -298,3 +387,4 @@ volumes:
   temporal_postgres_data:
   mongo_data:
   mongot_data:
+  llm_postgres_data:

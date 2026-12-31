@@ -319,6 +319,13 @@ test-ingestion = { cmd = "pytest tests/integration/test_ingestion_workflow.py -m
 identity-up = "docker compose --profile identity up -d --wait keycloak"
 identity-down = "docker compose --profile identity down"
 test-identity = { cmd = "pytest tests/integration/test_identity.py -m integration", help = "Login on real Keycloak, from the form to the API; run identity-up first" }
+models-up = { sequence = [{ cmd = "docker compose --profile models up -d --wait llm-proxy" }, { cmd = "docker compose --profile models run --rm llm-keys" }], help = "LiteLLM Proxy and its two budget keys, with the profile in CAREEVIDENCE_MODEL_PROFILE (local by default)" }
+models-down = "docker compose --profile models --profile models-test down"
+# The reference profile against a simulated provider: no call leaves the PC
+models-test-up = { sequence = [{ cmd = "docker compose --profile models-test up -d --wait llm-stub" }, { ref = "models-up" }], env = { CAREEVIDENCE_MODEL_PROFILE = "reference", LLM_REFERENCE_URL = "http://llm-stub:4010/api/v1" } }
+test-models-local = { cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k 'Local or both'", help = "Live proxy with the local profile and no credential; run models-up first" }
+# The test that restarts the proxy runs alone, after the others
+test-models = { sequence = [{ cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k 'Reference or both'" }, { cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k restart" }], env = { CAREEVIDENCE_MODEL_PROFILE = "reference", LLM_REFERENCE_URL = "http://llm-stub:4010/api/v1" }, help = "Live proxy with a simulated provider; run models-test-up first. Restarts the proxy" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"
