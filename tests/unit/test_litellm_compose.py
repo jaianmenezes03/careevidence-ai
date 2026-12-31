@@ -82,11 +82,9 @@ def test_the_reference_is_pinned_to_one_provider() -> None:
     assert provider["order"] == provider["only"] == ["anthropic"]
     assert provider["allow_fallbacks"] is False
     assert provider["data_collection"] == "deny"
-    # OpenRouter refuses a price above the one that the budget counts with.
-    assert provider["max_price"] == {
-        "prompt": pytest.approx(parameters["input_cost_per_token"] * 1_000_000),
-        "completion": pytest.approx(parameters["output_cost_per_token"] * 1_000_000),
-    }
+    assert provider["max_price"] == {"prompt": 2, "completion": 10}
+    # With a price of its own, the proxy ignores the real cost that OpenRouter reports.
+    assert not [name for name in parameters if "cost" in name]
 
 
 def test_mounted_files_exist() -> None:

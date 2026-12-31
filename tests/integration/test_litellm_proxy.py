@@ -139,9 +139,27 @@ class TestReferenceProfile:
         assert calls() == []
 
     def test_a_caller_cannot_send_the_request_elsewhere(self) -> None:
+        # The proxy answers 401, as if the key were wrong. It is not retried either.
         answer = ask(H5, "hello", api_base="http://example.invalid")
-        assert failure_of(answer) is ModelFailure.REQUEST_REJECTED
+        assert not failure_of(answer).retryable
         assert calls() == []
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"provider": {"order": ["other"]}},
+            {"extra_body": {"provider": {"order": ["other"]}}},
+            {"models": ["other/model"]},
+            {"fallbacks": ["other/model"]},
+        ],
+        ids=["provider", "extra_body", "models", "fallbacks"],
+    )
+    def test_a_caller_cannot_change_the_provider_or_the_model(self, change: dict[str, Any]) -> None:
+        answer = ask(H5, "hello", **change)
+        for call in calls():
+            assert call["body"]["provider"] == PINNED
+            assert "models" not in call["body"]
+        assert answer.status_code == 200 or not failure_of(answer).retryable, answer.text
 
     def test_a_budget_key_cannot_manage_the_proxy(self) -> None:
         answer = httpx.post(

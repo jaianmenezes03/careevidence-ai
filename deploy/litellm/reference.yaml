@@ -9,9 +9,7 @@ model_list:
       stream_timeout: 60
       num_retries: 0
       max_retries: 0
-      # Prices of 2026-12-30, in USD. OpenRouter refuses the call if the provider asks for more.
-      input_cost_per_token: 0.000002
-      output_cost_per_token: 0.00001
+      # No price here: the proxy would count with it, and not with the cost that OpenRouter reports.
       extra_body:
         provider:
           order: ["anthropic"]
@@ -19,6 +17,7 @@ model_list:
           allow_fallbacks: false
           require_parameters: true
           data_collection: deny
+          # Prices of 2026-12-30, in USD for each million tokens. A dearer provider is refused.
           max_price: { prompt: 2, completion: 10 }
 
 litellm_settings:
