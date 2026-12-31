@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -43,6 +44,13 @@ def _of_case(case_id: str, split: DatasetSplit = TRAIN, **change: object) -> Met
 
 def test_committed_evaluation_files_are_clean(manifest: SplitManifest) -> None:
     assert audit_files(ROOT / "evals", manifest) == ()
+
+
+def test_every_committed_record_says_that_it_is_simulated() -> None:
+    """No candidate ran yet. A measured record belongs in a report, not among the fixtures."""
+    origin = re.compile(r'"origin":\s*"(\w+)"')
+    texts = [p.read_text(encoding="utf-8") for p in (ROOT / "evals" / "fixtures").rglob("*.json*")]
+    assert {value for text in texts for value in origin.findall(text)} == {"simulated"}
 
 
 @pytest.mark.parametrize(

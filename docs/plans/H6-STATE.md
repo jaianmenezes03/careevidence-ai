@@ -1,13 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. T26, the proof of the acceptance criteria, is in progress. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
+- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. T26, the proof of the acceptance criteria, also waits for review. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-T26 is in progress on `test/h6-acceptance-proof`, stacked on T25 (176). Criteria 1 to 7 were proven in temporary copies, and the gaps found are fixed. Next exact step: check criterion 8 (no number of a real candidate), write `docs/evaluation/acceptance.md`, tick what passed and open the pull request.
+T26 is done on `test/h6-acceptance-proof`, stacked on T25 (176). Criteria 1 to 7 of the plan passed (`docs/evaluation/acceptance.md`). Criterion 8 stays open, because it is false as written since H2 T12. Next exact step: wait for the review, and for Jaian to accept or change the proposed text of criterion 8. Start no other task until then.
 
 The merge order is 170, 172, 176 and then T26. All checks of the first three were green on 2026-12-30, and 176 already has `gate-change`. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`.
 
@@ -40,7 +40,7 @@ The merge order is 170, 172, 176 and then T26. All checks of the first three wer
 - [x] T22 contract test of the CareEvidenceBench label format
 - [x] T24 agreement measures for the calibration
 - [x] T25 a test that holds the frozen hard gates
-- [ ] T26 proof of the acceptance criteria
+- [x] T26 proof of the acceptance criteria
 
 ## Decisions of Jaian (2026-12-30)
 
@@ -139,6 +139,7 @@ These touch files this lane does not own.
 
 ## Waiting For
 
+- **Jaian:** the text of criterion 8 of the plan (`docs/evaluation/acceptance.md`)
 - **Jaian, before CareEvidenceBench is frozen:** the second reviewer and who keeps the private `test` set
 - **Jaian, before `confirmation` opens:** a non-inferiority margin, if that path is wanted
 - **Jaian, before the calibration** (section 11 of `docs/evaluation/calibration-protocol.md`): who settles the differences between reviewers (C2), the judge models (C3) and the numbers of the rule (C5). The full protocol fits in 25 USD only with a low-cost main judge

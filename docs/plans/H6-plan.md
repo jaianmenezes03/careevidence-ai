@@ -251,14 +251,16 @@ The current selection and confirmation splits are therefore good for testing the
 
 ## Acceptance
 
-- [ ] Every metric has a definition, version, owner, direction, range and rule for not applicable (T1, T2).
-- [ ] Errors, timeouts and missing scores never become zero or a pass (T2, T7).
-- [ ] No evaluation code can read the test split (T3).
-- [ ] The scorers match hand-computed fixtures, including every failure reason (T4, T5, T10).
-- [ ] The statistics match hand-computed cases and refuse samples that are too small (T6).
-- [ ] A candidate that breaks scope is refused with perfect quality scores (T7).
-- [ ] Simulated and measured results cannot be mixed (T2, T7).
-- [ ] No number in the repository describes a real candidate, because none was run.
+Proof: `docs/evaluation/acceptance.md`.
+
+- [x] Every metric has a definition, version, owner, direction, range and rule for not applicable (T1, T2).
+- [x] Errors, timeouts and missing scores never become zero or a pass (T2, T7).
+- [x] No evaluation code can read the test split (T3).
+- [x] The scorers match hand-computed fixtures, including every failure reason (T4, T5, T10).
+- [x] The statistics match hand-computed cases and refuse samples that are too small (T6).
+- [x] A candidate that breaks scope is refused with perfect quality scores (T7).
+- [x] Simulated and measured results cannot be mixed (T2, T7).
+- [ ] No number in the repository describes a real candidate, because none was run. **Open:** false as written since H2 T12, see the proof.
 
 ## Decisions
 
