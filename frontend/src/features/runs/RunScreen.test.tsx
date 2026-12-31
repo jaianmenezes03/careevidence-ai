@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
 import { setupServer } from "msw/node";
@@ -57,6 +57,32 @@ it("shows the state of the run, its draft and every event", async () => {
   );
   expect(screen.getByText(/every 30 seconds/)).toBeInTheDocument();
   expect(document.title).toBe("Live execution | CareEvidence AI");
+});
+
+it("leads to the cost of the run only when there is one to read", async () => {
+  open(REVIEW_RUN);
+  await events();
+  expect(screen.queryByRole("link", { name: "Cost of this run" })).not.toBeInTheDocument();
+  cleanup();
+  openApp(REVIEW_RUN, { runs, fixture: true, usage: { get: () => new Promise(() => undefined) } });
+  expect(await screen.findByRole("link", { name: "Cost of this run" })).toHaveAttribute(
+    "href",
+    `/ai-lab/routing?run=${fixtureDraft.run_id}`,
+  );
+});
+
+it("leads to the permissions of the run only when there are some to read", async () => {
+  const name = "Permissions of this run";
+  open(REVIEW_RUN);
+  await events();
+  expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+  cleanup();
+  const permissions = { get: () => new Promise<never>(() => undefined) };
+  openApp(REVIEW_RUN, { runs, fixture: true, permissions });
+  expect(await screen.findByRole("link", { name })).toHaveAttribute(
+    "href",
+    `/governance/permissions?run=${fixtureDraft.run_id}`,
+  );
 });
 
 it("filters the events in the address and keeps the total", async () => {
@@ -128,10 +154,11 @@ it("keeps the last state and says that it may be old when offline", async () => 
 it.each([401, 404])("removes the run from the screen when access ends with %i", async (status) => {
   const app = open(RUNNING_RUN);
   await events();
+  expect(screen.getByText(RUNNING_RUN_ID, { selector: "dd *" })).toBeInTheDocument();
   server.use(http.get("*/v1/runs/:id", () => problem(status, "Title", "Internal")));
   await refetch(app);
   expect(screen.getByRole("alert")).toHaveTextContent("No access");
-  expect(screen.queryByText(RUNNING_RUN_ID, { selector: "dd" })).not.toBeInTheDocument();
+  expect(screen.queryByText(RUNNING_RUN_ID, { selector: "dd *" })).not.toBeInTheDocument();
   expect(screen.queryByRole("list", { name: "Events" })).not.toBeInTheDocument();
 });
 

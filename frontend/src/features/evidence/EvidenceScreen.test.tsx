@@ -68,7 +68,9 @@ it("opens one requirement at a time, in the address", async () => {
   expect(router.state.location.search).toContain("requirement=signed-referral");
   expect(await screen.findByText("“Referral signed on Jan 5, 2026”")).toBeInTheDocument();
   expect(screen.getByText("Page 2")).toBeInTheDocument();
-  expect(screen.getByText("doc_syn_fixture_form, version v2")).toBeInTheDocument();
+  expect(screen.getByText("doc_syn_fixture_form").parentElement).toHaveTextContent(
+    "doc_syn_fixture_form, version v2",
+  );
 
   await userEvent.click(await requirement(/^referral-form/));
   expect(signed).toHaveAttribute("aria-expanded", "false");

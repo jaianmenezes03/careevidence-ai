@@ -47,7 +47,7 @@ it("shows a citation and its document without a draft, named by the ID of the so
   open();
   const excerpt = await screen.findByRole("region", { name: "Exact excerpt" });
   expect(within(excerpt).getByText("“74.51”")).toBeInTheDocument();
-  expect(within(excerpt).getByText("labdoc_syn_1")).toBeInTheDocument();
+  expect(within(excerpt).getByText("labdoc_syn_1", { selector: "p" })).toBeInTheDocument();
   expect(within(excerpt).getByText("Page 1, row 2, column 2")).toBeInTheDocument();
   expect(await screen.findByRole("region", { name: "Page 1 of labdoc_syn_1" })).toBeInTheDocument();
   expect(await screen.findByTestId("cited-place")).toBeInTheDocument();

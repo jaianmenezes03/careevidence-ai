@@ -3,6 +3,7 @@ import { requirementStatuses } from "../../shared/requirementStatuses";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Badge } from "../../shared/ui/Badge";
 import { DraftLink } from "../../shared/DraftLink";
+import { LongId } from "../../shared/ui/LongId";
 import { attemptOutcomes } from "./taskStatuses";
 
 interface EventDescriptionProps {
@@ -69,7 +70,7 @@ export function EventDescription({ event, run, cited }: EventDescriptionProps) {
               {id}
             </DraftLink>
           ) : (
-            <span className="break-all">{id}</span>
+            <LongId>{id}</LongId>
           )}
         </p>
       );

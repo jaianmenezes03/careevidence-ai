@@ -2,6 +2,7 @@ import type { Ref } from "react";
 
 import type { RunAccepted } from "../../api/cases";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { RunLink } from "./RunLink";
 
 interface AcceptedRunProps {
@@ -22,7 +23,9 @@ export function AcceptedRun({ ref, run, hasUpdates }: AcceptedRunProps) {
     >
       <h3 id="accepted-run">Run accepted</h3>
       <Badge tone="info">{run.status}</Badge>
-      <p className="break-all">{run.run_id}</p>
+      <p>
+        <LongId>{run.run_id}</LongId>
+      </p>
       {run.warnings.map((warning) => (
         <p key={warning}>{warning}</p>
       ))}

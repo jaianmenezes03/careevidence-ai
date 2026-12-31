@@ -1,9 +1,9 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "./cases";
 import type { components, paths } from "./generated/schema";
 import type { Evidence } from "./proposed/recordEvidence";
+import { z } from "./zod";
 
 type EvidenceDTO = components["schemas"]["EvidenceDTO"];
 export type PageLocator = components["schemas"]["PageLocatorDTO"];

@@ -1,4 +1,5 @@
 import type { Evidence } from "../../api/proposed/recordEvidence";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
 import { sourceName } from "./sourceName";
@@ -16,7 +17,7 @@ export function CitationFacts({ evidence }: { evidence: Evidence }) {
         </dd>
         <dt>Source</dt>
         <dd>
-          {evidence.source_id}, version {evidence.source_version}
+          <LongId>{evidence.source_id}</LongId>, version {evidence.source_version}
         </dd>
         <dt>SHA-256</dt>
         <dd>{evidence.source_sha256}</dd>

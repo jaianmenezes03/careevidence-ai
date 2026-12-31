@@ -12,6 +12,7 @@ import { isWorking } from "../../shared/runStatuses";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { LongId } from "../../shared/ui/LongId";
 import { runKey } from "./runQueries";
 
 const cancelMessages: Partial<Record<ApiErrorKind, string>> = {
@@ -109,9 +110,13 @@ export function CancelRun({ api, run, fallbackFocus }: CancelRunProps) {
       >
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-all [&_dt]:text-secondary">
           <dt>Case</dt>
-          <dd>{run.case_id}</dd>
+          <dd>
+            <LongId>{run.case_id}</LongId>
+          </dd>
           <dt>Run</dt>
-          <dd>{run.run_id}</dd>
+          <dd>
+            <LongId>{run.run_id}</LongId>
+          </dd>
           <dt>Status</dt>
           <dd>
             <RunStatusBadge status={run.status} />

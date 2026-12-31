@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { RetrievalCandidate, RetrievalResult } from "../../api/proposed/retrieval";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { failureText } from "./failureText";
 
@@ -80,7 +81,7 @@ export function RankedList({ side, result, note, selectedId, onSelect }: RankedL
                     }}
                     className="min-h-6 max-w-full rounded-sm text-left wrap-anywhere text-forest underline underline-offset-4 aria-pressed:bg-sage pointer-coarse:min-h-11"
                   >
-                    {candidate.source_title ?? candidate.source_id}, version{" "}
+                    <LongId>{candidate.source_title ?? candidate.source_id}</LongId>, version{" "}
                     {candidate.source_version}
                   </button>
                   <p id={`${side}-${candidate.chunk_id}`} className="break-words">

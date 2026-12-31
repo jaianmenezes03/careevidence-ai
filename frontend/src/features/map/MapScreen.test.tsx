@@ -90,7 +90,7 @@ it("never calls a link to a person a signature, and says that the record is not 
   open(`${address}&record=source:practitioner`);
   await table();
   expect(details().getByText(/it is not in this case/)).toBeInTheDocument();
-  expect(details().getByText("(document_practitioner)")).toBeInTheDocument();
+  expect(details().getByText("document_practitioner")).toBeInTheDocument();
   expect(details().queryByText(/sign/i)).not.toBeInTheDocument();
 });
 
