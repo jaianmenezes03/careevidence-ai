@@ -9,8 +9,10 @@ import { createRunState, receiveEvent } from "../features/runs/runState";
 import { hasEnded, isWorking } from "../shared/runStatuses";
 import { addEvent, after, createCaseRuns, type RunEntry } from "./caseRuns";
 import { problem } from "./handlers";
+import { permissionsOf } from "./permissions";
 import { recordedEvents, recordedStart } from "./runEvents";
 import { streamEvents } from "./runStream";
+import { usageOf } from "./usage";
 
 const PAGE_SIZE = 20;
 
@@ -92,6 +94,14 @@ export function createRunFixtures({ onCancelRequested, onCancelled }: Options = 
       http.get("*/v1/runs/:runId", ({ params }) => {
         const entry = runs.get(String(params.runId));
         return entry ? HttpResponse.json(stateOf(entry)) : notFound();
+      }),
+      http.get("*/v1/runs/:runId/usage", ({ params }) => {
+        const entry = runs.get(String(params.runId));
+        return entry ? HttpResponse.json(usageOf(stateOf(entry))) : notFound();
+      }),
+      http.get("*/v1/runs/:runId/permissions", ({ params }) => {
+        const entry = runs.get(String(params.runId));
+        return entry ? HttpResponse.json(permissionsOf(stateOf(entry))) : notFound();
       }),
       http.get("*/v1/runs/:runId/events", ({ params, request }) => {
         const entry = runs.get(String(params.runId));

@@ -4,9 +4,12 @@ import type { Recording } from "./proposed/runEvents";
 import type { CasesApi } from "./cases";
 import type { EvidenceApi } from "./evidence";
 import type { DraftsApi } from "./proposed/drafts";
+import type { EvaluationsApi } from "./proposed/evaluations";
 import type { EvidenceGraphApi } from "./proposed/evidenceGraph";
+import type { PermissionsApi } from "./proposed/permissions";
 import type { RetrievalApi } from "./proposed/retrieval";
 import type { RunsApi } from "./proposed/runs";
+import type { UsageApi } from "./proposed/usage";
 import type { WorklistApi } from "./proposed/worklist";
 
 export interface Api {
@@ -14,9 +17,12 @@ export interface Api {
   evidence: EvidenceApi;
   /** Not in the real API yet, so only the fixture build has it. */
   drafts?: DraftsApi;
+  evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;
+  permissions?: PermissionsApi;
   retrieval?: RetrievalApi;
   runs?: RunsApi;
+  usage?: UsageApi;
   worklist?: WorklistApi;
   /** Not from a server: one recorded run, for the replay. */
   recording?: Recording;
