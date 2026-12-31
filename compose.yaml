@@ -5,6 +5,7 @@
 #   docker compose --profile fhir up -d          # HAPI only; then: uv run poe fhir-import
 #   uv run poe search-up                         # OpenSearch only
 #   uv run poe temporal-up                       # Temporal server and UI only
+#   uv run poe mongo-up                          # MongoDB only
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
 name: careevidence-ai
@@ -199,6 +200,63 @@ services:
       timeout: 3s
       retries: 20
 
+  mongo:
+    # Optional copy of the documents (ADR-021). Nothing else needs this profile.
+    image: mongodb/mongodb-community-server:8.3.18-ubi9-slim@sha256:961b525d7089a43b342df3f41bdbd9016d1d5c909988ff6f8235dfbff0836009
+    profiles: ["mongo"]
+    mem_limit: 1g
+    entrypoint: ["bash", "/scripts/start-mongod.sh"]
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - ./deploy/mongo/start-mongod.sh:/scripts/start-mongod.sh:ro
+      - mongo_data:/data/db
+    tmpfs: ["/data/configdb"]
+    healthcheck:
+      # Only that it listens. The next service waits until the replica set accepts writes.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/27017"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  mongo-init:
+    image: mongodb/mongodb-community-server:8.3.18-ubi9-slim@sha256:961b525d7089a43b342df3f41bdbd9016d1d5c909988ff6f8235dfbff0836009
+    profiles: ["mongo"]
+    mem_limit: 512m
+    depends_on:
+      mongo: { condition: service_healthy }
+    # The first login can only be created from the localhost of the server.
+    network_mode: "service:mongo"
+    environment:
+      HOME: /tmp
+      MONGO_ADMIN_PASSWORD: ${MONGO_ADMIN_PASSWORD:-careevidence_admin_local_dev_only}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:-careevidence_app_local_dev_only}
+      MONGO_SEARCH_PASSWORD: ${MONGO_SEARCH_PASSWORD:-careevidence_search_local_dev_only}
+    volumes:
+      - ./deploy/mongo/init.js:/scripts/init.js:ro
+    tmpfs: ["/data/db", "/data/configdb"]
+    entrypoint: ["mongosh", "--quiet", "mongodb://127.0.0.1:27017/?directConnection=true", "/scripts/init.js"]
+
+  mongot:
+    # Search for H3. H2 does not use it, and it publishes no port.
+    image: mongodb/mongodb-community-search:1.80.0@sha256:760bfa659d5e0b2a38d1926264d1358f50979dbf04d04eac7fb37c42c892ada6
+    profiles: ["mongo"]
+    mem_limit: 1g
+    depends_on:
+      mongo-init: { condition: service_completed_successfully }
+    environment:
+      MONGO_SEARCH_PASSWORD: ${MONGO_SEARCH_PASSWORD:-careevidence_search_local_dev_only}
+    volumes:
+      - ./deploy/mongo/start-mongot.sh:/scripts/start-mongot.sh:ro
+      - ./deploy/mongo/mongot.yml:/etc/mongot.yml:ro
+      - mongot_data:/data/mongot
+    entrypoint: ["bash", "/scripts/start-mongot.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health | grep -q '\"SERVING\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
 networks:
   # Only the Temporal server and its schema job reach the Temporal database.
   temporal-data:
@@ -209,3 +267,5 @@ volumes:
   opensearch_data:
   object_store_data:
   temporal_postgres_data:
+  mongo_data:
+  mongot_data:
