@@ -292,7 +292,7 @@ test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
 postgres-up = "docker compose --profile test up -d --wait postgres"
 postgres-down = "docker compose --profile test stop postgres"
-test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py tests/integration/test_postgres_projections.py -m integration -n 2 --dist loadfile"
+test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py tests/integration/test_postgres_projections.py tests/integration/test_postgres_cost_ledger.py -m integration -n 2 --dist loadfile"
 mongo-up = "docker compose --profile mongo up -d --wait mongot"
 mongo-down = "docker compose --profile mongo down"
 test-mongo = { cmd = "pytest tests/integration/test_mongo_projections.py -m integration", help = "Projection contract, isolation and recovery on real MongoDB; run uv sync --group mongo and mongo-up first. Stops and starts the local server" }

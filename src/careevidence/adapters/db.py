@@ -565,6 +565,43 @@ search_policy_chunk_table = Table(
     Column("effective_to", UtcDateTime, nullable=True),
 )
 
+# The Cost Ledger (ADR-011). A budget is shared by every tenant, and no row has patient data.
+cost_budget_table = Table(
+    "cost_budget",
+    metadata,
+    Column("budget_id", String(64), primary_key=True),
+    Column("limit_nano", BigInteger, nullable=False),
+    Column("last_reserved_at", UtcDateTime, nullable=True),
+    CheckConstraint("limit_nano >= 0", name="ck_cost_budget_limit"),
+)
+
+# One row for each attempt. Without ``cost_nano`` it is open, and its reservation counts.
+cost_entry_table = Table(
+    "cost_entry",
+    metadata,
+    Column("call_id", String(64), primary_key=True),
+    Column("attempt", Integer, primary_key=True),
+    Column("budget_id", String(64), ForeignKey("cost_budget.budget_id"), nullable=False),
+    Column("tenant_id", String(64), nullable=False),
+    Column("run_id", String(64), nullable=False),
+    Column("component", String(16), nullable=False),
+    Column("route", String(64), nullable=False),
+    Column("reserved_nano", BigInteger, nullable=False),
+    Column("created_at", UtcDateTime, nullable=False),
+    Column("cost_nano", BigInteger, nullable=True),
+    Column("input_tokens", BigInteger, nullable=True),
+    Column("output_tokens", BigInteger, nullable=True),
+    Column("latency_ms", BigInteger, nullable=True),
+    Column("model", Text, nullable=True),
+    Column("provider", Text, nullable=True),
+    Column("failure", String(64), nullable=True),
+    Column("closed_at", UtcDateTime, nullable=True),
+    CheckConstraint("attempt >= 1", name="ck_cost_entry_attempt"),
+    CheckConstraint("reserved_nano >= 0 AND cost_nano >= 0", name="ck_cost_entry_amounts"),
+    Index("ix_cost_entry_budget", "budget_id"),
+    Index("ix_cost_entry_run", "tenant_id", "run_id"),
+)
+
 PATIENT_TABLES = (
     document_table,
     document_version_table,

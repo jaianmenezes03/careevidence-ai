@@ -46,6 +46,8 @@ EXPECTED_TABLES: frozenset[str] = frozenset(
         "search_index",
         "search_patient_chunk",
         "search_policy_chunk",
+        "cost_budget",
+        "cost_entry",
     }
 )
 
