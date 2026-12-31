@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from careevidence.domain.bench import CellRange
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.documents import RowSpan, TextSpan
 from careevidence.domain.errors import ValidationError
@@ -147,7 +148,7 @@ def test_the_scorers_find_every_gold_document_of_the_open_cases() -> None:
                     )
                     found = search(items, text[:1000], patient=patient, as_of=case.as_of)
                     run = evaluated_run(
-                        found, label, identity(), patient=patient, block_starts=STARTS
+                        found, label, identity(), patient=patient, block_places=STARTS
                     )
                     for relevance in Relevance:
                         recall, *_ = score_retrieval(
@@ -175,17 +176,40 @@ def test_a_chunk_with_a_part_that_has_no_place_reports_no_passage() -> None:
     label = replace(LABEL, needs=(EvidenceNeed("need", (frozenset({quote}),)),))
     for chunk, status in ((placed, ResultStatus.SUCCESS), (table, ResultStatus.ERROR)):
         run = evaluated_run(
-            search([chunk], "signed"), label, identity(), patient=PATIENT, block_starts=KNOWN
+            search([chunk], "signed"), label, identity(), patient=PATIENT, block_places=KNOWN
         )
         results = score_retrieval(run.execution, label, k=5, relevance=Relevance.PASSAGE)
         assert {result.status for result in results} == {status}
+
+
+def test_table_rows_report_the_cells_of_those_rows_and_no_others() -> None:
+    cells = tuple(
+        CellRange(row, column, "ab", start, start + 2)
+        for row, column, start in ((0, 0, 10), (0, 1, 13), (1, 0, 20), (1, 1, 23), (3, 0, 30))
+    )
+    known = {SOURCE.pointer.reference: {"block_1": 100, "table_1": cells}}
+
+    def ranges(*spans: TextSpan | RowSpan) -> tuple[tuple[int, int], ...]:
+        item = indexed("a", SOURCE)
+        return source_ranges(replace(item, chunk=replace(item.chunk, sources=spans)), known)
+
+    assert ranges(RowSpan("table_1", 1, 1)) == ((20, 22), (23, 25))
+    assert ranges(TextSpan("block_1", 5, 9), RowSpan("table_1", 0, 0)) == (
+        (105, 109),
+        (10, 12),
+        (13, 15),
+    )
+    assert ranges(RowSpan("table_1", 0, 1)) == ((10, 12), (13, 15), (20, 22), (23, 25))
+    # Row 2 has no known cell, and a kind of span never uses the place of the other kind.
+    assert ranges(RowSpan("table_1", 1, 3)) == ()
+    assert ranges(TextSpan("table_1", 0, 1)) == ()
 
 
 def test_a_reranked_run_keeps_the_order_and_the_scores_of_the_model() -> None:
     items = [indexed("a", SOURCE), indexed("b", SOURCE)]
     result = search(items, "signed", reranker=FakeReranker(0.1, 0.9))
     run = evaluated_run(
-        result, LABEL, identity("fake@1"), patient=PATIENT, block_starts=KNOWN, latency_ms=12.5
+        result, LABEL, identity("fake@1"), patient=PATIENT, block_places=KNOWN, latency_ms=12.5
     )
     found = [(i.item_id, i.rank, i.score) for i in run.execution.retrieved]
     assert found == [("b", 1, 0.9), ("a", 2, 0.1)]
@@ -201,10 +225,10 @@ def test_a_degraded_run_is_marked_and_keeps_the_fused_order_and_scores() -> None
         LABEL,
         identity("fake@1"),
         patient=PATIENT,
-        block_starts=KNOWN,
+        block_places=KNOWN,
     )
     plain = evaluated_run(
-        search(items, "signed"), LABEL, identity(), patient=PATIENT, block_starts=KNOWN
+        search(items, "signed"), LABEL, identity(), patient=PATIENT, block_places=KNOWN
     )
     assert (failed.degraded, plain.degraded) == (DegradationReason.TIMEOUT, None)
     assert failed.execution.retrieved == plain.execution.retrieved
@@ -214,9 +238,9 @@ def test_a_degraded_run_is_marked_and_keeps_the_fused_order_and_scores() -> None
 def test_the_ranking_of_several_queries_cannot_answer_one_of_them() -> None:
     result = search([indexed("a", SOURCE)], "signed", "form")
     with pytest.raises(ValidationError, match="several queries"):
-        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_starts=KNOWN)
+        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_places=KNOWN)
     whole_case = replace(LABEL, query_id=None)
-    run = evaluated_run(result, whole_case, identity(), patient=PATIENT, block_starts=KNOWN)
+    run = evaluated_run(result, whole_case, identity(), patient=PATIENT, block_places=KNOWN)
     assert run.execution.query_id is None
 
 
@@ -226,14 +250,14 @@ def test_the_ranking_of_several_queries_cannot_answer_one_of_them() -> None:
 def test_a_manifest_of_another_index_or_model_is_refused(wrong: RunIdentity) -> None:
     result = search([indexed("a", SOURCE)], "signed", reranker=FakeReranker(0.5))
     with pytest.raises(ValidationError, match="another index or reranker"):
-        evaluated_run(result, LABEL, wrong, patient=PATIENT, block_starts=KNOWN)
+        evaluated_run(result, LABEL, wrong, patient=PATIENT, block_places=KNOWN)
 
 
 @pytest.mark.parametrize("ran", [sha("other"), None])
 def test_a_result_of_another_configuration_or_of_none_is_refused(ran: str | None) -> None:
     result = search([indexed("a", SOURCE)], "signed", config_sha256=ran)
     with pytest.raises(ValidationError, match="another retrieval configuration"):
-        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_starts=KNOWN)
+        evaluated_run(result, LABEL, identity(), patient=PATIENT, block_places=KNOWN)
 
 
 def test_a_policy_is_scored_by_its_section_and_needs_no_passage() -> None:
@@ -247,6 +271,6 @@ def test_a_policy_is_scored_by_its_section_and_needs_no_passage() -> None:
     )
     need = EvidenceNeed("need", (frozenset({SourceTarget("Policy/policy_1/r1/imaging")}),))
     label = replace(LABEL, needs=(need,))
-    run = evaluated_run(result, label, identity(), patient=PATIENT, block_starts={})
+    run = evaluated_run(result, label, identity(), patient=PATIENT, block_places={})
     recall, *_ = score_retrieval(run.execution, label, k=1, relevance=Relevance.PASSAGE)
     assert recall.value == 1
