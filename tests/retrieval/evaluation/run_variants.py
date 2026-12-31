@@ -15,13 +15,18 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from uuid import uuid4
 
 from careevidence.adapters.search.encoder import BGE_BASE_EN, load_encoder
-from careevidence.adapters.search.opensearch import OpenSearchClient, open_opensearch
+from careevidence.adapters.search.opensearch import (
+    OpenSearchClient,
+    OpenSearchRetriever,
+    open_opensearch,
+)
 from careevidence.adapters.search.opensearch_documents import IndexKind
 from careevidence.adapters.search.opensearch_index import OpenSearchIndexStore
 from careevidence.adapters.search.reranker import Device, RerankerSpec, load_reranker
@@ -30,7 +35,7 @@ from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.validation import require
 from careevidence.evaluation.contracts import CandidateManifest, Origin
 from careevidence.evaluation.sources import SourceCatalog
-from careevidence.retrieval.contracts import MAX_QUERY_CHARS, SearchQuery
+from careevidence.retrieval.contracts import MAX_QUERY_CHARS, IndexedChunk, SearchQuery
 from careevidence.retrieval.embeddings import InMemoryEmbeddingCache
 from careevidence.retrieval.index_lifecycle import IndexManifest, IndexPublisher, SmokeQuery
 from careevidence.retrieval.manifest import (
@@ -100,14 +105,7 @@ def run_variants(
     require(len(set(names)) == len(names), "Every variant needs its own name.")
     chunks = bench.corpus.chunks
     index = IndexManifest.of(chunks)
-    alias = f"h3-t9-{uuid4().hex[:12]}"
-    store: OpenSearchIndexStore[PatientSearchScope] = OpenSearchIndexStore(
-        client, alias, IndexKind.PATIENT, encoder
-    )
-    try:
-        publisher = IndexPublisher(store, encoder, InMemoryEmbeddingCache())
-        name = publisher.publish("b1", chunks, [_smoke(bench)])
-        reader = store.reader(name)
+    with published_index(client, encoder, chunks, smoke_query(bench)) as (name, reader):
         places = page_places(bench.corpus.texts, bench.corpus.pages, bench.tables)
         catalog = SourceCatalog(bench.corpus.sources)
         questions = bench_questions(bench.cases)
@@ -128,7 +126,7 @@ def run_variants(
             runs[manifest.name] = measure(
                 service,
                 questions,
-                RunIdentity(source.origin, PINNED.version, candidate, f"{alias}/{manifest.name}"),
+                RunIdentity(source.origin, PINNED.version, candidate, f"{name}/{manifest.name}"),
                 sources=catalog,
                 block_places=places,
             )
@@ -139,9 +137,6 @@ def run_variants(
             model = item.load()
             ask(reranked(named[BASELINE], item, model), model)
             del model  # before the next one is loaded
-    finally:
-        for left in store.names():
-            store.drop(left)
     types = {
         item.source.pointer.reference: item.source.document_type
         for item in chunks
@@ -155,6 +150,27 @@ def run_variants(
     return Measured(index, tuple(runs.values()), pairs)
 
 
+@contextmanager
+def published_index(
+    client: OpenSearchClient,
+    encoder: EncoderPort,
+    chunks: Sequence[IndexedChunk],
+    smoke: SmokeQuery[PatientSearchScope],
+) -> Iterator[tuple[str, OpenSearchRetriever[PatientSearchScope]]]:
+    """Give the name and the reader of an index that exists only inside the block."""
+    alias = f"h3-t9-{uuid4().hex[:12]}"
+    store: OpenSearchIndexStore[PatientSearchScope] = OpenSearchIndexStore(
+        client, alias, IndexKind.PATIENT, encoder
+    )
+    try:
+        publisher = IndexPublisher(store, encoder, InMemoryEmbeddingCache())
+        name = publisher.publish("b1", chunks, [smoke])
+        yield name, store.reader(name)
+    finally:
+        for left in store.names():
+            store.drop(left)
+
+
 def reranked(base: RetrievalManifest, run: RerankerRun, model: RerankerPort) -> RetrievalManifest:
     """Change only the reranker and the depth, so the pool is the top of the list of the base."""
     require(1 <= run.depth <= base.pool_limit, "The depth must fit the pool of the baseline.")
@@ -163,7 +179,7 @@ def reranked(base: RetrievalManifest, run: RerankerRun, model: RerankerPort) -> 
     return base.model_copy(update=changes)
 
 
-def _smoke(bench: BenchArtifact) -> SmokeQuery[PatientSearchScope]:
+def smoke_query(bench: BenchArtifact) -> SmokeQuery[PatientSearchScope]:
     """Search for the only chunk of the smallest chart, so both legs must find it."""
     smallest = min(bench.cases, key=lambda case: (case.chart.chunks, case.case.case_id)).case
     scope = PatientSearchScope(scope_for(smallest.patient_id, smallest.tenant_id), smallest.as_of)

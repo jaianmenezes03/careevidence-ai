@@ -14,6 +14,7 @@ import pytest
 from careevidence.adapters.search.opensearch import open_opensearch
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.evaluation.contracts import Origin
+from careevidence.retrieval.index_lifecycle import IndexManifest
 from careevidence.retrieval.manifest import EmbeddingSection, load_manifest
 from tests.retrieval.builders import HashEncoder
 from tests.retrieval.evaluation.artifact import open_artifact
@@ -25,7 +26,16 @@ from tests.retrieval.evaluation.run_variants import (
     RerankerRun,
     RunSource,
     as_record,
+    published_index,
     run_variants,
+    smoke_query,
+)
+from tests.retrieval.evaluation.time_rerankers import (
+    INDEX_SIZE,
+    SpeedBench,
+    deep_requests,
+    depth_manifests,
+    filled,
 )
 
 pytestmark = pytest.mark.integration
@@ -72,3 +82,23 @@ def test_every_variant_answers_the_bench_on_the_engine() -> None:
         assert found is None or kept is None or kept <= found
     record = json.loads(json.dumps(as_record(measured, source, DatasetSplit.TRAIN), default=str))
     assert record["origin"] == "simulated"
+
+
+def test_every_depth_is_filled_on_an_index_of_the_target_size() -> None:
+    """The times belong to a CI machine and mean nothing, so only the path is checked."""
+    encoder, model = HashEncoder(dimension=32), ByLength()
+    space = EmbeddingSection(model_id=encoder.model_id, dimension=encoder.dimension)
+    base = load_manifest(ROOT / "config" / "retrieval" / f"{BASELINE}.json").model_copy(
+        update={"embedding": space}
+    )
+    bench = open_artifact(ROOT / "data", (DatasetSplit.TRAIN,))
+    chunks = filled(bench.corpus.chunks, INDEX_SIZE)
+    requests = deep_requests(bench.cases, chunks)
+    with (
+        open_opensearch(URL) as client,
+        published_index(client, encoder, chunks, smoke_query(bench)) as (_, reader),
+    ):
+        speed = SpeedBench(reader, reader, IndexManifest.of(chunks), encoder, requests)
+        for manifest in depth_manifests(base, "r3-length", model):
+            run = speed.time(manifest, model)
+            assert [item.degraded for item in run.repetitions] == [0, 0, 0]

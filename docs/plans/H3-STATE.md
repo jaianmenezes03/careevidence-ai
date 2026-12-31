@@ -5,8 +5,8 @@
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
 - **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`, pull request 169). The comparison code is in `feat/h3-variant-comparison`, stacked on it. Merge 169 first.
-- **Open pull requests, merge in this order:** 169, 174, 175 (all green on 2026-12-30), then the one of `feat/h3-rerank-depth`.
-- **Next, exact step:** (1) confirm the checks of `feat/h3-rerank-depth`. (2) On a new branch stacked on it, write the command that calls `time_depth` for a pinned reranker on OpenSearch with 10,000 chunks, and records the machine load, the memory and the device. (3) The real run on `selection` waits for the answer of Jaian about small charts, for Docker before 21:20 BRT and, for the rerankers, for a free PC. `confirmation` stays closed.
+- **Open pull requests, merge in this order:** 169, 174, 175, 179 (all green on 2026-12-31), then the one of `feat/h3-rerank-timing`.
+- **Next, exact step:** (1) confirm the checks of `feat/h3-rerank-timing`. (2) On a new branch stacked on it, write the report of T9 from the files of `run_variants` and `time_rerankers`, in `reports/h3/` (request 6), and try it with files made by hand. (3) The real runs wait. Speed needs a free PC, Docker before 21:20 BRT and the permission for the real reranker weights. Quality on `selection` needs the answer of Jaian about small charts. `confirmation` stays closed.
 - **Saving (Jaian, 2026-12-30):** after each subtask, commit, push the branch and write the exact next step here.
 - **Waiting for other lanes:** T10 (request 8).
 
@@ -18,6 +18,7 @@
 - **ADR-031 early (owner, 2026-12-29):** approved before T3, on a new branch from `origin/main`. It fixes the primary metric, the pool sizes and the reranker selection rule before any result is seen. The minimum gain stays open, as a decision of the owner.
 - **Real artifact (2026-12-29):** `feat/h3-bench-artifact` is stacked on `feat/h3-bench-table-rows` (pull request 120), with `main` at `5e19a1f`, `feat/h2-bench-confirmation` (119, `1977251`) and `docs/h3-evaluation-protocol` (104) merged in. Merge 109, 115, 120, 119 with its own bases, and 104 first, then this one.
 - **Minimum gain (Jaian, 2026-12-30, settled):** 0.05 absolute in nDCG@10, as the initial target. It never decides alone: Recall@K, MRR, paired intervals, p95 latency, inference cost, quality by document category, and security and isolation go with it. ADR-031 has the rule.
+- **Short passages (question to Jaian, 2026-12-31):** the chunks of the bench have a median of 48 tokens and at most 94, counted by the splitter. The splitter allows 500, and the speed runs of T2 used passages with a median of about 180, counted by the model. A depth taken by speed on the bench can be too optimistic for longer documents. Until he answers, the bench text is used, because it is also the text of the quality comparison, and every file records the length of its passages. It must be settled before the first quality result.
 - **Non-inferiority (Jaian, 2026-12-30):** a cheaper or faster option may be accepted this way, only if the margin is set before the final evaluation. **Pending, Jaian:** the value of the margin, before `confirmation` is opened. Until then this path is closed.
 - **Small charts (question to Jaian, 2026-12-30):** only 22 of the 49 primary queries of `selection` are in dense charts, so 0.05 overall needs about 0.11 there (ADR-031, Limits). Keep all queries as primary, or only the dense ones? Until he answers, all of them count and `dense_chart` is reported beside them. It must be settled before the first quality result.
 - **No paid model calls (2026-12-30):** T9 runs only local models.
@@ -71,9 +72,12 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Degraded runs** are counted apart in every comparison, which was the open part of T7. T7 is ticked when the report has them.
 - **Proof:** 32 new tests without an engine. Each of 24 safeguards was removed or weakened once. The first round missed two (the cutoffs 8 and 50), and a new test covers them. One live test runs the whole path in `integration.yml`, with vectors that mean nothing.
 - **Rerankers:** `--reranker NAME=DEPTH` adds a pinned candidate over the top of the list of R2, one model in memory at a time. Tried only with a fake model.
-- **Speed (step 1):** `speed.py` times 3 repetitions of 200 requests with 5 workers and takes the largest depth that passes in all of them. Tried only with fakes: no command calls it yet.
+- **Speed (step 1):** `speed.py` times 3 repetitions of 200 requests with 5 workers and takes the largest depth that passes in all of them. `time_rerankers.py` is the command: R2 alone and each reranker at 50, 20 and 10. It writes one file for each variant, with every time, the load of the PC, the memory and the device.
+- **Index of 10,000 chunks:** the bench has 4,444, so whole charts are copied for invented patients. Only charts with 50 chunks or more are asked, because a smaller one gives the model less work: 14 of the 108 cases of `train`.
+- **Proof of the command:** 12 tests. Each of 16 safeguards was removed or weakened once, and a test failed every time. A live test fills every depth on 10,000 chunks in `integration.yml`, with a fake model. The command itself was never run with real models.
 - **To run it:** `uv run poe search-up`, then `git status --porcelain=v2 --branch | uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT`, with `--group search-gpu` too for a reranker. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
-- **Missing for T9:** step 1 (depth by speed), the report from the results, and step 5.
+- **To time it:** the same way, with `tests.retrieval.evaluation.time_rerankers MODELS_DIR OUTPUT_DIR --reranker NAME` and both groups. It reads the load of the PC only on Windows.
+- **Missing for T9:** the real runs, the report from the results, and step 5.
 
 ## T3 Bench Labels (2026-12-29)
 - **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
