@@ -5,7 +5,7 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { createRunsApi, type RunsApi } from "../../api/proposed/runs";
-import { openApp } from "../../app/testing";
+import { openApp, withoutStream } from "../../app/testing";
 import { fixtureDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
 import { createRunFixtures, RUNNING_RUN_ID } from "../../fixtures/runs";
@@ -19,7 +19,7 @@ const RUNNING_RUN = `/ai-lab/runs/${RUNNING_RUN_ID}`;
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
-  runs = createRunsApi("http://api.test");
+  runs = withoutStream(createRunsApi("http://api.test"));
 });
 beforeEach(() => {
   keys = [];
