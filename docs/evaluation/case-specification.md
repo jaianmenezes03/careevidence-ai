@@ -36,7 +36,7 @@ These values come from `careevidence.evaluation.statistics`, with alpha 0.05 and
 | 7 | 9 | 50 | 200 | 0.062 | 0.125 |
 
 - 32 is enough only for one comparison, a gain of 0.05 and a small spread. It is a starting point, not a promise.
-- Jaian still has to approve the minimum effect (D4). Before `confirmation` and `test` are frozen, estimate the spread on `selection` and call `required_clusters` again. If it asks for more, add clusters. More cases in the same clusters do not help.
+- Jaian approved a minimum gain of 0.05 in nDCG@10 on 2026-12-30 (ADR-037). Before `confirmation` and `test` are frozen, estimate the spread on `selection` and call `required_clusters` again. If it asks for more, add clusters. More cases in the same clusters do not help.
 - `selection` has 16 because it chooses and does not prove. It detects about 0.07 with a spread of 0.10.
 - With 32 clusters the interval covers less than it claims: 92% for a symmetric gain and 83% for a very skewed one (ADR-037).
 - A metric counts only the clusters where it applies. `abstention.missed` has at most the clusters of the abstention slice, so it cannot support a promotion alone.
@@ -214,5 +214,5 @@ The private set passes the same checks where it is kept. Only counts and pass or
 
 ## 10. Open Decisions
 
-- **Jaian:** the minimum effect (D4), who reviews the labels, and who keeps the private set.
+- **Jaian:** the second reviewer of the labels, and who keeps the private set. The minimum effect and the main reviewer were settled on 2026-12-30 (ADR-037 and ADR-039).
 - **Orchestrator:** the work of writing 92 new styles, because the six of H1 are not reused.

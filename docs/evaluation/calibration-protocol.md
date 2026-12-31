@@ -1,8 +1,8 @@
 # Scorer Calibration Protocol
 
-**Status:** proposed, written for H6 T9. Nothing here ran. No label, score or judge call exists, and no library was installed.
+**Status:** accepted on 2026-12-30 with a limit of 25 USD. Section 11 says what is still open. Nothing here ran. No label, score or judge call exists, and no library was installed.
 
-**Decision record:** ADR-039 (Proposed). **Waits for:** Jaian, section 11.
+**Decision record:** ADR-039. **Waits for:** Jaian, for the open rows of section 11.
 
 **Sources:** sections 5 to 7 of the H6 addendum, spec sections 12.2 and 12.3, ADR-011, ADR-012, ADR-013, ADR-037, ADR-038 and `docs/evaluation/case-specification.md`.
 
@@ -76,7 +76,7 @@ Each case gets one altered copy of its output, so there are 200 responses: 72 in
 
 - **The unit of comparison is the response.** Support passes when every claim is supported, and citation passes when every citation supports its claim. Claims are not compared one by one, because each framework splits the text in its own way.
 - A correct abstention has no factual claim. Support and citation are `not_applicable`, never 1 and never 0.
-- **Two independent reviewers,** who do not talk about the cases until both have locked their labels. Then a third person, or both together, settles each difference and records why. The labels before and after are both kept.
+- **Two independent reviewers,** Jaian and a collaborator still to be confirmed. No AI agent takes the place of either one, or writes labels for them to accept. They do not talk about the cases until both have locked their labels. Then a third person, or both together, settles each difference and records why. The labels before and after are both kept.
 - **With one reviewer,** 40 responses are labeled again at least 14 days later, without the first answers. That measures only whether the person agrees with themselves. The scorers then stay diagnostic (section 8).
 - **Practice:** 10 fit responses, discussed openly, to correct the rubric. They are labeled again afterwards. After that the wording is frozen.
 
@@ -91,11 +91,11 @@ Each case gets one altered copy of its output, so there are 200 responses: 72 in
 ## 6. Judge Configuration
 
 - **Independence:** the main judge comes from another provider than the generator. If that is not possible, the report says that generator and judge share a family. Ragas and DeepEval with the same judge are two readings of one opinion, not two validations.
-- **Second judge:** another family, on 32 decision responses, the original and the copy of one case per cluster. It measures how much the result depends on the model.
-- **Repeatability:** the main judge runs 3 times on the same 32 responses.
+- **Second judge, only when needed:** another family, on at most 32 decision responses where the main judge and the final human label disagree. If there are more, they are drawn with a recorded seed. It helps to explain the disagreements. It gives no general rate, because these responses were chosen for being hard.
+- **Repeatability:** the main judge runs 3 times on 32 decision responses, the original and the copy of one case per cluster.
 - **Fixed and recorded:** model ID, resolved revision, effort, output limit, library version, prompt hashes, G-Eval steps and embedding model. G-Eval steps are written by us, because otherwise the judge writes new ones on every run.
 - **Sampling:** the current Claude models refuse `temperature` and `top_p`. The compatibility check proves that no library or gateway adds them. Without them repeatability has to be measured, not assumed.
-- **Egress:** calls go only through the gateway of ADR-011, with the model on its list, synthetic text only and a hard limit of spend. The run sets `RAGAS_DO_NOT_TRACK=true` and `DEEPEVAL_TELEMETRY_OPT_OUT=1`, uses no Confident AI account, and leaves the experimental System One mode of DeepEval off, because it calls another model.
+- **Egress:** calls go only through the LiteLLM Proxy, the gateway of ADR-011, with the model on its list, synthetic text only and a hard limit of spend. The run sets `RAGAS_DO_NOT_TRACK=true` and `DEEPEVAL_TELEMETRY_OPT_OUT=1`, uses no Confident AI account, and leaves the experimental System One mode of DeepEval off, because it calls another model.
 - **Embeddings** for Answer Relevancy come from the local model chosen by H3.
 
 ## 7. Measures
@@ -107,7 +107,8 @@ For each scorer, on the decision part, with a 95% interval that draws clusters:
 - **Human agreement** is reported first and apart: kappa and plain agreement between the two reviewers, before adjudication. No scorer is expected to do better than that.
 - **Kappa depends on how common errors are.** Copies make them far more common than in real use, so kappa is also given for the originals alone, with the counts.
 - **Coverage:** the share of applicable responses with a valid score. A timeout or an invalid output is an error, never a zero and never dropped (ADR-037).
-- **Stability:** the share of the 32 responses with the same verdict in the 3 runs, and with the second judge.
+- **Stability:** the share of the 32 responses with the same verdict in the 3 runs. If the second judge ran, its answers are listed apart, with no rate.
+- **False positives and false negatives** are given as counts and as rates, for each scorer.
 - **Cost and time:** cost per completed score, p50 and p95 latency, and error and `not_applicable` rates.
 - **Spearman and calibration error** only for Context Precision and Context Recall, against the values computed from quote-level gold. The other labels are yes or no.
 - **Every false pass of an unsupported claim is read** and listed by error code, with its synthetic text.
@@ -116,7 +117,7 @@ For each scorer, on the decision part, with a 95% interval that draws clusters:
 
 ## 8. Rule for Choosing a Scorer
 
-Fixed now and applied once per question of section 1. The numbers are proposals until Jaian approves them.
+Fixed now and applied once per question of section 1. The numbers are proposals: the decision of 2026-12-30 does not name them, so Jaian has to approve them before step 6 of section 9.
 
 **Step 1. May it be a gate at all?** All must hold, else the scorer stays diagnostic:
 
@@ -139,15 +140,17 @@ Fixed now and applied once per question of section 1. The numbers are proposals 
 
 ## 9. Order of Work
 
-1. Jaian settles section 11. ADR-039 becomes Accepted.
+1. Jaian settles the open rows of section 11.
 2. The cases, outputs, copies and key are frozen, and the hash of the key is committed.
 3. Practice, then human labels of the fit part. Lock.
-4. Cost pilot on 10 fit responses, limited to 10 USD. Correct the estimate of section 10. If it goes above the approved limit, stop and ask.
+4. Cost pilot on 10 fit responses, with a proposed limit of 3 USD. Correct the estimate of section 10. If it goes above the 25 USD, stop and ask.
 5. Fit the cutoffs. Freeze the configuration.
 6. Human labels of the decision part. Lock.
 7. Run the decision part once. Apply section 8. Write the report, whatever it says.
 
-Steps 2 to 7 are blocked today. They need CareEvidenceBench (backend lane), real outputs with citations (H5), the measures of section 7 (this lane), and the model gateway, which ADR-011 plans for H8, after H6.
+Steps 2 to 7 are blocked today. They need CareEvidenceBench (backend lane), real outputs with citations (H5), the measures of section 7 (this lane), and the LiteLLM Proxy with its key, which do not exist yet.
+
+**Money:** budget is reserved before each group of calls and reconciled with the real spend afterwards, in the Cost Ledger and in LiteLLM.
 
 ## 10. Cost Estimate
 
@@ -176,20 +179,30 @@ Steps 2 to 7 are blocked today. They need CareEvidenceBench (backend lane), real
 | GPT-6.2 Sol | 2.00 | 10.00 | 114.30 | 9.60 | 251.46 |
 | Claude Opus 5.6 | 4.00 | 20.00 | 228.60 | 19.20 | 502.92 |
 
-- **Proposal:** Claude Sonnet 5.6 and GPT-6.2 Sol, one as main judge and the other as second, so that the main one is not from the provider of the generator. Together 123.90 USD, or 148.68 with 20% for retries. The proposed hard limit is **150 USD**, pilot included.
-- The choice rests on price and on having two families. Nobody measured which model judges better here. A cheap model may be enough, and the pilot can include one for a few dollars.
+- **The limit is 25 USD, pilot included** (Jaian, 2026-12-30). The first proposal, Claude Sonnet 5.6 and GPT-6.2 Sol at 123.90 USD, does not fit and is withdrawn. What fits, with the same assumptions:
+
+| Design | Estimate | With 20% for retries | With output × 3, no retries |
+|---|---|---|---|
+| **Full protocol, low-cost main judge (0.10 and 0.50), second judge at 2.00 and 10.00** | 15.32 | 18.38 | 33.69 |
+| Full protocol, both judges at 0.10 and 0.50 | 6.20 | 7.43 | 13.63 |
+| Two primary questions, one framework each, both judges at 2.00 and 10.00 | 22.20 | 26.64 | 48.84 |
+
+- **Proposal:** the first design. It keeps both frameworks and all 200 responses. If the pilot shows more output than assumed, drop the second judge first, because it is optional. The main judge alone stays at 12.57 USD even with three times the output.
+- The third design does not fit once retries are counted, so a stronger main judge would need a smaller sample.
+- **The prices of the run are the ones of the provider chosen in LiteLLM.** They are read again before the pilot, because this table has the prices of the makers of the models.
+- The choice rests on price and on having two families. Nobody measured which model judges better here. A low-cost judge may fail the rule of section 8, and that would be the result.
 - **Time of the reviewers is the larger cost.** At an assumed 4 minutes per response, 200 responses take about 13 hours for each reviewer, plus adjudication. The practice round gives the real number.
 - **Smaller option:** the decision part only on the two primary questions, with one framework each. It saves money and loses the comparison between Ragas and DeepEval that the addendum requires.
 
-## 11. What Jaian Must Decide
+## 11. What Jaian Decided and What Is Open
 
-| # | Question | Proposal | If it is not decided |
+| # | Question | State on 2026-12-30 | If it stays open |
 |---|---|---|---|
-| C1 | Who labels? | Two people who did not write the cases or the copies | With one reviewer every scorer stays diagnostic |
-| C2 | Who settles the differences? | A third person, or both reviewers together with the reason recorded | No final label exists |
-| C3 | Which judge models and providers may receive the synthetic text? | Claude Sonnet 5.6 and GPT-6.2 Sol | No judge call |
-| C4 | Spending limit | 150 USD in total, 10 for the pilot | No judge call |
-| C5 | The numbers of section 8 | As written | The rule is not fixed, so the run cannot start |
-| C6 | Comparison of both frameworks, or the smaller option | Both, as the addendum asks | Both |
+| C1 | Who labels? | Decided: two people. Jaian is the main reviewer. **Open:** the name of the second | With one reviewer every scorer stays diagnostic, and the report records the limitation |
+| C2 | Who settles the differences? | **Open.** Proposal: both reviewers together with the reason recorded, or a third person | No final label exists |
+| C3 | Which judge models and providers may receive the synthetic text? | **Open.** Proposal: a low-cost main judge, such as Claude Haiku 5.5 or GPT-6 Luna, not from the provider of the generator, and a stronger second one of another family | No judge call |
+| C4 | Spending limit | Decided: 25 USD in total. The 3 USD for the pilot are a proposal | |
+| C5 | The numbers of section 8 | **Open.** Proposal: as written | The rule is not fixed, so the run cannot start |
+| C6 | Comparison of both frameworks, or the smaller option | Decided: Ragas and DeepEval, on the calibration sample | |
 
-C1 to C4 are D6 of the plan. Minimum effect (D4), gate thresholds (D5) and who keeps the private `test` set stay open and do not block this protocol.
+C1 to C4 are D6 of the plan. The minimum gain (D4) and the freezing of the gates (D5) were decided on the same day, in ADR-037 and ADR-038. Who keeps the private `test` set stays open and does not block this protocol.

@@ -1,8 +1,18 @@
 # Decision Memo: D4, D5 and D6
 
-**For:** Jaian. **Date:** 2026-12-29. **Status:** proposal. Nothing here is approved, no model was called and no money was spent.
+**For:** Jaian. **Date:** 2026-12-29. **Status:** answered on 2026-12-30. The answer below is what counts, and the rest is kept as it was proposed. No model was called and no money was spent.
 
-**Fast answer:** reply "D4, D5 and D6 as recommended, reviewers are X and Y", or name what changes.
+## Answer of Jaian, 2026-12-30
+
+| | Decided | Different from the proposal | Recorded in |
+|---|---|---|---|
+| D4 | A gain of 0.05 in nDCG@10, never used alone. Non-inferiority is possible with a margin fixed before the final evaluation | The fallback to 0.10 was not approved | ADR-037 |
+| D5 | Two stages. The hard gates are frozen now. The evaluation manifest is frozen after `selection`, and only then the held-out data opens | The hard gates do not wait for `selection` | ADR-038 |
+| D6 | Jaian is the main reviewer and the second one is to be confirmed. No AI agent as a reviewer. Paid judges only on the calibration sample | The limit is 25 USD, not 150. The second judge reads only disagreements, when needed | ADR-039 |
+
+**Still open for Jaian:** the second reviewer, the judge models (C3), who settles the differences (C2), the numbers of the rule (C5), and who keeps the private `test` set.
+
+## The Proposal, as Sent on 2026-12-29
 
 | | Recommendation | Cost of saying yes | Needed before |
 |---|---|---|---|
