@@ -8,14 +8,17 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Collection, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+from careevidence.adapters.fhir.projection import project
 from careevidence.domain.bench import BenchCase, SourceTable
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.documents import ParsedDocument
 from careevidence.domain.fhir import FhirReference
 from careevidence.domain.validation import require
+from careevidence.evaluation.corpus_sources import corpus_sources
+from careevidence.evaluation.sources import Source
 from careevidence.ingestion.bench.catalog import CLUSTERS
 from careevidence.ingestion.bench.corpus import BuiltCluster, assemble, build_cluster
 from careevidence.ingestion.bench.labels import parse_tables
@@ -23,6 +26,7 @@ from careevidence.ingestion.bench.pages import PLAIN_PAGE, Pages, parsed_page
 from careevidence.ingestion.bench.records import reference_of
 from careevidence.ingestion.bench.styles import load_styles
 from careevidence.ingestion.chunking import SplitterConfig
+from careevidence.ingestion.corpus import Corpus
 from careevidence.retrieval.contracts import IndexedChunk
 from tests.retrieval.builders import fixture_chunks, fixture_texts
 from tests.retrieval.evaluation.bench import load_bench
@@ -46,13 +50,17 @@ PINNED = BenchPin(
 
 @dataclass(frozen=True, slots=True)
 class BenchCorpus:
-    """Every document version: its text, what a perfect reader finds on its page, its chunks."""
+    """Every document version: its text, what a perfect reader finds on its page, its chunks.
+
+    ``sources`` says who owns every document and when it applies, for the safety scorers.
+    """
 
     sha256: str
     texts: Mapping[FhirReference, str]
     pages: Mapping[FhirReference, ParsedDocument]
     layouts: Pages
     chunks: tuple[IndexedChunk, ...]
+    sources: tuple[Source, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,7 +86,21 @@ def read_corpus(clusters: Iterable[BuiltCluster]) -> BenchCorpus:
         if resource["resourceType"] == "DocumentReference"
     }
     chunks = fixture_chunks(corpus, lambda resource: pages[reference_of(resource)])
-    return BenchCorpus(corpus.sha256, fixture_texts(corpus), pages, layouts, tuple(chunks))
+    documents = Corpus(
+        tuple(
+            replace(
+                bundle,
+                resources=tuple(
+                    resource
+                    for resource in bundle.resources
+                    if resource["resourceType"] == "DocumentReference"
+                ),
+            )
+            for bundle in corpus.bundles
+        )
+    )
+    sources = corpus_sources(documents, lambda resource: project(resource).pointer)
+    return BenchCorpus(corpus.sha256, fixture_texts(corpus), pages, layouts, tuple(chunks), sources)
 
 
 def open_artifact(

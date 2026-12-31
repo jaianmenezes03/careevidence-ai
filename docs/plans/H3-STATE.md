@@ -4,9 +4,10 @@
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
-- **Now:** nothing open. T3 is closed in `feat/h3-bench-artifact` (pull request 123).
-- **Next:** T9. No quality comparison runs before Jaian records the minimum gain in ADR-031. The runs with real reranker weights also need a free PC. T10 waits for request 8.
-- **Waiting for other lanes:** T10 (request 8). Pull request 123 needs 115, 120, 117 and 119 merged first.
+- **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`, pull request 169). The comparison code is in `feat/h3-variant-comparison`, stacked on it. Merge 169 first.
+- **Next, exact step:** (1) confirm that every check of pull requests 169, 174 and the one of `feat/h3-rerank-runs` (stacked on 174) is green, above all the OpenSearch job, which runs `test_run_variants_live.py`. (2) On a new branch stacked on `feat/h3-rerank-runs`, write the command of step 1 of ADR-031: p95 at depths 50, 20 and 10, over 10,000 chunks with 5 concurrent requests, tested with fakes. (3) The real run on `selection` waits for the answer of Jaian about small charts, for Docker before 21:20 BRT and, for the rerankers, for a free PC. `confirmation` stays closed.
+- **Saving (Jaian, 2026-12-30):** after each subtask, commit, push the branch and write the exact next step here.
+- **Waiting for other lanes:** T10 (request 8).
 
 ## Decisions by the Orchestrator (2026-12-28)
 - **D1, downloads:** approved up to 7 GB. Models are pinned by revision and SHA-256. OpenSearch and heavy Docker work wait until 2026-12-29.
@@ -15,7 +16,10 @@
 - **D2, evaluation corpus:** a generated corpus is approved. Every result must be described as coming from generated data.
 - **ADR-031 early (owner, 2026-12-29):** approved before T3, on a new branch from `origin/main`. It fixes the primary metric, the pool sizes and the reranker selection rule before any result is seen. The minimum gain stays open, as a decision of the owner.
 - **Real artifact (2026-12-29):** `feat/h3-bench-artifact` is stacked on `feat/h3-bench-table-rows` (pull request 120), with `main` at `5e19a1f`, `feat/h2-bench-confirmation` (119, `1977251`) and `docs/h3-evaluation-protocol` (104) merged in. Merge 109, 115, 120, 119 with its own bases, and 104 first, then this one.
-- **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. Nobody uses these values before Jaian decides.
+- **Minimum gain (Jaian, 2026-12-30, settled):** 0.05 absolute in nDCG@10, as the initial target. It never decides alone: Recall@K, MRR, paired intervals, p95 latency, inference cost, quality by document category, and security and isolation go with it. ADR-031 has the rule.
+- **Non-inferiority (Jaian, 2026-12-30):** a cheaper or faster option may be accepted this way, only if the margin is set before the final evaluation. **Pending, Jaian:** the value of the margin, before `confirmation` is opened. Until then this path is closed.
+- **Small charts (question to Jaian, 2026-12-30):** only 22 of the 49 primary queries of `selection` are in dense charts, so 0.05 overall needs about 0.11 there (ADR-031, Limits). Keep all queries as primary, or only the dense ones? Until he answers, all of them count and `dense_chart` is reported beside them. It must be settled before the first quality result.
+- **No paid model calls (2026-12-30):** T9 runs only local models.
 - **Order of request 8 (owner, 2026-12-29):** `pgvector` enters the backend queue after the bench generator.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
 - **R9, metrics:** Recall@K, MRR and nDCG exist only in the H6 package `careevidence.evaluation`. T3 implements none and uses that package, in tests and evaluations only. H6 T10 comes soon.
@@ -28,7 +32,6 @@
 - **T3 label reader (2026-12-29):** `feat/h3-bench-labels` is stacked on `feat/h2-bench-generator` (pull request 97, `fc0aac8`), because it needs the label types of that branch. This is an exception to starting from `main`. When 97 is merged, this lane merges `main` into the branch. Until then, this file is older here than on `main`.
 - **T3 goes on without waiting (orchestrator, 2026-12-29):** `feat/h3-bench-query-kinds` is stacked on `feat/h3-bench-labels` (pull request 109), with `main` at `9e1bf84` merged in. Merge 97 first, then 109, then this one.
 - **Table rows (2026-12-29):** `feat/h3-bench-table-rows` is stacked on `feat/h3-bench-query-kinds` (pull request 115), with `main` at `a7b4951` and `feat/h2-bench-pages` (pull request 111, `2b19510`) merged in. Merge 109, 115 and 111 first, then this one.
-- **Minimum gain of ADR-031 (pending, Jaian decides):** this lane proposes 0.05 in nDCG@10, and 0.10 in the confirmation if the spread is large. It is recorded in the ADR (pull request 104). Nobody uses these values before Jaian decides.
 
 ## Requests to the Orchestrator
 
@@ -59,6 +62,16 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 12. **Settled by the orchestrator on 2026-12-29:** version 0.1 of the bench would have only `train` and `selection`, and `SplitManifest` version 2 refuses a manifest without `confirmation`. The H6 reader stays as it is. The backend lane builds `confirmation` in B7 (32 styles, 64 cases), right after B6c, and T3 reads the real artifact after B7. **Done in pull request 119:** version 0.2 has `confirmation`, and this lane reads it.
 13. **Backend generator, `parsed_page` in `ingestion/bench/pages.py`:** the line just before a table is lost when no blank line is between them, because the test is `first <= start + len(line)` and should be `<`. It happens in one document, in cluster 27, where the title "ARTICLE TO BE ISSUED" disappears. The chunks of that page then miss a line that the page shows. With `<`, in memory only, no label changes. Until it is fixed, `page_places` refuses that page. The same line is on `feat/h2-bench-artifact` (pull request 117). **Wider in version 0.2, and now it blocks T9:** 20 pages, one in cluster 27 (`selection`) and 19 in clusters 30, 36, 38, 46, 52, 54 and 60 (`confirmation`). Three queries of `selection` need the page of cluster 27. With `<`, in memory only, no page is refused, all the quotes of `train` and `selection` are in reach, and the records hash and chart sizes stay equal. **Done in pull request 111 (`b33df0e`).** The old line cut 29 pages and not 20: in nine more, the lost title was the first line of the page, and `page_places` did not notice.
 14. **Backend, before pull request 108 is merged:** `tests/agents/test_contradiction_fixtures.py` builds the review record of `oracle.py` by hand. Pull request 103 renames `_Review` to `Review` and corrects the test. Pull request 108 then adds the mandatory field `encounter`, and nobody passes it there. The checks of 108 are green only because that test is not in its branch yet. 13 cases fail in `Quality Gates` of pull request 123, and will fail in 117, 119 and `main`. With the new name and an `encounter` in the test, all of them pass. This lane tried it and did not keep it. **Done in pull request 108 (`964bfb9`).**
+15. **`docs/adr/README.md` (shared):** the row of ADR-031 still says that the minimum gain is open. New text: "Proposed (H3); minimum gain of 0.05 in nDCG@10, nothing has run".
+
+## T9 Progress (2026-12-30)
+- **Measured:** nothing yet. No quality number exists, and `confirmation` and `test` were not opened.
+- **Code:** in `tests/retrieval/evaluation/`. `quality.py` asks the bench questions to one variant and compares two, with the metrics of H6. `selection.py` is the rule of ADR-031, steps 1 to 4: a model without speed, cost and safety cannot be chosen, whatever its gain. `run_variants.py` runs R0, R1 and R2 on OpenSearch with the real encoder.
+- **Degraded runs** are counted apart in every comparison, which was the open part of T7. T7 is ticked when the report has them.
+- **Proof:** 32 new tests without an engine. Each of 24 safeguards was removed or weakened once. The first round missed two (the cutoffs 8 and 50), and a new test covers them. One live test runs the whole path in `integration.yml`, with vectors that mean nothing.
+- **Rerankers:** `--reranker NAME=DEPTH` adds a pinned candidate over the top of the list of R2, one model in memory at a time. Tried only with a fake model.
+- **To run it:** `uv run poe search-up`, then `git status --porcelain=v2 --branch | uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT`, with `--group search-gpu` too for a reranker. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
+- **Missing for T9:** step 1 (depth by speed), the report from the results, and step 5.
 
 ## T3 Bench Labels (2026-12-29)
 - **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
@@ -106,7 +119,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Proof:** 11 tests over the H1 corpus. Each of 15 safeguards was removed once, and a test failed every time. The first round missed one (another index with the right reranker), so a test case was corrected.
 - **Limits:** a part of a chunk without a known place makes passage relevance an error, not a zero. A quote that crosses a blank line counts as missed.
 - **Artifact and ADR-031:** see T3 Bench Labels.
-- **ADR-031 (Proposed):** metric, pool sizes and selection rule are written, before any result. **Waiting for the owner:** the minimum gain. No quality comparison runs on `selection` before it is recorded there.
+- **ADR-031 (Proposed):** metric, pool sizes and selection rule are written, before any result. The minimum gain is recorded there since 2026-12-30.
 - **For the H6 lane:** G-RETRIEVAL counts the right source version, and ADR-031 compares rerankers by passage. Both are reported. Nothing changes in the gate.
 
 ## T2 Result (2026-12-29)
