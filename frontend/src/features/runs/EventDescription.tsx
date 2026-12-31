@@ -2,7 +2,7 @@ import type { KnownRunEvent, RunSnapshot } from "../../api/proposed/runEvents";
 import { requirementStatuses } from "../../shared/requirementStatuses";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Badge } from "../../shared/ui/Badge";
-import { DraftLink } from "./DraftLink";
+import { DraftLink } from "../../shared/DraftLink";
 import { attemptOutcomes } from "./taskStatuses";
 
 interface EventDescriptionProps {

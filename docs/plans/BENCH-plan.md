@@ -92,14 +92,14 @@ Split in three, because one pull request would be too large to review.
 - **Proof:** two builds give the same bytes, and H3 can read the artifact.
 - **Files:** `ingestion/bench/artifact.py`, `cli/main.py`, `data/bench/artifact/`, `tests/unit/test_bench_artifact.py`, `pyproject.toml`, `.github/workflows/pr.yml`
 - **Result:** `poe bench-generate` writes 18 files (1.2 MB): the labels, `splits.json`, `manifest.json`, the table cells, one hash for each of the 2,359 records and pages, and a sample with one page of each layout. `--output <folder>` also writes those records and pages (79 MB), in the layout that the H3 reader opens. `poe bench-check` builds everything again and compares, in CI too.
-- **Blocks the use by H3 and H6:** `SplitManifest` accepts version 2 only with all three open splits, and version 0.1 has no `confirmation`. It is request R13 in `H6-STATE.md`. With an invented `confirmation` entry, the readers of both lanes accept the artifact.
+- **Unblocked by pull request 121:** `SplitManifest` accepted version 2 only with all three open splits, and version 0.1 has no `confirmation`. The reader now takes the splits that the dataset has (request R16 in `H6-STATE.md`).
 - **Choices to review:** `manifest.json` names the command and not the generator commit, because a file cannot hold the hash of its own commit. CI proves that the current commit builds the same bytes. `max_cross_split_similarity` compares splits, and `max_cluster_similarity` compares clusters. `patients` in `splits.json` are the ones with a case; background patients are in `manifest.json`.
 
 ### B7. `confirmation`, version 0.2
 - **Work:** 32 more styles, 64 cases. No test in the repository asserts its labels.
 - **Proof:** the same checks, over all three splits.
 - **Files:** `data/bench/styles/cbs_29.json` to `cbs_60.json`, `ingestion/bench/{confirmation,recipes}.py`, `data/bench/artifact/`
-- **Result:** 32 clusters with two cases each, and every slice reaches its minimum. The labels of `train` and `selection` keep the same bytes. `recipes.py` holds what the catalogs of the splits share. The readers of H6 accept the artifact as it is, so R13 is no longer needed.
+- **Result:** 32 clusters with two cases each, and every slice reaches its minimum. The labels of `train` and `selection` keep the same bytes. `recipes.py` holds what the catalogs of the splits share. The readers of H6 accept the artifact as it is (R16 in `H6-STATE.md`).
 - **Choices to review:** 64 cases leave no room for one difficulty per case, so a case has several, each on its own requirement, and a status still has one cause. The three abstention slices use all 24 cases that the specification allows. Of the other 40, only four are complete. More complete cases need more than 64 cases, or lower minimums.
 - **Not frozen:** D4 is open. If the spread on `selection` asks for more clusters, they come in a new version, before anybody reads `confirmation`.
 

@@ -10,9 +10,16 @@ import { runStatusSchema } from "./worklist";
 // and 10.3. Only the fixture build creates this client. operations.test.ts fails when one of the
 // endpoints becomes real.
 
+export const requirementStatusSchema = z.enum([
+  "PRESENT",
+  "MISSING",
+  "CONTRADICTORY",
+  "UNVERIFIED",
+]);
+
 const requirementSchema = z.object({
   requirement_id: z.string(),
-  status: z.enum(["PRESENT", "MISSING", "CONTRADICTORY", "UNVERIFIED"]),
+  status: requirementStatusSchema,
   summary: z.string(),
   evidence_ids: z.array(z.string()),
   /** Null when there is no citation to check. */
