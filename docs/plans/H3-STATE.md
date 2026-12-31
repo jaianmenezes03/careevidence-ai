@@ -17,6 +17,7 @@
 - **Real artifact (2026-12-29):** `feat/h3-bench-artifact` is stacked on `feat/h3-bench-table-rows` (pull request 120), with `main` at `5e19a1f`, `feat/h2-bench-confirmation` (119, `1977251`) and `docs/h3-evaluation-protocol` (104) merged in. Merge 109, 115, 120, 119 with its own bases, and 104 first, then this one.
 - **Minimum gain (Jaian, 2026-12-30, settled):** 0.05 absolute in nDCG@10, as the initial target. It never decides alone: Recall@K, MRR, paired intervals, p95 latency, inference cost, quality by document category, and security and isolation go with it. ADR-031 has the rule.
 - **Non-inferiority (Jaian, 2026-12-30):** a cheaper or faster option may be accepted this way, only if the margin is set before the final evaluation. **Pending, Jaian:** the value of the margin, before `confirmation` is opened. Until then this path is closed.
+- **Small charts (question to Jaian, 2026-12-30):** only 22 of the 49 primary queries of `selection` are in dense charts, so 0.05 overall needs about 0.11 there (ADR-031, Limits). Keep all queries as primary, or only the dense ones? Until he answers, all of them count and `dense_chart` is reported beside them. It must be settled before the first quality result.
 - **No paid model calls (2026-12-30):** T9 runs only local models.
 - **Order of request 8 (owner, 2026-12-29):** `pgvector` enters the backend queue after the bench generator.
 - **One generator:** CareEvidenceBench, in the backend lane, is the only one. The T3 corpus is a versioned artifact of it, and this lane writes no generator.
