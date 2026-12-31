@@ -1,4 +1,4 @@
-import type { Queue, WorklistFilters } from "../../api/proposed/worklist";
+import type { CaseFilters, Queue } from "../../api/cases";
 
 export const QUEUE_PARAM = "queue";
 export const POLICY_PARAM = "policy";
@@ -14,7 +14,7 @@ export const queueLabels: Record<Queue, string> = {
 export const queues = Object.keys(queueLabels) as Queue[];
 
 /** The filters live in the address. An unknown queue there is ignored. */
-export function readFilters(params: URLSearchParams): WorklistFilters {
+export function readFilters(params: URLSearchParams): CaseFilters {
   const queue = queues.find((name) => name === params.get(QUEUE_PARAM));
   const policy = params.get(POLICY_PARAM);
   return { ...(queue && { queue }), ...(policy && { policy_family: policy }) };

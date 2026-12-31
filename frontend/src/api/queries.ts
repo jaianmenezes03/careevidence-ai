@@ -1,6 +1,11 @@
-import { mutationOptions, QueryClient, queryOptions } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  mutationOptions,
+  QueryClient,
+  queryOptions,
+} from "@tanstack/react-query";
 
-import type { CasesApi, RunRequest } from "./cases";
+import type { CaseFilters, CasesApi, RunRequest } from "./cases";
 import { ApiError } from "./errors";
 import type { EvidenceApi } from "./evidence";
 
@@ -18,16 +23,21 @@ export function createQueryClient(): QueryClient {
 
 /** Every key starts with the workspace, so data never crosses from one to another. */
 export const caseKeys = {
-  list: (workspaceId: string) => [workspaceId, "cases"] as const,
-  detail: (workspaceId: string, caseId: string) => [workspaceId, "case", caseId] as const,
+  /** The list and every case, which change together. */
+  all: (workspaceId: string) => [workspaceId, "cases"] as const,
+  list: (workspaceId: string, filters: CaseFilters = {}) =>
+    [workspaceId, "cases", "list", filters] as const,
+  detail: (workspaceId: string, caseId: string) => [workspaceId, "cases", "case", caseId] as const,
   startRun: (workspaceId: string, caseId: string) => [workspaceId, "start-run", caseId] as const,
 };
 
 export const caseQueries = {
-  list: (api: CasesApi, workspaceId: string) =>
-    queryOptions({
-      queryKey: caseKeys.list(workspaceId),
-      queryFn: ({ signal }) => api.list(signal),
+  list: (api: CasesApi, workspaceId: string, filters: CaseFilters) =>
+    infiniteQueryOptions({
+      queryKey: caseKeys.list(workspaceId, filters),
+      queryFn: ({ pageParam, signal }) => api.list(filters, pageParam, signal),
+      initialPageParam: null as string | null,
+      getNextPageParam: (page) => page.next_after,
     }),
   detail: (api: CasesApi, workspaceId: string, caseId: string) =>
     queryOptions({
@@ -36,16 +46,23 @@ export const caseQueries = {
     }),
 };
 
+/** The run is in each key: a copy read in another run would leave no trace in the audit of this one. */
 export const evidenceQueries = {
-  detail: (api: EvidenceApi, workspaceId: string, evidenceId: string) =>
+  detail: (api: EvidenceApi, workspaceId: string, evidenceId: string, runId: string | null) =>
     queryOptions({
-      queryKey: [workspaceId, "evidence", evidenceId] as const,
-      queryFn: ({ signal }) => api.get(evidenceId, signal),
+      queryKey: [workspaceId, "evidence", evidenceId, runId] as const,
+      queryFn: ({ signal }) => api.get(evidenceId, runId, signal),
     }),
-  content: (api: EvidenceApi, workspaceId: string, documentId: string, versionId: string) =>
+  content: (
+    api: EvidenceApi,
+    workspaceId: string,
+    documentId: string,
+    versionId: string,
+    runId: string | null,
+  ) =>
     queryOptions({
-      queryKey: [workspaceId, "document", documentId, versionId] as const,
-      queryFn: ({ signal }) => api.getContent(documentId, versionId, signal),
+      queryKey: [workspaceId, "document", documentId, versionId, runId] as const,
+      queryFn: ({ signal }) => api.getContent(documentId, versionId, runId, signal),
       // A version never changes, and each read of it is a download and an audit record. Lost access
       // is still noticed, because the document is shown only inside its evidence.
       staleTime: Infinity,

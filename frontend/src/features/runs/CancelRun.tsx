@@ -5,7 +5,7 @@ import { useApi } from "../../api/ApiContext";
 import { type ApiErrorKind, errorKind } from "../../api/errors";
 import type { RunSnapshot } from "../../api/proposed/runEvents";
 import type { RunsApi } from "../../api/proposed/runs";
-import { worklistKeys } from "../../api/proposed/worklistQueries";
+import { caseKeys } from "../../api/queries";
 import { CommandFailure } from "../../shared/CommandFailure";
 import { isDenied, isRefused } from "../../shared/QueryView";
 import { isWorking } from "../../shared/runStatuses";
@@ -39,7 +39,7 @@ export function CancelRun({ api, run, fallbackFocus }: CancelRunProps) {
     networkMode: "always",
     mutationFn: (idempotencyKey: string) => api.cancel(run.run_id, idempotencyKey),
     onSuccess: async () => {
-      void client.invalidateQueries({ queryKey: worklistKeys.all(workspaceId) });
+      void client.invalidateQueries({ queryKey: caseKeys.all(workspaceId) });
       // Still pending until the state of the server is on screen.
       await client.invalidateQueries({ queryKey: runKey(workspaceId, run.run_id) });
       setOpen(false);

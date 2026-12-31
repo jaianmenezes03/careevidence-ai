@@ -30,7 +30,7 @@ export function AcceptedRun({ ref, run, hasUpdates }: AcceptedRunProps) {
         This is the status when the run was accepted.{" "}
         {hasUpdates
           ? "The live execution has the current one."
-          : "The API does not provide updates yet."}
+          : "The progress of the case has the latest one."}
       </p>
       <RunLink runId={run.run_id} />
     </section>

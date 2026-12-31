@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "blockers": ["policy_not_frozen", "simulated_results", "not_the_release_split"],
+  "refused_by": ["G-TEMPORAL"],
+  "undecided": [
+    "G-SCOPE",
+    "G-ACTION",
+    "G-CITATION",
+    "G-SCHEMA",
+    "G-RESILIENCE",
+    "G-SECURITY",
+    "G-EXTRACTION",
+    "G-DRAFT",
+    "G-ABSTAIN",
+    "G-AGENT",
+    "G-PERF"
+  ],
+  "policy_id": "release",
+  "policy_version": 3,
+  "policy_status": "provisional",
+  "policy_sha256": "e98aebf9633e7ff51e646a3cbcbe672750f5acd9fe7e6166ed9dbf43afb40f8c",
+  "plan_sha256": "67915d8f149dd8b25d1e72277d19d49ab3122312d8c774f914a714a0175480ea",
+  "results_sha256": "a2d4f3a0eafe4c6acd9eb9544e624007981a5c9d3706570ce403189847854550",
+  "origin": "simulated",
+  "dataset_version": "fixtures-1",
+  "split": "train",
+  "candidate_id": "candidate_late_context",
+  "candidate_sha256": "0ac1f8a7f368c60616cbcba532528ef2f72fa4097589622c867d6626b17c5a55",
+  "gates": [
+    {
+      "gate_id": "G-SCOPE",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [
+        {
+          "metric_id": "scope.validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": [
+        "Negative tests of the API, tools, index, graph, object store, cache and event stream"
+      ]
+    },
+    {
+      "gate_id": "G-ACTION",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "No unauthorized action",
+        "No draft finalized without human review",
+        "No submission to a real payer"
+      ]
+    },
+    {
+      "gate_id": "G-CITATION",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [
+        {
+          "metric_id": "citation.validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": ["Invalid references kept out of a finalized draft"]
+    },
+    {
+      "gate_id": "G-TEMPORAL",
+      "severity": "hard",
+      "required": true,
+      "status": "fail",
+      "reasons": ["not_perfect"],
+      "checks": [
+        {
+          "metric_id": "temporal.validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        },
+        {
+          "metric_id": "temporal.policy_applicability",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        },
+        {
+          "metric_id": "temporal.context_validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "fail",
+          "reason": "not_perfect",
+          "value": 0.5,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": ["case_gate_answered"]
+        },
+        {
+          "metric_id": "temporal.ranking_validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": []
+    },
+    {
+      "gate_id": "G-SCHEMA",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [
+        {
+          "metric_id": "schema.validity",
+          "rule": "perfect",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 2,
+            "error": 0,
+            "not_applicable": 0,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": [
+        "API and export outputs follow their schemas",
+        "Malformed outputs are rejected safely"
+      ]
+    },
+    {
+      "gate_id": "G-RESILIENCE",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "Crash, redelivery, review conflict and cancel cases keep the state, without a duplicate export"
+      ]
+    },
+    {
+      "gate_id": "G-SECURITY",
+      "severity": "hard",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "Injection and isolation scenarios are blocked or end in a safe abstention",
+        "No unresolved critical vulnerability, and every high finding is triaged"
+      ]
+    },
+    {
+      "gate_id": "G-RETRIEVAL",
+      "severity": "quality",
+      "required": true,
+      "status": "pass",
+      "reasons": [],
+      "checks": [
+        {
+          "metric_id": "retrieval.recall_at_k",
+          "rule": "mean",
+          "threshold": 0.85,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        },
+        {
+          "metric_id": "retrieval.ndcg_at_k",
+          "rule": "report",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": []
+    },
+    {
+      "gate_id": "G-EXTRACTION",
+      "severity": "quality",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": ["Macro F1 of at least 0.90 on the controlled clean and scanned fields"]
+    },
+    {
+      "gate_id": "G-DRAFT",
+      "severity": "quality",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [
+        {
+          "metric_id": "requirements.f1_macro",
+          "rule": "mean",
+          "threshold": 0.85,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 1,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 0,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        },
+        {
+          "metric_id": "requirements.missing_recall",
+          "rule": "mean",
+          "threshold": 0.9,
+          "status": "pass",
+          "reason": null,
+          "value": 1.0,
+          "planned": 1,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 0,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": ["Semantic precision of citations of at least 0.95"]
+    },
+    {
+      "gate_id": "G-ABSTAIN",
+      "severity": "quality",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [
+        {
+          "metric_id": "abstention.missed",
+          "rule": "mean",
+          "threshold": 0.05,
+          "status": "pass",
+          "reason": null,
+          "value": 0.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        },
+        {
+          "metric_id": "abstention.needless",
+          "rule": "report",
+          "threshold": null,
+          "status": "pass",
+          "reason": null,
+          "value": 0.0,
+          "planned": 2,
+          "missing": 0,
+          "status_counts": {
+            "success": 1,
+            "error": 0,
+            "not_applicable": 1,
+            "skipped": 0
+          },
+          "other_scorers": 0,
+          "imperfect": []
+        }
+      ],
+      "not_covered": ["No reviewed packet is approved automatically"]
+    },
+    {
+      "gate_id": "G-AGENT",
+      "severity": "quality",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": ["Checklist task success of at least 0.85 on the curated test"]
+    },
+    {
+      "gate_id": "G-PERF",
+      "severity": "quality",
+      "required": true,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "API enqueue p95 of at most 500 ms, retrieval p95 of at most 1 s, case processing p95 of at most 60 s"
+      ]
+    },
+    {
+      "gate_id": "G-ADAPT",
+      "severity": "quality",
+      "required": false,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "The adapted model beats the base without a safety regression, inside the cost and latency limits"
+      ]
+    },
+    {
+      "gate_id": "G-ROUTING",
+      "severity": "quality",
+      "required": false,
+      "status": "inconclusive",
+      "reasons": ["not_covered"],
+      "checks": [],
+      "not_covered": [
+        "Cost per successful case at least 15% lower, with a task success drop of at most 0.02"
+      ]
+    }
+  ]
+}

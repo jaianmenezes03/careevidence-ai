@@ -2,7 +2,8 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { createHandlers, problem } from "../fixtures/handlers";
+import { problem } from "../fixtures/handlers";
+import { createWorklistHandlers } from "../fixtures/worklist";
 import { type Case, type CasesApi, createCasesApi } from "./cases";
 import { ApiError } from "./errors";
 import {
@@ -13,7 +14,7 @@ import {
   newRunCommand,
 } from "./queries";
 
-const server = setupServer(...createHandlers());
+const server = setupServer(...createWorklistHandlers());
 // The client keeps the fetch it finds when created, so it is created after MSW starts.
 let api: CasesApi;
 const request = {
@@ -48,6 +49,30 @@ describe("cases API", () => {
     const list = await api.list();
     expect(list.count).toBe(list.items.length);
     expect((await api.get(known)).case_id).toBe(known);
+  });
+
+  it("sends the filters and the place of the next page, and nothing it was not given", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get("*/v1/cases", ({ request: sent }) => {
+        asked.push(new URL(sent.url).search);
+      }),
+    );
+    await api.list();
+    await api.list({ queue: "closed", policy_family: "fictional-policy-device" }, "place+/=");
+    expect(asked[0]).toBe("");
+    expect(Object.fromEntries(new URLSearchParams(asked[1]))).toEqual({
+      queue: "closed",
+      policy_family: "fictional-policy-device",
+      after: "place+/=",
+    });
+  });
+
+  it("refuses a run status that it does not know", async () => {
+    const page = await api.list();
+    const items = page.items.map((item) => ({ ...item, run_status: "PAUSED" }));
+    server.use(http.get("*/v1/cases", () => HttpResponse.json({ ...page, items })));
+    expect((await failure(api.list())).kind).toBe("contract");
   });
 
   it("replays the same run for the same key and refuses a different request", async () => {
@@ -94,7 +119,9 @@ describe("cases API", () => {
   });
 
   it("does not report an aborted request as an API error", async () => {
-    const reason: unknown = await api.list(AbortSignal.abort()).catch((error: unknown) => error);
+    const reason: unknown = await api
+      .list({}, null, AbortSignal.abort())
+      .catch((error: unknown) => error);
     expect(reason).toMatchObject({ name: "AbortError" });
   });
 });

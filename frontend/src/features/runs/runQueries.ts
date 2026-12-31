@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { ApiError } from "../../api/errors";
 import type { RunsApi } from "../../api/proposed/runs";
-import type { RunStatus } from "../../api/proposed/worklist";
+import type { RunStatus } from "../../api/cases";
 import { isWorking } from "../../shared/runStatuses";
 import { addLaterEvents, loadRun } from "./loadRun";
 import type { RunState } from "./runState";

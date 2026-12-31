@@ -2,7 +2,7 @@ import "@xyflow/react/dist/base.css";
 
 import { ReactFlow, ReactFlowProvider, useReactFlow } from "@xyflow/react";
 
-import type { GraphNode } from "../../api/proposed/evidenceGraph";
+import type { GraphNode } from "../../api/evidenceGraph";
 import { Button } from "../../shared/ui/Button";
 import { createEdges, createNodes } from "./graphElements";
 import { isInSight, NODE_HEIGHT, NODE_WIDTH } from "./graphLayout";

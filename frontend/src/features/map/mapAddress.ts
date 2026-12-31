@@ -1,5 +1,5 @@
-import { requirementStatusSchema } from "../../api/proposed/drafts";
-import type { EdgeKind } from "../../api/proposed/evidenceGraph";
+import { requirementStatusSchema } from "../../api/cases";
+import type { EdgeKind } from "../../api/evidenceGraph";
 import { relationLabels, type RelationFilter } from "./relations";
 
 // The filters and the chosen record live in the address, so a link shows the same thing.

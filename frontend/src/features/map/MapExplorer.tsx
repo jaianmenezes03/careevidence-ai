@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef } from "react";
 import { useSearchParams } from "react-router";
 
-import type { EvidenceGraph } from "../../api/proposed/evidenceGraph";
+import type { EvidenceGraph } from "../../api/evidenceGraph";
 import { Drawer } from "../../shared/ui/Drawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../shared/ui/Tabs";
 import { useMediaQuery } from "../../shared/useMediaQuery";
