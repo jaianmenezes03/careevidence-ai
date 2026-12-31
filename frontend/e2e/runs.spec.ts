@@ -162,3 +162,21 @@ test("a recorded run plays, pauses, steps and resets without a request", async (
   await page.screenshot({ path: testInfo.outputPath("replay-start.png"), fullPage: true });
   expect(requests).toEqual([]);
 });
+
+test("a run leads to its cost, component by component", async ({ page }, testInfo) => {
+  await page.goto("/ai-lab/runs/run_syn_fixture_review");
+  await page.getByRole("link", { name: "Cost of this run" }).press("Enter");
+  await expect(page.getByLabel("Total in USD")).toBeVisible();
+  await expect(page.getByTestId("cost-bar")).toHaveCount(5);
+  // At every width, a table is whole in sight, without a sideways scroll.
+  for (const table of await page.getByRole("table").all()) {
+    const isCut = await table.evaluate((element) => {
+      const region = element.parentElement;
+      return region ? region.scrollWidth > region.clientWidth : true;
+    });
+    expect(isCut).toBe(false);
+  }
+  await expectAccessible(page);
+  await expectNoOverflow(page);
+  await page.screenshot({ path: testInfo.outputPath("cost.png"), fullPage: true });
+});
