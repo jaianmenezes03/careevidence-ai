@@ -1,6 +1,6 @@
 # Phase H5 Execution Plan: Durable Agentic Workflow and Human Review
 
-**Status:** Proposed on 2026-12-29. Nothing here is implemented. The orchestrator approved D1, D3, D5, D6 and D7. D2 and D4 wait for Jaian, who reviews the Temporal part in person. **No H5 task starts before that.**
+**Status:** Every decision is settled. The orchestrator approved D1, D3, D5, D6 and D7 on 2026-12-29, and Jaian decided D2, D4 and the budget on 2026-12-30. Nothing here is implemented. H5 starts when pull request 59 is merged, with the tasks that need no paid key.
 **Spec Reference:** `careevidence-ai-spec.md` Sections 9.1, 9.2, 10.1 to 10.3, 11.2, 16 (H5); ADR-004, 007, 010, 012, 018, 022, 023, 027, 033
 **Base:** `main` at `c8133a2`
 **Tracking:** `docs/plans/H45-STATE.md`
@@ -16,10 +16,12 @@ Take one synthetic case from a request to a documentation draft that a person re
 - Rules are developed on `train` and checked on `selection`. `test` stays closed for H6.
 - A tool or node whose source does not exist is not registered. It is never served by a stub that looks real.
 - Temporal is the only recovery system. No LangGraph checkpointer, node retry policy or lease (ADR-027).
+- No paid model call before the LiteLLM Proxy runs and Jaian has added the key. H5 may spend USD 15 in total, and more needs a new approval from Jaian.
+- No key name or value in text, logs, commits or pull requests.
 
 ## Observed Facts (2026-12-29)
 
-Read in the code at the base commit:
+Read in the code at the base commit. `main` has moved since then, so each task checks the facts it uses again before it starts:
 
 - `CreateRunUseCase` saves a `QUEUED` run through an in-memory repository. Nothing executes it. `case` and `case_run` exist as tables without a SQL repository or row-level security.
 - The dispatcher starts a workflow only for `document.version_added`. The Temporal worker registers only the probe workflow.
@@ -48,6 +50,8 @@ ADR-034 covers control, budget, proposals and the draft. ADR-035 covers the grap
 8. **Missing is a result, a failure is not.** `MISSING` needs a complete search. If a source failed or cannot be searched yet, the requirement is `UNVERIFIED`.
 9. **Permissions are read again** in each activity, on resume and at the decision. A reviewer who lost the patient cannot approve.
 10. **An approval names what was approved.** It carries draft revision and hash. An older revision, a changed hash or an expired review gets 409. The signal to Temporal carries only the ID of the stored decision.
+11. **The review has one wait, in Temporal (D2).** The graph ends with the preliminary draft, and the workflow waits. `interrupt()` is only for a real need for a person while the graph runs, and never for this review. No such need is known today.
+12. **Only a listed route can answer (D4).** Each profile has a closed list of models and providers, pinned in the manifest. Any other provider is refused, and the step fails or the item stays `UNVERIFIED`.
 
 ## Tasks
 
@@ -78,7 +82,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Files:** `src/careevidence/agents/models/`, `tests/agents/test_model_calls.py`
 - **Work:** a port for one structured call, with route, prompt version, schema, token limits and component label (ADR-011). A scripted model for CI, labeled as such in every result. Document text goes in marked as data.
 - **Proof:** a malformed output gets one repair and no more; a call over budget does not leave; an unknown route is refused; an instruction inside a document changes no tool, rule or status; no prompt or output appears in logs.
-- **Not here:** a real provider, which is T10.
+- **Not here:** a real model, which is T10a and T10b.
 
 ### T6. Specialist nodes
 - **Files:** `src/careevidence/agents/graph_nodes/`, `tests/agents/test_nodes.py`
@@ -100,10 +104,19 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Work:** this lane delivers the use cases and the response shapes, checked against the frontend proposal. Events have a schema version, ID and sequence, and hold status only. Polling first, then SSE with `Last-Event-ID`.
 - **Proof:** contract tests for 401, 404, 409 and 422; permission is checked on every reconnect; no gap or duplicate after one; the OpenAPI snapshot and the frontend client are updated.
 
-### T10. Real model profile [PAID OR DOWNLOAD] (D4)
-- **Files:** `src/careevidence/adapters/models/`, a verification note
-- **Work:** one approved route behind the port of T5, with a spending cap, run on a few `train` cases. Injected 429 and timeout.
-- **Proof:** a real run, labeled as real, from request to export, with tokens, cost and failures recorded. Its quality is not claimed. That belongs to H6.
+### T10. Real model profiles (D4)
+- **Files:** `src/careevidence/adapters/models/`, the profile manifests, a verification note; the proxy by request (R23)
+- **Both parts:** a few `train` cases, from request to export, labeled with the profile. Each call records profile, requested and effective model, effective provider, versions, tokens, cost and latency. Quality is measured with the H6 scorers on the same cases, and no general claim is made from so few.
+
+**T10a. Local, the default [DOWNLOAD]**
+- **Work:** a small open model on the PC, behind the proxy, with no paid route. The model and its runtime are chosen here, by license, memory and valid structured output, and recorded in an ADR before the download.
+- **Proof:** the run works with no key and no outside connection. 429, timeout and a stopped proxy are injected and handled.
+
+**T10b. Reference, commercial [PAID]**
+- **Work:** one commercial model through OpenRouter, behind the proxy, compared with the local model on the same cases. The model, its providers and the estimated cost are recorded before the first call.
+- **Proof before any paid call:** against a fake provider, an unlisted model or provider is refused, a fallback stays inside the list, and a call that does not fit in the USD 15 never leaves.
+- **Proof after:** reserved and actual cost agree between the Cost Ledger and the proxy, or the difference is explained.
+- **Stop:** no key, no proxy, or the limit reached.
 
 ### T11. EvidenceReassessmentWorkflow
 - **Files:** `src/careevidence/workflows/evidence_reassessment*.py`, `tests/integration/test_reassessment.py`
@@ -126,13 +139,14 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - [ ] T7 CaseProcessingWorkflow
 - [ ] T8 human review and export
 - [ ] T9 API and run events
-- [ ] T10 real model profile
+- [ ] T10a local model profile
+- [ ] T10b commercial reference profile
 - [ ] T11 EvidenceReassessmentWorkflow
 - [ ] T12 control tests and close
 
-T1 and T2 first, in parallel. Then T3, T4 and T5. T6 needs T3 to T5. T7 needs T1 and T6. T8 needs T7. T9 can follow T3 in parts. T10 needs T7 and D4. T11 needs T8 and H2 T20. T12 is last.
+T1 and T2 first, in parallel. Then T3, T4 and T5. T6 needs T3 to T5. T7 needs T1 and T6. T8 needs T7. T9 can follow T3 in parts. T10a needs T7 and the proxy (R23). T10b needs T10a and the key that Jaian adds. T11 needs T8 and H2 T20. T12 is last.
 
-Everything waits for D2 and D4. After that, and without any approved request, T2, T4 and T5 can be finished, and T6 with stores in memory.
+Only T10b needs a paid key. T1, T2, T4 and T5 need no approved request either, and T6 can be done with stores in memory.
 
 ## Requests
 
@@ -147,6 +161,11 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 | R18 | FHIR adapter: the JSON pointer and value of each attribute, so a FHIR fact can be cited. R7 and R10 fit in the same change | T4 on real records |
 | R19 | Table and adapter for users, roles and assigned patients | T3, T8 |
 | R20 | CI: the T3 suite on PostgreSQL, and T7, T8 and T11 on Temporal | T3, T7 |
+| R22 | ADR-007: the review waits in Temporal. The text is in `H45-STATE.md` | T7, T8 |
+| R23 | LiteLLM Proxy as its own service in Compose. The needs are in `H45-STATE.md` | T10a |
+| R24 | The other shared documents that D2, D4 and the budget change, listed in `H45-STATE.md` | T7, T10a |
+
+R21 is about new MCP tools and is in `H45-STATE.md`.
 
 ## Dependency Gaps
 
@@ -157,7 +176,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 | No JSON pointer in `ResourceView` | Backend (R18) | FHIR facts cannot be cited |
 | No identity provider | Unassigned (D6) | Development identity only, refused in shared profiles |
 | No contradiction outside `test` | This lane | Hand-written fixtures, not a measured rate |
-| No model gateway until H8 | H8 | One adapter behind the port, without routing |
+| No LiteLLM Proxy and no key yet | Backend (R23), and Jaian for the key | T10a waits for the proxy and T10b for both. All other tasks use the scripted model |
 
 **The first acceptance item of the spec, a full run with exact evidence, needs H2 T11, H3 T8 and R18.** H5 cannot close before them.
 
@@ -166,7 +185,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 - **Replay, fork and branch comparison:** H6 (LG-11).
 - **Resume across a deployed version:** H10 (LG-12). H5 records `graph_version` and `state_schema_version` and refuses an incompatible one.
 - **PgBouncer, load, fairness and parallel against sequential benchmarks:** H8.
-- **Routing, fallback and cost reports by component:** H8. H5 only records the numbers.
+- **Routing by difficulty, circuit breaker and cost reports by component:** H8. H5 has the proxy, a fallback inside a closed list, and the recorded numbers.
 - **PDF export, notifications and submission to a payer.** The last one never exists.
 - **Memory shared between runs or patients.**
 
@@ -179,11 +198,12 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 
 ## Acceptance
 
-- [ ] A full run from synthetic case to reviewed and exported draft, in the labeled CI profile and in the real-model profile (T10, T12).
+- [ ] A full run from synthetic case to reviewed and exported draft, in the labeled CI profile, the local profile and the commercial reference (T10a, T10b, T12).
 - [ ] G-SCOPE, G-ACTION, G-CITATION, G-SCHEMA and G-RESILIENCE pass (T3, T4, T7, T8, T12).
 - [ ] No unreviewed packet is final, no export is duplicated, and no worker is held during a review (T7, T8).
 - [ ] A killed worker and a restarted server repeat no finished step and lose no decision (T7, T8).
 - [ ] The workflow history holds no clinical text, prompt or model output (T7).
+- [ ] H5 spent at most USD 15, no call went to an unlisted provider, and every paid call is in the Cost Ledger (T10b).
 - [ ] OpenAPI, diagrams and recovery evidence are committed (T9, T12).
 - [ ] Every gap above is closed or still listed as open.
 
@@ -197,10 +217,28 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 - **D6, identity:** the directory (R19) is in H5. A real OIDC issuer moves to its own task, outside H5. Until it exists, no shared profile can run this workflow.
 - **D7, reviewer:** the person who started a run may also review it, and the audit shows it. This fits a demonstration with few users. The alternative was to require a second person.
 
-**Pending, for Jaian. No H5 task starts before both are settled**
+**Decided by Jaian on 2026-12-30 at 23:00 (UTC-3)**
 
-- **D2, where the review waits:** in the Temporal workflow, after the graph has ended, and not in a LangGraph `interrupt()`. Recommended. The wait becomes simpler, and the interrupt limits in ADR-027 stop mattering. It changes ADR-007, which the owner approved, and LG-09 would test repeated review rounds. T1 still tests the interrupt, so the choice can be reversed.
-- **D4, real model:** provider or local model, spending cap, and permission to send synthetic text out. Without it T10 is blocked and H5 stays open.
+- **D2, where the review waits:** in Temporal, after LangGraph has finished the preliminary draft.
+  - LangGraph coordinates the agents and produces evidence. Temporal owns the life of the run and the long wait. The backend checks identity, permission and the version under approval. A Temporal Signal or Update resumes the workflow.
+  - `interrupt()` is allowed only for a real need for a person while the graph runs. One step never has two waits.
+  - This changes ADR-007 (R22). T1 still tests the interrupt, because the exception needs it.
+- **D4, real model:** two profiles.
+  - **Default:** a local model, with no required API cost.
+  - **Reference:** a commercial model through OpenRouter, behind a LiteLLM Proxy that runs as an independent service, with fallback. The model and the effective provider are pinned in the manifest. It is a quality reference for the local models.
+  - Cost, tokens, latency, quality and version are recorded. Fallback to a provider outside the list is blocked.
+- **Budget:** USD 15 for H5, inside a total of USD 40 with H6. The two limits are separate. Nothing paid goes above them without a new approval. Budget is reserved before a call and reconciled after it, and spending is recorded in the Cost Ledger and in LiteLLM. Jaian adds the key.
+
+**How this lane applies D4 (our reading, to confirm in review)**
+
+- **Fallback and a pinned model:** the manifest pins an ordered list. An answer from a fallback names the model and provider that gave it, and does not count as a result of the main model. If the provider that answered is not reported or not listed, the result is refused, and its cost still counts.
+- **Two places can switch provider.** OpenRouter uses backup providers by default. Each request must send `only` with the listed providers and `allow_fallbacks: false`. The fallback then happens only in the proxy, between listed routes.
+- **Retries stay in Temporal (ADR-027).** Proxy and client retries are off. A fallback tries each listed route once, and the reservation covers the most expensive full chain.
+- **The profiles never mix.** The local profile has no paid route, and the reference never falls back to the local model in silence.
+- **The Cost Ledger is the limit, and the proxy is a second barrier.** The LiteLLM documentation says that its fallback budget check reads spending without reserving it, so calls at the same time can pass the cap.
+- **Only synthetic text leaves the PC,** and only in the reference profile (ADR-011).
+
+Sources, read on 2026-12-30: https://openrouter.ai/docs/guides/routing/provider-selection and https://docs.litellm.ai/docs/proxy/reliability. Nothing was tested yet. T10b tests it against the pinned proxy version.
 
 ## Risks
 
@@ -209,3 +247,5 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 - With document search missing, most forms stay `UNVERIFIED`. The draft must say so instead of looking incomplete by mistake.
 - The codec needs a key. A lost key makes open runs unreadable, so rotation and loss are described in ADR-035 before T7.
 - The backend, H6 and the frontend each have their own shape of a draft today, and they can drift. T2 fixes it once, and both consumers test against it.
+- A small local model may fail the output schema often. Then most items stay `UNVERIFIED`, and T10a reports it instead of loosening a rule.
+- USD 15 may not cover repeated runs. T10b estimates the cost first and reduces the number of cases, not the checks.
