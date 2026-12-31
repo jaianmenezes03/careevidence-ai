@@ -464,7 +464,22 @@ Found on the way: the strict policy stopped the scroll lock of the dialogs and t
 
 ## F7.4 A lot of data (2026-12-30)
 
-`frontend/e2e/large-data.spec.ts` opens four screens with 1,000 events, 200 graph records, 500 calls and 500 accesses, all generated in the test. **It has not run yet.** It waits for GitHub Actions, where it also prints the times, the memory and the number of nodes. Locally only ESLint, Prettier and TypeScript: exit 0.
+`frontend/e2e/large-data.spec.ts` opens four screens with 1,000 events, 200 graph records, 500 calls and 500 accesses, all generated in the test. It runs in GitHub Actions, where it also prints the times, the memory and the number of nodes. Locally only ESLint, Prettier and TypeScript: exit 0.
+
+**Measured in GitHub Actions** (`ubuntu-26.04`, 2 workers, four widths, lowest to highest). "Before" is F7.4 without `LongId`, runs 52868875786 (`e64e082`) and 52873399304 (`4fc01e3`). "After" is F7.0 with it, runs 52880650278 (`0faa37c`) and 52882531794 (`8d6c1c9`). All the tests of the four runs passed. "Open" is the time from the navigation until the first checks passed.
+
+| Screen | Open, before | Open, after | Action, before | Action, after | Heap, before and after |
+|---|---|---|---|---|---|
+| 1,000 events, then filter them | 422 to 600 ms | 596 to 946 ms | 71 to 264 ms | 103 to 473 ms | 10 and 10 MB |
+| 200 records in the graph, then choose one | 662 to 824 ms | 823 to 1,083 ms | 58 to 107 ms | 61 to 149 ms | 16 and 16 MB |
+| 500 calls | 346 to 522 ms | 546 to 749 ms | no action | no action | 10 and 11 MB |
+| 500 accesses, read to the end in 49 clicks | 321 to 427 ms | 409 to 596 ms | 8.8 to 10.7 s | 13.8 to 15.2 s | 14 and 20 MB |
+
+- **Decision: no list is virtualized.** The slowest screen opens in 1.1 s, and one more page of the audit takes about 0.3 s on average
+- **`LongId` has a cost in the audit:** 11,456 nodes became 20,991, because each ID is now several pieces of text. The graph has almost the same nodes and also got slower, so a part of the difference in time may be the machine and not the change
+- **If a real audit gets this long:** first try to keep the rows already shown from being drawn again at each page. That they are the cause is a hypothesis, from reading `RunAudit.tsx` and `AuditTable.tsx`, and was not measured
+
+Not covered: the longest block of the main thread in the CI, a slow computer or phone, and the real API.
 
 Preliminary numbers, from a script on the built fixtures (Chromium 161, Ryzen 5 7535HS, 32 GB, median of three, no CPU limit). Another lane was using the CPU, so the times are only an order of size. The normal data took 522 to 1,100 ms to open:
 
@@ -473,4 +488,4 @@ Preliminary numbers, from a script on the built fixtures (Chromium 161, Ryzen 5 
 - 500 calls: 748 ms, longest block 71 ms, 9 MB
 - 500 accesses: no valid number, because the script stopped before the last page
 
-Nothing here asks for a virtualized list. The decision waits for the numbers of the CI. They come from fixtures and say nothing about the API.
+All these numbers come from fixtures and say nothing about the API.
