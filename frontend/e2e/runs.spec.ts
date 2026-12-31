@@ -124,3 +124,41 @@ test("a run is cancelled with the keyboard, from its case and back", async ({ pa
   const progress = page.getByRole("region", { name: "Progress" });
   await expect(progress.getByText("Cancelled")).toBeVisible();
 });
+
+test("a recorded run plays, pauses, steps and resets without a request", async ({
+  page,
+}, testInfo) => {
+  // Without motion, the events still move forward.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ai-lab/runs");
+  await page.getByRole("link", { name: "Open the recorded simulation" }).press("Enter");
+  await expect(page.getByText("Recorded simulation", { exact: true })).toBeVisible();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/v1/")) requests.push(request.url());
+  });
+
+  await page.getByRole("button", { name: "Step" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Step" })).toBeFocused();
+  await expect(page.getByText(/^Event 1 of/)).toBeVisible();
+  await page.getByRole("button", { name: "Play" }).press("Enter");
+  await expect(page.getByRole("list", { name: "Tasks" })).toContainText("Succeeded");
+  await page.getByRole("button", { name: "Pause" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Play" })).toBeFocused();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("replay-paused.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Play" }).press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Awaiting review", { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-disabled", "true");
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.screenshot({ path: testInfo.outputPath("replay-ended.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Reset" }).press("Enter");
+  await expect(page.getByText("Before the first event")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("replay-start.png"), fullPage: true });
+  expect(requests).toEqual([]);
+});

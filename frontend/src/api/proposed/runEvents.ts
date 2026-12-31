@@ -125,6 +125,14 @@ export interface UnknownRunEvent extends Omit<z.infer<typeof envelopeSchema>, "t
 }
 export type RunEvent = KnownRunEvent | UnknownRunEvent;
 
+/** A run that has already happened, kept with the page. */
+export interface Recording {
+  /** The run before its first event. */
+  start: RunSnapshot;
+  /** In order, without holes. */
+  events: RunEvent[];
+}
+
 /** Returns null for an event this version cannot apply. The run then needs a new snapshot. */
 export function parseRunEvent(raw: unknown): RunEvent | null {
   const envelope = envelopeSchema.safeParse(raw);

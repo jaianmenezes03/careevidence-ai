@@ -6,7 +6,9 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **Merged:** F0.1 records (6), F0.2 scaffold and CI (9), F0.3 tokens and components (14), Frontend Quality always reports (16), F0.4 typed API layer (20), F0.5 application shell (28), F1.1 case list, details and deep link (32), F1.2 start run (39), F1.3 queues, status, counts and filters (42; status "fixture", the live build keeps the plain list), F2.1 requirements and citations (46, `main` at `346d624`; status "fixture"), F2.2 document viewer (50; status "fixture"), F2.3 review (55; status "fixture"), F2.4 conflict and versions (62; status "fixture"), F2.5 from the case to its review (68; status "fixture"), F3.1 events and state of a run (74), F3.2 run screen by polling (81; status "fixture"), F3.3 tasks and timeline (87; status "fixture"), F3.4 cancel and the path to and from the run (96; status "fixture"), live evidence reads (125). F2 is complete, except for the live part
 - **In review:** F3.5 SSE, branch `feat/fe-run-sse` (101). Status "fixture". Its CI screenshots were reviewed
 - **Authorization:** on 2026-12-29 the owner allowed push and pull request for the tasks of F3, with the `jaianmenezes03` account per command
-- **Next:** F3.6, recorded replay (`docs/plans/FE-F3-plan.md`, approved). F4 to F7 need a short plan before code
+- **In review, last task of F3:** F3.6, recorded replay, branch `feat/fe-run-replay`. Status "fixture". Review its CI screenshots before the merge
+- **Stacked branches:** F3.6 starts from `feat/fe-run-sse`, as the owner decided on 2026-12-29. The merge order is 101 and then 110. Until then, the diff of 110 against `main` also shows F3.5
+- **Next:** the plan of F4. F4 to F7 need a short plan before code
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
@@ -15,6 +17,7 @@ Notes for the evidence reads:
 - The API gives no title, so `sourceName.ts` shows the ID of the source instead
 
 Notes for F3:
+- The replay is at `/ai-lab/replay`, reached from `/ai-lab/runs`. The design contract has no route for it, so it is in `extraScreens` of `src/app/screens.ts`. `useReplay.ts` moves only a position, and `replay.ts` gives the state at that position with the reducer of the live run. The recording comes from `recording` of `Api`, which only the fixture build fills
 - `src/features/runs/runState.ts` is the only place that applies events. It does not know if they come from polling, SSE or a recording
 - `followRun.ts` keeps the live connection and decides when to try again. `runStream.ts` in `src/api/proposed/` is one connection. `useRunStream.ts` puts the events in the query of the run, so polling and SSE share one state
 - Node cannot abort an open answer of MSW without an error of `undici`. Unit tests of the stream use a real local server, and tests of a screen use `withoutStream` or a stream of their own

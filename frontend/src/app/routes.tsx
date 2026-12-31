@@ -4,6 +4,8 @@ import { Link, Navigate, type RouteObject } from "react-router";
 import { CasesScreen } from "../features/cases/CasesScreen";
 import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
+import { ChooseRun } from "../features/runs/ChooseRun";
+import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
@@ -15,6 +17,7 @@ import {
   CITATION_PATH,
   EVIDENCE_PATH,
   navigation,
+  REPLAY_PATH,
   RUN_PATH,
   type Screen,
 } from "./screens";
@@ -27,6 +30,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
   [RUN_PATH]: RunScreen,
+  [REPLAY_PATH]: ReplayScreen,
 };
 
 const goToCases = (
@@ -53,15 +57,7 @@ const messageRoutes: RouteObject[] = [
       </ScreenMessage>
     ),
   },
-  {
-    path: CHOOSE_RUN_PATH,
-    element: (
-      <ScreenMessage title="Live execution" status="No run selected">
-        <p>This screen follows one run. Start or open a run from its case.</p>
-        {goToCases}
-      </ScreenMessage>
-    ),
-  },
+  { path: CHOOSE_RUN_PATH, element: <ChooseRun /> },
   {
     path: "*",
     element: (
