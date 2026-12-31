@@ -55,7 +55,8 @@ def load_bench(
     """Read the named splits of one pinned artifact, ordered by case ID.
 
     The pin is the hash of ``splits.json``, which holds the hash of every label file. The held-out
-    split, other cases and files that changed are refused by ``load_cases``.
+    split, other cases and files that changed are refused by ``load_cases``. The manifest and the
+    labels must also agree on every query and on its kind.
     """
     pinned = (directory / "manifests" / "splits.json").read_bytes()
     require(_sha256(pinned) == manifest_sha256, "The artifact is not the pinned one.")
@@ -83,6 +84,19 @@ def _read_split(
     require(
         queries == {case_id: set(ids) for case_id, ids in members.queries.items()},
         "The manifest lists other queries than the labels.",
+    )
+    # The gates count queries by the manifest, and the primary metric by the labels.
+    require(
+        {
+            (query.query_id, query.wording.value, query.channel.value)
+            for bench in found
+            for query in bench.queries
+        }
+        == {
+            (query_id, kind.wording.value, kind.channel.value)
+            for query_id, kind in members.query_kinds.items()
+        },
+        "The manifest gives another wording or channel than the labels.",
     )
     return found
 
