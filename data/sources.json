@@ -22,7 +22,7 @@
     },
     {
       "source_id": "careevidence-bench",
-      "title": "Styles, policies and public texts of CareEvidenceBench, written for this repository",
+      "title": "Styles, policies, public texts, labels and generated records of CareEvidenceBench, written for this repository",
       "uri": "https://careevidence.example",
       "license": "MIT",
       "version": "bench-0.1",

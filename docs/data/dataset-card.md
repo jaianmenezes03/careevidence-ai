@@ -1,5 +1,7 @@
 # Dataset Card: CareEvidence H1 Synthetic Fixture
 
+CareEvidenceBench has its own section at the end.
+
 - **Purpose:** contract, isolation and pipeline tests for administrative documentation review
 - **Content:** 2 tenants, 12 patients, 24 service requests, 61 documents, 318 FHIR R4 resource versions, 24 labeled cases
 - **Language:** English
@@ -35,3 +37,15 @@ File hashes and source ownership, the official FHIR R4 JSON Schema, calendar dat
 A rebuild gives the same bytes on Windows and on Linux with the locked dependencies. Another version of Pillow, PDFium, ReportLab or zlib may change them, and the test then fails.
 
 The scans are synthetic damage over clean pages. They do not represent the variety of real scanners, handwriting, stamps or folds.
+
+## CareEvidenceBench 0.1
+
+The labeled set for retrieval and evaluation work, in `data/bench/artifact`. It is separate from the H1 fixture and shares only its policies.
+
+- **Content:** 28 clusters, one writing style each, and 172 cases with 460 queries: 108 cases in `train` and 64 in `selection`. Three styles are in Portuguese; every query is in English.
+- **Committed:** labels, manifests, the place of every table cell, the SHA-256 of all 2,359 records and pages, and a sample with one page of each layout.
+- **Not committed:** the records and pages, 79 MB. `uv run poe bench-generate --output <folder>` builds them with the labels beside them, and `uv run poe bench-check` compares a fresh build with the hashes.
+- **Absent splits:** `confirmation` comes in version 0.2. `test` does not exist, and nothing about its content is written.
+- **Absent slices:** `multi_document` and `structured_value` have no case, because policies cannot express those requirements yet. No result may claim them.
+- **Not reviewed:** no person has reviewed the labels or the wording. The generator and its audit use the same rules, so the audit finds a changed record and not a wrong rule.
+- **Not for claims:** both splits are for development and for choosing variants. A result on them is not evidence of quality.
