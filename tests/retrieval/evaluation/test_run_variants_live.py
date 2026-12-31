@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Sequence
 
 import pytest
 
@@ -16,11 +17,12 @@ from careevidence.evaluation.contracts import Origin
 from careevidence.retrieval.manifest import EmbeddingSection, load_manifest
 from tests.retrieval.builders import HashEncoder
 from tests.retrieval.evaluation.artifact import open_artifact
-from tests.retrieval.evaluation.quality import PRIMARY
+from tests.retrieval.evaluation.quality import POOL_CEILING, PRIMARY
 from tests.retrieval.evaluation.run_variants import (
     BASELINE,
     ROOT,
     VARIANTS,
+    RerankerRun,
     RunSource,
     as_record,
     run_variants,
@@ -29,6 +31,16 @@ from tests.retrieval.evaluation.run_variants import (
 pytestmark = pytest.mark.integration
 
 URL = f"http://127.0.0.1:{os.environ.get('OPENSEARCH_PORT', '9200')}"
+
+
+class ByLength:
+    """Orders passages by their length, which means nothing."""
+
+    model_id = "length@1"
+    timeout_seconds = 1.0
+
+    def score(self, query: str, passages: Sequence[str]) -> tuple[float, ...]:
+        return tuple(float(len(passage)) for passage in passages)
 
 
 def test_every_variant_answers_the_bench_on_the_engine() -> None:
@@ -42,14 +54,21 @@ def test_every_variant_answers_the_bench_on_the_engine() -> None:
     ]
     bench = open_artifact(ROOT / "data", (DatasetSplit.TRAIN,))
     source = RunSource(Origin.SIMULATED, "0" * 40)
+    extra = RerankerRun("r3-length", 20, ByLength)
     with open_opensearch(URL) as client:
-        measured = run_variants(client, encoder, bench, manifests, source)
+        measured = run_variants(client, encoder, bench, manifests, source, [extra])
         left = client.call("GET", "/h3-t9-*/_alias")
     assert left == {}
-    assert [run.name for run in measured.runs] == list(VARIANTS)
+    assert [run.name for run in measured.runs] == [*VARIANTS, extra.name]
     assert {(p.baseline, p.unsafe, p.degraded_share) for p in measured.pairs} == {(BASELINE, 0, 0)}
     # 83 primary, 18 by identifier, 18 paraphrased and 29 without an answer.
     assert {len(run.answers) for run in measured.runs} == {148}
     assert all(p.comparisons[PRIMARY].pairs == 83 for p in measured.pairs)
+    base, last = measured.runs[-2:]
+    for before, after in zip(base.answers, last.answers, strict=True):
+        # The same first 20 places in another order, so what they hold cannot grow.
+        found, kept = before.scores[POOL_CEILING].value, after.scores[POOL_CEILING].value
+        assert (found is None) == (kept is None)
+        assert found is None or kept is None or kept <= found
     record = json.loads(json.dumps(as_record(measured, source, DatasetSplit.TRAIN), default=str))
     assert record["origin"] == "simulated"
