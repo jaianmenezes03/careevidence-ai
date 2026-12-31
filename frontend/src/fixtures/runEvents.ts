@@ -1,4 +1,9 @@
-import type { KnownRunEvent, RunSnapshot } from "../api/proposed/runEvents";
+import {
+  type KnownRunEvent,
+  parseRunEvent,
+  type Recording,
+  type RunSnapshot,
+} from "../api/proposed/runEvents";
 import { fixtureDraft } from "./drafts";
 
 // Hand-written and illustrative: the run that made the draft of case 01. The times are not
@@ -94,3 +99,13 @@ export const recordedEvents: unknown[] = steps.map(([seconds, type, payload], in
   type,
   payload,
 }));
+
+/** The same run for the replay, which has no server to read it from. */
+export const recording: Recording = {
+  start: recordedStart,
+  events: recordedEvents.map((raw) => {
+    const event = parseRunEvent(raw);
+    if (!event) throw new Error("The recorded run has an event that cannot be read");
+    return event;
+  }),
+};

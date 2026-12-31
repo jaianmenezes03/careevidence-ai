@@ -7,6 +7,8 @@ import { recordedEvents, recordedStart } from "./runEvents";
 export interface RunEntry {
   start: RunSnapshot;
   events: unknown[];
+  /** Open connections, told about each new event. */
+  listeners: Set<() => void>;
 }
 
 type Change = Pick<KnownRunEvent, "type" | "payload">;
@@ -22,6 +24,7 @@ export function addEvent(entry: RunEntry, occurredAt: string, change: Change) {
     occurred_at: occurredAt,
     ...change,
   });
+  for (const tell of entry.listeners) tell();
 }
 
 /** Seconds after a time, as the server writes it. */
@@ -39,6 +42,7 @@ function createRun(number: string, startedAt: string, steps: KnownRunEvent[]): R
       observed_at: startedAt,
     },
     events: [],
+    listeners: new Set(),
   };
   for (const { occurred_at, type, payload } of steps) {
     const seconds = (Date.parse(occurred_at) - Date.parse(recordedStart.observed_at)) / 1000;

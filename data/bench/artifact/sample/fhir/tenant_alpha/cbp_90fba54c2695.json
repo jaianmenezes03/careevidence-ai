@@ -1,0 +1,477 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Coverage",
+    "id": "cbv.e0a892f55d55",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbv_e0a892f55d55"
+     }
+    ],
+    "status": "active",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-plan-01",
+       "display": "Fictional health plan"
+      }
+     ],
+     "text": "Fictional health plan"
+    },
+    "beneficiary": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "period": {
+     "start": "2025-01-01",
+     "end": "2027-12-31"
+    },
+    "payor": [
+     {
+      "reference": "Organization/cbo.686544124254"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "cbx.00e9e914de65",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-07T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbx_00e9e914de65"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-referral",
+       "display": "Referral form"
+      }
+     ],
+     "text": "Referral form"
+    },
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "date": "2026-06-07T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/cbd.2b46af3a7ea9"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    },
+    "description": "Referral form: Fictional specialist consultation Marigold",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "MS4gUFVSUE9TRS4gVGhpcyBwYWdlIGFza3MgYW5vdGhlciB1bml0IHRvIHRha2Ugb3ZlciBUZW9kb3JhIEZveGNvbWJldGggKGRhdGUgb2YgYmlydGg6IDEzIE1hcmNoLCAxOTY3KSBmb3Igb25lIHNlcnZpY2UuCjIuIFNFUlZJQ0UuIEZpY3Rpb25hbCBzcGVjaWFsaXN0IGNvbnN1bHRhdGlvbiBNYXJpZ29sZC4KMy4gSVNTVUUgREFURS4gMDcgSnVuZSwgMjAyNi4KNC4gVkVSSUZJQ0FUSU9OLiBWZXJpZmllZCBhbmQgc2lnbmVkIGJ5IHRoZSBhdHRlbmRpbmcgY2xpbmljaWFuLCBEci4gRW1yZSBTdG9uZWNyb3AsIDA3IEp1bmUsIDIwMjYuCjUuIFBBR0UgQ09ERS4gNTA0Nzk5Lgo=",
+       "size": 329,
+       "title": "Referral form"
+      }
+     }
+    ],
+    "authenticator": {
+     "reference": "Practitioner/cbd.2b46af3a7ea9"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/cbn.614c79f55227"
+      }
+     ],
+     "related": [
+      {
+       "reference": "ServiceRequest/cbr.00e9838c71da"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "cbx.44d259247854",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-07T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbx_44d259247854"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-referral",
+       "display": "Referral form"
+      }
+     ],
+     "text": "Referral form"
+    },
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "date": "2026-06-07T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/cbd.2b46af3a7ea9"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    },
+    "description": "Referral form: Fictional specialist consultation Larkspur",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "MS4gUFVSUE9TRS4gVGhpcyBwYWdlIGFza3MgYW5vdGhlciB1bml0IHRvIHRha2Ugb3ZlciBUZW9kb3JhIEZveGNvbWJldGggKGRhdGUgb2YgYmlydGg6IDEzIE1hcmNoLCAxOTY3KSBmb3Igb25lIHNlcnZpY2UuCjIuIFNFUlZJQ0UuIEZpY3Rpb25hbCBzcGVjaWFsaXN0IGNvbnN1bHRhdGlvbiBMYXJrc3B1ci4KMy4gSVNTVUUgREFURS4gMDcgSnVuZSwgMjAyNi4KNC4gVkVSSUZJQ0FUSU9OLiBWZXJpZmllZCBhbmQgc2lnbmVkIGJ5IHRoZSBhdHRlbmRpbmcgY2xpbmljaWFuLCBEci4gRW1yZSBTdG9uZWNyb3AsIDA3IEp1bmUsIDIwMjYuCjUuIFBBR0UgQ09ERS4gNTU5MTE3Lgo=",
+       "size": 329,
+       "title": "Referral form"
+      }
+     }
+    ],
+    "authenticator": {
+     "reference": "Practitioner/cbd.2b46af3a7ea9"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/cbn.614c79f55227"
+      }
+     ],
+     "related": [
+      {
+       "reference": "ServiceRequest/cbr.00e9838c71da"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "cbx.973ecd2c6dd3",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-05-18T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbx_973ecd2c6dd3"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-note",
+       "display": "Visit note"
+      }
+     ],
+     "text": "Visit note"
+    },
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "date": "2026-05-18T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/cbd.2b46af3a7ea9"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    },
+    "description": "Visit note",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "MS4gUEVSU09OLiBUZW9kb3JhIEZveGNvbWJldGguCjIuIENPTlRBQ1QgREFURS4gMTggTWF5LCAyMDI2LgozLiBDT05URU5ULiBUaGUgdW5pdCBleHBsYWluZWQgaXRzIGNvbXBsYWludCBwcm9jZWR1cmUgYW5kIHVwZGF0ZWQgdGhlIG5leHQgb2Yga2luLgo0LiBBVVRIT1IuIERyLiBFbXJlIFN0b25lY3JvcC4KNS4gUEFHRSBDT0RFLiA3MjQ4MjIuCg==",
+       "size": 199,
+       "title": "Visit note"
+      }
+     }
+    ],
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/cbn.80604c6067a9"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cbn.614c79f55227",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-04T14:30:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbn_614c79f55227"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "period": {
+     "start": "2026-06-04T14:00:00+00:00",
+     "end": "2026-06-04T14:30:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cbn.80604c6067a9",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-05-18T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbn_80604c6067a9"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "period": {
+     "start": "2026-05-18T13:30:00+00:00",
+     "end": "2026-05-18T14:00:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "cbp.90fba54c2695",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbp_90fba54c2695"
+     }
+    ],
+    "name": [
+     {
+      "family": "Foxcombeth",
+      "given": [
+       "Teodora"
+      ]
+     }
+    ],
+    "birthDate": "1967-03-13"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "cbr.00e9838c71da",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-07T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbr_00e9838c71da"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-svc-111",
+       "display": "Fictional specialist consultation Larkspur"
+      }
+     ],
+     "text": "Fictional specialist consultation Larkspur"
+    },
+    "subject": {
+     "reference": "Patient/cbp.90fba54c2695"
+    },
+    "encounter": {
+     "reference": "Encounter/cbn.614c79f55227"
+    },
+    "authoredOn": "2026-06-07T14:00:00+00:00",
+    "requester": {
+     "reference": "Practitioner/cbd.2b46af3a7ea9"
+    },
+    "insurance": [
+     {
+      "reference": "Coverage/cbv.e0a892f55d55"
+     }
+    ]
+   }
+  }
+ ]
+}
