@@ -11,7 +11,8 @@ name: careevidence-ai
 
 services:
   postgres:
-    image: postgres:16.6-alpine
+    # PostgreSQL 16.16 with pgvector (ADR-021).
+    image: pgvector/pgvector:0.8.7-pg16-bookworm@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     profiles: ["demo-lite", "demo-full", "test"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-careevidence}
@@ -23,7 +24,8 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
-      - postgres_data:/var/lib/postgresql/data
+      # A new volume: the old postgres_data came from Alpine, which sorts text in another order.
+      - postgres_vector_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-careevidence} -d ${POSTGRES_DB:-careevidence}"]
       interval: 5s
@@ -205,7 +207,7 @@ networks:
     internal: true
 
 volumes:
-  postgres_data:
+  postgres_vector_data:
   opensearch_data:
   object_store_data:
   temporal_postgres_data:
