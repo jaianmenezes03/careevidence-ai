@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime
 
 from careevidence.adapters.fhir.projection import project
@@ -21,6 +21,7 @@ from careevidence.domain.documents import (
 from careevidence.domain.fhir import FhirReference, ResourceType, SourcePointer, from_fhir_id
 from careevidence.ingestion.chunking import count_regex_tokens, split_document
 from careevidence.ingestion.corpus import Corpus
+from careevidence.ingestion.synthea import Resource
 from careevidence.retrieval.contracts import Hit, IndexedChunk, Leg, LegResult, SearchQuery
 from careevidence.retrieval.scope import (
     PatientSearchScope,
@@ -74,7 +75,7 @@ def text_blocks(text: str) -> list[tuple[str, int, str]]:
 
 
 def fixture_texts(corpus: Corpus) -> dict[FhirReference, str]:
-    """Give the decoded text of every document version of the H1 corpus."""
+    """Give the decoded text of every document version of a corpus."""
     return {
         project(resource).pointer.reference: base64.b64decode(
             resource["content"][0]["attachment"]["data"]
@@ -86,29 +87,42 @@ def fixture_texts(corpus: Corpus) -> dict[FhirReference, str]:
     }
 
 
-def fixture_chunks(corpus: Corpus) -> list[IndexedChunk]:
-    """Chunk every document version of the H1 corpus with the real splitter."""
+def paragraphs(resource: Resource) -> ParsedDocument:
+    """Read a document as one block for each paragraph of its text."""
+    text = base64.b64decode(resource["content"][0]["attachment"]["data"]).decode("utf-8")
+    blocks = tuple(
+        DocumentBlock(name, BlockKind.PARAGRAPH, 1, _NO_LAYOUT, paragraph)
+        for name, _, paragraph in text_blocks(text)
+    )
+    return ParsedDocument("fixture-text", (PageFrame(1, 1, 1),), blocks)
+
+
+def fixture_chunks(
+    corpus: Corpus, parse: Callable[[Resource], ParsedDocument] = paragraphs
+) -> list[IndexedChunk]:
+    """Chunk every document version of a corpus with the real splitter."""
     items: list[IndexedChunk] = []
     for bundle in corpus.bundles:
         if bundle.patient_id is None:
             continue
-        documents: dict[str, list[tuple[SourcePointer, str, frozenset[FhirReference], str]]] = {}
+        documents: dict[
+            str, list[tuple[SourcePointer, str, frozenset[FhirReference], Resource]]
+        ] = {}
         for resource in bundle.resources:
             if resource["resourceType"] != ResourceType.DOCUMENT_REFERENCE:
                 continue
             view = project(resource)
-            data = resource["content"][0]["attachment"]["data"]
             documents.setdefault(resource["id"], []).append(
                 (
                     view.pointer,
                     dict(view.attributes)["code"],
                     frozenset(r for r in view.links if r.resource_type is ResourceType.ENCOUNTER),
-                    base64.b64decode(data).decode("utf-8"),
+                    resource,
                 )
             )
         for resource_id, versions in documents.items():
             ends = superseded_times(v[0] for v in versions)
-            for found, document_type, encounters, text in versions:
+            for found, document_type, encounters, resource in versions:
                 source = PatientSource(
                     tenant_id=bundle.tenant_id,
                     patient_id=bundle.patient_id,
@@ -124,18 +138,13 @@ def fixture_chunks(corpus: Corpus) -> list[IndexedChunk]:
                     version_id=f"v{found.reference.version}",
                     content_sha256=found.content_sha256,
                     media_type="text/plain",
-                    size_bytes=len(text.encode()),
+                    size_bytes=resource["content"][0]["attachment"]["size"],
                     recorded_at=found.recorded_at,
                     effective_at=found.effective_at,
                 )
-                blocks = tuple(
-                    DocumentBlock(name, BlockKind.PARAGRAPH, 1, _NO_LAYOUT, paragraph)
-                    for name, _, paragraph in text_blocks(text)
-                )
-                parsed = ParsedDocument("fixture-text", (PageFrame(1, 1, 1),), blocks)
                 items += [
                     IndexedChunk(child, source)
-                    for parent in split_document(version, parsed)
+                    for parent in split_document(version, parse(resource))
                     for child in parent.children
                 ]
     return items
