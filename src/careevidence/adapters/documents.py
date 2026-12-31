@@ -16,6 +16,7 @@ from sqlalchemy import (
     and_,
     func,
     insert,
+    or_,
     select,
     update,
 )
@@ -48,6 +49,7 @@ from careevidence.adapters.document_rows import (
     version_to_row,
 )
 from careevidence.domain.documents import (
+    CITABLE_STATES,
     DocumentState,
     DocumentSummary,
     DocumentVersion,
@@ -356,10 +358,28 @@ class SqlDocumentRepository:
             row = _find_evidence(connection, scope, evidence_id)
         if row is None:
             raise NotFoundError
-        evidence = evidence_from_row(row)
-        if evidence.evidence_id != evidence_id:
-            raise UpstreamDataError
-        return evidence
+        return _evidence_of(row)
+
+    def list_evidence(
+        self, scope: FhirScope, after: str | None, limit: int
+    ) -> tuple[EvidenceRef, ...]:
+        table, version = evidence_reference_table, document_version_table
+        key = ("tenant_id", "patient_id", "document_id", "version_id")
+        query = (
+            select(table)
+            .outerjoin(version, and_(*(version.c[name] == table.c[name] for name in key)))
+            .where(
+                _owned(table, scope),
+                or_(table.c.document_id.is_(None), version.c.state.in_(sorted(CITABLE_STATES))),
+            )
+            .order_by(table.c.evidence_id)
+            .limit(limit)
+        )
+        if after is not None:
+            query = query.where(table.c.evidence_id > after)
+        with self._transaction(scope) as connection:
+            rows = connection.execute(query).mappings().all()
+        return tuple(_evidence_of(row) for row in rows)
 
     @contextmanager
     def _transaction(self, scope: FhirScope) -> Iterator[Connection]:
@@ -483,6 +503,14 @@ def _read_chunks(
     connection: Connection, scope: FhirScope, version: RowView
 ) -> tuple[ParentChunk, ...]:
     return parents_from_rows(_parts(connection, scope, version, document_chunk_table))
+
+
+def _evidence_of(row: RowView) -> EvidenceRef:
+    """Rebuild a citation and compare its ID, which covers every part of it."""
+    evidence = evidence_from_row(row)
+    if evidence.evidence_id != row["evidence_id"]:
+        raise UpstreamDataError
+    return evidence
 
 
 def _find_evidence(connection: Connection, scope: FhirScope, evidence_id: str) -> RowView | None:

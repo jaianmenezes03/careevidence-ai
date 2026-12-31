@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime, time
 from typing import Any
@@ -25,6 +27,8 @@ SOURCE_SYSTEM = "careevidence-synthetic"
 TENANT_SHARED_TYPES = frozenset(
     {ResourceType.ORGANIZATION, ResourceType.PRACTITIONER, ResourceType.QUESTIONNAIRE}
 )
+_ATTACHMENT_DATA = re.compile(r"/content/(?:0|[1-9][0-9]*)/attachment/data")
+_ARRAY_INDEX = re.compile(r"0|[1-9][0-9]*")
 _SERVER_MANAGED_META = frozenset({"versionId", "lastUpdated"})
 
 
@@ -182,4 +186,28 @@ def project(resource: Resource) -> ResourceView:
         ValueError,
         ValidationError,
     ) as exc:
+        raise UpstreamDataError from exc
+
+
+def quoted_value(resource: Resource, json_pointer: str) -> str:
+    """Return the value at a JSON pointer as text, or fail without echoing the resource.
+
+    The text of an attachment is decoded. Anything but a string is written as JSON.
+    """
+    try:
+        value: Any = resource
+        for part in json_pointer.split("/")[1:]:
+            key = part.replace("~1", "/").replace("~0", "~")
+            if isinstance(value, list):
+                if _ARRAY_INDEX.fullmatch(key) is None:
+                    raise UpstreamDataError
+                value = value[int(key)]
+            else:
+                value = value[key]
+        if _ATTACHMENT_DATA.fullmatch(json_pointer):
+            return base64.b64decode(value, validate=True).decode("utf-8")
+        if isinstance(value, str):
+            return value
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    except (IndexError, KeyError, TypeError, ValueError) as exc:
         raise UpstreamDataError from exc

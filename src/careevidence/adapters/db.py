@@ -139,7 +139,10 @@ audit_event_table = Table(
     Column("resource_ref", String(128), nullable=False),
     Column("outcome", String(32), nullable=False),
     Column("correlation_id", String(64), nullable=False),
-    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("created_at", UtcDateTime, nullable=False),
+    # Empty for a read outside a run. The application can only read the events of one run.
+    Column("run_id", String(64), nullable=True),
+    Index("ix_audit_event_run", "tenant_id", "run_id", "created_at", "audit_id"),
 )
 
 
