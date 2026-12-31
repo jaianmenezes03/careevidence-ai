@@ -38,14 +38,16 @@ A rebuild gives the same bytes on Windows and on Linux with the locked dependenc
 
 The scans are synthetic damage over clean pages. They do not represent the variety of real scanners, handwriting, stamps or folds.
 
-## CareEvidenceBench 0.1
+## CareEvidenceBench 0.2
 
 The labeled set for retrieval and evaluation work, in `data/bench/artifact`. It is separate from the H1 fixture and shares only its policies.
 
-- **Content:** 28 clusters, one writing style each, and 172 cases with 460 queries: 108 cases in `train` and 64 in `selection`. Three styles are in Portuguese; every query is in English.
-- **Committed:** labels, manifests, the place of every table cell, the SHA-256 of all 2,359 records and pages, and a sample with one page of each layout.
-- **Not committed:** the records and pages, 79 MB. `uv run poe bench-generate --output <folder>` builds them with the labels beside them, and `uv run poe bench-check` compares a fresh build with the hashes.
-- **Absent splits:** `confirmation` comes in version 0.2. `test` does not exist, and nothing about its content is written.
+- **Content:** 60 clusters, one writing style each, and 236 cases with 640 queries: 108 cases in `train`, 64 in `selection` and 64 in `confirmation`. Seven styles are in Portuguese; every query is in English.
+- **Committed:** labels, manifests, the place of every table cell, the SHA-256 of all 4,735 records and pages, and a sample with one page of each layout.
+- **Not committed:** the records and pages, 162 MB. `uv run poe bench-generate --output <folder>` builds them with the labels beside them, and `uv run poe bench-check` compares a fresh build with the hashes.
+- **Absent split:** `test` does not exist, and nothing about its content is written.
+- **`confirmation` is dense on purpose:** 64 cases cover every slice, so most cases have several difficulties. Only four of its cases with an answer are complete. A rate over its cases says nothing about a normal workload.
+- **`confirmation` is not frozen:** the minimum effect (D4) is still open, and the spread on `selection` may ask for more clusters. It is read only for the planned check of a chosen candidate. Its labels are public.
 - **Absent slices:** `multi_document` and `structured_value` have no case, because policies cannot express those requirements yet. No result may claim them.
 - **Not reviewed:** no person has reviewed the labels or the wording. The generator and its audit use the same rules, so the audit finds a changed record and not a wrong rule.
-- **Not for claims:** both splits are for development and for choosing variants. A result on them is not evidence of quality.
+- **Not for claims:** `train` and `selection` are for development and for choosing variants. A result on them is not evidence of quality.

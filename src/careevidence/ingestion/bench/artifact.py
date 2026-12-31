@@ -40,9 +40,9 @@ from careevidence.ingestion.splits import NEAR_DUPLICATE_THRESHOLD
 from careevidence.ingestion.synthea import Resource
 from careevidence.ingestion.validation import validate_corpus
 
-VERSION = "0.1.0"
-SPLITS = (DatasetSplit.TRAIN, DatasetSplit.SELECTION)
-_ABSENT_SPLITS = (DatasetSplit.CONFIRMATION, DatasetSplit.TEST)
+VERSION = "0.2.0"
+SPLITS = (DatasetSplit.TRAIN, DatasetSplit.SELECTION, DatasetSplit.CONFIRMATION)
+_ABSENT_SPLITS = (DatasetSplit.TEST,)
 _SAMPLE_SPLIT = DatasetSplit.TRAIN
 _FILE_LIST = "manifests/files.sha256"
 

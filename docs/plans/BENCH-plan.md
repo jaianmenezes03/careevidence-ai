@@ -1,6 +1,6 @@
 # CareEvidenceBench Generator Plan
 
-**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3, B4 and B5 are implemented: the label types with their file format, 28 writing styles, one cluster from its plan to its labels, and the build checks. B6a added the 172 cases of `train` and `selection`, B6b their pages, and B6c the files of version 0.1 in `data/bench/artifact/`.
+**Status:** the four decisions below were settled by the orchestrator on 2026-12-29. B1, B3, B4 and B5 are implemented: the label types with their file format, 28 writing styles, one cluster from its plan to its labels, and the build checks. B6a added the 172 cases of `train` and `selection`, B6b their pages, and B6c the files of version 0.1 in `data/bench/artifact/`. B7 added `confirmation`, as version 0.2.
 **Priority:** before H2 T12 to T16 (orchestrator, 2026-12-29), because H3 T3, H3 T9 and the H6 evaluation wait for it.
 **Sources:** `docs/evaluation/case-specification.md` (called "spec" here), item 10 of `H3-STATE.md`, R8 and the query request in `H6-STATE.md`.
 
@@ -98,6 +98,10 @@ Split in three, because one pull request would be too large to review.
 ### B7. `confirmation`, version 0.2
 - **Work:** 32 more styles, 64 cases. No test in the repository asserts its labels.
 - **Proof:** the same checks, over all three splits.
+- **Files:** `data/bench/styles/cbs_29.json` to `cbs_60.json`, `ingestion/bench/{confirmation,recipes}.py`, `data/bench/artifact/`
+- **Result:** 32 clusters with two cases each, and every slice reaches its minimum. The labels of `train` and `selection` keep the same bytes. `recipes.py` holds what the catalogs of the splits share. The readers of H6 accept the artifact as it is (R16 in `H6-STATE.md`).
+- **Choices to review:** 64 cases leave no room for one difficulty per case, so a case has several, each on its own requirement, and a status still has one cause. The three abstention slices use all 24 cases that the specification allows. Of the other 40, only four are complete. More complete cases need more than 64 cases, or lower minimums.
+- **Not frozen:** D4 is open. If the spread on `selection` asks for more clusters, they come in a new version, before anybody reads `confirmation`.
 
 ## Order
 
@@ -109,6 +113,6 @@ Split in three, because one pull request would be too large to review.
 - [x] B6a
 - [x] B6b
 - [x] B6c
-- [ ] B7
+- [x] B7
 
 B3 can run beside B1. B4 needs B1 and B3; B5 needs B4; B6a needs B5, B6b needs B6a, and B6c needs B6b and pull request 92. Later, outside this plan: the two missing requirement types, the review by a person, and `test`.
