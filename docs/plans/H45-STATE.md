@@ -40,11 +40,12 @@
 - **D2:** the human review waits in Temporal, after the graph has ended. `interrupt()` only for a real need while the graph runs, and never two waits for one step. It changes ADR-007 (R22).
 - **D4:** two profiles. The default is a local model. The reference is a commercial model through OpenRouter, behind a LiteLLM Proxy that runs as an independent service. Model and effective provider are pinned, and fallback to an unlisted provider is blocked.
 - **Budget:** USD 15 for H5, reserved before a call and reconciled after it. More needs a new approval. Jaian adds the key, and nobody writes its name or value.
+- **LangGraph Studio (23:08):** the H5 graph also runs in Studio with `langgraph dev`, only in development, with synthetic data and no required paid key (H5 T13, R25).
 - The details, and how this lane reads them, are in `H5-plan.md`, under Decisions.
 
 ## Requests to the Orchestrator
 
-R14 to R20 are in `H5-plan.md`. R22 to R24 are new and go to the backend. None blocks H5 T1, T2, T4 or T5.
+R14 to R20 are in `H5-plan.md`. R22 to R25 are new and go to the backend. None blocks H5 T1, T2, T4 or T5.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -64,6 +65,7 @@ R14 to R20 are in `H5-plan.md`. R22 to R24 are new and go to the backend. None b
 | R22 | ADR-007: the review waits in Temporal, with the text below | H5 T7, T8 |
 | R23 | LiteLLM Proxy in Compose, with the needs below | H5 T10a |
 | R24 | The other shared documents changed by D2, D4 and the budget, listed below | H5 T7, T10a |
+| R25 | LangGraph Studio: development dependency and `poe` task, with the needs below | H5 T13 |
 
 ### R13: text for the shared documents
 
@@ -111,6 +113,15 @@ Proposed text for D2. ADR-007 itself is not changed yet.
 - **`docs/VERIFICATION.md`, LG-09:** "Repeated review rounds in Temporal, with identity, role, tenant and draft version checked; repeated and stale reviews blocked. Interrupt cycles only if a node uses one."
 - **`docs/ROADMAP.md`, H5 and H8:** the LiteLLM Proxy moves to H5.
 - **`docs/STATE.md`, Owner Decisions in Force:** the decisions of 2026-12-30. The source is outside the repository, so they need a place in it.
+
+### R25: LangGraph Studio
+
+- **Dependency:** `langgraph-cli[inmem]`, pinned, in its own optional group, so that the application, the images and the normal `uv sync` never install it. It needs `langgraph` (R17). On 2026-12-30 PyPI shows `langgraph-cli` 0.5.2 (MIT) with `langgraph-api` 0.20.7 and `langgraph-runtime-inmem` 0.39.1.
+- **License, to decide before adding it:** those last two are under Elastic License 2.0, which is not an open source license. Use as a local tool looks compatible to us, but this is our reading. It must be recorded with the dependency decision.
+- **Known conflict:** `langgraph-api` 0.20.7 needs `protobuf` below 7, and `uv.lock` has 7.37.1. We suggest a separate environment for the tool, instead of an older `protobuf` for the application. Resolution was not tried.
+- **Task:** `poe graph-studio`, which runs `langgraph dev --config langgraph.json --host 127.0.0.1 --port 2024 --no-browser` with `LANGSMITH_TRACING=false`. Never `--tunnel`, and never in CI or Compose.
+- **Ignore file:** the local folder where `langgraph dev` keeps its state, and any local file with the free LangSmith key. Jaian creates that key.
+- **`AGENTS.md`, section 3:** a row for the command. The change in `pyproject.toml` needs the `gate-change` label.
 
 ### R21: every new MCP tool, a request to the evaluation lane (E)
 

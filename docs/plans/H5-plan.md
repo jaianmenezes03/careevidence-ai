@@ -128,6 +128,13 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Work:** BC-01, 02, 04, 05, 07 and 08 with an adversarial scripted model, and LG-14. The full demonstration: run, killed worker, restart, review, export. State and sequence diagrams. Text for `VERIFICATION.md`, `ROADMAP.md` and `LESSONS.md` as a request.
 - **Proof:** each denial leaves the state unchanged and has its audit record. The results name the profile that produced them. BC-03 and BC-06 are prepared here and closed in H6.
 
+### T13. Graph in LangGraph Studio, development only [DOWNLOAD]
+- **Files:** `langgraph.json`, `src/careevidence/agents/case_graph.py` (the graph builder, also used by T7), `src/careevidence/agents/studio.py` (the development entry), `tests/agents/test_studio_entry.py`; dependency and `poe` task by request (R25)
+- **Command:** `uv run poe graph-studio`, which runs `langgraph dev --config langgraph.json --host 127.0.0.1 --port 2024 --no-browser` with `LANGSMITH_TRACING=false`. Then open `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`. This is the planned command and has not run yet.
+- **Work:** `langgraph.json` points to the same graph that T7 runs, never to a copy. The entry uses synthetic `train` cases, stores in memory and the scripted model. The local profile can be chosen after T10a. It has no commercial route and refuses to start in `staging`, `public` and `demo-full`.
+- **Proof:** Studio draws the graph, and one run shows its steps and the state after each one. Screenshots and versions go in the verification note. A test in the gate loads the entry without Studio, compares its nodes and edges with the graph of T7, and checks the refused profiles.
+- **Limits:** the page of Studio is hosted by LangSmith, and its documentation asks for a free account and key. Jaian logs in. The documentation says that no data leaves the local server with tracing off, and this is checked during the run. `--tunnel` is never used, because it opens the server to the internet. Studio runs the graph without Temporal, so it proves nothing about recovery or the review.
+
 ## Order
 
 - [ ] T1 compatibility test of LangGraph on Temporal
@@ -137,6 +144,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - [ ] T5 model port and structured calls
 - [ ] T6 specialist nodes
 - [ ] T7 CaseProcessingWorkflow
+- [ ] T13 graph in LangGraph Studio
 - [ ] T8 human review and export
 - [ ] T9 API and run events
 - [ ] T10a local model profile
@@ -144,7 +152,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - [ ] T11 EvidenceReassessmentWorkflow
 - [ ] T12 control tests and close
 
-T1 and T2 first, in parallel. Then T3, T4 and T5. T6 needs T3 to T5. T7 needs T1 and T6. T8 needs T7. T9 can follow T3 in parts. T10a needs T7 and the proxy (R23). T10b needs T10a and the key that Jaian adds. T11 needs T8 and H2 T20. T12 is last.
+T1 and T2 first, in parallel. Then T3, T4 and T5. T6 needs T3 to T5. T7 needs T1 and T6. T8 needs T7. T13 needs T6, R17 and R25, and its comparison with T7 is added when T7 exists. T9 can follow T3 in parts. T10a needs T7 and the proxy (R23). T10b needs T10a and the key that Jaian adds. T11 needs T8 and H2 T20. T12 is last, after T13.
 
 Only T10b needs a paid key. T1, T2, T4 and T5 need no approved request either, and T6 can be done with stores in memory.
 
@@ -164,6 +172,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 | R22 | ADR-007: the review waits in Temporal. The text is in `H45-STATE.md` | T7, T8 |
 | R23 | LiteLLM Proxy as its own service in Compose. The needs are in `H45-STATE.md` | T10a |
 | R24 | The other shared documents that D2, D4 and the budget change, listed in `H45-STATE.md` | T7, T10a |
+| R25 | Development dependency and `poe` task for LangGraph Studio. The needs are in `H45-STATE.md` | T13 |
 
 R21 is about new MCP tools and is in `H45-STATE.md`.
 
@@ -229,6 +238,10 @@ R21 is about new MCP tools and is in `H45-STATE.md`.
   - Cost, tokens, latency, quality and version are recorded. Fallback to a provider outside the list is blocked.
 - **Budget:** USD 15 for H5, inside a total of USD 40 with H6. The two limits are separate. Nothing paid goes above them without a new approval. Budget is reserved before a call and reconciled after it, and spending is recorded in the Cost Ledger and in LiteLLM. Jaian adds the key.
 
+**Decided by Jaian on 2026-12-30 at 23:08 (UTC-3)**
+
+- **LangGraph Studio:** the H5 graph also runs in Studio with `langgraph dev`, only in development, only with synthetic data and with no required paid key (T13).
+
 **How this lane applies D4 (our reading, to confirm in review)**
 
 - **Fallback and a pinned model:** the manifest pins an ordered list. An answer from a fallback names the model and provider that gave it, and does not count as a result of the main model. If the provider that answered is not reported or not listed, the result is refused, and its cost still counts.
@@ -238,7 +251,7 @@ R21 is about new MCP tools and is in `H45-STATE.md`.
 - **The Cost Ledger is the limit, and the proxy is a second barrier.** The LiteLLM documentation says that its fallback budget check reads spending without reserving it, so calls at the same time can pass the cap.
 - **Only synthetic text leaves the PC,** and only in the reference profile (ADR-011).
 
-Sources, read on 2026-12-30: https://openrouter.ai/docs/guides/routing/provider-selection and https://docs.litellm.ai/docs/proxy/reliability. Nothing was tested yet. T10b tests it against the pinned proxy version.
+Sources, read on 2026-12-30: https://openrouter.ai/docs/guides/routing/provider-selection and https://docs.litellm.ai/docs/proxy/reliability. For T13: https://docs.langchain.com/oss/python/langgraph/studio and https://docs.langchain.com/langsmith/cli. Nothing was tested yet. T10b tests the routing against the pinned proxy version, and T13 tests Studio.
 
 ## Risks
 
