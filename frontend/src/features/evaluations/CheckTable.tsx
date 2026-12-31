@@ -88,7 +88,8 @@ function FailuresLink({ metricId }: { metricId: string }) {
   const [params] = useSearchParams();
   const search = failuresSearch(params.get(EVALUATION_PARAM) ?? "", metricId);
   return (
-    <Link to={{ search }} aria-label={`Failures of ${metricId}`} className={inlineLink}>
+    // The name starts with the text in sight, so a voice command finds it (WCAG 2.5.3).
+    <Link to={{ search }} aria-label={`See why, failures of ${metricId}`} className={inlineLink}>
       See why
     </Link>
   );
