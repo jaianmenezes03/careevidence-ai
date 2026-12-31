@@ -47,10 +47,11 @@ HEARTBEAT = (
     "    with open({path!r}, 'a') as f: f.write('x')\n"
     "    time.sleep(0.05)\n"
 )
+# Opening the file creates it empty. Only the first byte proves that the heartbeat is running.
 START_HEARTBEAT = (
     "import os, subprocess, sys, time\n"
     "subprocess.Popen([sys.executable, '-c', {heartbeat!r}])\n"
-    "while not os.path.exists({path!r}): time.sleep(0.02)\n"
+    "while not os.path.exists({path!r}) or os.path.getsize({path!r}) == 0: time.sleep(0.02)\n"
 )
 
 
@@ -152,7 +153,7 @@ def test_a_stopped_parser_ends_with_its_descendants_and_blames_nobody(
     stop = threading.Event()
 
     def stop_when_it_runs() -> None:
-        while not path.exists():
+        while not path.exists() or path.stat().st_size == 0:
             time.sleep(0.02)
         stop.set()
 
@@ -162,6 +163,7 @@ def test_a_stopped_parser_ends_with_its_descendants_and_blames_nobody(
         run_sandboxed(command, b"", SandboxLimits(50, 1000), ready, stop)
     assert time.monotonic() - started < 30
 
+    assert path.stat().st_size > 0
     time.sleep(0.3)
     size = path.stat().st_size
     time.sleep(0.5)
