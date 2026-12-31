@@ -1,7 +1,10 @@
 # Release gates of spec section 12.3 (ADR-038).
 #
-# Every threshold is PROVISIONAL: it was copied from the spec and never checked against a real
-# candidate. The owner freezes them before the held-out evaluation (ADR-013, decision D5).
+# The hard gates are FROZEN since 2026-12-30: they can only get stricter (ADR-038, rule 14).
+# hard-gates.frozen.yaml holds them, and a test compares the two files.
+#
+# Every quality threshold is PROVISIONAL: it was copied from the spec and never checked against a
+# real candidate. The owner freezes them after selection, before the held-out data opens (ADR-013).
 # While the status is not "frozen", no candidate can be approved.
 #
 # "not_covered" lists what the spec asks and nothing measures yet. A gate with such an item can

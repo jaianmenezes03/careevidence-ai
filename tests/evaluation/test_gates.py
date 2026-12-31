@@ -173,7 +173,8 @@ def test_an_absent_score_never_passes(
     assert decision.status is GateStatus.INCONCLUSIVE
     gate_id = "G-SCOPE" if metric_id == "scope.validity" else "G-RETRIEVAL"
     assert decision.undecided == (gate_id,)
-    assert only_check(decision, gate_id).reason is reason
+    check = only_check(decision, gate_id)
+    assert (check.status, check.reason) == (GateStatus.INCONCLUSIVE, reason)
 
 
 def test_no_result_at_all_is_inconclusive() -> None:

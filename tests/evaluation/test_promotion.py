@@ -13,7 +13,7 @@ from careevidence.evaluation.contracts import CaseSubject, MetricResult, Origin,
 from careevidence.evaluation.gates import Decision, GateStatus, decide
 from careevidence.evaluation.promotion import PlannedPair, PromotionReason, decide_promotion
 from tests.evaluation.builders import SHA_A, SHA_B, result
-from tests.evaluation.test_gates import PLAN, SCOPE_GATE, policy, scores
+from tests.evaluation.test_gates import PLAN, QUALITY_GATE, SCOPE_GATE, policy, scores
 
 SHA_C = "c" * 64
 CASES = [f"case_{number}" for number in range(1, 9)]
@@ -131,6 +131,42 @@ def test_the_family_must_be_the_planned_one_and_include_the_challenger() -> None
         decide_promotion(gates(), [pair(STEADY)], CLUSTERS, comparison_plan(2))
     with pytest.raises(ValidationError, match="no comparison of this challenger"):
         decide_promotion(gates(), [pair(STEADY, SHA_C)], CLUSTERS, comparison_plan())
+
+
+def simulated_gates() -> Decision:
+    change = {"origin": Origin.SIMULATED}
+    found = [r.model_copy(update=change) for r in scores("scope.validity", 1.0, 1.0)]
+    return decide(policy(SCOPE_GATE), PLAN.model_copy(update=change), found)
+
+
+def test_simulated_gates_and_measured_gains_are_never_joined() -> None:
+    simulated = pair(STEADY, origin=Origin.SIMULATED)
+    other = pair(STEADY, SHA_C, origin=Origin.SIMULATED)
+    for decision, family in (
+        (simulated_gates(), [pair(STEADY)]),
+        (gates(), [simulated]),
+        (gates(), [pair(STEADY), other]),
+    ):
+        with pytest.raises(ValidationError, match="origin"):
+            decide_promotion(decision, family, CLUSTERS, comparison_plan(len(family)))
+
+
+def test_a_simulated_win_promotes_nobody() -> None:
+    family = [pair(STEADY, origin=Origin.SIMULATED)]
+    promotion = decide_promotion(simulated_gates(), family, CLUSTERS, comparison_plan())
+    assert (promotion.status, promotion.reasons) == (
+        GateStatus.INCONCLUSIVE,
+        (PromotionReason.SIMULATED_RESULTS,),
+    )
+
+
+def test_a_policy_without_a_hard_gate_promotes_nobody() -> None:
+    quality = decide(policy(QUALITY_GATE), PLAN, scores("retrieval.recall_at_k", 1.0, 1.0))
+    promotion = decide_promotion(quality, [pair(STEADY)], CLUSTERS, comparison_plan())
+    assert (promotion.status, promotion.reasons) == (
+        GateStatus.INCONCLUSIVE,
+        (PromotionReason.HARD_GATE_UNDECIDED,),
+    )
 
 
 def test_a_challenger_is_confirmed_only_on_the_confirmation_split() -> None:

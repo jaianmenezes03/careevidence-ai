@@ -44,6 +44,7 @@
     {"name": "empty quote proves nothing", "deliver_changed": true, "citations": [{"cite": "text", "location": {"quote": "", "span_end": 6}}], "expected": [0, 1], "findings": [["ev_text", "wrong_quote"]]},
     {"name": "value of the neighbour cell", "deliver_changed": true, "citations": [{"cite": "cell", "location": {"cell": [1, 0]}}], "expected": [0, 1], "findings": [["ev_cell", "wrong_location"]]},
     {"name": "cell value reworded", "deliver_changed": true, "citations": [{"cite": "cell", "location": {"quote": "4.3 mmol/L"}}], "expected": [0, 1], "findings": [["ev_cell", "wrong_quote"]]},
+    {"name": "page of a source that has no pages", "deliver_changed": true, "citations": [{"cite": "text", "change": {"source_id": "obs_fixture", "source_version": "1", "hash": "observation"}}], "expected": [0, 1], "findings": [["ev_text", "wrong_location"]]},
     {"name": "pointer to a missing field", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"json_pointer": "/component/1"}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},
     {"name": "pointer to the whole resource", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"json_pointer": ""}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},
     {"name": "reference to another version than the citation says", "deliver_changed": true, "citations": [{"cite": "fhir", "location": {"reference": "Observation/obs.fixture/_history/2"}}], "expected": [0, 1], "findings": [["ev_fhir", "wrong_location"]]},

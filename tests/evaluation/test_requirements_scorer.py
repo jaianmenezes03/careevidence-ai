@@ -84,6 +84,17 @@ def test_scores_match_the_hand_count(case: dict[str, Any]) -> None:
         assert found(scores[MISSING_RECALL]) == case["missed_missing"]
 
 
+def test_a_set_without_a_label_says_which_one_it_lacks() -> None:
+    no_label = score([{"labels": {}, "claims": []}])
+    assert {name: r.reason_code for name, r in no_label.items()} == {
+        MACRO: "no_label",
+        MICRO: "no_label",
+        MISSING_RECALL: "no_missing_label",
+    }
+    no_missing = score([{"labels": {"a": "PRESENT"}, "claims": [["a", "PRESENT"]]}])
+    assert no_missing[MISSING_RECALL].reason_code == "no_missing_label"
+
+
 def test_one_failed_case_makes_the_whole_set_an_error() -> None:
     failed = answered(1, None, status=ExecutionStatus.FAILED, failure_code="timeout", output=None)
     results = score_requirements(

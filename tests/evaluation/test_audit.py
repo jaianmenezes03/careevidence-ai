@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -43,6 +44,13 @@ def _of_case(case_id: str, split: DatasetSplit = TRAIN, **change: object) -> Met
 
 def test_committed_evaluation_files_are_clean(manifest: SplitManifest) -> None:
     assert audit_files(ROOT / "evals", manifest) == ()
+
+
+def test_every_committed_record_says_that_it_is_simulated() -> None:
+    """No candidate ran yet. A measured record belongs in a report, not among the fixtures."""
+    origin = re.compile(r'"origin":\s*"(\w+)"')
+    texts = [p.read_text(encoding="utf-8") for p in (ROOT / "evals" / "fixtures").rglob("*.json*")]
+    assert {value for text in texts for value in origin.findall(text)} == {"simulated"}
 
 
 @pytest.mark.parametrize(
@@ -125,6 +133,16 @@ def test_records_of_one_open_split_are_clean(manifest: SplitManifest) -> None:
 def test_results_that_mix_splits_are_found(manifest: SplitManifest) -> None:
     records = [_of_case(TRAIN_CASE), _of_case(SELECTION_CASE, SELECTION)]
     assert [f.kind for f in audit_records(records, manifest)] == [AuditKind.MIXED_SPLITS]
+
+
+def test_simulated_and_measured_records_reported_together_are_found(
+    manifest: SplitManifest,
+) -> None:
+    measured = _of_case(TRAIN_CASE, origin=Origin.MEASURED)
+    for simulated in (_of_case(TRAIN_CASE), execution(case_id=TRAIN_CASE)):
+        findings = audit_records([measured, simulated], manifest)
+        assert [f.kind for f in findings] == [AuditKind.MIXED_ORIGINS]
+    assert audit_records([measured], manifest) == ()
 
 
 def test_result_under_the_wrong_split_is_found(manifest: SplitManifest) -> None:

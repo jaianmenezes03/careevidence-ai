@@ -40,6 +40,7 @@ class AuditKind(StrEnum):
     HELD_OUT_SPLIT = "held_out_split"
     DERIVED_ACROSS_SPLITS = "derived_across_splits"
     MIXED_SPLITS = "mixed_splits"
+    MIXED_ORIGINS = "mixed_origins"
     WRONG_SPLIT = "wrong_split"
     UNKNOWN_CASE = "unknown_case"
     UNKNOWN_SPLIT = "unknown_split"
@@ -122,9 +123,11 @@ def audit_records(
     """
     findings: list[AuditFinding] = []
     splits: set[DatasetSplit] = set()
+    origins: set[Origin] = set()
     for number, record in enumerate(records, start=1):
         where = f"record {number}"
         splits.add(record.split)
+        origins.add(record.origin)
         if record.split is HELD_OUT:
             findings.append(AuditFinding(AuditKind.HELD_OUT_SPLIT, where))
         elif record.split not in manifest.splits and record.origin is Origin.MEASURED:
@@ -147,6 +150,8 @@ def audit_records(
             findings.append(AuditFinding(AuditKind.WRONG_SPLIT, f"{case_id} in {where}"))
     if len(splits) > 1:
         findings.append(AuditFinding(AuditKind.MIXED_SPLITS, ", ".join(sorted(splits))))
+    if len(origins) > 1:
+        findings.append(AuditFinding(AuditKind.MIXED_ORIGINS, ", ".join(sorted(origins))))
     return tuple(findings)
 
 
