@@ -3,9 +3,9 @@ import { z } from "zod";
 
 import { type Case, caseSchema, unwrap } from "../cases";
 
-// What the inbox needs from GET /v1/cases and GET /v1/cases/{case_id} and the API does not send
-// yet: GAP-10 to GAP-13 in docs/frontend/api-gaps.md. Only the fixture build creates this client.
-// worklist.test.ts fails when the real contract gains one of these parts.
+// What the inbox needs from GET /v1/cases and GET /v1/cases/{case_id}: GAP-10 to GAP-13 in
+// docs/frontend/api-gaps.md. The real contract has these parts now, and worklist.test.ts compares
+// the names. Only the fixture build creates this client until the inbox moves to the generated one.
 
 export const runStatusSchema = z.enum([
   "QUEUED",
@@ -40,18 +40,20 @@ export const caseWorkShape = {
 
 const worklistCaseSchema = caseSchema.extend(caseWorkShape);
 
+export const totalsShape = {
+  all: z.number(),
+  needs_run: z.number(),
+  running: z.number(),
+  needs_evidence: z.number(),
+  awaiting_review: z.number(),
+  closed: z.number(),
+};
+
 const worklistSchema = z.object({
   /** The most recently updated first. */
   items: z.array(worklistCaseSchema),
   /** Cases of each queue in the authorized scope, with the policy filter applied. */
-  totals: z.object({
-    all: z.number(),
-    needs_run: z.number(),
-    running: z.number(),
-    needs_evidence: z.number(),
-    awaiting_review: z.number(),
-    closed: z.number(),
-  }),
+  totals: z.object(totalsShape),
   /** Every policy family in the authorized scope, whatever the filters. */
   policy_families: z.array(z.string()),
 });

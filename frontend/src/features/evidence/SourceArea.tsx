@@ -10,12 +10,13 @@ import { citationButtonId, compareButtonId, findComparison, withoutSource } from
 import { SourcePanel } from "./SourcePanel";
 
 interface SourceAreaProps {
+  runId: string;
   /** An address with evidence that these do not cite opens nothing. */
   requirements: Requirement[];
 }
 
 /** One source, or two compared, beside the checklist. In a drawer on a narrow screen. */
-export function SourceArea({ requirements }: SourceAreaProps) {
+export function SourceArea({ runId, requirements }: SourceAreaProps) {
   const [params, setParams] = useSearchParams();
   const requested = params.get(CITATION_PARAM);
   const evidenceId = requirements
@@ -35,9 +36,9 @@ export function SourceArea({ requirements }: SourceAreaProps) {
 
   const title = comparison ? "Compare sources" : "Source";
   const content = comparison ? (
-    <ComparisonPanel comparison={comparison} />
+    <ComparisonPanel runId={runId} comparison={comparison} />
   ) : (
-    evidenceId && <SourcePanel evidenceId={evidenceId} />
+    evidenceId && <SourcePanel evidenceId={evidenceId} runId={runId} />
   );
 
   if (sideBySide) {

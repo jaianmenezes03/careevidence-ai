@@ -51,7 +51,8 @@ it("shows a citation and its document without a draft, named by the ID of the so
   expect(within(excerpt).getByText("Page 1, row 2, column 2")).toBeInTheDocument();
   expect(await screen.findByRole("region", { name: "Page 1 of labdoc_syn_1" })).toBeInTheDocument();
   expect(await screen.findByTestId("cited-place")).toBeInTheDocument();
-  expect(getContent).toHaveBeenCalledWith("labdoc_syn_1", "v1", expect.anything());
+  expect(getContent).toHaveBeenCalledWith("labdoc_syn_1", "v1", null, expect.anything());
+  expect(get).toHaveBeenCalledWith("ev_syn_1", null, expect.anything());
   expect(screen.getByText(/does not say which case/)).toBeInTheDocument();
   const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
   expect(breadcrumb).toHaveTextContent("Casesev_syn_1Citation");

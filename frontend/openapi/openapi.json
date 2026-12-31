@@ -2,6 +2,7 @@
   "components": {
     "schemas": {
       "CaseDTO": {
+        "description": "``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.\n\n``document_count`` is about the patient, so two cases of one patient have the same number.\n``request_title`` is null when no record names the requested service.",
         "properties": {
           "case_id": {
             "title": "Case Id",
@@ -12,6 +13,32 @@
             "title": "Created At",
             "type": "string"
           },
+          "document_count": {
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "draft_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Run Id"
+          },
+          "latest_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Run Id"
+          },
           "patient_id": {
             "title": "Patient Id",
             "type": "string"
@@ -20,12 +47,48 @@
             "title": "Policy Family",
             "type": "string"
           },
+          "request_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Title"
+          },
+          "requirements": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequirementCountsDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "service_request_ref": {
             "title": "Service Request Ref",
             "type": "string"
           },
           "tenant_id": {
             "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
             "type": "string"
           }
         },
@@ -35,12 +98,88 @@
           "patient_id",
           "service_request_ref",
           "policy_family",
-          "created_at"
+          "request_title",
+          "created_at",
+          "latest_run_id",
+          "run_status",
+          "requirements",
+          "document_count",
+          "draft_run_id",
+          "updated_at"
         ],
         "title": "CaseDTO",
         "type": "object"
       },
+      "CaseEvidenceItem": {
+        "description": "Enough to open a citation with ``GET /v1/evidence/{evidence_id}``. It has no quote.",
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "fhir",
+              "policy"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_version": {
+            "title": "Source Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "kind",
+          "source_id",
+          "source_version"
+        ],
+        "title": "CaseEvidenceItem",
+        "type": "object"
+      },
+      "CaseEvidenceResponse": {
+        "description": "Citations of the patient of the case, in ID order.\n\nA run does not link them to the case yet. ``next_after`` is null on the last page.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseEvidenceItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After"
+          }
+        },
+        "required": [
+          "case_id",
+          "items",
+          "next_after"
+        ],
+        "title": "CaseEvidenceResponse",
+        "type": "object"
+      },
       "CaseListResponse": {
+        "description": "One page. ``count`` is its number of items. ``next_after`` is null on the last one.\n\n``totals`` follow only the policy filter, and ``policy_families`` follow no filter.",
         "properties": {
           "count": {
             "title": "Count",
@@ -52,13 +191,125 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "next_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After"
+          },
+          "policy_families": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policy Families",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/QueueTotalsDTO"
           }
         },
         "required": [
           "items",
-          "count"
+          "count",
+          "next_after",
+          "totals",
+          "policy_families"
         ],
         "title": "CaseListResponse",
+        "type": "object"
+      },
+      "CaseOption": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "$ref": "#/components/schemas/QueryOption"
+            },
+            "title": "Queries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "queries"
+        ],
+        "title": "CaseOption",
+        "type": "object"
+      },
+      "ChangeDTO": {
+        "description": "An empty side means added or removed. The passages of the two sides are not paired.",
+        "properties": {
+          "after": {
+            "items": {
+              "$ref": "#/components/schemas/PassageDTO"
+            },
+            "title": "After",
+            "type": "array"
+          },
+          "before": {
+            "items": {
+              "$ref": "#/components/schemas/PassageDTO"
+            },
+            "title": "Before",
+            "type": "array"
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "ChangeDTO",
+        "type": "object"
+      },
+      "CitesEdgeDTO": {
+        "description": "``supported`` is null when nobody checked the citation.",
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "cites",
+            "default": "cites",
+            "title": "Kind",
+            "type": "string"
+          },
+          "supported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supported"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "from",
+          "to",
+          "supported"
+        ],
+        "title": "CitesEdgeDTO",
         "type": "object"
       },
       "CreateRunRequest": {
@@ -89,8 +340,143 @@
         "title": "CreateRunRequest",
         "type": "object"
       },
+      "DocumentVersionDTO": {
+        "properties": {
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "effective_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective At"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "content_sha256",
+          "media_type",
+          "size_bytes",
+          "recorded_at",
+          "effective_at",
+          "supersedes"
+        ],
+        "title": "DocumentVersionDTO",
+        "type": "object"
+      },
+      "DocumentVersionsDTO": {
+        "description": "The readable versions, oldest first.\n\n``in_force`` is null when the document was withdrawn, or when its version in force cannot be\nread. No older version takes its place.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "in_force": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Force"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentVersionDTO"
+            },
+            "title": "Versions",
+            "type": "array"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "document_id",
+          "versions",
+          "in_force",
+          "withdrawn_at"
+        ],
+        "title": "DocumentVersionsDTO",
+        "type": "object"
+      },
+      "EdgeDTO": {
+        "discriminator": {
+          "mapping": {
+            "cites": "#/components/schemas/CitesEdgeDTO",
+            "linked_to": "#/components/schemas/LinkedToEdgeDTO",
+            "quoted_from": "#/components/schemas/QuotedFromEdgeDTO",
+            "replaces": "#/components/schemas/ReplacesEdgeDTO",
+            "requires": "#/components/schemas/RequiresEdgeDTO"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RequiresEdgeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/CitesEdgeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/QuotedFromEdgeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/ReplacesEdgeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/LinkedToEdgeDTO"
+          }
+        ]
+      },
       "EvidenceDTO": {
-        "description": "``source_title`` is null until documents have a stored title.",
+        "description": "A date is null when the source does not say it. A document has no stored title yet.",
         "properties": {
           "effective_at": {
             "anyOf": [
@@ -109,16 +495,23 @@
             "type": "string"
           },
           "locator": {
-            "$ref": "#/components/schemas/PageLocatorDTO"
+            "$ref": "#/components/schemas/LocatorDTO"
           },
           "quote": {
             "title": "Quote",
             "type": "string"
           },
           "recorded_at": {
-            "format": "date-time",
-            "title": "Recorded At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
           },
           "source_id": {
             "title": "Source Id",
@@ -170,6 +563,106 @@
         "title": "EvidenceDTO",
         "type": "object"
       },
+      "EvidenceGraphDTO": {
+        "description": "``draft_revision`` 0 means that the run has no draft yet.\n\nThe graph then has the request, the records and their links, without requirements or\ncitations. Their absence says nothing about the documentation of the case.",
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "draft_revision": {
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeDTO"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeDTO"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "case_id",
+          "draft_revision",
+          "as_of",
+          "nodes",
+          "edges"
+        ],
+        "title": "EvidenceGraphDTO",
+        "type": "object"
+      },
+      "EvidenceNodeDTO": {
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "evidence",
+            "default": "evidence",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "evidence_id",
+          "quote"
+        ],
+        "title": "EvidenceNodeDTO",
+        "type": "object"
+      },
+      "FhirLocatorDTO": {
+        "description": "``reference`` names the exact version, and ``json_pointer`` the value inside it.",
+        "properties": {
+          "json_pointer": {
+            "title": "Json Pointer",
+            "type": "string"
+          },
+          "kind": {
+            "const": "fhir",
+            "default": "fhir",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "json_pointer"
+        ],
+        "title": "FhirLocatorDTO",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -181,6 +674,41 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LinkedToEdgeDTO": {
+        "description": "A link that a record states. ``relation`` is its name in the case graph (ADR-032).",
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "linked_to",
+            "default": "linked_to",
+            "title": "Kind",
+            "type": "string"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "from",
+          "to",
+          "relation"
+        ],
+        "title": "LinkedToEdgeDTO",
         "type": "object"
       },
       "LivenessResponse": {
@@ -195,6 +723,52 @@
         ],
         "title": "LivenessResponse",
         "type": "object"
+      },
+      "LocatorDTO": {
+        "discriminator": {
+          "mapping": {
+            "fhir": "#/components/schemas/FhirLocatorDTO",
+            "page": "#/components/schemas/PageLocatorDTO",
+            "policy": "#/components/schemas/PolicyLocatorDTO"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PageLocatorDTO"
+          },
+          {
+            "$ref": "#/components/schemas/FhirLocatorDTO"
+          },
+          {
+            "$ref": "#/components/schemas/PolicyLocatorDTO"
+          }
+        ]
+      },
+      "NodeDTO": {
+        "discriminator": {
+          "mapping": {
+            "evidence": "#/components/schemas/EvidenceNodeDTO",
+            "request": "#/components/schemas/RequestNodeDTO",
+            "requirement": "#/components/schemas/RequirementNodeDTO",
+            "source": "#/components/schemas/SourceNodeDTO"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RequestNodeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/RequirementNodeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceNodeDTO"
+          },
+          {
+            "$ref": "#/components/schemas/SourceNodeDTO"
+          }
+        ]
       },
       "PageLocatorDTO": {
         "description": "``box`` is left, top, right and bottom, from 0 to 1, on the page as shown.\n\n``span`` counts characters inside the text block, or inside the cell when there is one.",
@@ -274,6 +848,82 @@
         "title": "PageLocatorDTO",
         "type": "object"
       },
+      "PassageDTO": {
+        "description": "One text block, or one table row with its cells joined by a bar. ``box`` is 0 to 1.",
+        "properties": {
+          "box": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Box",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "box",
+          "text"
+        ],
+        "title": "PassageDTO",
+        "type": "object"
+      },
+      "PolicyLocatorDTO": {
+        "description": "``section`` is the ID of the requirement.",
+        "properties": {
+          "effective_from": {
+            "format": "date-time",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "policy",
+            "default": "policy",
+            "title": "Kind",
+            "type": "string"
+          },
+          "policy_id": {
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_id",
+          "revision",
+          "section",
+          "effective_from"
+        ],
+        "title": "PolicyLocatorDTO",
+        "type": "object"
+      },
       "ProblemDetails": {
         "description": "Sanitized error returned by every domain failure.",
         "properties": {
@@ -308,6 +958,103 @@
         "title": "ProblemDetails",
         "type": "object"
       },
+      "QueryOption": {
+        "properties": {
+          "query_id": {
+            "title": "Query Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_id",
+          "text"
+        ],
+        "title": "QueryOption",
+        "type": "object"
+      },
+      "Queue": {
+        "description": "Each case is in exactly one queue.",
+        "enum": [
+          "needs_run",
+          "running",
+          "needs_evidence",
+          "awaiting_review",
+          "closed"
+        ],
+        "title": "Queue",
+        "type": "string"
+      },
+      "QueueTotalsDTO": {
+        "properties": {
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "awaiting_review": {
+            "title": "Awaiting Review",
+            "type": "integer"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "needs_evidence": {
+            "title": "Needs Evidence",
+            "type": "integer"
+          },
+          "needs_run": {
+            "title": "Needs Run",
+            "type": "integer"
+          },
+          "running": {
+            "title": "Running",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "needs_run",
+          "running",
+          "needs_evidence",
+          "awaiting_review",
+          "closed"
+        ],
+        "title": "QueueTotalsDTO",
+        "type": "object"
+      },
+      "QuotedFromEdgeDTO": {
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "quoted_from",
+            "default": "quoted_from",
+            "title": "Kind",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "from",
+          "to"
+        ],
+        "title": "QuotedFromEdgeDTO",
+        "type": "object"
+      },
       "ReadinessResponse": {
         "properties": {
           "checks": {
@@ -332,6 +1079,355 @@
           "checks"
         ],
         "title": "ReadinessResponse",
+        "type": "object"
+      },
+      "ReplacesEdgeDTO": {
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "replaces",
+            "default": "replaces",
+            "title": "Kind",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "from",
+          "to"
+        ],
+        "title": "ReplacesEdgeDTO",
+        "type": "object"
+      },
+      "RequestNodeDTO": {
+        "properties": {
+          "kind": {
+            "const": "request",
+            "default": "request",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "reference"
+        ],
+        "title": "RequestNodeDTO",
+        "type": "object"
+      },
+      "RequirementCountsDTO": {
+        "properties": {
+          "contradictory": {
+            "title": "Contradictory",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "present": {
+            "title": "Present",
+            "type": "integer"
+          },
+          "unverified": {
+            "title": "Unverified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "present",
+          "missing",
+          "contradictory",
+          "unverified"
+        ],
+        "title": "RequirementCountsDTO",
+        "type": "object"
+      },
+      "RequirementNodeDTO": {
+        "properties": {
+          "kind": {
+            "const": "requirement",
+            "default": "requirement",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequirementStatus"
+          }
+        },
+        "required": [
+          "node_id",
+          "requirement_id",
+          "status"
+        ],
+        "title": "RequirementNodeDTO",
+        "type": "object"
+      },
+      "RequirementStatus": {
+        "description": "Deterministic documentation status for an administrative requirement.",
+        "enum": [
+          "PRESENT",
+          "MISSING",
+          "CONTRADICTORY",
+          "UNVERIFIED"
+        ],
+        "title": "RequirementStatus",
+        "type": "string"
+      },
+      "RequiresEdgeDTO": {
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "kind": {
+            "const": "requires",
+            "default": "requires",
+            "title": "Kind",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "from",
+          "to"
+        ],
+        "title": "RequiresEdgeDTO",
+        "type": "object"
+      },
+      "RetrievalCandidateDTO": {
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Title"
+          },
+          "source_version": {
+            "title": "Source Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "rank",
+          "score",
+          "source_id",
+          "source_title",
+          "source_version",
+          "quote"
+        ],
+        "title": "RetrievalCandidateDTO",
+        "type": "object"
+      },
+      "RetrievalInputsDTO": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "backend": {
+            "title": "Backend",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "filter_version": {
+            "title": "Filter Version",
+            "type": "integer"
+          },
+          "index_version": {
+            "title": "Index Version",
+            "type": "string"
+          },
+          "pool_limit": {
+            "title": "Pool Limit",
+            "type": "integer"
+          },
+          "query_id": {
+            "title": "Query Id",
+            "type": "string"
+          },
+          "query_text": {
+            "title": "Query Text",
+            "type": "string"
+          },
+          "splitter_version": {
+            "title": "Splitter Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "query_id",
+          "query_text",
+          "as_of",
+          "backend",
+          "index_version",
+          "splitter_version",
+          "filter_version",
+          "pool_limit"
+        ],
+        "title": "RetrievalInputsDTO",
+        "type": "object"
+      },
+      "RetrievalOptionsDTO": {
+        "description": "Only what has a recorded result. Both lists are empty when nothing was recorded.",
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOption"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/VariantOption"
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cases",
+          "variants"
+        ],
+        "title": "RetrievalOptionsDTO",
+        "type": "object"
+      },
+      "RetrievalResultDTO": {
+        "description": "Scores only order the passages of this result. Two results never share a scale.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalCandidateDTO"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "config_sha256": {
+            "title": "Config Sha256",
+            "type": "string"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/RetrievalInputsDTO"
+          },
+          "legs": {
+            "items": {
+              "enum": [
+                "lexical",
+                "dense"
+              ],
+              "type": "string"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "reranker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reranker Id"
+          },
+          "score_method": {
+            "enum": [
+              "rrf",
+              "reranker"
+            ],
+            "title": "Score Method",
+            "type": "string"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputs",
+          "variant",
+          "config_sha256",
+          "legs",
+          "reranker_id",
+          "score_method",
+          "candidates"
+        ],
+        "title": "RetrievalResultDTO",
         "type": "object"
       },
       "RunAcceptedResponse": {
@@ -391,6 +1487,118 @@
         "title": "RunAcceptedResponse",
         "type": "object"
       },
+      "RunStatus": {
+        "description": "Durable lifecycle states for a prior-authorization documentation run.",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "AWAITING_REVIEW",
+          "FINALIZED",
+          "REJECTED",
+          "CANCELLED",
+          "FAILED"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "SortField": {
+        "enum": [
+          "updated_at",
+          "created_at"
+        ],
+        "title": "SortField",
+        "type": "string"
+      },
+      "SourceNodeDTO": {
+        "description": "``in_case`` is false for a record that another one names and the case does not hold.",
+        "properties": {
+          "effective_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective At"
+          },
+          "in_case": {
+            "title": "In Case",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "source",
+            "default": "source",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "source_type": {
+            "enum": [
+              "document",
+              "fhir",
+              "policy"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "node_id",
+          "source_type",
+          "reference",
+          "title",
+          "in_case",
+          "version",
+          "recorded_at",
+          "effective_at"
+        ],
+        "title": "SourceNodeDTO",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -429,6 +1637,59 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VariantOption": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "VariantOption",
+        "type": "object"
+      },
+      "VersionComparisonDTO": {
+        "description": "Differences of text only. It does not say which version is right.\n\nWhen ``same_parser`` is false, a difference can come from the reading of the file.",
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/DocumentVersionDTO"
+          },
+          "before": {
+            "$ref": "#/components/schemas/DocumentVersionDTO"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeDTO"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "same_parser": {
+            "title": "Same Parser",
+            "type": "boolean"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "before",
+          "after",
+          "same_parser",
+          "unchanged",
+          "changes"
+        ],
+        "title": "VersionComparisonDTO",
         "type": "object"
       }
     },
@@ -512,8 +1773,97 @@
     },
     "/v1/cases": {
       "get": {
-        "description": "List synthetic cases authorized for the caller.",
+        "description": "List synthetic cases authorized for the caller, with the work left on each one.\n\n``after`` takes the ``next_after`` of the page before, with the same sort and order. By\n``updated_at``, a case whose run starts between two pages moves to its new place, and the\nnext pages can miss it. By ``created_at`` a case never moves.",
         "operationId": "list_cases_v1_cases_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "queue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Queue"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Queue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_family",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Family"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortField",
+              "default": "updated_at"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -534,6 +1884,21 @@
               }
             },
             "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -626,6 +1991,121 @@
           }
         ],
         "summary": "Get Case",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/v1/cases/{case_id}/evidence": {
+      "get": {
+        "description": "List the stored citations of the patient of the case.",
+        "operationId": "list_case_evidence_v1_cases__case_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^ev_[0-9a-f]{40}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "List Case Evidence",
         "tags": [
           "cases"
         ]
@@ -742,6 +2222,250 @@
         ]
       }
     },
+    "/v1/documents/{document_id}/comparison": {
+      "get": {
+        "description": "Compare the text of two versions of one document. Too long a pair is an error.",
+        "operationId": "compare_document_versions_v1_documents__document_id__comparison_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "After",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionComparisonDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The answer is over a server limit. It is never cut, so no data is returned."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Compare Document Versions",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/documents/{document_id}/versions": {
+      "get": {
+        "description": "List the versions of one document.",
+        "operationId": "list_document_versions_v1_documents__document_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentVersionsDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "List Document Versions",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
     "/v1/documents/{document_id}/versions/{version_id}/content": {
       "get": {
         "description": "Return the whole original of one document version. There is no public object URL.",
@@ -763,6 +2487,26 @@
             "schema": {
               "title": "Version Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+              "title": "Run Id"
             }
           }
         ],
@@ -840,7 +2584,7 @@
     },
     "/v1/evidence/{evidence_id}": {
       "get": {
-        "description": "Return the exact quote and its place, checked against the stored document.",
+        "description": "Return the exact quote and its place, checked again against its source.",
         "operationId": "get_evidence_v1_evidence__evidence_id__get",
         "parameters": [
           {
@@ -850,6 +2594,26 @@
             "schema": {
               "title": "Evidence Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read.",
+              "title": "Run Id"
             }
           }
         ],
@@ -921,6 +2685,267 @@
         "summary": "Get Evidence",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/evidence-graph": {
+      "get": {
+        "description": "Return how the records of a run are linked. A graph over the limit is an error.",
+        "operationId": "read_evidence_graph_v1_runs__run_id__evidence_graph_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceGraphDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "The answer is over a server limit. It is never cut, so no data is returned."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Read Evidence Graph",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/sandbox/retrieval": {
+      "get": {
+        "description": "List the cases, queries and variants with a recorded result.",
+        "operationId": "list_recorded_retrieval_v1_sandbox_retrieval_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalOptionsDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "List Recorded Retrieval",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/v1/sandbox/retrieval/result": {
+      "get": {
+        "description": "Return one recorded ranking.",
+        "operationId": "read_recorded_retrieval_v1_sandbox_retrieval_result_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query_id",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Query Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Variant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalResultDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Identity is missing or invalid, or its role is not allowed."
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller. Both give the same answer."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "A data source is unavailable, or its record failed a check. No data is returned."
+          }
+        },
+        "security": [
+          {
+            "DevActor": [],
+            "DevPatients": [],
+            "DevRoles": [],
+            "DevTenant": []
+          },
+          {
+            "DevActor": [],
+            "DevRoles": [],
+            "DevTenant": []
+          }
+        ],
+        "summary": "Read Recorded Retrieval",
+        "tags": [
+          "sandbox"
         ]
       }
     }

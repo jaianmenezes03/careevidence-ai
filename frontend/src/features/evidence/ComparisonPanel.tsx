@@ -10,17 +10,18 @@ import { type Comparison, type EvidencePair, withCitation, withComparison } from
 import { sourceName } from "./sourceName";
 
 interface ComparisonPanelProps {
+  runId: string;
   comparison: Comparison;
 }
 
 /** Two citations of one requirement. It shows what each source says, never which one is right. */
-export function ComparisonPanel({ comparison }: ComparisonPanelProps) {
+export function ComparisonPanel({ runId, comparison }: ComparisonPanelProps) {
   const { requirement, pair } = comparison;
   const ids = requirement.evidence_ids;
   const { evidence: api, workspaceId } = useApi();
   const [, setParams] = useSearchParams();
   const queries = useQueries({
-    queries: ids.map((id) => evidenceQueries.detail(api, workspaceId, id)),
+    queries: ids.map((id) => evidenceQueries.detail(api, workspaceId, id, runId)),
   });
   const queryOf = (id: string) => queries[ids.indexOf(id)];
   const nameOf = (id: string) => {

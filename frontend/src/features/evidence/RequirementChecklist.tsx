@@ -9,10 +9,11 @@ import { cn } from "../../shared/ui/cn";
 import { RequirementDetails } from "./RequirementDetails";
 
 interface RequirementChecklistProps {
+  runId: string;
   requirements: Requirement[];
 }
 
-export function RequirementChecklist({ requirements }: RequirementChecklistProps) {
+export function RequirementChecklist({ runId, requirements }: RequirementChecklistProps) {
   const [params, setParams] = useSearchParams();
   const openId = params.get(REQUIREMENT_PARAM);
 
@@ -50,7 +51,7 @@ export function RequirementChecklist({ requirements }: RequirementChecklistProps
               </button>
             </h3>
             <p className="px-4 pb-3 text-secondary">{summary}</p>
-            {open && <RequirementDetails requirement={requirement} />}
+            {open && <RequirementDetails runId={runId} requirement={requirement} />}
           </li>
         );
       })}

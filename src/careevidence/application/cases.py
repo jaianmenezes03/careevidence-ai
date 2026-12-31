@@ -43,17 +43,6 @@ def compute_request_fingerprint(data: CreateRunInput) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-class ListCasesUseCase:
-    """Returns only synthetic cases authorized for the caller's tenant and patient scope."""
-
-    def __init__(self, case_repo: CaseRepository) -> None:
-        self._case_repo = case_repo
-
-    def execute(self, actor: ActorContext) -> list[SyntheticCase]:
-        cases = self._case_repo.list_by_tenant(actor.tenant_id)
-        return [c for c in cases if actor.can_access_patient(c.tenant_id, c.patient_id)]
-
-
 class GetCaseUseCase:
     """Fetches a single case, returning consistent 404 on cross-tenant/unauthorized access."""
 
@@ -65,6 +54,22 @@ class GetCaseUseCase:
         if case is None or not actor.can_access_patient(case.tenant_id, case.patient_id):
             raise NotFoundError("Case not found.")
         return case
+
+
+class GetRunUseCase:
+    """Fetches a run with its case. A run of a hidden case is like a run that does not exist."""
+
+    def __init__(self, case_repo: CaseRepository, run_repo: RunRepository) -> None:
+        self._case_repo = case_repo
+        self._run_repo = run_repo
+
+    def execute(self, actor: ActorContext, run_id: str) -> tuple[CaseRun, SyntheticCase]:
+        run = self._run_repo.get_by_id(tenant_id=actor.tenant_id, run_id=run_id)
+        if run is not None:
+            case = self._case_repo.get_by_id(tenant_id=run.tenant_id, case_id=run.case_id)
+            if case is not None and actor.can_access_patient(case.tenant_id, case.patient_id):
+                return run, case
+        raise NotFoundError("Run not found.")
 
 
 class CreateRunUseCase:
