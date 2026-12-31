@@ -5,7 +5,8 @@
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
 - **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`, pull request 169). The comparison code is in `feat/h3-variant-comparison`, stacked on it. Merge 169 first.
-- **Next, exact step:** (1) confirm that every check of pull requests 169, 174 and the one of `feat/h3-rerank-runs` (stacked on 174) is green, above all the OpenSearch job, which runs `test_run_variants_live.py`. (2) On a new branch stacked on `feat/h3-rerank-runs`, write the command of step 1 of ADR-031: p95 at depths 50, 20 and 10, over 10,000 chunks with 5 concurrent requests, tested with fakes. (3) The real run on `selection` waits for the answer of Jaian about small charts, for Docker before 21:20 BRT and, for the rerankers, for a free PC. `confirmation` stays closed.
+- **Open pull requests, merge in this order:** 169, 174, 175 (all green on 2026-12-30), then the one of `feat/h3-rerank-depth`.
+- **Next, exact step:** (1) confirm the checks of `feat/h3-rerank-depth`. (2) On a new branch stacked on it, write the command that calls `time_depth` for a pinned reranker on OpenSearch with 10,000 chunks, and records the machine load, the memory and the device. (3) The real run on `selection` waits for the answer of Jaian about small charts, for Docker before 21:20 BRT and, for the rerankers, for a free PC. `confirmation` stays closed.
 - **Saving (Jaian, 2026-12-30):** after each subtask, commit, push the branch and write the exact next step here.
 - **Waiting for other lanes:** T10 (request 8).
 
@@ -70,6 +71,7 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 - **Degraded runs** are counted apart in every comparison, which was the open part of T7. T7 is ticked when the report has them.
 - **Proof:** 32 new tests without an engine. Each of 24 safeguards was removed or weakened once. The first round missed two (the cutoffs 8 and 50), and a new test covers them. One live test runs the whole path in `integration.yml`, with vectors that mean nothing.
 - **Rerankers:** `--reranker NAME=DEPTH` adds a pinned candidate over the top of the list of R2, one model in memory at a time. Tried only with a fake model.
+- **Speed (step 1):** `speed.py` times 3 repetitions of 200 requests with 5 workers and takes the largest depth that passes in all of them. Tried only with fakes: no command calls it yet.
 - **To run it:** `uv run poe search-up`, then `git status --porcelain=v2 --branch | uv run --group search python -m tests.retrieval.evaluation.run_variants MODELS_DIR OUTPUT`, with `--group search-gpu` too for a reranker. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
 - **Missing for T9:** step 1 (depth by speed), the report from the results, and step 5.
 
