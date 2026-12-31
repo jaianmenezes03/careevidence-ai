@@ -20,16 +20,34 @@ IDENTITY = {
     "X-Dev-Actor-Id": "rev_alpha_1",
     "X-Dev-Tenant-Id": "tenant_alpha",
     "X-Dev-Roles": "reviewer",
-    "X-Dev-Patients": "patient_syn_a1,patient_syn_a2",
+    "X-Dev-Patients": "patient_syn_01,patient_syn_02",
 }
 RUN = {"policy_id": "p", "as_of": "2026-08-10T00:00:00Z", "configuration_id": "c"}
 # The reads of the evidence viewer, which need a store. They have a test of their own.
 READS = {
+    ("get", "/v1/documents/{document_id}/versions"): {"401", "404", "502"},
+    ("get", "/v1/cases/{case_id}/evidence"): {"401", "404", "502"},
     ("get", "/v1/evidence/{evidence_id}"): {"401", "404", "502"},
     ("get", "/v1/documents/{document_id}/versions/{version_id}/content"): {"401", "404", "502"},
 }
+# Its errors are in test_api_document_versions.py.
+VERSIONS = {("get", "/v1/documents/{document_id}/comparison"): {"400", "401", "404", "502"}}
+# Its errors are in test_api_evidence_graph.py.
+GRAPH = {("get", "/v1/runs/{run_id}/evidence-graph"): {"400", "401", "404", "502"}}
+# Its errors are in test_api_recorded_retrieval.py.
+SANDBOX = {
+    ("get", "/v1/sandbox/retrieval"): {"401", "502"},
+    ("get", "/v1/sandbox/retrieval/result"): {"401", "404", "502"},
+}
+# Their errors are in test_api_run_governance.py.
+GOVERNANCE = {
+    ("get", "/v1/runs/{run_id}/permissions"): {"401", "404"},
+    ("get", "/v1/runs/{run_id}/audit-events"): {"401", "404", "422", "502"},
+}
+# Its errors are in test_api_run_options.py.
+OPTIONS = {("get", "/v1/cases/{case_id}/run-options"): {"401", "404", "502"}}
 EXPECTED = {
-    ("get", "/v1/cases"): {"401"},
+    ("get", "/v1/cases"): {"401", "422"},
     ("get", "/v1/cases/{case_id}"): {"401", "404"},
     ("post", "/v1/cases/{case_id}/runs"): {"401", "404", "409", "422"},
 }
@@ -61,7 +79,7 @@ def test_every_v1_route_declares_its_problem_responses(spec: dict[str, Any]) -> 
         for key, op in _operations(spec).items()
         if key[1].startswith("/v1/")
     }
-    assert declared == EXPECTED | READS
+    assert declared == EXPECTED | READS | GRAPH | SANDBOX | VERSIONS | GOVERNANCE | OPTIONS
 
 
 def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[str, Any]) -> None:
@@ -71,6 +89,7 @@ def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[st
     assert client.post(f"/v1/cases/{case_id}/runs", json=RUN, headers=keyed).status_code == 202
     calls: list[tuple[str, str, str, dict[str, str], object, str]] = [
         ("get", "/v1/cases", case_id, {}, None, "401"),
+        ("get", "/v1/cases", case_id, IDENTITY, None, "422"),
         ("get", "/v1/cases/{case_id}", case_id, {}, None, "401"),
         ("get", "/v1/cases/{case_id}", "missing", IDENTITY, None, "404"),
         ("post", runs, case_id, {}, RUN, "401"),
@@ -79,7 +98,9 @@ def test_real_errors_match_the_declared_schema(client: TestClient, spec: dict[st
         ("post", runs, case_id, IDENTITY, RUN, "422"),
     ]
     for method, path, target, headers, body, status in calls:
-        response = client.request(method, path.format(case_id=target), headers=headers, json=body)
+        url = path.format(case_id=target)
+        query = {"after": "x"} if (method, status) == ("get", "422") else None
+        response = client.request(method, url, params=query, headers=headers, json=body)
         assert (path, str(response.status_code)) == (path, status)
         assert response.headers["content-type"] == PROBLEM
         declared = _operations(spec)[method, path]["responses"][status]["content"][PROBLEM]
@@ -95,11 +116,15 @@ def test_real_errors_of_the_reads_match_the_declared_schema(
 ) -> None:
     """Without a configured store the default application answers 502."""
     stored = open_api(tmp_path)
+    visible = client.get("/v1/cases", headers=IDENTITY).json()["items"][0]["case_id"]
     answers = {"401": (client, {}), "404": (stored.client, IDENTITY), "502": (client, IDENTITY)}
     for (method, path), statuses in READS.items():
         assert statuses == answers.keys()
-        url = path.format(evidence_id="any", document_id="any", version_id="any")
         for status, (caller, headers) in answers.items():
+            case_id = "missing" if status == "404" else visible
+            url = path.format(
+                case_id=case_id, evidence_id="any", document_id="any", version_id="any"
+            )
             response = caller.request(method, url, headers=headers)
             assert (path, str(response.status_code)) == (path, status)
             assert response.headers["content-type"] == PROBLEM

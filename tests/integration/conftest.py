@@ -67,6 +67,9 @@ def postgres() -> Iterator[PostgresDatabase]:
         )
         connection.execute(text(f"CREATE DATABASE {name} OWNER {owner}"))
     try:
+        admin = connect(server_url.set(database=name))
+        with admin.begin() as connection:  # the owner of the tables is no superuser
+            connection.execute(text("CREATE EXTENSION vector"))
         owner_url = server_url.set(database=name, username=owner, password=password)
         config = Config(str(ROOT / "alembic.ini"))
         config.set_main_option("script_location", str(ROOT / "migrations"))
@@ -74,7 +77,7 @@ def postgres() -> Iterator[PostgresDatabase]:
         command.upgrade(config, "head")
         command.check(config)
         database = PostgresDatabase(
-            admin=connect(server_url.set(database=name)),
+            admin=admin,
             owner=connect(owner_url),
             app=connect(owner_url.set(username=app)),
             dispatcher=connect(owner_url.set(username=dispatcher)),

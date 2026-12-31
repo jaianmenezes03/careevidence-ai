@@ -124,3 +124,31 @@ def test_tombstone_migration_keeps_documents_and_older_failures(tmp_path: Path) 
     with engine.connect() as connection:
         assert connection.execute(text("SELECT state FROM document_version")).scalar() == "FAILED"
     engine.dispose()
+
+
+@pytest.mark.unit
+def test_audit_run_migration_keeps_older_events(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    db_url = f"sqlite+pysqlite:///{tmp_path / 'audit.sqlite3'}"
+    alembic_cfg = Config(str(repo_root / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(repo_root / "migrations"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+    engine = create_engine(db_url)
+
+    command.upgrade(alembic_cfg, "0007_projections")
+    with engine.begin() as connection:
+        for statement in (
+            "INSERT INTO tenant VALUES ('t1', 'T1', '2026-01-01')",
+            "INSERT INTO audit_event (audit_id, tenant_id, actor_id, action, resource_ref, outcome,"
+            " correlation_id, created_at)"
+            " VALUES ('a1', 't1', 'u1', 'evidence.read', 'ev_1', 'allowed', 'r1', '2026-01-01')",
+        ):
+            connection.execute(text(statement))
+    command.upgrade(alembic_cfg, "head")
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT audit_id, run_id FROM audit_event")).all()
+    assert [tuple(row) for row in rows] == [("a1", None)]
+    command.downgrade(alembic_cfg, "0007_projections")
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT audit_id FROM audit_event")).scalar() == "a1"
+    engine.dispose()
