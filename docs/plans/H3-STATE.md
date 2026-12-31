@@ -5,7 +5,8 @@
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
 - **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`, pull request 169). The comparison code is in `feat/h3-variant-comparison`, stacked on it. Merge 169 first.
-- **Next:** the runs of T9 on `selection`. `confirmation` stays closed. The runs with real reranker weights need a free PC.
+- **Next, exact step:** (1) confirm that every check of pull request 169 and of the one of `feat/h3-variant-comparison` is green, above all the OpenSearch job, which runs `test_run_variants_live.py` for the first time. (2) On a new branch stacked on `feat/h3-variant-comparison`, let `run_variants.py` also run the rerankers of `reranker_candidates.py` over the fused list of R2, tested with a fake model. (3) The real run on `selection` waits for the answer of Jaian about small charts, for Docker before 21:20 BRT and, for the rerankers, for a free PC. `confirmation` stays closed.
+- **Saving (Jaian, 2026-12-30):** after each subtask, commit, push the branch and write the exact next step here.
 - **Waiting for other lanes:** T10 (request 8).
 
 ## Decisions by the Orchestrator (2026-12-28)
