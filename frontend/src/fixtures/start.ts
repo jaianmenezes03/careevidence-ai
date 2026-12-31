@@ -1,8 +1,10 @@
 import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
 
+import type { Draft } from "../api/proposed/drafts";
 import type { RunStatus } from "../api/proposed/worklist";
 import { createDraftHandlers } from "./drafts";
+import { createEvidenceGraphHandlers } from "./evidenceGraph";
 import { createRunFixtures } from "./runs";
 import { createWorklistHandlers } from "./worklist";
 
@@ -11,6 +13,7 @@ const CANCEL_MS = 4_000;
 
 export async function startFixtures(): Promise<void> {
   const statuses = new Map<string, RunStatus>();
+  const changedDrafts = new Map<string, Draft>();
   const runs = createRunFixtures({
     onCancelRequested: (runId) => {
       setTimeout(() => {
@@ -22,8 +25,10 @@ export async function startFixtures(): Promise<void> {
   await setupWorker(
     ...createDraftHandlers((draft) => {
       statuses.set(draft.run_id, draft.status);
+      changedDrafts.set(draft.run_id, draft);
       runs.updateDraft(draft);
     }, runs.isCancelled),
+    ...createEvidenceGraphHandlers(changedDrafts),
     ...createWorklistHandlers(statuses, runs.accept),
     ...runs.handlers,
     // An API call without a fixture must fail, never reach a real server.
