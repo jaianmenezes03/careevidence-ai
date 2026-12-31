@@ -84,7 +84,19 @@
 |---|---|---|
 | Forged, expired or foreign token | RS256 only, keys from one configured address, and checks of issuer, audience and lifetime; every refusal looks the same (ADR-041) | `tests/security/test_oidc_tokens.py`, `tests/integration/test_identity.py` |
 
+### Model Proxy and Cost Ledger (H5)
+
+| Threat | Control | Evidence |
+|---|---|---|
+| Text goes to a provider that nobody approved | One model and one provider pinned in the proxy, no fallback, and one attempt | `tests/unit/test_litellm_compose.py`, `tests/integration/test_litellm_proxy.py` |
+| Parallel calls or retries pass the budget | Each attempt reserves its worst case under a lock; one without a known cost stays counted | `tests/contract/cost_ledger_contract.py` |
+| The application raises its own limit or erases a cost | It may only read a limit and close an entry; a new limit needs a migration | `tests/integration/test_postgres_cost_ledger.py` |
+| Prompts stay in the records of the proxy | Message logging, stored prompts, error records and telemetry are off | `tests/integration/test_litellm_proxy.py` |
+
 ### Open Risks
+
+- The entries of the Cost Ledger have no RLS, because a budget is shared by every tenant. They hold tenant and run IDs, and no text.
+- The proxy does not refuse an answer of another provider. The adapter of H5 has to compare it.
 
 - The API has no rate limit. It must stay on localhost until one exists.
 - A removed assignment still works until the token expires: 5 minutes in the local realm, 15 at most.
