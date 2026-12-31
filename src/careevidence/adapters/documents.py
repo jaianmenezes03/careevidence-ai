@@ -16,6 +16,7 @@ from sqlalchemy import (
     and_,
     func,
     insert,
+    or_,
     select,
     update,
 )
@@ -48,6 +49,7 @@ from careevidence.adapters.document_rows import (
     version_to_row,
 )
 from careevidence.domain.documents import (
+    CITABLE_STATES,
     DocumentState,
     DocumentSummary,
     DocumentVersion,
@@ -66,6 +68,7 @@ from careevidence.domain.events import SCHEMA_VERSION, DocumentEvent, DocumentEv
 from careevidence.domain.evidence import EvidenceRef
 from careevidence.domain.fhir import FhirScope
 from careevidence.domain.ports import ClockPort
+from careevidence.domain.projections import DocumentSnapshot, VersionSnapshot
 from careevidence.domain.validation import require, require_aware
 
 
@@ -311,6 +314,30 @@ class SqlDocumentRepository:
             row = _get_version(connection, scope, document_id, version_id)
             return _read_chunks(connection, scope, row)
 
+    def read_snapshot(self, scope: FhirScope, document_id: str) -> DocumentSnapshot:
+        """Read a whole document while its writers wait, so the number fits what is returned."""
+        table = document_version_table
+        query = select(table).where(_owned(table, scope, document_id=document_id))
+        with self._transaction(scope) as connection:
+            document = _lock_document(connection, scope, document_id)
+            if document is None:
+                raise NotFoundError
+            rows = connection.execute(query.order_by(table.c.recorded_at, table.c.version_id))
+            versions = tuple(
+                VersionSnapshot(
+                    version_from_row(row),
+                    DocumentState(row["state"]),
+                    _read_chunks(connection, scope, row),
+                )
+                for row in rows.mappings().all()
+            )
+            return DocumentSnapshot(
+                document_id,
+                document["projection_version"],
+                document["tombstoned_at"],
+                versions,
+            )
+
     def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None:
         """Store a citation once. The ID already covers its whole content."""
         _require_owned(scope, evidence.tenant_id, evidence.patient_id)
@@ -331,10 +358,28 @@ class SqlDocumentRepository:
             row = _find_evidence(connection, scope, evidence_id)
         if row is None:
             raise NotFoundError
-        evidence = evidence_from_row(row)
-        if evidence.evidence_id != evidence_id:
-            raise UpstreamDataError
-        return evidence
+        return _evidence_of(row)
+
+    def list_evidence(
+        self, scope: FhirScope, after: str | None, limit: int
+    ) -> tuple[EvidenceRef, ...]:
+        table, version = evidence_reference_table, document_version_table
+        key = ("tenant_id", "patient_id", "document_id", "version_id")
+        query = (
+            select(table)
+            .outerjoin(version, and_(*(version.c[name] == table.c[name] for name in key)))
+            .where(
+                _owned(table, scope),
+                or_(table.c.document_id.is_(None), version.c.state.in_(sorted(CITABLE_STATES))),
+            )
+            .order_by(table.c.evidence_id)
+            .limit(limit)
+        )
+        if after is not None:
+            query = query.where(table.c.evidence_id > after)
+        with self._transaction(scope) as connection:
+            rows = connection.execute(query).mappings().all()
+        return tuple(_evidence_of(row) for row in rows)
 
     @contextmanager
     def _transaction(self, scope: FhirScope) -> Iterator[Connection]:
@@ -458,6 +503,14 @@ def _read_chunks(
     connection: Connection, scope: FhirScope, version: RowView
 ) -> tuple[ParentChunk, ...]:
     return parents_from_rows(_parts(connection, scope, version, document_chunk_table))
+
+
+def _evidence_of(row: RowView) -> EvidenceRef:
+    """Rebuild a citation and compare its ID, which covers every part of it."""
+    evidence = evidence_from_row(row)
+    if evidence.evidence_id != row["evidence_id"]:
+        raise UpstreamDataError
+    return evidence
 
 
 def _find_evidence(connection: Connection, scope: FhirScope, evidence_id: str) -> RowView | None:

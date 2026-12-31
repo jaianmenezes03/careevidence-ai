@@ -5,7 +5,7 @@ import { useApi } from "../../api/ApiContext";
 import { errorKind } from "../../api/errors";
 import { draftQueries } from "../../api/proposed/draftQueries";
 import type { Draft, DraftsApi, ReviewDecision, ReviewRequest } from "../../api/proposed/drafts";
-import { worklistKeys } from "../../api/proposed/worklistQueries";
+import { caseKeys } from "../../api/queries";
 import { isDenied, isRefused } from "../../shared/QueryView";
 import { emptyInput, toRequest } from "./reviewInput";
 
@@ -33,7 +33,7 @@ export function useReview(api: DraftsApi, caseId: string, runId: string, draft: 
       api.review(runId, request, idempotencyKey),
     onSuccess: async () => {
       setInput(emptyInput());
-      void client.invalidateQueries({ queryKey: worklistKeys.all(workspaceId) });
+      void client.invalidateQueries({ queryKey: caseKeys.all(workspaceId) });
       // Still pending until the draft of the server is on screen.
       await client.invalidateQueries(draftQueries.draft(api, workspaceId, caseId, runId));
       setOpen(undefined);

@@ -6,7 +6,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 
 import { createEvidenceApi, type EvidenceApi } from "../../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../../api/proposed/drafts";
-import { anyEvidenceSchema } from "../../api/proposed/recordEvidence";
 import { openApp } from "../../app/testing";
 import { createDraftHandlers, fixtureDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
@@ -26,7 +25,7 @@ const signature = `${review}&requirement=signed-referral&citation=ev_syn_fixture
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
-  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
+  evidence = createEvidenceApi("http://api.test");
 });
 beforeEach(() => {
   // jsdom has no scrolling.
@@ -65,6 +64,39 @@ it("opens the cited page of the exact version, with the place marked", async () 
   expect(await within(page).findByText("Words of page 2")).toBeInTheDocument();
   expect(requested).toContain("/v1/documents/doc_syn_fixture_form/versions/v2/content");
   expect(button("Show in document")).toHaveAttribute("aria-pressed", "true");
+  server.events.removeAllListeners();
+});
+
+/** The addresses of the citations and documents that the screen asked for. */
+function watchReads() {
+  const reads: URL[] = [];
+  server.events.on("request:start", ({ request }) => {
+    const url = new URL(request.url);
+    if (/^\/v1\/(evidence|documents)\//.test(url.pathname)) reads.push(url);
+  });
+  return reads;
+}
+
+it.each([
+  [
+    "a citation and its document",
+    signature,
+    "/v1/documents/doc_syn_fixture_form/versions/v2/content",
+  ],
+  [
+    "a comparison",
+    `${review}&requirement=service-date&compare=ev_syn_fixture_date_form&compare=ev_syn_fixture_date_record`,
+    "/v1/evidence/ev_syn_fixture_date_record",
+  ],
+])("names the run in every read of %s", async (_, address, expected) => {
+  const reads = watchReads();
+  open(address);
+  await vi.waitFor(() => {
+    expect(reads.map(({ pathname }) => pathname)).toContain(expected);
+  });
+  expect(new Set(reads.map(({ search }) => search))).toEqual(
+    new Set([`?run_id=${fixtureDraft.run_id}`]),
+  );
   server.events.removeAllListeners();
 });
 

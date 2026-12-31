@@ -1,4 +1,4 @@
-import type { RunStatus } from "../api/proposed/worklist";
+import type { RunStatus } from "../api/cases";
 import { Badge, type BadgeTone } from "./ui/Badge";
 
 const statuses: Record<RunStatus, { label: string; tone: BadgeTone }> = {

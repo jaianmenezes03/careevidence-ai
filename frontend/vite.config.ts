@@ -30,7 +30,7 @@ const devIdentity = {
   "X-Dev-Actor-Id": process.env.DEV_ACTOR_ID ?? "local-reviewer",
   "X-Dev-Tenant-Id": process.env.DEV_TENANT_ID ?? "tenant_alpha",
   "X-Dev-Roles": process.env.DEV_ROLES ?? "reviewer",
-  "X-Dev-Patients": process.env.DEV_PATIENTS ?? "patient_syn_a1,patient_syn_a2",
+  "X-Dev-Patients": process.env.DEV_PATIENTS ?? "patient_syn_01,patient_syn_02",
 };
 
 export default defineConfig(({ mode }) => {

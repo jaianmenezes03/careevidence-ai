@@ -4,7 +4,7 @@ import { z } from "zod";
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
 import { contentSchema } from "../evidence";
-import { runStatusSchema } from "./worklist";
+import { runStatusSchema } from "../cases";
 
 // The draft of a run (GAP-22), its review (GAP-23) and export (GAP-24). The shapes follow spec 6.3
 // and 10.3. Only the fixture build creates this client. operations.test.ts fails when one of the

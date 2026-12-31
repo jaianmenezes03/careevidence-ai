@@ -1,4 +1,4 @@
-import type { Evidence } from "../../api/proposed/recordEvidence";
+import type { Evidence } from "../../api/evidence";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
 import { sourceName } from "./sourceName";

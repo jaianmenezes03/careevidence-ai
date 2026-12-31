@@ -5,12 +5,13 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type CasesApi, createCasesApi } from "../../api/cases";
+import { type CasePage, type CasesApi, createCasesApi } from "../../api/cases";
 import { openApp } from "../../app/testing";
 import { fixtureCases } from "../../fixtures/cases";
-import { createHandlers, problem } from "../../fixtures/handlers";
+import { problem } from "../../fixtures/handlers";
+import { createWorklistHandlers } from "../../fixtures/worklist";
 
-const server = setupServer(...createHandlers());
+const server = setupServer(...createWorklistHandlers());
 let cases: CasesApi;
 const first = "case_syn_fixture_01";
 const second = "case_syn_fixture_02";
@@ -43,20 +44,27 @@ describe("case list", () => {
     expect(
       within(table)
         .getAllByRole("link")
-        .map((link) => link.textContent),
+        .map((link) => link.textContent)
+        .sort(),
     ).toEqual(fixtureCases.map((item) => item.case_id));
-    expect(within(table).getAllByText("Jan 15, 2026, 12:00 PM UTC")).toHaveLength(
-      fixtureCases.length,
-    );
-    expect(screen.getByText("8 cases assigned to you")).toBeInTheDocument();
+    expect(within(table).getAllByText("Fictional specialist referral")).toHaveLength(3);
+    // A request without a title still has its reference.
+    expect(within(table).getByText("sr_syn_fixture_06")).toBeInTheDocument();
+    expect(screen.getByText("8 cases shown")).toBeInTheDocument();
     expect(screen.queryByText("Loading the case list…")).not.toBeInTheDocument();
-    // The live build has no queues, because the API does not provide them.
-    expect(screen.queryByRole("navigation", { name: "Queues" })).not.toBeInTheDocument();
     expect(document.title).toBe("Evidence inbox | CareEvidence AI");
   });
 
   it("says when no case is assigned", async () => {
-    server.use(http.get("*/v1/cases", () => HttpResponse.json({ items: [], count: 0 })));
+    const none = { needs_run: 0, running: 0, needs_evidence: 0, awaiting_review: 0, closed: 0 };
+    const empty: CasePage = {
+      items: [],
+      count: 0,
+      next_after: null,
+      totals: { all: 0, ...none },
+      policy_families: [],
+    };
+    server.use(http.get("*/v1/cases", () => HttpResponse.json(empty)));
     open("/cases");
     expect(await screen.findByText(/no cases are assigned/i)).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -110,10 +118,7 @@ describe("case details", () => {
     const details = within(await findDetails());
     expect(await details.findByText("patient_syn_fixture_02")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: second })).toHaveAttribute("aria-current", "true");
-    expect(details.getByRole("link", { name: "Open evidence review" })).toHaveAttribute(
-      "href",
-      `/cases/${second}/evidence`,
-    );
+    expect(details.getByText("No draft to review yet.")).toBeInTheDocument();
     await act(() => router.navigate(-1));
     expect(await findDetails()).toHaveTextContent("Select a case");
   });

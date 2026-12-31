@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { Evidence } from "../../api/proposed/recordEvidence";
+import type { Evidence } from "../../api/evidence";
 import { Button } from "../../shared/ui/Button";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";

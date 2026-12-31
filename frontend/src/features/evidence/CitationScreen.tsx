@@ -16,7 +16,7 @@ export function CitationScreen({ title }: Screen) {
       <p className="mb-4 max-w-[640px] text-secondary">
         One citation and its source. This page does not say which case or requirement uses it.
       </p>
-      <CitationView evidenceId={evidenceId}>
+      <CitationView evidenceId={evidenceId} runId={null}>
         {(evidence) => (
           <div className="grid gap-8 desktop:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <section aria-labelledby="excerpt" className="min-w-0">
@@ -27,7 +27,7 @@ export function CitationScreen({ title }: Screen) {
             </section>
             <section aria-labelledby="source" className="min-w-0">
               <h2 id="source">Source</h2>
-              <EvidenceSource evidence={evidence} />
+              <EvidenceSource evidence={evidence} runId={null} />
             </section>
           </div>
         )}

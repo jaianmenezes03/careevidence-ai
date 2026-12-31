@@ -5,23 +5,75 @@ import { ApiError, errorFromResponse } from "./errors";
 import type { components, paths } from "./generated/schema";
 
 export type Case = components["schemas"]["CaseDTO"];
-export type CaseList = components["schemas"]["CaseListResponse"];
+export type CasePage = components["schemas"]["CaseListResponse"];
+export type RequirementCounts = components["schemas"]["RequirementCountsDTO"];
+export type RunStatus = components["schemas"]["RunStatus"];
+/** The server decides the queue of each case; the browser only asks for one. */
+export type Queue = components["schemas"]["Queue"];
 export type RunRequest = components["schemas"]["CreateRunRequest"];
 export type RunAccepted = components["schemas"]["RunAcceptedResponse"];
 
-export const caseSchema = z.object({
+export interface CaseFilters {
+  queue?: Queue;
+  policy_family?: string;
+}
+
+export const runStatusSchema = z.enum([
+  "QUEUED",
+  "RUNNING",
+  "AWAITING_REVIEW",
+  "FINALIZED",
+  "REJECTED",
+  "CANCELLED",
+  "FAILED",
+]) satisfies z.ZodType<RunStatus>;
+
+const caseSchema = z.object({
   case_id: z.string(),
   tenant_id: z.string(),
   patient_id: z.string(),
   service_request_ref: z.string(),
   policy_family: z.string(),
+  /** Null when no record names the requested service. */
+  request_title: z.string().nullable(),
   created_at: z.string(),
+  /** The run that "run_status" is about. Both are null when the case has none. */
+  latest_run_id: z.string().nullable(),
+  run_status: runStatusSchema.nullable(),
+  /** Null until a run has a draft. Never shown as zero. */
+  requirements: z
+    .object({
+      present: z.number(),
+      missing: z.number(),
+      contradictory: z.number(),
+      unverified: z.number(),
+    })
+    .nullable(),
+  /** Of the patient, so two cases of one patient have the same number. */
+  document_count: z.number(),
+  /** The run with the latest draft of the case. */
+  draft_run_id: z.string().nullable(),
+  updated_at: z.string(),
 }) satisfies z.ZodType<Case>;
 
-const caseListSchema = z.object({
+const casePageSchema = z.object({
+  /** The most recently updated first. */
   items: z.array(caseSchema),
+  /** The number of items of this page, not of the whole list. */
   count: z.number(),
-}) satisfies z.ZodType<CaseList>;
+  next_after: z.string().nullable(),
+  /** Cases of each queue in the authorized scope, with the policy filter applied. */
+  totals: z.object({
+    all: z.number(),
+    needs_run: z.number(),
+    running: z.number(),
+    needs_evidence: z.number(),
+    awaiting_review: z.number(),
+    closed: z.number(),
+  }),
+  /** Every policy family in the authorized scope, whatever the filters. */
+  policy_families: z.array(z.string()),
+}) satisfies z.ZodType<CasePage>;
 
 const runAcceptedSchema = z.object({
   run_id: z.string(),
@@ -66,7 +118,8 @@ export async function unwrap<T>(
 }
 
 export interface CasesApi {
-  list(signal?: AbortSignal): Promise<CaseList>;
+  /** One page. "after" is the "next_after" of the page before, with the same filters. */
+  list(filters?: CaseFilters, after?: string | null, signal?: AbortSignal): Promise<CasePage>;
   get(caseId: string, signal?: AbortSignal): Promise<Case>;
   /** Reuse the key only to retry the same command. A new command needs a new key. */
   createRun(caseId: string, request: RunRequest, idempotencyKey: string): Promise<RunAccepted>;
@@ -76,7 +129,15 @@ export function createCasesApi(baseUrl: string, headers: Record<string, string> 
   const client = createClient<paths>({ baseUrl, headers });
   const abortable = (signal?: AbortSignal) => (signal ? { signal } : {});
   return {
-    list: (signal) => unwrap(client.GET("/v1/cases", abortable(signal)), caseListSchema, signal),
+    list: (filters = {}, after = null, signal) =>
+      unwrap(
+        client.GET("/v1/cases", {
+          params: { query: { ...filters, ...(after === null ? {} : { after }) } },
+          ...abortable(signal),
+        }),
+        casePageSchema,
+        signal,
+      ),
     get: (caseId, signal) =>
       unwrap(
         client.GET("/v1/cases/{case_id}", {

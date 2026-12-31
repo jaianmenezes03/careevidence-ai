@@ -2,8 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../api/errors";
-import type { EvidenceApi } from "../../api/evidence";
-import type { Evidence } from "../../api/proposed/recordEvidence";
+import type { Evidence, EvidenceApi } from "../../api/evidence";
 import { openApp } from "../../app/testing";
 import { openPdf } from "./pdfDocument";
 
@@ -51,7 +50,8 @@ it("shows a citation and its document without a draft, named by the ID of the so
   expect(within(excerpt).getByText("Page 1, row 2, column 2")).toBeInTheDocument();
   expect(await screen.findByRole("region", { name: "Page 1 of labdoc_syn_1" })).toBeInTheDocument();
   expect(await screen.findByTestId("cited-place")).toBeInTheDocument();
-  expect(getContent).toHaveBeenCalledWith("labdoc_syn_1", "v1", expect.anything());
+  expect(getContent).toHaveBeenCalledWith("labdoc_syn_1", "v1", null, expect.anything());
+  expect(get).toHaveBeenCalledWith("ev_syn_1", null, expect.anything());
   expect(screen.getByText(/does not say which case/)).toBeInTheDocument();
   const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
   expect(breadcrumb).toHaveTextContent("Casesev_syn_1Citation");
@@ -78,4 +78,15 @@ it("downloads the document once, and hides it when the access ends", async () =>
   expect(await screen.findByRole("alert")).toHaveTextContent("you do not have access to it");
   expect(screen.queryByTestId("cited-place")).not.toBeInTheDocument();
   expect(screen.queryByText("“74.51”")).not.toBeInTheDocument();
+});
+
+it("shows a citation of a record without looking for a document", async () => {
+  const locator = { kind: "fhir", reference: "Coverage/1/_history/2", json_pointer: "/status" };
+  get.mockResolvedValue({ ...cited, recorded_at: null, locator } as Evidence);
+  open();
+  const excerpt = await screen.findByRole("region", { name: "Exact excerpt" });
+  expect(within(excerpt).getByText("Coverage/1/_history/2, field /status")).toBeInTheDocument();
+  expect(within(excerpt).getByText("Not stated")).toBeInTheDocument();
+  expect(screen.getByText(/This source is a record, not a document/)).toBeInTheDocument();
+  expect(getContent).not.toHaveBeenCalled();
 });
