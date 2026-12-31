@@ -1,0 +1,323 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Coverage",
+    "id": "cbv.4dc55ea9c400",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2025-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbv_4dc55ea9c400"
+     }
+    ],
+    "status": "active",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-plan-01",
+       "display": "Fictional health plan"
+      }
+     ],
+     "text": "Fictional health plan"
+    },
+    "beneficiary": {
+     "reference": "Patient/cbp.084af7b80a42"
+    },
+    "period": {
+     "start": "2025-01-01",
+     "end": "2027-12-31"
+    },
+    "payor": [
+     {
+      "reference": "Organization/cbo.686544124254"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "cbt.0f1d599899ef",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-05-13T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbt_0f1d599899ef"
+     }
+    ],
+    "status": "final",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-rep-01",
+       "display": "Fictional prior imaging report"
+      }
+     ],
+     "text": "Fictional prior imaging report"
+    },
+    "subject": {
+     "reference": "Patient/cbp.084af7b80a42"
+    },
+    "effectiveDateTime": "2026-05-13T14:00:00+00:00",
+    "issued": "2026-05-13T14:00:00+00:00",
+    "performer": [
+     {
+      "reference": "Practitioner/cbd.7dca385e2f6a"
+     }
+    ],
+    "conclusion": "The cooperative received one set of pictures from a previous provider."
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "cbx.835780d4a067",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-02T15:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbx_835780d4a067"
+     }
+    ],
+    "status": "current",
+    "docStatus": "final",
+    "type": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-doc-order",
+       "display": "Order form"
+      }
+     ],
+     "text": "Order form"
+    },
+    "subject": {
+     "reference": "Patient/cbp.084af7b80a42"
+    },
+    "date": "2026-06-02T14:00:00+00:00",
+    "author": [
+     {
+      "reference": "Practitioner/cbd.08cab2299bda"
+     }
+    ],
+    "custodian": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    },
+    "description": "Order form: Fictional imaging study Obsidian",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain; charset=utf-8",
+       "data": "TWludXRlcyBvZiB0aGUgcHVyY2hhc2luZyBtZWV0aW5nLCBUYW1hcmluZCBIZWFsdGggQ29vcGVyYXRpdmUuCk1lbWJlciBkaXNjdXNzZWQ6IEJydW5vIE5ldHRsZWJlY2ssIGJvcm4gb24gTW9uZGF5IDExIEphbnVhcnkgMTk3MS4gVGhlIG1lZXRpbmcgYWdyZWVkIHRvIG9idGFpbiBGaWN0aW9uYWwgaW1hZ2luZyBzdHVkeSBPYnNpZGlhbiBmb3IgdGhlIG1lbWJlci4gTWludXRlcyBjbG9zZWQgb24gVHVlc2RheSAwMiBKdW5lIDIwMjYuClBhcGVyIDcxMTkwMiBvZiB0aGUgY29vcGVyYXRpdmUKU2lnbmF0dXJlIGxpbmUgZW1wdHkuIE5vIHdpdG5lc3MuCg==",
+       "size": 316,
+       "title": "Order form"
+      }
+     }
+    ],
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/cbn.a7421b03b4fd"
+      }
+     ],
+     "related": [
+      {
+       "reference": "ServiceRequest/cbr.57434515b7e8"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cbn.a7421b03b4fd",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-05-30T14:30:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbn_a7421b03b4fd"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+        "code": "fict-enc-admin",
+        "display": "Fictional administrative visit"
+       }
+      ],
+      "text": "Fictional administrative visit"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/cbp.084af7b80a42"
+    },
+    "period": {
+     "start": "2026-05-30T14:00:00+00:00",
+     "end": "2026-05-30T14:30:00+00:00"
+    },
+    "serviceProvider": {
+     "reference": "Organization/cbo.80f84386ad4b"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "cbp.084af7b80a42",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2018-01-01T00:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbp_084af7b80a42"
+     }
+    ],
+    "name": [
+     {
+      "family": "Nettlebeck",
+      "given": [
+       "Bruno"
+      ]
+     }
+    ],
+    "birthDate": "1971-01-11"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "id": "cbr.57434515b7e8",
+    "meta": {
+     "versionId": "1",
+     "tag": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/tenant",
+       "code": "tenant_alpha"
+      }
+     ]
+    },
+    "extension": [
+     {
+      "url": "https://careevidence.example/fhir/StructureDefinition/recorded-at",
+      "valueInstant": "2026-06-02T14:00:00+00:00"
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://careevidence.example/fhir/identifier/domain-id",
+      "value": "cbr_57434515b7e8"
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "code": {
+     "coding": [
+      {
+       "system": "https://careevidence.example/fhir/CodeSystem/fictional",
+       "code": "fict-svc-211",
+       "display": "Fictional imaging study Obsidian"
+      }
+     ],
+     "text": "Fictional imaging study Obsidian"
+    },
+    "subject": {
+     "reference": "Patient/cbp.084af7b80a42"
+    },
+    "encounter": {
+     "reference": "Encounter/cbn.a7421b03b4fd"
+    },
+    "authoredOn": "2026-06-02T14:00:00+00:00",
+    "requester": {
+     "reference": "Practitioner/cbd.08cab2299bda"
+    },
+    "insurance": [
+     {
+      "reference": "Coverage/cbv.4dc55ea9c400"
+     }
+    ]
+   }
+  }
+ ]
+}
