@@ -1,5 +1,5 @@
 import { BookOpenIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Link, matchPath, Outlet, ScrollRestoration, useLocation } from "react-router";
 
 import { Badge } from "../shared/ui/Badge";
@@ -32,8 +32,9 @@ export function App({ fixture }: { fixture: boolean }) {
     main.current?.focus({ preventScroll: true });
   };
 
-  // Without a page load, a screen reader would not notice the new screen.
-  useEffect(() => {
+  // Without a page load, a screen reader would not notice the new screen. The focus moves together
+  // with the screen: a later move could take it from a control that the person already uses.
+  useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     focusMain();
