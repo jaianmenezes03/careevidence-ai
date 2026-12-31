@@ -6,8 +6,9 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Protocol
 
-from careevidence.adapters.fhir.projection import Resource, owner_of, project
+from careevidence.adapters.fhir.projection import Resource, owner_of, project, quoted_value
 from careevidence.domain.errors import NotFoundError, UpstreamDataError, ValidationError
+from careevidence.domain.evidence import CitedSource, FhirLocator
 from careevidence.domain.fhir import (
     DocumentFilters,
     FhirReference,
@@ -87,6 +88,23 @@ class ScopedFhirReader:
             if reference.version not in {None, version}:
                 raise ValidationError("Conflicting FHIR versions requested.")
             reference = FhirReference(reference.resource_type, reference.resource_id, version)
+        return self._read(scope, reference)[1]
+
+    def read_cited(self, scope: FhirScope, locator: FhirLocator) -> CitedSource:
+        """Implement ``RecordCitationPort``: the value inside one exact version."""
+        resource, view = self._read(scope, locator.reference)
+        try:
+            return CitedSource(
+                sha256=view.pointer.content_sha256,
+                quote=quoted_value(resource, locator.json_pointer),
+                title=dict(view.attributes).get("name"),
+                recorded_at=view.pointer.recorded_at,
+                effective_at=view.pointer.effective_at,
+            )
+        except ValidationError as exc:
+            raise UpstreamDataError from exc
+
+    def _read(self, scope: FhirScope, reference: FhirReference) -> tuple[Resource, ResourceView]:
         resource = self._source.read(reference)
         if resource is None or not self._is_readable(scope, resource):
             raise NotFoundError
@@ -96,7 +114,7 @@ class ScopedFhirReader:
             reference.version not in {None, found.version}
         ):
             raise UpstreamDataError
-        return view
+        return resource, view
 
     def list_documents(
         self, scope: FhirScope, patient_id: str, filters: DocumentFilters
