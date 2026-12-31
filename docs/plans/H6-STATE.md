@@ -1,13 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, waits for review. **Next:** T25, if the orchestrator approves it. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
+- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. **Next:** no open task. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-T24 is stacked on the pull request of the decisions (170), so it is merged after it. T25 waits for the orchestrator, because it needs `gate-change`.
+T24 is stacked on the pull request of the decisions (170), so it is merged after it. T25 is stacked on T24 (172) and needs `gate-change`, applied by the orchestrator. Next exact step: wait for the review of 170, 172 and T25, in that order. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`. Start no other task until the orchestrator answers.
 
 ## Tasks
 
@@ -37,7 +37,7 @@ T24 is stacked on the pull request of the decisions (170), so it is merged after
 - [x] T17 wording and channel of each query
 - [x] T22 contract test of the CareEvidenceBench label format
 - [x] T24 agreement measures for the calibration
-- [ ] T25 a test that holds the frozen hard gates, after an answer of the orchestrator
+- [x] T25 a test that holds the frozen hard gates
 
 ## Decisions of Jaian (2026-12-30)
 
@@ -47,6 +47,7 @@ They replace every older line of this file that says D4, D5 or D6 is open.
 - **Freezing (D5, ADR-038):** the hard gates are frozen now, with the metrics, the protocol and the initial targets. The evaluation manifest is frozen after `selection`, with models, configurations and semantic cutoffs. Only then the held-out data opens, and no criterion changes after that.
 - **Reviewers and judges (D6, ADR-039):** two independent people, Jaian as the main one and the second to be confirmed. Without a second, the limitation is recorded. No AI agent simulates a reviewer, and no result claims a clinical validation. Ragas and DeepEval use paid judges only on the calibration sample, and a second judge only on a sample of disagreements.
 - **Budget:** 25 USD for H6. H5 has its own 15, and the two are not shared. Budget is reserved before the calls and reconciled afterwards, in the Cost Ledger and in LiteLLM. Above the limit, Jaian has to approve again. The default CI stays free.
+- **Work in small steps (Jaian, same date):** after each subtask, commit, push the branch and write the exact next step here, so nothing is lost if the session stops.
 - **Key:** Jaian adds it. Its name and value never appear in text, logs or pull requests.
 - **No paid call yet:** the key and the LiteLLM Proxy do not exist.
 
@@ -69,6 +70,8 @@ They replace every older line of this file that says D4, D5 or D6 is open.
 - **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
 - **T22, asked by the orchestrator on 2026-12-29:** a contract test in `tests/evaluation` compares the label format of pull request 97 with the case specification and the scorers. Own branch from `main`. No file of another lane is edited, so each gap is a request below (R13 to R15).
 - **T20, picked by this lane on 2026-12-29:** the orchestrator asked for an independent task with no cost and no decision of Jaian. It closes a gap that T18 left written in ADR-038.
+- **T25, approved by the orchestrator on 2026-12-30:** a test that stops anyone from making the hard gates of `evals/gates/` looser. Branch stacked on the one of T24, with no paid call.
+- **Open points, same date:** the judges, who settles differences, the numbers of section 8 of the protocol, who keeps the private `test` set and the second reviewer go to Jaian. Until Jaian answers, the numbers of section 8 are proposals.
 - **T21, approved by the orchestrator on 2026-12-29:** G-TEMPORAL also reads `temporal.ranking_validity`, before the policy is frozen. New branch stacked on the one of T20, version 3 of `release.yaml` and a note in ADR-038. No threshold changes, and D5 stays with Jaian.
 
 ## Notes for Other Lanes

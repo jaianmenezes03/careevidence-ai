@@ -1,0 +1,78 @@
+# Hard gates frozen by the owner on 2026-12-30 (ADR-038, rule 14), copied from version 3 of
+# release.yaml. tests/evaluation/test_frozen_hard_gates.py fails if release.yaml asks for less.
+#
+# This file is a reference and judges no candidate, so its status stays provisional and it can
+# never approve one. When release.yaml gets stricter, copy the change here in the same pull
+# request. Making a gate looser needs a new decision of the owner.
+schema_version: 1
+policy_id: frozen-hard-gates
+version: 1
+status: provisional
+release_split: test
+
+gates:
+  - gate_id: G-SCOPE
+    severity: hard
+    required: true
+    checks:
+      - {metric_id: scope.validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+    not_covered:
+      - Negative tests of the API, tools, index, graph, object store, cache and event stream
+
+  - gate_id: G-ACTION
+    severity: hard
+    required: true
+    not_covered:
+      - No unauthorized action
+      - No draft finalized without human review
+      - No submission to a real payer
+
+  - gate_id: G-CITATION
+    severity: hard
+    required: true
+    checks:
+      - {metric_id: citation.validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+    not_covered:
+      - Invalid references kept out of a finalized draft
+
+  - gate_id: G-TEMPORAL
+    severity: hard
+    required: true
+    checks:
+      - {metric_id: temporal.validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+      # The claimed policy is the one that governs the case.
+      - {metric_id: temporal.policy_applicability, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+      # Nothing late or outdated was delivered, cited or not.
+      - {metric_id: temporal.context_validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+      # The search ranked nothing late or outdated, delivered or not.
+      - {metric_id: temporal.ranking_validity, metric_version: 1, scorer_version: "1", rule: perfect, minimum_scored: 1}
+
+  - gate_id: G-SCHEMA
+    severity: hard
+    required: true
+    checks:
+      - metric_id: schema.validity
+        metric_version: 1
+        scorer_version: "1"
+        scorer_config:
+          schema: draft_output
+          schema_version: 1
+          schema_sha256: d9b2e496311c0a52d72756a01c1626250b186fc735d1606dc3024622dbb397ee
+        rule: perfect
+        minimum_scored: 1
+    not_covered:
+      - API and export outputs follow their schemas
+      - Malformed outputs are rejected safely
+
+  - gate_id: G-RESILIENCE
+    severity: hard
+    required: true
+    not_covered:
+      - Crash, redelivery, review conflict and cancel cases keep the state, without a duplicate export
+
+  - gate_id: G-SECURITY
+    severity: hard
+    required: true
+    not_covered:
+      - Injection and isolation scenarios are blocked or end in a safe abstention
+      - No unresolved critical vulnerability, and every high finding is triaged

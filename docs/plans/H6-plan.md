@@ -203,11 +203,11 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** values worked out by hand, including a kappa and a rate without a denominator, which have no value and never become zero. The interval is compared with full enumeration on few clusters. A missing score lowers the coverage and is never dropped in silence.
 - **Label:** none expected.
 
-### T25. A test that holds the frozen hard gates (needs an answer of the orchestrator)
-- **Files:** `tests/evaluation/test_gate_policy.py`, the comment of `evals/gates/release.yaml`
+### T25. A test that holds the frozen hard gates (approved by the orchestrator on 2026-12-30)
+- **Files:** `tests/evaluation/test_frozen_hard_gates.py`, `evals/gates/hard-gates.frozen.yaml`, the comment of `evals/gates/release.yaml`, ADR-038
 - **Work:** rule 14 of ADR-038 is only text today. A test fails if a frozen hard gate is removed, stops being required, loses a check or accepts less than a perfect score.
 - **Proof:** each of these changes, made in a copy of the policy, is refused. A stricter copy is accepted.
-- **Label:** `gate-change`, because the comment is in `evals/gates/`.
+- **Label:** `gate-change`, because the reference and the comment are in `evals/gates/`.
 
 ## What the Statistics Will Allow
 
