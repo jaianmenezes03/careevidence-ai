@@ -1,5 +1,5 @@
 import type { Draft } from "../api/proposed/drafts";
-import type { Evidence } from "../api/proposed/recordEvidence";
+import type { Evidence } from "../api/evidence";
 
 // Short drafts for the other cases of the inbox that have one, so every link opens its own case.
 // Hand-written and illustrative, with the same counts as worklist.ts.

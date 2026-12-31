@@ -12,24 +12,28 @@ import httpx2
 import mcp_types as types
 from mcp.client.client import Client
 from mcp.client.streamable_http import streamable_http_client
-from sqlalchemy import insert
+from sqlalchemy import Engine, insert
 from starlette.applications import Starlette
 
 from careevidence.adapters.aggregates import SqlAggregateReader
+from careevidence.adapters.audit import SqlAuditLog
 from careevidence.adapters.config import Environment, Settings
 from careevidence.adapters.db import case_table
 from careevidence.adapters.fhir import build_fixture_reader
 from careevidence.adapters.graph import SqlCaseGraphStore
 from careevidence.agents.graph.derive import derive_case_graph
+from careevidence.agents.graph.run_graph import ReadRunGraphUseCase
 from careevidence.agents.tools.aggregate_tool import GetAggregateMetrics
 from careevidence.agents.tools.case_tools import build_case_tools
+from careevidence.application.audit import AuditedReader
+from careevidence.domain.entities import CaseRun, RunStatus, SyntheticCase
 from careevidence.ingestion.policies import load_policy_registry
 from careevidence.mcp import __main__ as program
 from careevidence.mcp.server import server_url
 from tests.agents import graph_comparison
 from tests.agents.mcp_support import ISSUER, public_pem, token
 from tests.agents.test_graph_sql import open_database, save
-from tests.agents.tool_support import ARGUMENTS, BINDING, CASE, SUBJECT, Setup
+from tests.agents.tool_support import ARGUMENTS, BINDING, CASE, REVIEWER, SUBJECT, Clock, Setup
 
 DATA = Path(__file__).parents[2] / "data"
 FHIR = DATA / "fixtures" / "h1" / "fhir"
@@ -65,6 +69,7 @@ def run(folder: Path) -> None:
             created_before=None,
         )
         assert json.loads(counted.content)["groups"] == [{"name": "imaging", "count": 1}]
+        read_run_graph(engine)
     finally:
         engine.dispose()
     # uvloop and the default loop of Windows connect in C code, where the guard sees nothing.
@@ -75,6 +80,34 @@ def run(folder: Path) -> None:
     )
     audit = (folder / "audit.jsonl").read_text("utf-8").splitlines()
     assert [json.loads(line)["tool"] for line in audit] == list(ARGUMENTS)
+
+
+def read_run_graph(engine: Engine) -> None:
+    """The graph that the API serves for a run of this case."""
+    case = SyntheticCase(
+        "case_1",
+        BINDING.tenant_id,
+        BINDING.patient_id,
+        BINDING.request_id,
+        "imaging",
+        BINDING.as_of,
+    )
+    run = CaseRun(
+        run_id="run_1",
+        case_id=case.case_id,
+        tenant_id=case.tenant_id,
+        actor_id=REVIEWER.actor_id,
+        policy_id=BINDING.policy_id,
+        as_of=BINDING.as_of,
+        configuration_id="config_1",
+        status=RunStatus.QUEUED,
+        idempotency_key="key_1",
+        request_fingerprint="fingerprint_1",
+        created_at=BINDING.as_of,
+    )
+    reader = AuditedReader(SqlAuditLog(engine), Clock())
+    graph = ReadRunGraphUseCase(build_fixture_reader(FHIR), reader).execute(REVIEWER, run, case)
+    assert graph.links == derive_case_graph(CASE).edges
 
 
 def local_app(folder: Path) -> Starlette:

@@ -7,9 +7,14 @@ import { vi } from "vitest";
 import { ApiContext } from "../api/ApiContext";
 import type { CasesApi } from "../api/cases";
 import type { EvidenceApi } from "../api/evidence";
+import type { AuditApi } from "../api/proposed/audit";
 import type { DraftsApi } from "../api/proposed/drafts";
+import type { EvaluationsApi } from "../api/proposed/evaluations";
 import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
+import type { PermissionsApi } from "../api/proposed/permissions";
+import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
+import type { UsageApi } from "../api/proposed/usage";
 import type { WorklistApi } from "../api/proposed/worklist";
 import type { Recording } from "../api/proposed/runEvents";
 import { createQueryClient } from "../api/queries";
@@ -37,9 +42,14 @@ interface OpenOptions {
   cases?: CasesApi;
   evidence?: EvidenceApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
+  audit?: AuditApi;
   drafts?: DraftsApi;
+  evaluations?: EvaluationsApi;
   evidenceGraph?: EvidenceGraphApi;
+  permissions?: PermissionsApi;
+  retrieval?: RetrievalApi;
   runs?: RunsApi;
+  usage?: UsageApi;
   worklist?: WorklistApi;
   recording?: Recording;
   desktop?: boolean;
@@ -52,9 +62,14 @@ export function openApp(path: string, options: OpenOptions = {}) {
     screens,
     cases = silentApi,
     evidence = silentEvidence,
+    audit,
     drafts,
+    evaluations,
     evidenceGraph,
+    permissions,
+    retrieval,
     runs,
+    usage,
     worklist,
     recording,
     desktop = true,
@@ -72,9 +87,14 @@ export function openApp(path: string, options: OpenOptions = {}) {
           cases,
           evidence,
           workspaceId: "test",
+          ...(audit && { audit }),
           ...(drafts && { drafts }),
+          ...(evaluations && { evaluations }),
           ...(evidenceGraph && { evidenceGraph }),
+          ...(permissions && { permissions }),
+          ...(retrieval && { retrieval }),
           ...(runs && { runs }),
+          ...(usage && { usage }),
           ...(worklist && { worklist }),
           ...(recording && { recording }),
         }}

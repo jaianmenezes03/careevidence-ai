@@ -1,4 +1,4 @@
-import type { Requirement, RequirementStatus } from "../../api/proposed/drafts";
+import type { Requirement, RequirementStatus } from "../api/proposed/drafts";
 
 /** "4 of 6 present, 1 missing, 1 contradictory": a count always comes with its total. */
 export function countByStatus(requirements: Requirement[]): string {

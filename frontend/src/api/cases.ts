@@ -4,8 +4,14 @@ import { z } from "zod";
 import { ApiError, errorFromResponse } from "./errors";
 import type { components, paths } from "./generated/schema";
 
-export type Case = components["schemas"]["CaseDTO"];
-export type CaseList = components["schemas"]["CaseListResponse"];
+/** The part of a case that the plain list reads. The rest is still in proposed/worklist.ts. */
+export type Case = Pick<
+  components["schemas"]["CaseDTO"],
+  "case_id" | "tenant_id" | "patient_id" | "service_request_ref" | "policy_family" | "created_at"
+>;
+export interface CaseList extends Pick<components["schemas"]["CaseListResponse"], "count"> {
+  items: Case[];
+}
 export type RunRequest = components["schemas"]["CreateRunRequest"];
 export type RunAccepted = components["schemas"]["RunAcceptedResponse"];
 
