@@ -6,6 +6,8 @@ import { CASE_PARAM } from "../../app/screens";
 export const QUERY_PARAM = "query";
 export const BASELINE_PARAM = "baseline";
 export const CHALLENGER_PARAM = "challenger";
+/** The passage whose stages are shown. */
+export const PASSAGE_PARAM = "passage";
 
 export interface Choice {
   caseId: string;
@@ -45,7 +47,8 @@ export function findProblem(choice: Choice, options: RetrievalOptions): string |
 
 export function withChoice(params: URLSearchParams, name: string, value: string): URLSearchParams {
   params.set(name, value);
-  // Each case has its own queries.
+  // Each case has its own queries, and another search finds other passages.
   if (name === CASE_PARAM) params.delete(QUERY_PARAM);
+  if (name === CASE_PARAM || name === QUERY_PARAM) params.delete(PASSAGE_PARAM);
   return params;
 }
