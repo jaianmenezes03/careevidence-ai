@@ -49,7 +49,11 @@ export interface paths {
         };
         /**
          * List Cases
-         * @description List synthetic cases authorized for the caller.
+         * @description List synthetic cases authorized for the caller, with the work left on each one.
+         *
+         *     ``after`` takes the ``next_after`` of the page before, with the same sort and order. By
+         *     ``updated_at``, a case whose run starts between two pages moves to its new place, and the
+         *     next pages can miss it. By ``created_at`` a case never moves.
          */
         get: operations["list_cases_v1_cases_get"];
         put?: never;
@@ -80,6 +84,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Case Evidence
+         * @description List the stored citations of the patient of the case.
+         */
+        get: operations["list_case_evidence_v1_cases__case_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/runs": {
         parameters: {
             query?: never;
@@ -94,6 +118,46 @@ export interface paths {
          * @description Create a queued, version-pinned case run with idempotency semantics.
          */
         post: operations["create_run_v1_cases__case_id__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Document Versions
+         * @description Compare the text of two versions of one document. Too long a pair is an error.
+         */
+        get: operations["compare_document_versions_v1_documents__document_id__comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Document Versions
+         * @description List the versions of one document.
+         */
+        get: operations["list_document_versions_v1_documents__document_id__versions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -129,9 +193,109 @@ export interface paths {
         };
         /**
          * Get Evidence
-         * @description Return the exact quote and its place, checked against the stored document.
+         * @description Return the exact quote and its place, checked again against its source.
          */
         get: operations["get_evidence_v1_evidence__evidence_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Run Audit Events
+         * @description List who read what in one run. This read is recorded too.
+         */
+        get: operations["list_run_audit_events_v1_runs__run_id__audit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/evidence-graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Evidence Graph
+         * @description Return how the records of a run are linked. A graph over the limit is an error.
+         */
+        get: operations["read_evidence_graph_v1_runs__run_id__evidence_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Run Permissions
+         * @description Return what the tools and the caller may do in one run. It changes nothing.
+         */
+        get: operations["read_run_permissions_v1_runs__run_id__permissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sandbox/retrieval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Recorded Retrieval
+         * @description List the cases, queries and variants with a recorded result.
+         */
+        get: operations["list_recorded_retrieval_v1_sandbox_retrieval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sandbox/retrieval/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Recorded Retrieval
+         * @description Return one recorded ranking.
+         */
+        get: operations["read_recorded_retrieval_v1_sandbox_retrieval_result_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -144,7 +308,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** CaseDTO */
+        /**
+         * AuditEventDTO
+         * @description One access, only with IDs and codes. ``reason`` is null, because no event has one yet.
+         */
+        AuditEventDTO: {
+            /** Action */
+            action: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Audit Id */
+            audit_id: string;
+            /** Correlation Id */
+            correlation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            outcome: components["schemas"]["AuditOutcome"];
+            /** Reason */
+            reason: string | null;
+            /** Resource Ref */
+            resource_ref: string;
+        };
+        /**
+         * AuditOutcome
+         * @description How it ended. ``INVALID`` means that the stored record failed its own checks.
+         * @enum {string}
+         */
+        AuditOutcome: "allowed" | "denied" | "invalid";
+        /**
+         * BlockedAction
+         * @description What no role, person or setting allows here. There is no code that does any of it.
+         * @enum {string}
+         */
+        BlockedAction: "scope_expansion" | "access_other_patient" | "clinical_decision" | "ehr_write" | "payer_submission" | "bypass_human_review";
+        /**
+         * CaseDTO
+         * @description ``requirements`` and ``draft_run_id`` are null until a run has a draft, never zero.
+         *
+         *     ``document_count`` is about the patient, so two cases of one patient have the same number.
+         *     ``request_title`` is null when no record names the requested service.
+         */
         CaseDTO: {
             /** Case Id */
             case_id: string;
@@ -153,21 +359,113 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Document Count */
+            document_count: number;
+            /** Draft Run Id */
+            draft_run_id: string | null;
+            /** Latest Run Id */
+            latest_run_id: string | null;
             /** Patient Id */
             patient_id: string;
             /** Policy Family */
             policy_family: string;
+            /** Request Title */
+            request_title: string | null;
+            requirements: components["schemas"]["RequirementCountsDTO"] | null;
+            run_status: components["schemas"]["RunStatus"] | null;
             /** Service Request Ref */
             service_request_ref: string;
             /** Tenant Id */
             tenant_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
-        /** CaseListResponse */
+        /**
+         * CaseEvidenceItem
+         * @description Enough to open a citation with ``GET /v1/evidence/{evidence_id}``. It has no quote.
+         */
+        CaseEvidenceItem: {
+            /** Evidence Id */
+            evidence_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "page" | "fhir" | "policy";
+            /** Source Id */
+            source_id: string;
+            /** Source Version */
+            source_version: string;
+        };
+        /**
+         * CaseEvidenceResponse
+         * @description Citations of the patient of the case, in ID order.
+         *
+         *     A run does not link them to the case yet. ``next_after`` is null on the last page.
+         */
+        CaseEvidenceResponse: {
+            /** Case Id */
+            case_id: string;
+            /** Items */
+            items: components["schemas"]["CaseEvidenceItem"][];
+            /** Next After */
+            next_after: string | null;
+        };
+        /**
+         * CaseListResponse
+         * @description One page. ``count`` is its number of items. ``next_after`` is null on the last one.
+         *
+         *     ``totals`` follow only the policy filter, and ``policy_families`` follow no filter.
+         */
         CaseListResponse: {
             /** Count */
             count: number;
             /** Items */
             items: components["schemas"]["CaseDTO"][];
+            /** Next After */
+            next_after: string | null;
+            /** Policy Families */
+            policy_families: string[];
+            totals: components["schemas"]["QueueTotalsDTO"];
+        };
+        /** CaseOption */
+        CaseOption: {
+            /** Case Id */
+            case_id: string;
+            /** Queries */
+            queries: components["schemas"]["QueryOption"][];
+        };
+        /**
+         * ChangeDTO
+         * @description An empty side means added or removed. The passages of the two sides are not paired.
+         */
+        ChangeDTO: {
+            /** After */
+            after: components["schemas"]["PassageDTO"][];
+            /** Before */
+            before: components["schemas"]["PassageDTO"][];
+        };
+        /**
+         * CitesEdgeDTO
+         * @description ``supported`` is null when nobody checked the citation.
+         */
+        CitesEdgeDTO: {
+            /** Edge Id */
+            edge_id: string;
+            /** From */
+            from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cites";
+            /** Supported */
+            supported: boolean | null;
+            /** To */
+            to: string;
         };
         /** CreateRunRequest */
         CreateRunRequest: {
@@ -181,23 +479,58 @@ export interface components {
             /** Policy Id */
             policy_id: string;
         };
+        /** DocumentVersionDTO */
+        DocumentVersionDTO: {
+            /** Content Sha256 */
+            content_sha256: string;
+            /** Effective At */
+            effective_at: string | null;
+            /** Media Type */
+            media_type: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Supersedes */
+            supersedes: string | null;
+            /** Version Id */
+            version_id: string;
+        };
+        /**
+         * DocumentVersionsDTO
+         * @description The readable versions, oldest first.
+         *
+         *     ``in_force`` is null when the document was withdrawn, or when its version in force cannot be
+         *     read. No older version takes its place.
+         */
+        DocumentVersionsDTO: {
+            /** Document Id */
+            document_id: string;
+            /** In Force */
+            in_force: string | null;
+            /** Versions */
+            versions: components["schemas"]["DocumentVersionDTO"][];
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        EdgeDTO: components["schemas"]["RequiresEdgeDTO"] | components["schemas"]["CitesEdgeDTO"] | components["schemas"]["QuotedFromEdgeDTO"] | components["schemas"]["ReplacesEdgeDTO"] | components["schemas"]["LinkedToEdgeDTO"];
         /**
          * EvidenceDTO
-         * @description ``source_title`` is null until documents have a stored title.
+         * @description A date is null when the source does not say it. A document has no stored title yet.
          */
         EvidenceDTO: {
             /** Effective At */
             effective_at: string | null;
             /** Evidence Id */
             evidence_id: string;
-            locator: components["schemas"]["PageLocatorDTO"];
+            locator: components["schemas"]["LocatorDTO"];
             /** Quote */
             quote: string;
-            /**
-             * Recorded At
-             * Format: date-time
-             */
-            recorded_at: string;
+            /** Recorded At */
+            recorded_at: string | null;
             /** Source Id */
             source_id: string;
             /** Source Sha256 */
@@ -209,16 +542,90 @@ export interface components {
             /** Supersedes */
             supersedes: string | null;
         };
+        /**
+         * EvidenceGraphDTO
+         * @description ``draft_revision`` 0 means that the run has no draft yet.
+         *
+         *     The graph then has the request, the records and their links, without requirements or
+         *     citations. Their absence says nothing about the documentation of the case.
+         */
+        EvidenceGraphDTO: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Case Id */
+            case_id: string;
+            /** Draft Revision */
+            draft_revision: number;
+            /** Edges */
+            edges: components["schemas"]["EdgeDTO"][];
+            /** Nodes */
+            nodes: components["schemas"]["NodeDTO"][];
+            /** Run Id */
+            run_id: string;
+        };
+        /** EvidenceNodeDTO */
+        EvidenceNodeDTO: {
+            /** Evidence Id */
+            evidence_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "evidence";
+            /** Node Id */
+            node_id: string;
+            /** Quote */
+            quote: string;
+        };
+        /**
+         * FhirLocatorDTO
+         * @description ``reference`` names the exact version, and ``json_pointer`` the value inside it.
+         */
+        FhirLocatorDTO: {
+            /** Json Pointer */
+            json_pointer: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "fhir";
+            /** Reference */
+            reference: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * LinkedToEdgeDTO
+         * @description A link that a record states. ``relation`` is its name in the case graph (ADR-032).
+         */
+        LinkedToEdgeDTO: {
+            /** Edge Id */
+            edge_id: string;
+            /** From */
+            from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "linked_to";
+            /** Relation */
+            relation: string;
+            /** To */
+            to: string;
         };
         /** LivenessResponse */
         LivenessResponse: {
             /** Status */
             status: string;
         };
+        LocatorDTO: components["schemas"]["PageLocatorDTO"] | components["schemas"]["FhirLocatorDTO"] | components["schemas"]["PolicyLocatorDTO"];
+        NodeDTO: components["schemas"]["RequestNodeDTO"] | components["schemas"]["RequirementNodeDTO"] | components["schemas"]["EvidenceNodeDTO"] | components["schemas"]["SourceNodeDTO"];
         /**
          * PageLocatorDTO
          * @description ``box`` is left, top, right and bottom, from 0 to 1, on the page as shown.
@@ -239,9 +646,8 @@ export interface components {
                 number
             ] | null;
             /**
-             * Kind
-             * @default page
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             kind: "page";
             /** Page */
@@ -251,6 +657,45 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /**
+         * PassageDTO
+         * @description One text block, or one table row with its cells joined by a bar. ``box`` is 0 to 1.
+         */
+        PassageDTO: {
+            /** Box */
+            box: [
+                number,
+                number,
+                number,
+                number
+            ];
+            /** Page */
+            page: number;
+            /** Text */
+            text: string;
+        };
+        /**
+         * PolicyLocatorDTO
+         * @description ``section`` is the ID of the requirement.
+         */
+        PolicyLocatorDTO: {
+            /**
+             * Effective From
+             * Format: date-time
+             */
+            effective_from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "policy";
+            /** Policy Id */
+            policy_id: string;
+            /** Revision */
+            revision: string;
+            /** Section */
+            section: string;
         };
         /**
          * ProblemDetails
@@ -268,6 +713,48 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** QueryOption */
+        QueryOption: {
+            /** Query Id */
+            query_id: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * Queue
+         * @description Each case is in exactly one queue.
+         * @enum {string}
+         */
+        Queue: "needs_run" | "running" | "needs_evidence" | "awaiting_review" | "closed";
+        /** QueueTotalsDTO */
+        QueueTotalsDTO: {
+            /** All */
+            all: number;
+            /** Awaiting Review */
+            awaiting_review: number;
+            /** Closed */
+            closed: number;
+            /** Needs Evidence */
+            needs_evidence: number;
+            /** Needs Run */
+            needs_run: number;
+            /** Running */
+            running: number;
+        };
+        /** QuotedFromEdgeDTO */
+        QuotedFromEdgeDTO: {
+            /** Edge Id */
+            edge_id: string;
+            /** From */
+            from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "quoted_from";
+            /** To */
+            to: string;
+        };
         /** ReadinessResponse */
         ReadinessResponse: {
             /** Checks */
@@ -279,6 +766,161 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ReplacesEdgeDTO */
+        ReplacesEdgeDTO: {
+            /** Edge Id */
+            edge_id: string;
+            /** From */
+            from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "replaces";
+            /** To */
+            to: string;
+        };
+        /** RequestNodeDTO */
+        RequestNodeDTO: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "request";
+            /** Node Id */
+            node_id: string;
+            /** Reference */
+            reference: string;
+        };
+        /** RequirementCountsDTO */
+        RequirementCountsDTO: {
+            /** Contradictory */
+            contradictory: number;
+            /** Missing */
+            missing: number;
+            /** Present */
+            present: number;
+            /** Unverified */
+            unverified: number;
+        };
+        /** RequirementNodeDTO */
+        RequirementNodeDTO: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "requirement";
+            /** Node Id */
+            node_id: string;
+            /** Requirement Id */
+            requirement_id: string;
+            status: components["schemas"]["RequirementStatus"];
+        };
+        /**
+         * RequirementStatus
+         * @description Deterministic documentation status for an administrative requirement.
+         * @enum {string}
+         */
+        RequirementStatus: "PRESENT" | "MISSING" | "CONTRADICTORY" | "UNVERIFIED";
+        /** RequiresEdgeDTO */
+        RequiresEdgeDTO: {
+            /** Edge Id */
+            edge_id: string;
+            /** From */
+            from: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "requires";
+            /** To */
+            to: string;
+        };
+        /** RetrievalCandidateDTO */
+        RetrievalCandidateDTO: {
+            /** Chunk Id */
+            chunk_id: string;
+            /** Quote */
+            quote: string;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number | null;
+            /** Source Id */
+            source_id: string;
+            /** Source Title */
+            source_title: string | null;
+            /** Source Version */
+            source_version: string;
+        };
+        /** RetrievalInputsDTO */
+        RetrievalInputsDTO: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Backend */
+            backend: string;
+            /** Case Id */
+            case_id: string;
+            /** Filter Version */
+            filter_version: number;
+            /** Index Version */
+            index_version: string;
+            /** Pool Limit */
+            pool_limit: number;
+            /** Query Id */
+            query_id: string;
+            /** Query Text */
+            query_text: string;
+            /** Splitter Version */
+            splitter_version: string;
+        };
+        /**
+         * RetrievalOptionsDTO
+         * @description Only what has a recorded result. Both lists are empty when nothing was recorded.
+         */
+        RetrievalOptionsDTO: {
+            /** Cases */
+            cases: components["schemas"]["CaseOption"][];
+            /** Variants */
+            variants: components["schemas"]["VariantOption"][];
+        };
+        /**
+         * RetrievalResultDTO
+         * @description Scores only order the passages of this result. Two results never share a scale.
+         */
+        RetrievalResultDTO: {
+            /** Candidates */
+            candidates: components["schemas"]["RetrievalCandidateDTO"][];
+            /** Config Sha256 */
+            config_sha256: string;
+            inputs: components["schemas"]["RetrievalInputsDTO"];
+            /** Legs */
+            legs: ("lexical" | "dense")[];
+            /** Reranker Id */
+            reranker_id: string | null;
+            /**
+             * Score Method
+             * @enum {string}
+             */
+            score_method: "rrf" | "reranker";
+            /** Variant */
+            variant: string;
+        };
+        /**
+         * ReviewDecision
+         * @description Human reviewer decision enum.
+         * @enum {string}
+         */
+        ReviewDecision: "ACCEPT_DRAFT" | "REQUEST_CORRECTION" | "REJECT_DRAFT";
+        /**
+         * Role
+         * @description Application authorization roles aligned with the threat model.
+         * @enum {string}
+         */
+        Role: "reviewer" | "ingestion_operator" | "eval_engineer" | "admin" | "public_demo";
         /** RunAcceptedResponse */
         RunAcceptedResponse: {
             /**
@@ -303,6 +945,132 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /**
+         * RunAuditDTO
+         * @description The newest events first. ``next_after`` is null on the last page.
+         *
+         *     It has the reads that named this run. A read made outside the run is not here, so an empty
+         *     list does not prove that nobody read the records.
+         */
+        RunAuditDTO: {
+            /** Items */
+            items: components["schemas"]["AuditEventDTO"][];
+            /** Next After */
+            next_after: string | null;
+            /** Run Id */
+            run_id: string;
+        };
+        /**
+         * RunPermissionsDTO
+         * @description What the caller may do in this run at ``observed_at``. The server decides again each time.
+         *
+         *     ``human_only`` does not say that this person may decide now: that depends on the draft.
+         */
+        RunPermissionsDTO: {
+            /** Always Blocked */
+            always_blocked: components["schemas"]["BlockedAction"][];
+            /** Case Id */
+            case_id: string;
+            /** Human Only */
+            human_only: components["schemas"]["ReviewDecision"][];
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Roles */
+            roles: components["schemas"]["Role"][];
+            /** Run Id */
+            run_id: string;
+            /** Tools */
+            tools: components["schemas"]["ToolPermissionDTO"][];
+        };
+        /**
+         * RunStatus
+         * @description Durable lifecycle states for a prior-authorization documentation run.
+         * @enum {string}
+         */
+        RunStatus: "QUEUED" | "RUNNING" | "AWAITING_REVIEW" | "FINALIZED" | "REJECTED" | "CANCELLED" | "FAILED";
+        /**
+         * SortField
+         * @enum {string}
+         */
+        SortField: "updated_at" | "created_at";
+        /**
+         * SourceNodeDTO
+         * @description ``in_case`` is false for a record that another one names and the case does not hold.
+         */
+        SourceNodeDTO: {
+            /** Effective At */
+            effective_at: string | null;
+            /** In Case */
+            in_case: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "source";
+            /** Node Id */
+            node_id: string;
+            /** Recorded At */
+            recorded_at: string | null;
+            /** Reference */
+            reference: string;
+            /**
+             * Source Type
+             * @enum {string}
+             */
+            source_type: "document" | "fhir" | "policy";
+            /** Title */
+            title: string | null;
+            /** Version */
+            version: string | null;
+        };
+        /**
+         * ToolDenial
+         * @description Why a tool cannot be called. ``ROLE`` has the name that the gateway records.
+         * @enum {string}
+         */
+        ToolDenial: "role" | "not_registered";
+        /**
+         * ToolLimitsDTO
+         * @description The most that one call may return or take. A bigger answer is refused, never cut.
+         */
+        ToolLimitsDTO: {
+            /** Bytes */
+            bytes: number;
+            /** Records */
+            records: number;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
+         * ToolPermissionDTO
+         * @description ``denied_reason`` is null for an allowed tool. Every tool only reads.
+         */
+        ToolPermissionDTO: {
+            /**
+             * Access
+             * @default read
+             * @constant
+             */
+            access: "read";
+            /** Definition Sha256 */
+            definition_sha256: string;
+            denied_reason: components["schemas"]["ToolDenial"] | null;
+            /** Description */
+            description: string;
+            limits: components["schemas"]["ToolLimitsDTO"];
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "allowed" | "denied";
+            /** Version */
+            version: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -315,6 +1083,29 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VariantOption */
+        VariantOption: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * VersionComparisonDTO
+         * @description Differences of text only. It does not say which version is right.
+         *
+         *     When ``same_parser`` is false, a difference can come from the reading of the file.
+         */
+        VersionComparisonDTO: {
+            after: components["schemas"]["DocumentVersionDTO"];
+            before: components["schemas"]["DocumentVersionDTO"];
+            /** Changes */
+            changes: components["schemas"]["ChangeDTO"][];
+            /** Document Id */
+            document_id: string;
+            /** Same Parser */
+            same_parser: boolean;
+            /** Unchanged */
+            unchanged: number;
         };
     };
     responses: never;
@@ -367,7 +1158,14 @@ export interface operations {
     };
     list_cases_v1_cases_get: {
         parameters: {
-            query?: never;
+            query?: {
+                queue?: components["schemas"]["Queue"] | null;
+                policy_family?: string | null;
+                sort?: components["schemas"]["SortField"];
+                order?: "asc" | "desc";
+                after?: string | null;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -389,6 +1187,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
@@ -439,6 +1247,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_case_evidence_v1_cases__case_id__evidence_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEvidenceResponse"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -508,9 +1377,145 @@ export interface operations {
             };
         };
     };
+    compare_document_versions_v1_documents__document_id__comparison_get: {
+        parameters: {
+            query: {
+                before: string;
+                after: string;
+                /** @description The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read. */
+                run_id?: string | null;
+            };
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionComparisonDTO"];
+                };
+            };
+            /** @description The answer is over a server limit. It is never cut, so no data is returned. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_document_versions_v1_documents__document_id__versions_get: {
+        parameters: {
+            query?: {
+                /** @description The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read. */
+                run_id?: string | null;
+            };
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVersionsDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     get_document_content_v1_documents__document_id__versions__version_id__content_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read. */
+                run_id?: string | null;
+            };
             header?: never;
             path: {
                 document_id: string;
@@ -569,7 +1574,10 @@ export interface operations {
     };
     get_evidence_v1_evidence__evidence_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The run this was opened from. The audit of that run then has this read, and only the patient of the run can be read. */
+                run_id?: string | null;
+            };
             header?: never;
             path: {
                 evidence_id: string;
@@ -585,6 +1593,284 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidenceDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_run_audit_events_v1_runs__run_id__audit_events_get: {
+        parameters: {
+            query?: {
+                action?: string | null;
+                outcome?: components["schemas"]["AuditOutcome"] | null;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAuditDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    read_evidence_graph_v1_runs__run_id__evidence_graph_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceGraphDTO"];
+                };
+            };
+            /** @description The answer is over a server limit. It is never cut, so no data is returned. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    read_run_permissions_v1_runs__run_id__permissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunPermissionsDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not visible to the caller. Both give the same answer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recorded_retrieval_v1_sandbox_retrieval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalOptionsDTO"];
+                };
+            };
+            /** @description Identity is missing or invalid, or its role is not allowed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A data source is unavailable, or its record failed a check. No data is returned. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    read_recorded_retrieval_v1_sandbox_retrieval_result_get: {
+        parameters: {
+            query: {
+                case_id: string;
+                query_id: string;
+                variant: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalResultDTO"];
                 };
             };
             /** @description Identity is missing or invalid, or its role is not allowed. */

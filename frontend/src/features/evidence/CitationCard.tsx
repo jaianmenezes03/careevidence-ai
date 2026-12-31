@@ -6,11 +6,16 @@ import { CitationFacts } from "./CitationFacts";
 import { CitationView } from "./CitationView";
 import { citationButtonId, withCitation } from "./selection";
 
-export function CitationCard({ evidenceId }: { evidenceId: string }) {
+interface CitationCardProps {
+  evidenceId: string;
+  runId: string;
+}
+
+export function CitationCard({ evidenceId, runId }: CitationCardProps) {
   const [params, setParams] = useSearchParams();
   return (
     <div className="border-l-2 border-control pl-4">
-      <CitationView evidenceId={evidenceId}>
+      <CitationView evidenceId={evidenceId} runId={runId}>
         {(evidence) => (
           <>
             <CitationFacts evidence={evidence} />

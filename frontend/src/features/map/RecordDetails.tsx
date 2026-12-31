@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { EvidenceGraph, GraphNode } from "../../api/proposed/evidenceGraph";
+import type { EvidenceGraph, GraphNode } from "../../api/evidenceGraph";
 import { DraftLink } from "../../shared/DraftLink";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RecordButton } from "./RecordButton";

@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
 import { setupServer } from "msw/node";
@@ -57,6 +57,26 @@ it("shows the state of the run, its draft and every event", async () => {
   );
   expect(screen.getByText(/every 30 seconds/)).toBeInTheDocument();
   expect(document.title).toBe("Live execution | CareEvidence AI");
+});
+
+it("leads to the cost of the run only when there is one to read", async () => {
+  open(REVIEW_RUN);
+  await events();
+  expect(screen.queryByRole("link", { name: "Cost of this run" })).not.toBeInTheDocument();
+  cleanup();
+  openApp(REVIEW_RUN, { runs, fixture: true, usage: { get: () => new Promise(() => undefined) } });
+  expect(await screen.findByRole("link", { name: "Cost of this run" })).toHaveAttribute(
+    "href",
+    `/ai-lab/routing?run=${fixtureDraft.run_id}`,
+  );
+});
+
+it("leads to the permissions of the run", async () => {
+  open(REVIEW_RUN);
+  expect(await screen.findByRole("link", { name: "Permissions of this run" })).toHaveAttribute(
+    "href",
+    `/governance/permissions?run=${fixtureDraft.run_id}`,
+  );
 });
 
 it("filters the events in the address and keeps the total", async () => {

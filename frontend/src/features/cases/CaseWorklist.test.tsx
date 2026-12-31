@@ -1,12 +1,11 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type CasesApi, createCasesApi } from "../../api/cases";
 import { createRunsApi } from "../../api/proposed/runs";
-import { createWorklistApi, type RunStatus, type WorklistApi } from "../../api/proposed/worklist";
+import { type CasePage, type CasesApi, createCasesApi, type RunStatus } from "../../api/cases";
 import { openApp, withoutStream } from "../../app/testing";
 import { problem } from "../../fixtures/handlers";
 import { createRunFixtures } from "../../fixtures/runs";
@@ -14,13 +13,11 @@ import { createWorklistHandlers } from "../../fixtures/worklist";
 
 const server = setupServer();
 let cases: CasesApi;
-let worklist: WorklistApi;
 const id = (number: string) => `case_syn_fixture_${number}`;
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   cases = createCasesApi("http://api.test");
-  worklist = createWorklistApi("http://api.test");
 });
 beforeEach(() => {
   // A started run changes the fixtures, so each test gets new ones.
@@ -35,7 +32,7 @@ afterAll(() => {
   server.close();
 });
 
-const open = (path: string) => openApp(path, { cases, worklist, fixture: true });
+const open = (path: string) => openApp(path, { cases });
 const shownCases = async () =>
   within(await screen.findByRole("table"))
     .getAllByRole("link")
@@ -65,7 +62,6 @@ describe("worklist", () => {
       "Closed 1",
     ]);
     expect(screen.getByText("8 cases shown")).toBeInTheDocument();
-    expect(screen.getByText(/illustrative queues/i)).toBeInTheDocument();
   });
 
   it("shows counts with their total, and never a zero for what is unknown", async () => {
@@ -135,13 +131,65 @@ describe("worklist", () => {
   });
 });
 
+describe("a list with more than one page", () => {
+  const LAST = "case_syn_fixture_02";
+  /** The first page has every case but the last one. The second repeats one that moved. */
+  async function servePages() {
+    const all = await cases.list();
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get("*/v1/cases", ({ request }) => {
+        const after = new URL(request.url).searchParams.get("after");
+        asked.push(after);
+        const items = after ? all.items.slice(-2) : all.items.slice(0, -1);
+        const body: CasePage = {
+          ...all,
+          items,
+          count: items.length,
+          next_after: after ? null : "next page",
+        };
+        return HttpResponse.json(body);
+      }),
+    );
+    return asked;
+  }
+
+  it("says how many are left, and adds the next page without repeating a case", async () => {
+    const asked = await servePages();
+    open("/cases");
+    expect(await screen.findByText("7 of 8 cases shown")).toBeInTheDocument();
+    expect(await shownCases()).not.toContain(LAST);
+    await userEvent.click(screen.getByRole("button", { name: "Show more cases" }));
+    const status = await screen.findByText("8 cases shown");
+    expect(await shownCases()).toHaveLength(8);
+    expect(asked).toEqual([null, "next page"]);
+    expect(screen.queryByRole("button", { name: "Show more cases" })).not.toBeInTheDocument();
+    // The button is gone, so the focus must not fall to the top of the page.
+    await vi.waitFor(() => {
+      expect(status).toHaveFocus();
+    });
+  });
+
+  it("keeps the first page when the next one fails", async () => {
+    await servePages();
+    open("/cases");
+    await screen.findByText("7 of 8 cases shown");
+    server.use(http.get("*/v1/cases", () => problem(503, "Title", "Detail")));
+    await userEvent.click(screen.getByRole("button", { name: "Show more cases" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(await shownCases()).toHaveLength(7);
+    expect(screen.queryByText(/cases shown/)).not.toBeInTheDocument();
+  });
+});
+
 describe("case progress", () => {
   it("shows status and requirements in the details", async () => {
     open(`/cases?case=${id("01")}`);
     const progress = await screen.findByRole("region", { name: "Progress" });
     expect(await within(progress).findByText("Awaiting review")).toBeInTheDocument();
-    expect(progress).toHaveTextContent("4 of 6 present1 missing, 1 contradictoryDocuments3");
-    expect(screen.queryByText(/does not provide the status/)).not.toBeInTheDocument();
+    expect(progress).toHaveTextContent(
+      "4 of 6 present1 missing, 1 contradictoryPatient documents3",
+    );
   });
 
   it("opens the review of the draft, and says when there is none", async () => {
@@ -188,7 +236,6 @@ describe("from a case to its run and back", () => {
   const openAll = (path: string, desktop = true) =>
     openApp(path, {
       cases,
-      worklist,
       runs: withoutStream(createRunsApi("http://api.test")),
       fixture: true,
       desktop,
@@ -205,6 +252,15 @@ describe("from a case to its run and back", () => {
     expect(await screen.findByRole("link", { name: "Open live execution" })).toHaveAttribute(
       "href",
       "/ai-lab/runs/run_syn_fixture_case_06",
+    );
+    // A run has records to show also without a draft.
+    expect(screen.getByRole("link", { name: "Open evidence map" })).toHaveAttribute(
+      "href",
+      `/knowledge/evidence/${id("06")}?run=run_syn_fixture_case_06`,
+    );
+    expect(screen.getByRole("link", { name: "Open permissions and audit" })).toHaveAttribute(
+      "href",
+      "/governance/permissions?run=run_syn_fixture_case_06",
     );
     await act(() => router.navigate(`/cases?case=${id("02")}`));
     expect(await screen.findByText("No draft to review yet.")).toBeInTheDocument();

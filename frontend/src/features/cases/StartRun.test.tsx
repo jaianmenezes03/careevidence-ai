@@ -6,7 +6,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 
 import { type CasesApi, createCasesApi } from "../../api/cases";
 import { openApp } from "../../app/testing";
-import { createHandlers, problem } from "../../fixtures/handlers";
+import { problem } from "../../fixtures/handlers";
+import { createWorklistHandlers } from "../../fixtures/worklist";
 
 const server = setupServer();
 let cases: CasesApi;
@@ -28,7 +29,7 @@ beforeEach(() => {
         body: await request.clone().json(),
       });
     }),
-    ...createHandlers(),
+    ...createWorklistHandlers(),
   );
   // jsdom has no scrolling.
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);

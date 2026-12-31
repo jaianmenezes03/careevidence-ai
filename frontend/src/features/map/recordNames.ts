@@ -1,4 +1,4 @@
-import type { GraphNode } from "../../api/proposed/evidenceGraph";
+import type { GraphNode } from "../../api/evidenceGraph";
 
 const sourceTypes = { document: "Document", fhir: "FHIR record", policy: "Policy" };
 
@@ -24,8 +24,10 @@ export function recordName(node: GraphNode): string {
     case "evidence":
       return `“${node.quote}”`;
     case "source": {
+      // The exact reference of a FHIR record already ends with its version.
+      const isExact = node.title === null && node.reference.includes("/_history/");
       const name = node.title ?? node.reference;
-      return node.version === null ? name : `${name}, version ${node.version}`;
+      return node.version === null || isExact ? name : `${name}, version ${node.version}`;
     }
   }
 }

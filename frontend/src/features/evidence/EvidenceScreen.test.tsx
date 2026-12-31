@@ -6,7 +6,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 
 import { createEvidenceApi, type EvidenceApi } from "../../api/evidence";
 import { createDraftsApi, type DraftsApi } from "../../api/proposed/drafts";
-import { anyEvidenceSchema } from "../../api/proposed/recordEvidence";
 import { openApp } from "../../app/testing";
 import { createDraftHandlers, fixtureDraft } from "../../fixtures/drafts";
 import { problem } from "../../fixtures/handlers";
@@ -20,7 +19,7 @@ const address = `${base}?run=${fixtureDraft.run_id}`;
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
   drafts = createDraftsApi("http://api.test");
-  evidence = createEvidenceApi("http://api.test", { schema: anyEvidenceSchema });
+  evidence = createEvidenceApi("http://api.test");
 });
 beforeEach(() => {
   // jsdom has no scrolling.

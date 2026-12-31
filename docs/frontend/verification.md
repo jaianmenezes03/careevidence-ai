@@ -310,3 +310,169 @@ This proof is local only, because no workflow starts the API for the frontend.
 Pending: the full gate, both builds and Playwright at the four widths, in GitHub Actions.
 
 Not covered: PostgreSQL and Garage behind the screen, a document of many pages from the API, and screen readers.
+
+## F4.3 Comparison of two variants (2026-12-30)
+
+Status: **fixture**. The API has no search results (GAP-51), and no search ran: the ranks are hand-written. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/retrieval`, `src/api/proposed/retrieval.test.ts`, `src/app` and `src/fixtures`: 76 tests passed
+- They cover a passage in one list only, each input that can differ, a comparison blocked with its reason, a missing score, a variant that found nothing, broken rankings, an address with a value that is not in the list, one result that fails and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, and a list with 50 passages.
+
+## F4.4 Stages and passage (2026-12-30)
+
+Status: **fixture**, as F4.3. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/retrieval`, `src/api/proposed/retrieval.test.ts`, `src/fixtures` and `src/app`: 91 tests passed
+- They cover the recorded rank in each stage, a stage that did not run, both reasons to leave a passage out, a failed reranker with its measured time and no time anywhere else, stages that do not fit the final order, the link to the exact citation, a passage without a citation, and the drawer with the focus given back
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions, which was degraded on this day. The screen has not run in a browser yet, and neither has F4.3.
+
+Not covered: screen readers, a list with 50 passages, and a result with sub-queries.
+
+## F5.1 Decision of one candidate (2026-12-30)
+
+Status: **fixture**. The API has no evaluations (GAP-60), and no real candidate was evaluated. The two decisions are the output of `python -m careevidence.evaluation.release` for the simulated candidates `clean` (exit 3, inconclusive) and `late_context` (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 78 tests passed
+- They cover the unchanged output of the command, the three states, the mark of a simulated result, a missing value, a metric where lower is better, a value just below or above its target, a provisional policy that cannot approve, a named case of the `test` split that is refused, the filter in the address and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, a real evaluation, and a long list of evaluations.
+
+## F5.2 Comparison of two candidates (2026-12-30)
+
+Status: **fixture**. The API has no comparison (GAP-60). The numbers are written by hand and illustrative, between the two simulated candidates of F5.1. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 111 tests passed
+- They cover both reasons for no estimate, sides that cannot be compared, a metric where lower is better, a gain that the correction takes away, no drawing without an interval, the numbers of the drawing against the text, and 15 answers that the client refuses, among them a gain on the `test` split
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px, four drawings and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real comparison, and a long list of candidates.
+
+## F5.3 Failures by case (2026-12-30)
+
+Status: **fixture**. The API has no list of failures (GAP-60). The failures of `late_context` are those of its results file. A third simulated candidate, `partial`, was made for this screen: the results of `clean` with one passage not found and one output that nobody could read. The release command gave its decision (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, `src/features/retrieval`, the proposed client, `src/app` and `src/fixtures`: 174 tests passed. After a last change of style, the 12 tests of the screen ran again and passed
+- They cover an error told apart from a low score, a case of the `test` split that is refused, the locked split not taken for a clean result, the filters and the chosen failure in the address, a failure that does not exist, a new reason code, the drawer with the focus given back, access that ended, and the failures against the counts of each decision
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px and no console error. The badge was stretched in the drawer. That was fixed, and a second look at 360 px showed it right
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real evaluation, and a list with hundreds of failures.
+
+## F5.4 Cost of one run (2026-12-30)
+
+Status: **fixture**. The API has no usage ledger (GAP-70). The calls and the prices are written by hand and illustrative, and no model was called. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/usage`, `src/features/runs`, `src/fixtures`, `src/app` and the client of the usage and its list of operations: every test passed
+- They cover a repeated event that changes nothing, a retry as a call of its own, a cached call, an unknown cost that makes the total partial, two currencies that are never added, a run without calls that is not shown as free, access that ended, and 13 answers that the client refuses
+- One look in Chromium with the fixture development server, at 360 and 1440 px, on three runs: no sideways scroll, no table cut, no axe violation and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real ledger, and a run with hundreds of calls.
+
+## F6.1 What a run may do (2026-12-30)
+
+Status: **fixture**. The API has no permissions of a run (GAP-80). The tools, limits and hashes copy the definitions on `main`. The rest is illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the run screen, the client of the permissions and its list of operations, `src/app` and `src/fixtures`: 100 tests passed. After a last change of text, the tests of `src/features/governance` ran again and passed
+- They cover an unknown state taken for denied, a tool that writes and seven other answers that the client refuses, a new code shown as it is, empty lists that are not shown as a permission, no control on the screen, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px: no sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real answer of the backend, and a role that may use no tool.
+
+## F6.2 State of the review gate (2026-12-30)
+
+Status: **fixture**. The API has no draft of a run (GAP-22). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the review panel and the evidence screen: 38 tests passed. After two small changes, `src/features/governance` and `src/app` ran again and passed
+- They cover the same blockers in S02 and S08 for one draft, a new revision that replaces the old one, a run without a draft, a failure not taken for a missing draft, each way a draft can end, a person who may not accept, access that ended, and no button in the gate
+- One look in Chromium with the fixture development server, on a blocked draft at 360, 390, 1280 and 1440 px, and at 360 px on a finalized draft and a run without one: no sideways scroll and no axe violation. The only console error was the expected 404 of the run without a draft. The link opened the evidence review with its buttons. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, and a real draft.
+
+## Permissions and audit on the generated client (2026-12-30)
+
+Status: **live**, except for the review gate. Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0. A type test compares both answers with the generated types
+- Vitest on `src/api`, `src/app`, the governance, case and run screens and the fixtures: 384 of 388 passed at first. The four tests expected a screen without the audit. After the fix, all the governance tests and the run screen passed (45)
+- Two planted defects were caught: a request ID that refuses the page, and an audit that is read again by itself
+- One run of a temporary script, not in the repository, against the API of this branch with the SQLite setup of `tests/contract/evidence_support.py`: the four tools, a map read shown in the audit of its run, the filters, and two pages without a gap. A request with `X-Request-ID: two words` was stored, and the client hid only that field
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. Nobody has seen the live screen in a browser.
+
+## Evidence map on the generated client (2026-12-30)
+
+Status: **live.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest on the map, the fixtures, the proposed clients, the shell, the cases and the review: 265 passed. New ones cover a run without a draft, an unknown run, and the link from a case to its map
+- One run of a temporary script, not in the repository, against the API of this branch with the SQLite setup of `tests/contract/evidence_support.py`: the client read the graph of a new run of `case_syn_003` with `draft_revision` 0, refused it for `case_syn_004`, and read one stored citation of a page with `run_id`
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. The citation of a FHIR record or a policy was not read from a real server. Nobody has seen the live map in a browser, and a real graph can have many more records than the fixtures.
+
+## Case list on the generated client (2026-12-30)
+
+Status: **live.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest on the case, run, review and shell tests and on the fixtures: 219 passed. They cover a second page that repeats a case, the focus after the last page, a next page that fails, and a run status that is not known
+- `npm run test:live` against the API of this branch, on port 8010: 2 passed. It read the two cases of `patient_syn_01`, started a run, and found it in the case and in the `running` queue
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. Nobody has seen the live screen in a browser.
+
+## Citations of records on the generated client (2026-12-30)
+
+Status: **live contract, not tested against a real server.** Local (Windows 11), only light checks:
+
+- `tsc --noEmit` compares the schema with the generated types. ESLint and Prettier: exit 0
+- Vitest on the evidence client, the evidence screens and the fixtures: 57 of 59 passed. Two tests of the document viewer waited more than their limit of 1 second while the computer was busy. That file alone passed twice, 11 of 11
+- They cover a FHIR record and a policy, a citation without a date, an unknown kind refused, and a record that never asks for a document
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions.
+
+## Run in the audit of a read (2026-12-30)
+
+Status: **not tested against the real API.** Local (Windows 11), only light checks:
+
+- `api:generate` on the backend branch of pull request 151 (`f6fa1be`), then `api:types`, `tsc --noEmit`, ESLint and Prettier: exit 0
+- Vitest, 2 workers: 293 tests passed on `src/api`, `src/fixtures`, and the evidence, case and map screens
+- They cover `run_id` in the citation, its document and a comparison, no `run_id` outside a run, and a document read again when another run opens it
+- Two planted defects, the run left out of the query key and out of the document read: one test failed for each. Both were undone
+
+Pending: the full gate, both builds and Playwright, in GitHub Actions. The audit of the fixtures is written by hand, so a new read does not appear in it. Seeing one in S08 waits for `GET /v1/runs/{run_id}/audit-events`.
+
+## F6.3 Audit of one run (2026-12-30)
+
+Status: **fixture**. The API has no audit events to read (GAP-81). The events are written by hand and illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers: 56 tests passed on `src/features/governance`, the client of the audit and the list of operations. After the change of the label, 85 passed on `src/features/governance`, the run screen, `src/app` and `src/fixtures`
+- They cover allowed, denied and invalid told apart, a partial list that says so, the filters sent to the server and kept in the address, an extra field that is dropped, a sentence refused where a code belongs, an empty audit not taken for a proof, an older page that fails, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px, with the keyboard: the second page loaded, the focus went to the heading and the filter worked. No sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real audit, and a run with hundreds of events.

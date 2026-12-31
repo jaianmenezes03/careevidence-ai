@@ -1,4 +1,4 @@
-import type { RunStatus } from "../api/proposed/worklist";
+import type { RunStatus } from "../api/cases";
 
 /** The server works on the run, or will. Nobody has to act. */
 export const isWorking = (status: RunStatus) => status === "QUEUED" || status === "RUNNING";

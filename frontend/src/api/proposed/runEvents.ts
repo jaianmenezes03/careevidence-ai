@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { runStatusSchema } from "./worklist";
+import { runStatusSchema } from "../cases";
 
 // The state of a run (GAP-14, GAP-42) and its events (GAP-40). Events carry status only: no
 // prompt, model text or quote. The names say "task" and never name a part of the engine (ADR-026).

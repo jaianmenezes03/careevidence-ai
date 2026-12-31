@@ -1,12 +1,12 @@
 import { Link, useSearchParams } from "react-router";
 
-import type { Queue, Worklist } from "../../api/proposed/worklist";
+import type { CasePage, Queue } from "../../api/cases";
 import { QUEUE_PARAM, queueLabels, queues, withParam } from "./filters";
 
 interface QueueNavigationProps {
   current: Queue | undefined;
   /** Left out while unknown, so no count is ever made up. */
-  totals: Worklist["totals"] | undefined;
+  totals: CasePage["totals"] | undefined;
 }
 
 export function QueueNavigation({ current, totals }: QueueNavigationProps) {

@@ -1,4 +1,4 @@
-import type { GraphNode } from "../../api/proposed/evidenceGraph";
+import type { GraphNode } from "../../api/evidenceGraph";
 import type { Relation } from "./relations";
 
 export const NODE_WIDTH = 200;

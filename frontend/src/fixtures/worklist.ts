@@ -1,15 +1,15 @@
 import { http, HttpResponse } from "msw";
 
-import type { RunAccepted } from "../api/cases";
 import type {
+  Case,
+  CasePage,
   Queue,
   RequirementCounts,
+  RunAccepted,
   RunStatus,
-  Worklist,
-  WorklistCase,
-} from "../api/proposed/worklist";
+} from "../api/cases";
 import { fixtureCases } from "./cases";
-import { createHandlers, problem } from "./handlers";
+import { createStartRunHandlers, problem } from "./handlers";
 
 type Work = [
   status: RunStatus | null,
@@ -67,8 +67,8 @@ const work: Work[] = [
   ],
 ];
 
-/** The rule proposed to the backend: every case is in exactly one queue. */
-function queueOf({ run_status, requirements }: WorklistCase): Queue {
+/** The rule of the backend: every case is in exactly one queue. */
+function queueOf({ run_status, requirements }: Case): Queue {
   switch (run_status) {
     case null:
     case "FAILED":
@@ -88,14 +88,14 @@ function queueOf({ run_status, requirements }: WorklistCase): Queue {
 }
 
 /**
- * The handlers of the real endpoints, with the proposed fields and filters in front.
+ * The case endpoints of the real API, except the sorting and the pages: there are few cases.
  * "statuses" has the status of each run that changed after the page was loaded.
  */
 export function createWorklistHandlers(
   statuses = new Map<string, RunStatus>(),
   onRunAccepted: (run: RunAccepted) => void = () => undefined,
 ) {
-  const cases = new Map<string, WorklistCase>();
+  const cases = new Map<string, Case>();
   work.forEach(
     (
       [run_status, requirements, document_count, updated_at, latest_run_id, draft_run_id],
@@ -114,7 +114,7 @@ export function createWorklistHandlers(
       });
     },
   );
-  const current = (item: WorklistCase): WorklistCase => ({
+  const current = (item: Case): Case => ({
     ...item,
     run_status: statuses.get(item.latest_run_id ?? "") ?? item.run_status,
   });
@@ -127,10 +127,13 @@ export function createWorklistHandlers(
       const all = [...cases.values()].map(current);
       const inPolicy = all.filter((item) => !policy || item.policy_family === policy);
       const total = (wanted: Queue) => inPolicy.filter((item) => queueOf(item) === wanted).length;
-      const body: Worklist = {
-        items: inPolicy
-          .filter((item) => !queue || queueOf(item) === queue)
-          .sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
+      const items = inPolicy
+        .filter((item) => !queue || queueOf(item) === queue)
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+      const body: CasePage = {
+        items,
+        count: items.length,
+        next_after: null,
         totals: {
           all: inPolicy.length,
           needs_run: total("needs_run"),
@@ -149,7 +152,7 @@ export function createWorklistHandlers(
         ? HttpResponse.json(current(found))
         : problem(404, "Not Found", "Case not found.");
     }),
-    ...createHandlers((run) => {
+    ...createStartRunHandlers((run) => {
       onRunAccepted(run);
       const found = cases.get(run.case_id);
       if (!found) return;

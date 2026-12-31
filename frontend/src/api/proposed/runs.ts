@@ -5,7 +5,7 @@ import { unwrap } from "../cases";
 import { ApiError } from "../errors";
 import { type RunSnapshot, runSnapshotSchema } from "./runEvents";
 import { streamRunEvents, type StreamHandlers } from "./runStream";
-import { runStatusSchema } from "./worklist";
+import { runStatusSchema } from "../cases";
 
 // The state of a run (GAP-14), its events (GAP-40) and its cancellation (GAP-41). Only
 // the fixture build creates this client. operations.test.ts fails when one of the endpoints
