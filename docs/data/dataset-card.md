@@ -1,5 +1,7 @@
 # Dataset Card: CareEvidence H1 Synthetic Fixture
 
+CareEvidenceBench has its own section at the end.
+
 - **Purpose:** contract, isolation and pipeline tests for administrative documentation review
 - **Content:** 2 tenants, 12 patients, 24 service requests, 61 documents, 318 FHIR R4 resource versions, 24 labeled cases
 - **Language:** English
@@ -35,3 +37,17 @@ File hashes and source ownership, the official FHIR R4 JSON Schema, calendar dat
 A rebuild gives the same bytes on Windows and on Linux with the locked dependencies. Another version of Pillow, PDFium, ReportLab or zlib may change them, and the test then fails.
 
 The scans are synthetic damage over clean pages. They do not represent the variety of real scanners, handwriting, stamps or folds.
+
+## CareEvidenceBench 0.2
+
+The labeled set for retrieval and evaluation work, in `data/bench/artifact`. It is separate from the H1 fixture and shares only its policies.
+
+- **Content:** 60 clusters, one writing style each, and 236 cases with 640 queries: 108 cases in `train`, 64 in `selection` and 64 in `confirmation`. Seven styles are in Portuguese; every query is in English.
+- **Committed:** labels, manifests, the place of every table cell, the SHA-256 of all 4,735 records and pages, and a sample with one page of each layout.
+- **Not committed:** the records and pages, 162 MB. `uv run poe bench-generate --output <folder>` builds them with the labels beside them, and `uv run poe bench-check` compares a fresh build with the hashes.
+- **Absent split:** `test` does not exist, and nothing about its content is written.
+- **`confirmation` is dense on purpose:** 64 cases cover every slice, so most cases have several difficulties. Only four of its cases with an answer are complete. A rate over its cases says nothing about a normal workload.
+- **`confirmation` is not frozen:** the minimum effect (D4) is still open, and the spread on `selection` may ask for more clusters. It is read only for the planned check of a chosen candidate. Its labels are public.
+- **Absent slices:** `multi_document` and `structured_value` have no case, because policies cannot express those requirements yet. No result may claim them.
+- **Not reviewed:** no person has reviewed the labels or the wording. The generator and its audit use the same rules, so the audit finds a changed record and not a wrong rule.
+- **Not for claims:** `train` and `selection` are for development and for choosing variants. A result on them is not evidence of quality.
