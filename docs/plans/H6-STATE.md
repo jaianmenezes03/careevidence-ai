@@ -1,13 +1,13 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** T20 (pull request 112) and T21, stacked on it, wait for review. T1 to T19 are merged. **Next:** no open task in the plan. Everything else waits for Jaian (D4, D5, D6) or for other lanes
+- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. **Next:** no open task. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-No open task in the plan after T21. It is merged after 112, and the orchestrator reads the diff and applies `gate-change`.
+T24 is stacked on the pull request of the decisions (170), so it is merged after it. T25 is stacked on T24 (172) and needs `gate-change`, applied by the orchestrator. Next exact step: wait for the review of 170, 172 and T25, in that order. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`. Start no other task until the orchestrator answers.
 
 ## Tasks
 
@@ -22,7 +22,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - [x] T7 gate engine, failing candidate and ADR-038
 - [x] T12 the two temporal metrics that G-TEMPORAL lacked
 - [x] T8 Promptfoo and Pytest gate design (`docs/evaluation/security-gates.md`)
-- [x] T9 calibration protocol and ADR-039 (Proposed). It stops here for Jaian, see Waiting For
+- [x] T9 calibration protocol and ADR-039, accepted on 2026-12-30 with open points, see Waiting For
 - [x] T16 decision memo for D4, D5 and D6 (`docs/evaluation/decision-memo-d4-d6.md`), waiting for the answer of Jaian
 - [x] T18 scope and date gates that read the score of a single query
 - [x] T19 security scenarios that need only the MCP server of H4 (section 8 of `docs/evaluation/security-gates.md`)
@@ -36,6 +36,20 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 
 - [x] T17 wording and channel of each query
 - [x] T22 contract test of the CareEvidenceBench label format
+- [x] T24 agreement measures for the calibration
+- [x] T25 a test that holds the frozen hard gates
+
+## Decisions of Jaian (2026-12-30)
+
+They replace every older line of this file that says D4, D5 or D6 is open.
+
+- **Minimum gain (D4, ADR-037):** 0.05 absolute in nDCG@10, as the initial target. Never alone: also Recall@K, MRR, paired intervals, p95 latency, inference cost, quality by document category, security and isolation. A cheaper or faster option may be accepted by non-inferiority, if the margin is defined before the final evaluation.
+- **Freezing (D5, ADR-038):** the hard gates are frozen now, with the metrics, the protocol and the initial targets. The evaluation manifest is frozen after `selection`, with models, configurations and semantic cutoffs. Only then the held-out data opens, and no criterion changes after that.
+- **Reviewers and judges (D6, ADR-039):** two independent people, Jaian as the main one and the second to be confirmed. Without a second, the limitation is recorded. No AI agent simulates a reviewer, and no result claims a clinical validation. Ragas and DeepEval use paid judges only on the calibration sample, and a second judge only on a sample of disagreements.
+- **Budget:** 25 USD for H6. H5 has its own 15, and the two are not shared. Budget is reserved before the calls and reconciled afterwards, in the Cost Ledger and in LiteLLM. Above the limit, Jaian has to approve again. The default CI stays free.
+- **Work in small steps (Jaian, same date):** after each subtask, commit, push the branch and write the exact next step here, so nothing is lost if the session stops.
+- **Key:** Jaian adds it. Its name and value never appear in text, logs or pull requests.
+- **No paid call yet:** the key and the LiteLLM Proxy do not exist.
 
 ## Decisions in Force (orchestrator, 2026-12-28)
 
@@ -45,7 +59,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - **R9, decided:** Recall@K, MRR and nDCG exist only in `careevidence.evaluation` (D2). H3 implements no metric of its own and uses this package. The orchestrator tells the H3 lane.
 - **Order:** T10 runs right after T3, because H3 T3 depends on its metrics. This replaces the order in the plan.
 - **One corpus generator:** the CareEvidenceBench generator, owned by the backend lane. The corpus of H3 T3 is a versioned artifact of it, and no second generator is written.
-- Thresholds stay provisional until Jaian decides D5.
+- Quality thresholds stay provisional until the manifest is frozen, after `selection`.
 - **T12, approved by the orchestrator on 2026-12-29:** the two temporal metrics, in a new branch from the current `main`. The orchestrator applies `gate-change`, if it is needed, after reading the diff.
 - **T13, approved by the orchestrator on 2026-12-29:** the four changes for CareEvidenceBench, identity per query first, and the correction of this file in the same pull request. No model and no cost. D4, D5 and D6 stay with Jaian.
 - **T17, approved by the orchestrator on 2026-12-29:** the split manifest says the wording and the channel of each query, and a check can name the queries it counts. Own branch from the current `main`, after pull request 84. It builds the means only: which queries count in G-RETRIEVAL is part of D5, so `release.yaml` does not change. It does not wait for D4, D5 or D6, which stay with Jaian in the memo of pull request 85.
@@ -56,6 +70,8 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 - **T19, approved on 2026-12-29:** the security scenarios that need only the MCP server of H4, which is on `main`. Deterministic tests in `tests/evaluation`, no file of the agents lane edited, and `release.yaml` untouched. What needs a real run of H5 stays pending.
 - **T22, asked by the orchestrator on 2026-12-29:** a contract test in `tests/evaluation` compares the label format of pull request 97 with the case specification and the scorers. Own branch from `main`. No file of another lane is edited, so each gap is a request below (R13 to R15).
 - **T20, picked by this lane on 2026-12-29:** the orchestrator asked for an independent task with no cost and no decision of Jaian. It closes a gap that T18 left written in ADR-038.
+- **T25, approved by the orchestrator on 2026-12-30:** a test that stops anyone from making the hard gates of `evals/gates/` looser. Branch stacked on the one of T24, with no paid call.
+- **Open points, same date:** the judges, who settles differences, the numbers of section 8 of the protocol, who keeps the private `test` set and the second reviewer go to Jaian. Until Jaian answers, the numbers of section 8 are proposals.
 - **T21, approved by the orchestrator on 2026-12-29:** G-TEMPORAL also reads `temporal.ranking_validity`, before the policy is frozen. New branch stacked on the one of T20, version 3 of `release.yaml` and a note in ADR-038. No threshold changes, and D5 stays with Jaian.
 
 ## Notes for Other Lanes
@@ -81,7 +97,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 
 - A promotion needs the corrected p-value, the interval and clean hard gates together (`careevidence.evaluation.promotion`).
 - G-TEMPORAL needed two facts that no metric gave: whether the claimed policy is the right one for the case, and whether late evidence was delivered but not cited. T12 added both metrics, in version 2 of `release.yaml`, so this gate can now pass.
-- `minimum_scored` is 1 in every check of `release.yaml`. Jaian sets the real numbers with D5.
+- `minimum_scored` is 1 in every check of `release.yaml`. The real numbers come with the manifest, after `selection`. The memo proposes them, and Jaian has not approved them.
 
 ## Settled in T14 (ADR-038)
 
@@ -91,7 +107,7 @@ No open task in the plan after T21. It is merged after 112, and the orchestrator
 
 The four changes of section 9 of the case specification are done (T13), and the gates read queries (T14). Still open, and no task covers them:
 
-- `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is part of D5.
+- `release.yaml` does not say which queries G-RETRIEVAL counts, so it averages all of them together. T17 lets a check name the wording and the channel. The choice is made before the manifest is frozen.
 - The gates now need the scope and context date scores of every query (T18). The dates of the ranking enter the same way since version 3 of the policy (T21).
 
 ## Requests to the Orchestrator
@@ -103,7 +119,7 @@ These touch files this lane does not own.
 - **R3, done (pull request 57):** point `poe eval-smoke` to `python -m careevidence.evaluation.smoke` in place of the current stub.
 - **R4, done (pull request 57):** add `evals/gates/` to the protected paths in `tools/check_test_integrity.py`, so a threshold change needs the `gate-change` label.
 - **R5, with each ADR:** add ADR-036 to ADR-039 to `docs/adr/README.md`.
-- **R6, not urgent:** an optional `eval` dependency group for Ragas, after a compatibility and license check in a throwaway environment.
+- **R6, needed before the calibration:** an optional `eval` dependency group for Ragas and DeepEval, after a compatibility and license check in a throwaway environment. The default CI does not install it.
 - **R7:** update `docs/STATE.md` and `docs/ROADMAP.md` now that the plan is approved.
 - **R8, ready when T11 is merged:** the backend lane builds the CareEvidenceBench generator in `ingestion/` from `docs/evaluation/case-specification.md`. It needs 92 new writing styles, two requirement types that `PolicyRequirement` cannot express, and leakage audit changes (sections 2, 6 and 9). It builds no `test` split until the H6-F protocol exists.
 - **R11, approved by the orchestrator on 2026-12-29:** the rule for `UNVERIFIED` in section 6 of the case specification, as written. It can be reversed.
@@ -113,18 +129,15 @@ These touch files this lane does not own.
 - **R15, backend, to confirm:** the format does not say what `source_sha256` hashes. The generator in review (pull request 108) hashes the decoded text of a document, while the FHIR projection hashes the whole record, and the source catalog uses the projection. No scorer compares the two today. Please write the rule in the format, so nobody compares them by mistake.
 - **Tests of R13 and R14:** they are the `test_gap_` ones in `tests/evaluation/test_bench_label_contract.py`, and they fail when the gap is closed. The pull request that closes it may change them to the new behavior, and tells this lane. Keep their names, because a deleted test needs `gate-change`.
 - **R16, done (pull request 121):** `SplitManifest` version 2 lists only some of the open splits, so CareEvidenceBench 0.1, which has `train` and `selection`, can be read. The backend lane asked for it as R13 on 2026-12-29, and the number changed because R13 was already taken. Since version 0.2 the benchmark has the three open splits, and `load_split_manifest` and `load_cases` read the committed files.
+- **R17, backend, before any judge call:** the LiteLLM Proxy as an independent service in Compose, on localhost, with a list of allowed models and providers, the version pinned, and no fallback outside the list. H6 needs a hard limit of 25 USD of its own, apart from H5.
+- **R18, backend, before any judge call:** the Cost Ledger. It reserves the budget before a call and reconciles the real spend afterwards, with tokens, cost, latency, model and effective provider. H6 reads it for the cost and p95 latency of the reports.
+- **R19, shared documents:** `docs/STATE.md`, `docs/ROADMAP.md`, `docs/data/dataset-card.md` and `docs/adr/README.md` (ADR-038 and ADR-039) need the decisions of 2026-12-30.
 - **R10, done (pull request 57):** a public function in `ingestion/oracle.py` that parses the bytes of one split. Today `load_oracle` only takes a directory, so the split reader copies the verified files to a temporary one.
 
 ## Waiting For
 
-- **Jaian, before CareEvidenceBench is frozen:** who reviews the labels and who keeps the private `test` set
-- **Jaian, not blocking T1 to T6:** D4 (minimum detectable effect), D5 (freezing thresholds)
-- **Jaian, D6, before any label or judge call** (section 11 of `docs/evaluation/calibration-protocol.md`, ADR-039 Proposed):
-  - C1, who labels. Proposal: two people who did not write the cases or the seeded errors. With one, every scorer stays diagnostic
-  - C2, who settles their differences
-  - C3, which judge models may receive the synthetic text. Proposal: Claude Sonnet 5.6 and GPT-6.2 Sol, the main one not from the provider of the generator
-  - C4, spending limit. Proposal: 150 USD, with 10 for the pilot
-  - C5, the numbers of the rule in section 8
-  - C6, both frameworks, as the addendum asks, or the smaller option
-- **Orchestrator:** the judges need the model gateway of ADR-011, planned for H8, after H6. Either a small part of it comes earlier or the calibration waits
+- **Jaian, before CareEvidenceBench is frozen:** the second reviewer and who keeps the private `test` set
+- **Jaian, before `confirmation` opens:** a non-inferiority margin, if that path is wanted
+- **Jaian, before the calibration** (section 11 of `docs/evaluation/calibration-protocol.md`): who settles the differences between reviewers (C2), the judge models (C3) and the numbers of the rule (C5). The full protocol fits in 25 USD only with a low-cost main judge
+- **Jaian and backend:** the key and the LiteLLM Proxy (R17, R18)
 - **Other lanes, before the calibration can run:** CareEvidenceBench (backend) and real outputs with citations (H5)

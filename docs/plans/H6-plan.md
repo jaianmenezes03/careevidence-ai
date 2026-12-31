@@ -1,6 +1,6 @@
 # Phase H6 Execution Plan: EvalOps, Stages A, B and E First
 
-**Status:** Approved on 2026-12-28 by the orchestrator. D1 to D3 are settled; D4 to D6 wait for Jaian. Nothing is implemented yet.
+**Status:** Approved on 2026-12-28 by the orchestrator. D1 to D3 were settled that day, and Jaian decided D4 to D6 on 2026-12-30. Progress is in the state file.
 **Sources:** `docs/architecture/evalops-ragas-h6-addendum.pt-BR.md` (authoritative for H6), spec sections 5, 12 and 16 (H6), ADR-012, ADR-013, ADR-023
 **Base:** written on `main` at `dd9c74a`. Progress is tracked in `docs/plans/H6-STATE.md`.
 
@@ -197,6 +197,18 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** version 2 accepts `late_ranking` in G-TEMPORAL and version 3 refuses it, by that check alone. Without the ranking scores the gate is `inconclusive`. The other gates and every threshold stay the same.
 - **Label:** `gate-change`, applied by the orchestrator after reading the diff.
 
+### T24. Agreement measures for the calibration (picked by this lane on 2026-12-30, H6-C)
+- **Files:** `src/careevidence/evaluation/agreement.py`, `tests/evaluation/test_agreement.py`, ADR-039 and the calibration protocol
+- **Work:** section 7 of the protocol: confusion matrix for a yes or no label, precision, recall, F1, false positive and false negative rates, Cohen's kappa, an interval that draws clusters, coverage, and the share of equal verdicts between runs. The positive class is the response with an error. No library, no judge and no label.
+- **Proof:** values worked out by hand, including a kappa and a rate without a denominator, which have no value and never become zero. The interval is compared with full enumeration on few clusters. A missing score lowers the coverage and is never dropped in silence.
+- **Label:** none expected.
+
+### T25. A test that holds the frozen hard gates (approved by the orchestrator on 2026-12-30)
+- **Files:** `tests/evaluation/test_frozen_hard_gates.py`, `evals/gates/hard-gates.frozen.yaml`, the comment of `evals/gates/release.yaml`, ADR-038
+- **Work:** rule 14 of ADR-038 is only text today. A test fails if a frozen hard gate is removed, stops being required, loses a check or accepts less than a perfect score.
+- **Proof:** each of these changes, made in a copy of the policy, is refused. A stricter copy is accepted.
+- **Label:** `gate-change`, because the reference and the comment are in `evals/gates/`.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
@@ -249,10 +261,10 @@ The current selection and confirmation splits are therefore good for testing the
 2. **D2, retrieval and draft metrics:** `careevidence.evaluation` owns the definitions of Recall@K, MRR, nDCG and requirement F1 (T10). H3 and H2 T12 use them in evaluations and tests only, never in production code, so R1 stands.
 3. **D3, CareEvidenceBench:** the generator belongs to the backend lane, in `ingestion/`. This lane writes the case specification (T11) and records the request (R8).
 
-**Open, for Jaian. They do not block T1 to T6**
-4. **D4, minimum detectable effect** for each primary metric. ADR-012 requires owner approval.
-5. **D5, freezing the thresholds** of `release.yaml`. Until then every threshold is provisional.
-6. **D6, calibration:** labelers, judges and budget (T9).
+**Decided by Jaian on 2026-12-30**
+4. **D4, minimum relevant gain:** 0.05 absolute in nDCG@10, never alone (ADR-037).
+5. **D5, freezing:** the hard gates now, and the evaluation manifest after `selection` (ADR-038).
+6. **D6, calibration:** Jaian is the main reviewer, the second is to be confirmed, and the limit is 25 USD (ADR-039).
 
 ## Risks
 
