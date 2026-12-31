@@ -80,6 +80,8 @@ Notes for the next task:
 - `src/fixtures/worklist.ts` holds the proposed queue rule. The browser never decides the queue of a case
 - An accepted run opens its run screen, unless the person closed the dialog first. The case then shows it with a link, as the live build always does. When it ends, the case offers a new run
 - The start of a run is read from the mutation cache (`src/features/cases/StartRun.tsx`), so its key survives closing the case. A page reload loses it
+- After a navigation, `App.tsx` moves the focus to `main` in a layout effect, together with the new screen (owner, 2026-12-30). It used to move a moment later, which could take the focus from a button already in use. That is the probable cause of the "Step" failure of Playwright in 128 and 147. The fix is in 127, the lowest open branch, and went up the stack by merge
+- Request to the backend, for the orchestrator to pass on: `test_no_descendant_survives` failed once in `Quality Gates` of 166, because the heartbeat file existed but was still empty. The backend fixes it, not this lane
 - `src/app/screens.ts` is the one source of screens, paths and navigation. When a screen is built, add it to `builtScreens` in `src/app/routes.tsx` and remove its `unavailable` text
 - On the owner's computer run only lint, types and the unit tests of changed files, with 2 workers at most. The full gate and Playwright run in CI, which keeps the screenshots as an artifact
 - Create the API client after MSW starts: `openapi-fetch` keeps the `fetch` it finds when created
