@@ -69,7 +69,7 @@
 | A query without a filter reads another patient | Forced RLS on tenant and patient; the application login owns no table and cannot skip the policies | `tests/integration/test_postgres_rls.py` |
 | A citation that no longer matches its source | Version, hash, place and quote are checked again on every read; a mismatch returns no data | `tests/security/test_evidence_scope.py` |
 | A read without a trace | The audit event is written before the data leaves; without it there is no data. The application can only add events and read those of one run | `tests/security/test_evidence_scope.py`, `tests/security/test_audit_run.py` |
-| A projection mixes or leaks patients | Every operation needs a scope. MongoDB has no RLS, so there the filters of the adapter are the only isolation | `tests/security/test_projection_scope.py`, `tests/integration/test_mongo_projections.py` (never run) |
+| A projection mixes or leaks patients | Every operation needs a scope. MongoDB has no RLS, so there the filters of the adapter are the only isolation | `tests/security/test_projection_scope.py`, `tests/integration/test_mongo_projections.py` |
 
 ### Durable Ingestion (H2)
 
@@ -82,7 +82,7 @@
 
 | Threat | Control | Evidence |
 |---|---|---|
-| Forged, expired or foreign token | RS256 only, keys from one configured address, and checks of issuer, audience and lifetime; every refusal looks the same (ADR-041) | `tests/security/test_oidc_tokens.py`, `tests/integration/test_identity.py` (never run) |
+| Forged, expired or foreign token | RS256 only, keys from one configured address, and checks of issuer, audience and lifetime; every refusal looks the same (ADR-041) | `tests/security/test_oidc_tokens.py`, `tests/integration/test_identity.py` |
 
 ### Open Risks
 
@@ -91,7 +91,7 @@
 - The local Temporal server has no login. Whoever reaches its port can start a workflow or read a history.
 - A worker that is killed can leave its parser container running until the time limit of the container.
 - A client that leaves `run_id` out of a read is audited without the run, so the audit of a run does not prove that nothing else was read.
-- The live suites of MongoDB and Keycloak have never run (`docs/VERIFICATION.md`).
+- MongoDB and Keycloak were tested live only in GitHub Actions, never on Windows (`docs/VERIFICATION.md`).
 - HAPI has no authentication. It must stay on localhost until the gateway exists.
 - HAPI's own access log contains patient IDs in URLs.
 - Log redaction does not recognize a patient ID inside free text. No code logs one today.

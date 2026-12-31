@@ -19,8 +19,8 @@
 | Synthetic PDFs, scans and tables with separate truth, immutable object store, document contracts and chunking | H2 | Implemented |
 | Intake checks, parsing with OCR in a container without network, and durable ingestion on self-hosted Temporal | H2 | Implemented; measured in `reports/h2/extraction-report.md` |
 | Exact page and cell citations, access audit and row-level security on the patient tables | H2 | Implemented; citations are created with the drafts, in H5 |
-| Rebuildable projections in PostgreSQL, or in the optional MongoDB | H2 | Implemented; the live suites have not run yet |
-| Login with OIDC and a local Keycloak | H2 | Implemented; the live suite has not run yet |
+| Rebuildable projections in PostgreSQL, or in the optional MongoDB | H2 | Implemented, with live tests in CI |
+| Login with OIDC and a local Keycloak | H2 | Implemented, with a live test in CI |
 | Hybrid retrieval, durable LangGraph workflow, EvalOps, UI | H3–H10 | Planned |
 
 ## Architecture Overview
