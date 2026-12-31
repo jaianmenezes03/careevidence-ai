@@ -1,4 +1,8 @@
-"""The 28 clusters of the open splits, and the policies that their slices need."""
+"""The 60 clusters of the open splits, and the policies that their slices need.
+
+No test asserts a label of ``confirmation`` (section 7 of the case specification). They only see
+its size, its coverage and the result of the audit.
+"""
 
 from __future__ import annotations
 
@@ -30,7 +34,11 @@ pytestmark = pytest.mark.unit
 DATA = Path(__file__).resolve().parents[2] / "data"
 STYLES = load_styles(DATA / "bench" / "styles")
 POLICIES = load_bench_policies(DATA)
-TRAIN, SELECTION = DatasetSplit.TRAIN, DatasetSplit.SELECTION
+TRAIN, SELECTION, CONFIRMATION = (
+    DatasetSplit.TRAIN,
+    DatasetSplit.SELECTION,
+    DatasetSplit.CONFIRMATION,
+)
 
 BUILT = [build_cluster(plan, STYLES[plan.style_id]) for plan in CLUSTERS]
 LABELLED = [derive_cluster(cluster, POLICIES) for cluster in BUILT]
@@ -62,6 +70,8 @@ def _letters(bench: BenchCase) -> str:
 def _by_recipe() -> dict[str, list[BenchCase]]:
     found: dict[str, list[BenchCase]] = {name: [] for name in FORM_FIRST}
     for plan, cases in zip(CLUSTERS[1:], LABELLED[1:], strict=True):
+        if plan.split is CONFIRMATION:
+            continue
         for request, bench in zip(plan.cases, cases, strict=True):
             found[request.key].append(bench)
     return found
@@ -70,15 +80,23 @@ def _by_recipe() -> dict[str, list[BenchCase]]:
 def test_the_open_splits_have_their_clusters_and_cases() -> None:
     clusters = Counter(plan.split for plan in CLUSTERS)
     cases = Counter(bench.case.split for bench in CASES)
-    assert clusters == {TRAIN: 12, SELECTION: 16}
-    assert cases == {TRAIN: 108, SELECTION: 64}
-    assert len({bench.case.case_id for bench in CASES}) == 172
-    assert len({plan.style_id for plan in CLUSTERS}) == len(STYLES) == 28
+    assert clusters == {TRAIN: 12, SELECTION: 16, CONFIRMATION: 32}
+    assert cases == {TRAIN: 108, SELECTION: 64, CONFIRMATION: 64}
+    assert len({bench.case.case_id for bench in CASES}) == 236
+    assert len({plan.style_id for plan in CLUSTERS}) == len(STYLES) == 60
+
+
+def _gaps(split: DatasetSplit) -> tuple[str, ...]:
+    return coverage_gaps(split, tuple(b for b in CASES if b.case.split is split))
 
 
 def test_both_splits_reach_every_minimum() -> None:
     for split in (TRAIN, SELECTION):
-        assert coverage_gaps(split, tuple(b for b in CASES if b.case.split is split)) == ()
+        assert _gaps(split) == ()
+
+
+def test_confirmation_reaches_every_minimum() -> None:
+    assert _gaps(CONFIRMATION) == ()
 
 
 def test_the_whole_set_passes_the_audit_and_the_fhir_validation() -> None:
