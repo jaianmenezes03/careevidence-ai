@@ -5,13 +5,17 @@
 #   docker compose --profile fhir up -d          # HAPI only; then: uv run poe fhir-import
 #   uv run poe search-up                         # OpenSearch only
 #   uv run poe temporal-up                       # Temporal server and UI only
+#   uv run poe identity-up                       # Keycloak only
+#   uv run poe mongo-up                          # MongoDB only
+#   uv run poe models-up                         # LiteLLM Proxy only, with the local profile
 # Destructive volume deletion is opt-in only: docker compose --profile demo-lite down -v
 
 name: careevidence-ai
 
 services:
   postgres:
-    image: postgres:16.6-alpine
+    # PostgreSQL 16.16 with pgvector (ADR-021).
+    image: pgvector/pgvector:0.8.7-pg16-bookworm@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     profiles: ["demo-lite", "demo-full", "test"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-careevidence}
@@ -23,7 +27,8 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - ./deploy/postgres/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
-      - postgres_data:/var/lib/postgresql/data
+      # A new volume: the old postgres_data came from Alpine, which sorts text in another order.
+      - postgres_vector_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-careevidence} -d ${POSTGRES_DB:-careevidence}"]
       interval: 5s
@@ -94,6 +99,32 @@ services:
       - "127.0.0.1:${HAPI_FHIR_PORT:-8080}:8080"
     # No healthcheck: the image has no shell or wget. `careevidence import-fhir` waits from the
     # host. Data lives in memory and is lost with the container; import it again after a restart.
+
+  keycloak:
+    # The login of the API (ADR-041), in development mode: plain HTTP and localhost only. It keeps
+    # nothing, so each new container imports the realm of the repository again.
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    profiles: ["demo-full", "identity"]
+    mem_limit: 1g
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # The exact issuer of every token, whatever address the request used.
+      KC_HOSTNAME: http://127.0.0.1:${KEYCLOAK_PORT:-8180}
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: careevidence_admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-careevidence_admin_local_dev_only}
+      REALM_USER_PASSWORD: ${KEYCLOAK_USER_PASSWORD:-careevidence_user_local_dev_only}
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./deploy/keycloak/careevidence-realm.json:/opt/keycloak/data/import/careevidence-realm.json:ro
+    healthcheck:
+      # The image has no curl. Port 9000 is only for health and is not published.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'HEAD /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q 'HTTP/1.0 200' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
   temporal-postgres:
     # Apart from the application database: other server, other credentials, no published port.
@@ -199,13 +230,162 @@ services:
       timeout: 3s
       retries: 20
 
+  mongo:
+    # Optional copy of the documents (ADR-021). Nothing else needs this profile.
+    image: mongodb/mongodb-community-server:8.3.18-ubi9-slim@sha256:961b525d7089a43b342df3f41bdbd9016d1d5c909988ff6f8235dfbff0836009
+    profiles: ["mongo"]
+    mem_limit: 1g
+    entrypoint: ["bash", "/scripts/start-mongod.sh"]
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - ./deploy/mongo/start-mongod.sh:/scripts/start-mongod.sh:ro
+      - mongo_data:/data/db
+    tmpfs: ["/data/configdb"]
+    healthcheck:
+      # Only that it listens. The next service waits until the replica set accepts writes.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/27017"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  mongo-init:
+    image: mongodb/mongodb-community-server:8.3.18-ubi9-slim@sha256:961b525d7089a43b342df3f41bdbd9016d1d5c909988ff6f8235dfbff0836009
+    profiles: ["mongo"]
+    mem_limit: 512m
+    depends_on:
+      mongo: { condition: service_healthy }
+    # The first login can only be created from the localhost of the server.
+    network_mode: "service:mongo"
+    environment:
+      HOME: /tmp
+      MONGO_ADMIN_PASSWORD: ${MONGO_ADMIN_PASSWORD:-careevidence_admin_local_dev_only}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:-careevidence_app_local_dev_only}
+      MONGO_SEARCH_PASSWORD: ${MONGO_SEARCH_PASSWORD:-careevidence_search_local_dev_only}
+    volumes:
+      - ./deploy/mongo/init.js:/scripts/init.js:ro
+    tmpfs: ["/data/db", "/data/configdb"]
+    entrypoint: ["mongosh", "--quiet", "mongodb://127.0.0.1:27017/?directConnection=true", "/scripts/init.js"]
+
+  mongot:
+    # Search for H3. H2 does not use it, and it publishes no port.
+    image: mongodb/mongodb-community-search:1.80.0@sha256:760bfa659d5e0b2a38d1926264d1358f50979dbf04d04eac7fb37c42c892ada6
+    profiles: ["mongo"]
+    mem_limit: 1g
+    depends_on:
+      mongo-init: { condition: service_completed_successfully }
+    environment:
+      MONGO_SEARCH_PASSWORD: ${MONGO_SEARCH_PASSWORD:-careevidence_search_local_dev_only}
+    volumes:
+      - ./deploy/mongo/start-mongot.sh:/scripts/start-mongot.sh:ro
+      - ./deploy/mongo/mongot.yml:/etc/mongot.yml:ro
+      - mongot_data:/data/mongot
+    entrypoint: ["bash", "/scripts/start-mongot.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health | grep -q '\"SERVING\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  llm-postgres:
+    # The spending records of the proxy, apart from the application database.
+    image: postgres:16.6-alpine@sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
+    profiles: ["models"]
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LLM_POSTGRES_PASSWORD:-litellm_local_dev_only}
+    networks: [llm-data]
+    volumes:
+      - llm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "litellm", "-d", "litellm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  llm-proxy:
+    # The only way to a model (ADR-011). One profile at a time: local, or reference, which is paid.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models"]
+    mem_limit: 2g
+    depends_on:
+      llm-postgres: { condition: service_healthy }
+    command: ["--config", "/etc/litellm/config.yaml", "--port", "4000"]
+    # Git ignores this file. The owner writes it, only for the reference, and only the proxy reads it.
+    env_file:
+      - path: .local/llm-${CAREEVIDENCE_MODEL_PROFILE:-local}.env
+        required: false
+    environment:
+      LITELLM_MASTER_KEY: ${LLM_ADMIN_KEY:-sk-careevidence-admin-local-dev-only}
+      DATABASE_URL: postgresql://litellm:${LLM_POSTGRES_PASSWORD:-litellm_local_dev_only}@llm-postgres:5432/litellm
+      LLM_LOCAL_URL: ${LLM_LOCAL_URL:-http://model-runtime.invalid/v1}
+      LLM_REFERENCE_URL: ${LLM_REFERENCE_URL:-https://openrouter.ai/api/v1}
+      LITELLM_MODE: PRODUCTION
+      LITELLM_LOG: ERROR
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_TELEMETRY_DISABLED: "true"
+      NO_DOCS: "True"
+      NO_OPENAPI: "True"
+    networks: [llm-data, default]
+    ports:
+      - "127.0.0.1:${LLM_PROXY_PORT:-4000}:4000"
+    volumes:
+      - ./deploy/litellm/${CAREEVIDENCE_MODEL_PROFILE:-local}.yaml:/etc/litellm/config.yaml:ro
+      - ./deploy/litellm/request_guard.py:/etc/litellm/request_guard.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4000/health/readiness', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  llm-keys:
+    # One key for each approved budget. It ends when both exist.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models"]
+    mem_limit: 256m
+    depends_on:
+      llm-proxy: { condition: service_healthy }
+    entrypoint: ["python", "/scripts/create_keys.py"]
+    environment:
+      LLM_PROXY_URL: http://llm-proxy:4000
+      LITELLM_MASTER_KEY: ${LLM_ADMIN_KEY:-sk-careevidence-admin-local-dev-only}
+      LLM_H5_KEY: ${LLM_H5_KEY:-sk-careevidence-h5-local-dev-only}
+      LLM_H6_KEY: ${LLM_H6_KEY:-sk-careevidence-h6-local-dev-only}
+    volumes:
+      - ./scripts/litellm/create_keys.py:/scripts/create_keys.py:ro
+
+  llm-stub:
+    # A simulated provider for the live tests. It never answers with a real model.
+    image: ghcr.io/berriai/litellm-non_root:v1.108.35@sha256:2228ae9b62c1fdf4119e7d5819480be93466bc51b3884e81e6c57b1aa9bab15a
+    profiles: ["models-test"]
+    mem_limit: 128m
+    entrypoint: ["python", "/scripts/stub.py"]
+    ports:
+      - "127.0.0.1:${LLM_STUB_PORT:-4010}:4010"
+    volumes:
+      - ./tests/integration/model_stub.py:/scripts/stub.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4010/calls', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
 networks:
   # Only the Temporal server and its schema job reach the Temporal database.
   temporal-data:
     internal: true
+  # Only the model proxy reaches its spending records.
+  llm-data:
+    internal: true
 
 volumes:
-  postgres_data:
+  postgres_vector_data:
   opensearch_data:
   object_store_data:
   temporal_postgres_data:
+  mongo_data:
+  mongot_data:
+  llm_postgres_data:

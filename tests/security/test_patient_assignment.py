@@ -13,8 +13,8 @@ from careevidence.domain.entities import ActorContext, Role
 from careevidence.domain.errors import NotFoundError
 from careevidence.domain.fhir import FhirScope
 
-PATIENT = "patient_syn_a1"
-OTHER_PATIENT = "patient_syn_a2"
+PATIENT = "patient_syn_01"
+OTHER_PATIENT = "patient_syn_02"
 CASE_ROLES = ("reviewer", "admin", "public_demo")
 READING_ROLES = frozenset({Role.REVIEWER, Role.ADMIN, Role.PUBLIC_DEMO})
 RUN_REQUEST = {
@@ -43,7 +43,7 @@ def client() -> TestClient:
 @pytest.fixture
 def case_id(client: TestClient) -> str:
     items = client.get("/v1/cases", headers=_headers("reviewer", PATIENT)).json()["items"]
-    assert [item["patient_id"] for item in items] == [PATIENT]
+    assert [item["patient_id"] for item in items] == [PATIENT] * 2
     return str(items[0]["case_id"])
 
 

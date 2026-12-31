@@ -12,6 +12,7 @@ PROBLEM_CONTENT: dict[str, Any] = {
 }
 
 _DESCRIPTIONS = {
+    400: "The answer is over a server limit. It is never cut, so no data is returned.",
     401: "Identity is missing or invalid, or its role is not allowed.",
     404: "Not found, or not visible to the caller. Both give the same answer.",
     502: "A data source is unavailable, or its record failed a check. No data is returned.",
