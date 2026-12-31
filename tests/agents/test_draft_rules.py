@@ -455,7 +455,9 @@ class TestDraftOutput:
     def test_every_kind_of_evidence_follows_the_published_schema(self) -> None:
         refs = tuple(evidence(f"doc_{n}", locator=at) for n, at in enumerate((PAGE, FHIR, POLICY)))
         plain = evidence("doc_4", locator=replace(PAGE, cell=None))
-        read = self.valid(draft(present("r", *refs), unverified(refs[0], plain), missing()))
+        read = self.valid(
+            draft(present("r", *refs), unverified(replace(refs[0]), plain), missing())
+        )
         assert [(r.requirement_id, r.status.value) for r in read.requirements] == [
             ("r", "PRESENT"),
             ("order", "UNVERIFIED"),

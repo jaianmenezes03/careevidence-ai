@@ -138,8 +138,8 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 
 ## Order
 
-- [ ] T1 compatibility test of LangGraph on Temporal
-- [ ] T2 draft, proposals and state rules
+- [x] T1 compatibility test of LangGraph on Temporal
+- [x] T2 draft, proposals and state rules
 - [ ] T3 durable run, ledger and allowlist
 - [ ] T4 evidence verifier and draft assembly
 - [ ] T5 model port and structured calls
@@ -173,6 +173,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 | R22 | ADR-007: the review waits in Temporal. The text is in `H45-STATE.md` | T7, T8 |
 | R23 | LiteLLM Proxy as its own service in Compose. The needs are in `H45-STATE.md` | T10a |
 | R24 | The other shared documents that D2, D4 and the budget change, listed in `H45-STATE.md` | T7, T10a |
+| R26 | ADR-027 and the ADR index: the result of T1 | T7 |
 | R25 | Development dependency and `poe` task for LangGraph Studio. The needs are in `H45-STATE.md` | T13 |
 
 R21 is about new MCP tools and is in `H45-STATE.md`.
