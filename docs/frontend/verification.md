@@ -247,6 +247,55 @@ In GitHub Actions, pull request 110 at `b2c20e4`: 326 unit tests and 120 browser
 
 Not covered: screen readers, and a recording with long waits, which would play at its real pace.
 
+## F4.1 Evidence map as a table (2026-12-29)
+
+Status: **fixture**. The API has no graph of a run (GAP-30). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`, `src/fixtures`, `src/app` and the screens of the review, the run and the replay: 103 tests passed
+- They cover a graph equal to its draft, an unknown record, a link between the wrong kinds of record, repeated IDs, another case or run, a requirement without a citation, a record without a link, a record outside the case, the filters and the record in the address, the exact citation in the review, the keyboard, the drawer and access that ended
+
+In GitHub Actions, pull request 116:
+
+- At `deac90e`, axe failed at the four widths: the section and its table had the same name. Fixed in `5ad3068`, with a unit test
+- At `5ad3068`: 352 unit tests and 124 browser tests passed, with both builds, and axe at the four widths. The screenshots at 360 and 1440 px showed that, on a phone, the second record of each relation was out of sight. The next commit puts it under the relation, with a browser test for it
+
+At `64ad717`: 352 unit tests and 124 browser tests passed, and the screenshot at 360 px shows both records of each relation.
+
+Not covered: screen readers, and a graph with hundreds of links.
+
+## F4.2 Evidence map as a graph (2026-12-29)
+
+Status: **fixture**. New dependency `@xyflow/react` 13.1.0, exact version, installed with Node 24.24.0 and npm 11.21.3:
+
+- MIT confirmed in its `LICENSE` and `package.json`. It adds 20 packages, all MIT, ISC or BSD-3-Clause; license check: 593 packages, 0 problems. `npm audit`: 0 vulnerabilities
+- `zustand` comes with it. Our code does not import it
+
+Local (Windows 11, Node 24.13.0), only light checks:
+
+- ESLint and Prettier on `src/features/map` and `e2e/map.spec.ts`, and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/map`: 24 tests passed. They cover the same records and relations as the table, the same places for the same graph, 200 records without one over another, a name for each line, the filters, the first view of each width, and the chosen record kept between views
+
+In GitHub Actions, pull request 122 at `346d6e4`: 361 unit tests passed. The library is in a separate file of 251 kB (86 kB gzip), loaded only with the graph. The browser test of the graph failed at the four widths:
+
+- At 1280 and 1440 px, a focused box stayed out of sight. The likely cause is that the browser scrolls it into view and React Flow undoes that, so the page was measured in between. The next commit uses the numbers of the graph instead
+- At 360 and 390 px, axe found boxes 19 px high, too small to touch. The next commit starts at 60% or more, so a phone first shows a part of the graph
+- The screenshot at 1440 px also showed a badge over the type of a requirement, and the name of a line over a box. Both changed in the same commit
+
+At `dc95f1c`, the test passed at 1280 px, so the focus is fixed. What was left:
+
+- At 1440 px, axe said that a box covered "Zoom in". The frame cuts that box, and the screenshot at the same zoom at 1280 px shows nothing over the button. The check with axe now runs before the zoom
+- At 360 and 390 px, the test looked for the graph behind the open drawer, where it is hidden on purpose. The test was wrong
+- The screenshots showed a long name cut in its box, and a word broken in the details. Both changed
+
+At `9c74456`, 126 of 128 browser tests passed. The two that failed, at 360 and 390 px, had found a real defect: a tap on a box that was partly out of sight did nothing. The focus moved the graph before the finger was up, so the tap ended outside the box. The graph now moves only for a focus from the keyboard. A script in Chromium on the fixture development server, at both widths, with touch, mouse and the click of Playwright: 0 of 6 opened the record before the fix, and 6 of 6 after it. The keyboard still brought a hidden box into view in all of them.
+
+At `05b3158`, 362 unit tests and 128 browser tests passed, with axe at the four widths. The screenshots after the tap and after the zoom, at 360 and 1440 px, were reviewed. `Frontend Quality` still failed, in its last comparison: `main` has two new endpoints since pull request 94, and the client of this branch does not. Pull request 125 brings them.
+
+Pending: a green `Frontend Quality`, after 125 is merged and `main` comes into this branch.
+
+Not covered: axe with the graph zoomed in, screen readers, touch gestures, and the speed of the drawing with 200 records.
+
 ## Evidence reads on the real API (2026-12-29)
 
 Status: **live** for one citation of a page and its document. The review around it is still **fixture**, because there is no draft (GAP-22). Local (Windows 11):

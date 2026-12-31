@@ -17,7 +17,9 @@ if (!container) {
   throw new Error("Missing #root element");
 }
 
-const proposed: Partial<Pick<Api, "drafts" | "evidence" | "recording" | "runs" | "worklist">> = {};
+const proposed: Partial<
+  Pick<Api, "drafts" | "evidence" | "evidenceGraph" | "recording" | "runs" | "worklist">
+> = {};
 
 // Vite replaces MODE at build time, so the live build drops this import entirely.
 if (import.meta.env.MODE === "fixture") {
@@ -27,6 +29,8 @@ if (import.meta.env.MODE === "fixture") {
   proposed.drafts = createDraftsApi(window.location.origin);
   const { anyEvidenceSchema } = await import("./api/proposed/recordEvidence");
   proposed.evidence = createEvidenceApi(window.location.origin, { schema: anyEvidenceSchema });
+  const { createEvidenceGraphApi } = await import("./api/proposed/evidenceGraph");
+  proposed.evidenceGraph = createEvidenceGraphApi(window.location.origin);
   const { createRunsApi } = await import("./api/proposed/runs");
   proposed.runs = createRunsApi(window.location.origin);
   proposed.recording = (await import("./fixtures/runEvents")).recording;

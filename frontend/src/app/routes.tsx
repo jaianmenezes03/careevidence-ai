@@ -4,6 +4,7 @@ import { Link, Navigate, type RouteObject } from "react-router";
 import { CasesScreen } from "../features/cases/CasesScreen";
 import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
+import { MapScreen } from "../features/map/MapScreen";
 import { ChooseRun } from "../features/runs/ChooseRun";
 import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
@@ -16,6 +17,7 @@ import {
   CHOOSE_RUN_PATH,
   CITATION_PATH,
   EVIDENCE_PATH,
+  MAP_PATH,
   navigation,
   REPLAY_PATH,
   RUN_PATH,
@@ -29,6 +31,7 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [CITATION_PATH]: CitationScreen,
   // These keep their "unavailable" text, because they have data only in the fixture build.
   [EVIDENCE_PATH]: EvidenceScreen,
+  [MAP_PATH]: MapScreen,
   [RUN_PATH]: RunScreen,
   [REPLAY_PATH]: ReplayScreen,
 };
@@ -52,7 +55,7 @@ const messageRoutes: RouteObject[] = [
     path: CHOOSE_CASE_PATH,
     element: (
       <ScreenMessage title="Evidence map" status="No case selected">
-        <p>The map shows the evidence of one case. Choose a case first.</p>
+        <p>The map shows the evidence of one run. Open it from the evidence review of a case.</p>
         {goToCases}
       </ScreenMessage>
     ),
