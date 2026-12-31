@@ -1,13 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { Link } from "react-router";
 
 import { useApi } from "../../api/ApiContext";
 import { errorKind } from "../../api/errors";
 import type { RunsApi } from "../../api/proposed/runs";
 import type { RunStatus } from "../../api/proposed/worklist";
+import { ROUTING_PATH, RUN_PARAM } from "../../app/screens";
 import { isDenied, QueryView } from "../../shared/QueryView";
 import { isWorking } from "../../shared/runStatuses";
 import { Badge } from "../../shared/ui/Badge";
+import { inlineLink } from "../../shared/ui/inlineLink";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { CancelRun } from "./CancelRun";
 import { EventList } from "./EventList";
@@ -25,7 +28,7 @@ interface RunDetailsProps {
 
 export function RunDetails({ api, title, runId }: RunDetailsProps) {
   useDocumentTitle(title);
-  const { workspaceId } = useApi();
+  const { usage, workspaceId } = useApi();
   const [connection, setConnection] = useState<Connection>("connecting");
   const query = useQuery(runQuery(api, workspaceId, runId, connection === "live"));
   const isOffline = query.fetchStatus === "paused" && query.data !== undefined;
@@ -58,6 +61,19 @@ export function RunDetails({ api, title, runId }: RunDetailsProps) {
             <RunSummary run={state.run} />
             {!query.error && !isOffline && (
               <p className="mb-6 text-secondary">{describeUpdates(state.run.status, connection)}</p>
+            )}
+            {usage && (
+              <p className="mb-6">
+                <Link
+                  to={{
+                    pathname: ROUTING_PATH,
+                    search: new URLSearchParams({ [RUN_PARAM]: runId }).toString(),
+                  }}
+                  className={inlineLink}
+                >
+                  Cost of this run
+                </Link>
+              </p>
             )}
             <TaskTimeline run={state.run} />
             <EventList state={state} />

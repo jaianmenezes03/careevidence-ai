@@ -33,7 +33,10 @@ export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
 export const REPLAY_PATH = "/ai-lab/replay";
+export const EVALUATIONS_PATH = "/ai-lab/evaluations";
 export const RETRIEVAL_PATH = "/ai-lab/retrieval";
+/** With RUN_PARAM, the cost of that run. */
+export const ROUTING_PATH = "/ai-lab/routing";
 
 export const navigation: NavigationGroup[] = [
   {
@@ -68,8 +71,8 @@ export const navigation: NavigationGroup[] = [
     links: [
       { label: "Live execution", to: CHOOSE_RUN_PATH },
       { label: "Retrieval", to: RETRIEVAL_PATH },
-      { label: "Evaluations", to: "/ai-lab/evaluations" },
-      { label: "Routing", to: "/ai-lab/routing" },
+      { label: "Evaluations", to: EVALUATIONS_PATH },
+      { label: "Routing", to: ROUTING_PATH },
     ],
     screens: [
       {
@@ -84,12 +87,12 @@ export const navigation: NavigationGroup[] = [
       },
       {
         title: "Evaluation studio",
-        path: "/ai-lab/evaluations",
+        path: EVALUATIONS_PATH,
         unavailable: "The API does not provide evaluation reports yet.",
       },
       {
         title: "Model routing & FinOps",
-        path: "/ai-lab/routing",
+        path: ROUTING_PATH,
         unavailable: "The API does not provide routing decisions or usage records yet.",
       },
     ],

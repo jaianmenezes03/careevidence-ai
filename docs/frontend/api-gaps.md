@@ -43,10 +43,10 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
 | GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
-| GAP-60 | S06 | `GET /v1/evaluations` and `GET /v1/evaluations/{eval_id}` | Spec | H6 |
-| GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
-| GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
-| GAP-81 | S08 | Authorized, sanitized audit events | New | H5 |
+| GAP-60 | S06 | `GET /v1/evaluations`, `GET /v1/evaluations/{eval_id}`, `GET /v1/evaluations/{eval_id}/comparison` and `GET /v1/evaluations/{eval_id}/failures` | Spec | H6 |
+| GAP-70 | S07 | `GET /v1/runs/{run_id}/usage`, the usage ledger of one run, `GET /v1/ops/usage` and route decisions | Spec; ledger and routes are new | H8 |
+| GAP-80 | S08 | `GET /v1/runs/{run_id}/permissions`, what the tools and the current actor may do in one run | New | H5 |
+| GAP-81 | S08 | `GET /v1/runs/{run_id}/audit-events`, authorized and sanitized, for one run | New | H5 |
 
 ## Proposal for the inbox (GAP-10 to GAP-13)
 
@@ -133,6 +133,34 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - The UI refuses stages that do not fit the final order, such as a leg that the variant does not use
 - The UI refuses a ranking with a repeated passage, a rank out of order or more passages than `pool_limit`
 
+## Proposal for the evaluation studio (GAP-60)
+
+`frontend/src/api/proposed/evaluations.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The rules are those of ADR-037 and ADR-038.
+
+- `GET /v1/evaluations` answers with the candidate, dataset, split, origin, status and time of each evaluation
+- `GET /v1/evaluations/{eval_id}` answers with `decision`, which is the JSON of `careevidence.evaluation.release` without a change, and with `directions`, which says for each metric if higher or lower is better. That comes from the metric catalog, and the decision does not have it
+- On the `test` split, `imperfect` has to be empty in every check, because it names cases and that split is locked (ADR-013, approved by the owner on 2026-12-30). Today the release command fills it for every split, so the API has to empty it. The UI refuses an answer that names a case
+- The UI also refuses a status that does not fit the gates, or a provisional policy or simulated result that blocks nothing
+- `GET /v1/evaluations/{eval_id}/comparison?baseline=` answers with the comparison of two candidates, computed by the server. The shape is in `evaluationComparison.ts`. It has both sides, the `ComparisonPlan`, and one entry for each metric with its direction, the counts of both sides and an outcome. The interval, the p-value and `won` are those of `comparison.py` and `promotion.py`
+- An outcome is an estimate, `no_estimate` with one of the two reasons of the backend, or `not_comparable` with what is different. The third one is new: today `compare` raises an error, and the API has to turn it into this answer
+- On the `test` split every outcome has to be `not_comparable`, with `held_out_split`. The owner approved only the decision and the means of that split
+- `GET /v1/evaluations/{eval_id}/failures` answers with the `MetricResult` of single cases that are not the best possible, or that have an error or were skipped. The shape is in `evaluationFailures.ts`. The answer is complete, without pages, because the browser filters it. If it gets too long, the filters have to move to the server
+- A result that did not apply is no failure, and metrics of a whole set have no case, so neither is in the list. An error and a skip never have a value
+- On the `test` split the list has to be empty. The UI refuses an answer that names a case
+- A finding can name an item of another tenant or patient (`wrong_tenant`, `wrong_patient`). The API has to hide an `item_id` that the reader may not know about
+- The UI refuses an estimate below the minimum of clusters, with an error or a skipped case, between sides that cannot be compared, or with a `won` that does not fit the interval and the corrected p-value
+
+## Proposal for the cost of a run (GAP-70)
+
+`frontend/src/api/proposed/usage.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The components are those of ADR-011.
+
+- `GET /v1/runs/{run_id}/usage` answers with the events of the ledger, the totals, the number of calls with an unknown cost, the status of the run and the version of the price list
+- Each call to a model has its own `call_id`. A retry is a call of its own, and `retry_of` names the failed one. The same `event_id` can come again with the same values, and counts once
+- A cost is `actual` (billed), `estimated` (from the price list), `local` (a share of a local machine) or `unknown` with a reason. An unknown cost has no amount, not even zero
+- Amounts are whole billionths of the currency (`amount_nanos`), so sums are exact. There is one total for each currency and kind of cost, and two currencies are never added
+- The UI refuses totals that do not fit the calls, a call that is counted twice, a retry of an unknown call and an estimate without a price list
+- `CandidateExecution` of H6 has only `cost_usd`, as a decimal number. The backend has to say how the two fit together
+
 ## Names that differ from the handoff
 
 The backend enums win.
@@ -143,3 +171,25 @@ The backend enums win.
 | `canceled` | `CANCELLED` |
 | Conflict | `CONTRADICTORY` |
 | not present | `REJECTED` |
+
+## Proposal for the permissions of a run (GAP-80)
+
+For the backend to accept or change. The backend has not seen it yet. The names follow `ToolDefinition` and ADR-033.
+
+- `GET /v1/runs/{run_id}/permissions` answers with `run_id`, `case_id`, `observed_at` (server time), the `roles` of the caller, `tools`, `human_only` and `always_blocked`
+- Each tool has `name`, `version`, `description`, `definition_sha256`, `access`, `limits` (`records`, `bytes`, `seconds`), `state` and `denied_reason`
+- `access` is always `read`. The UI refuses an answer with any other value
+- `state` is `allowed` or `denied`. The UI treats any other value as denied. `denied_reason` is a code, such as `role` or `not_registered`, and is null for an allowed tool
+- `human_only` and `always_blocked` are lists of codes. The UI shows a code it does not know as it is. The same code in both lists is refused
+- It is a read. Nothing in the UI changes a permission. What the person may decide now stays in `review.allowed_decisions` of the draft (GAP-22)
+- A run without access gets the usual 404
+
+## Proposal for the audit of a run (GAP-81)
+
+For the backend to accept or change. The backend has not seen it yet. The names follow the table `audit_event`.
+
+- `GET /v1/runs/{run_id}/audit-events?limit=&after=&action=&outcome=` answers with `run_id`, `items`, newest first, and `next_after`, null on the last page. The server applies the filters, so a page is never short because of the browser
+- Each event has `audit_id`, `created_at`, `actor_id`, `action`, `resource_ref`, `outcome`, `reason` and `correlation_id`. `reason` is a code or null. There is never a quote, a name, an argument or an error message
+- `outcome` is `allowed`, `denied` or `invalid`. `action` is an open code
+- The backend has to link each event to a run, and to let the application read the table. Today it may only insert, and an event has no run ID
+- Whoever may open the run may read its events. A run without access gets the usual 404. There is no list of the whole workspace
