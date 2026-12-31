@@ -8,14 +8,28 @@ import { ApiContext } from "../api/ApiContext";
 import type { CasesApi } from "../api/cases";
 import type { EvidenceApi } from "../api/evidence";
 import type { DraftsApi } from "../api/proposed/drafts";
+import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
+import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
 import type { WorklistApi } from "../api/proposed/worklist";
+import type { Recording } from "../api/proposed/runEvents";
 import { createQueryClient } from "../api/queries";
 import { createRoutes } from "./routes";
 
 const never = () => new Promise<never>(() => undefined);
 const silentApi: CasesApi = { list: never, get: never, createRun: never };
 const silentEvidence: EvidenceApi = { get: never, getContent: never };
+
+/** Only polling, as when a proxy holds the live events: the connection never opens. */
+export const withoutStream = (runs: RunsApi): RunsApi => ({
+  ...runs,
+  stream: (_runId, _after, _handlers, signal) =>
+    new Promise((_, reject) => {
+      signal.addEventListener("abort", () => {
+        reject(new Error("aborted"));
+      });
+    }),
+});
 
 interface OpenOptions {
   fixture?: boolean;
@@ -25,8 +39,11 @@ interface OpenOptions {
   evidence?: EvidenceApi;
   /** As in the fixture build. Without one, the screens work as in the live build. */
   drafts?: DraftsApi;
+  evidenceGraph?: EvidenceGraphApi;
+  retrieval?: RetrievalApi;
   runs?: RunsApi;
   worklist?: WorklistApi;
+  recording?: Recording;
   desktop?: boolean;
 }
 
@@ -38,8 +55,11 @@ export function openApp(path: string, options: OpenOptions = {}) {
     cases = silentApi,
     evidence = silentEvidence,
     drafts,
+    evidenceGraph,
+    retrieval,
     runs,
     worklist,
+    recording,
     desktop = true,
   } = options;
   // jsdom has no media queries.
@@ -56,8 +76,11 @@ export function openApp(path: string, options: OpenOptions = {}) {
           evidence,
           workspaceId: "test",
           ...(drafts && { drafts }),
+          ...(evidenceGraph && { evidenceGraph }),
+          ...(retrieval && { retrieval }),
           ...(runs && { runs }),
           ...(worklist && { worklist }),
+          ...(recording && { recording }),
         }}
       >
         <RouterProvider router={router} />

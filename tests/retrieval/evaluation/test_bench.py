@@ -93,6 +93,10 @@ def write(root: Path, change: Callable[[dict[str, Any]], None] = lambda _: None)
             "cases": [bench.case.case_id],
             "oracle_sha256": sha(content),
             "queries": {bench.case.case_id: [q.query_id for q in bench.queries]},
+            "query_kinds": {
+                q.query_id: {"wording": q.wording.value, "channel": q.channel.value}
+                for q in bench.queries
+            },
         }
     manifest = {
         "schema_version": 2,
@@ -158,10 +162,40 @@ def test_the_held_out_split_is_refused(tmp_path: Path) -> None:
 @pytest.mark.parametrize("listed", [["cbq_1"], None])
 def test_a_manifest_with_other_queries_is_refused(tmp_path: Path, listed: list[str] | None) -> None:
     def change(manifest: dict[str, Any]) -> None:
-        manifest["splits"]["train"]["queries"] = {} if listed is None else {"cbc_1": listed}
+        train = manifest["splits"]["train"]
+        train["queries"] = {} if listed is None else {"cbc_1": listed}
+        train["query_kinds"] = {name: train["query_kinds"][name] for name in listed or ()}
 
     pin = write(tmp_path, change)
     with pytest.raises(ValidationError, match="other queries"):
+        load_bench(tmp_path, [TRAIN], manifest_sha256=pin)
+
+
+@pytest.mark.parametrize(
+    ("query_id", "field", "value"),
+    [
+        ("cbq_1", "wording", "paraphrase"),
+        ("cbq_1", "channel", "structured"),
+        ("cbq_4", "channel", "text"),
+        ("cbq_5", "wording", "identifier"),  # a query without an answer is checked too
+    ],
+)
+def test_a_manifest_with_another_kind_of_query_is_refused(
+    tmp_path: Path, query_id: str, field: str, value: str
+) -> None:
+    def change(manifest: dict[str, Any]) -> None:
+        manifest["splits"]["train"]["query_kinds"][query_id][field] = value
+
+    pin = write(tmp_path, change)
+    with pytest.raises(ValidationError, match="another wording or channel"):
+        load_bench(tmp_path, [TRAIN], manifest_sha256=pin)
+    assert load_bench(tmp_path, [SELECTION], manifest_sha256=pin) == (case_in(SELECTION),)
+
+
+def test_a_manifest_without_the_kinds_is_refused(tmp_path: Path) -> None:
+    """The H6 reader accepts it, but then nobody could say which queries are primary."""
+    pin = write(tmp_path, lambda manifest: manifest["splits"]["train"].pop("query_kinds"))
+    with pytest.raises(ValidationError, match="another wording or channel"):
         load_bench(tmp_path, [TRAIN], manifest_sha256=pin)
 
 
@@ -171,7 +205,11 @@ def test_a_case_without_queries_gives_no_question(tmp_path: Path) -> None:
 
     def change(manifest: dict[str, Any]) -> None:
         (tmp_path / "oracle" / "train.jsonl").write_bytes(content)
-        manifest["splits"]["train"] |= {"queries": {}, "oracle_sha256": sha(content)}
+        manifest["splits"]["train"] |= {
+            "queries": {},
+            "query_kinds": {},
+            "oracle_sha256": sha(content),
+        }
 
     pin = write(tmp_path, change)
     found = load_bench(tmp_path, [TRAIN], manifest_sha256=pin)
