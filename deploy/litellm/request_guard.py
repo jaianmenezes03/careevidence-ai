@@ -15,6 +15,7 @@ CALLER = frozenset({"model", "messages", "max_tokens", "response_format", "seed"
 # What the proxy itself adds before this check.
 PROXY = frozenset(
     {
+        "client_side_timeout",
         "metadata",
         "litellm_metadata",
         "litellm_call_id",
