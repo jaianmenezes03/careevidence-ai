@@ -15,7 +15,7 @@
 
 ## Findings of Playwright
 
-The CI came back on 2026-12-30. The last round passed in the 20 branches of the stack. Line 5 is open and belongs to F7.0. Lines 4 and 6 go to F7.2.
+The CI came back on 2026-12-30. The last round passed in the 20 branches of the stack. Line 5 is F7.0. Lines 4 and 6 go to F7.2.
 
 A defect is fixed in the branch where it started, and the fix goes up by merge. Only what is wider than one screen becomes work of F7.0.
 
@@ -25,13 +25,13 @@ A defect is fixed in the branch where it started, and the fix goes up by merge. 
 | 2 | 138, and the ones above it | `095dee4` | `evaluations.spec.ts`, list to decision, four widths | axe: the link "See why" had another name for a screen reader, so a voice command did not find it | defect | `08f83be` (138) |
 | 3 | 128 and 147 | `417d1f1`, `30f12f5` | `runs.spec.ts`, recorded run, 390 px in one and 360 px in the other | "Step" lost the focus. The shell moved the focus a moment after the new screen. That is the probable cause, not a proven one | defect | `ce12c13` (127), with a unit test that failed before. The next round had no failure in 80 runs. If it comes back, the cause is another one |
 | 4 | 127, 128 and 131 | `ce12c13`, `c75c683`, `c7dbba0` | `graph-zoom.png`, 1440 and 1280 px | In 4 of 18 images the chosen box is not marked yet, but the panel already shows its record. Probably the image is taken too early | test | Open: F7.2 waits for the mark before the image |
-| 5 | 131, 136, 138, 143 and 149 | `c7dbba0` to `0631a1b` | Images at 390 and 360 px | Long IDs break in the middle of a word, as in "case_gate_policy_ga" and "p". The audit does it in almost every row. Nothing is cut or hidden | screenshot | Open: F7.0, one shared way to break an ID after "_", "." or "/" |
+| 5 | 131, 136, 138, 143 and 149 | `c7dbba0` to `0631a1b` | Images at 390 and 360 px | Long IDs break in the middle of a word, as in "case_gate_policy_ga" and "p". The audit does it in almost every row. Nothing is cut or hidden | screenshot | F7.0, branch `feat/fe-long-ids`: `LongId` breaks an ID after "_", "." or "/" |
 | 6 | 136 | `ae7eefd` | `comparison.png`, 360 px | The chosen baseline is cut in its field ("split tra"). The summary below has the whole text | screenshot | Accepted, no change |
 
 **Images seen on 2026-12-30:** the new ones of 127, 128, 131, 136, 138, 143, 147, 148 and 149, at the four widths, and the graph of 122 in the images of 127. The older screens were compared between these branches at 1440 and 390 px: only times, line 4 and the expected changes are different. 101, 110 and 116 were seen before. The images of 155 and above were not looked at.
 
 ## Tasks (one branch and pull request each)
-- **F7.0 Findings of Playwright.** Reserved. What is left is line 5 of the table above. *Proof:* each defect has a test that failed before and passes after, and the table has no line without an end
+- **F7.0 Findings of Playwright.** Reserved. What was left is line 5 of the table above, done in `feat/fe-long-ids`. *Proof:* each defect has a test that failed before and passes after, and the table has no line without an end
 - **F7.1 Size budget.** `check-bundles.mjs` fails when the first file grows over the limit, or when the PDF viewer or the graph enter it. *Files:* `frontend/scripts/check-bundles.mjs` and its test. Needs `gate-change`. *Proof:* a planted import of the graph in the first file fails, and so does a file one byte over the limit
 - **F7.2 Visual baselines.** One image for each of the eight screens at 1440 and 390 px, compared in CI. *Files:* `frontend/e2e/`, `playwright.config.ts`. Needs `gate-change`. *Proof:* a planted change of color or spacing fails, and three runs in a row without a change pass. The images come from the CI, because fonts differ on Windows
 - **F7.3 Accessibility beyond axe.** 200% zoom, focus in sight, long names, and a script for a manual pass with a screen reader on the evidence review, the graph and the timeline. *Files:* `frontend/e2e/`, `docs/frontend/`. *Proof:* tests for zoom and focus at every screen, and the notes of the manual pass with date, program and version. Without that pass, the status stays "not tested"

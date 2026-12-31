@@ -1,5 +1,6 @@
 import type { UsageEvent } from "../../api/proposed/usage";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { formatCost } from "./costs";
@@ -24,11 +25,17 @@ export function CallTable({ calls }: { calls: UsageEvent[] }) {
             <TableRow key={call.call_id}>
               <TableCell>
                 <p className="font-medium">{componentNames[call.component]}</p>
-                <p className="wrap-anywhere">{call.call_id}</p>
+                <p>
+                  <LongId>{call.call_id}</LongId>
+                </p>
                 {call.retry_of !== null && (
-                  <p className="wrap-anywhere">Retry of {call.retry_of}</p>
+                  <p>
+                    Retry of <LongId>{call.retry_of}</LongId>
+                  </p>
                 )}
-                <p className="wrap-anywhere text-secondary">{call.route}</p>
+                <p className="text-secondary">
+                  <LongId>{call.route}</LongId>
+                </p>
                 <p className="text-secondary">
                   <Timestamp value={call.occurred_at} precise />
                 </p>
@@ -51,7 +58,9 @@ function CallCost({ call: { cost, cached } }: { call: UsageEvent }) {
       {cost.basis === "unknown" ? (
         <>
           <Badge tone="warning">Unknown cost</Badge>
-          <p className="wrap-anywhere text-secondary">{cost.reason_code}</p>
+          <p className="text-secondary">
+            <LongId>{cost.reason_code}</LongId>
+          </p>
         </>
       ) : (
         <>

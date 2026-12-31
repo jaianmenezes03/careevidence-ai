@@ -56,3 +56,28 @@ test("the long words of the tests above are really on the page", async ({ page }
   await openScreen(page, screens.S02);
   await expect(page.getByText(LONG_WORD).first()).toBeAttached();
 });
+
+for (const [name, address] of Object.entries(pages)) {
+  test(`${name} breaks a long ID only after its separators`, async ({ page }) => {
+    await openScreen(page, address);
+    const { marked, broken } = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("span:has(> wbr)")];
+      const parts = ids.flatMap((id) => [...id.childNodes].filter((node) => node.nodeType === 3));
+      const isBroken = (part: Node) => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        // A part on two lines has two boxes at different heights.
+        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1;
+      };
+      return {
+        marked: ids.length,
+        // A list of IDs, a title and "referral-form" can also break at a space or a hyphen.
+        broken: parts
+          .map((part) => (isBroken(part) ? part.textContent : ""))
+          .filter((text) => /^\w+[./]?$/.test(text ?? "")),
+      };
+    });
+    expect(marked).toBeGreaterThan(0);
+    expect(broken).toEqual([]);
+  });
+}

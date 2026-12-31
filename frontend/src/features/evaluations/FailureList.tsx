@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import type { EvaluationFailures } from "../../api/proposed/evaluationFailures";
 import { HELD_OUT_SPLIT } from "../../api/proposed/evaluationParts";
 import { SidePanel } from "../../shared/SidePanel";
+import { LongId } from "../../shared/ui/LongId";
 import { filterFailures, readFailureFilter, RESULT_PARAM, withParam } from "./failureAddress";
 import { FailureDetails } from "./FailureDetails";
 import { FailureFilters } from "./FailureFilters";
@@ -14,7 +15,9 @@ export function FailureList({ failures }: { failures: EvaluationFailures }) {
   const { candidate_id: candidateId, split, items } = failures;
   return (
     <>
-      <h2 className="break-words">Failures of {candidateId}</h2>
+      <h2 className="break-words">
+        Failures of <LongId>{candidateId}</LongId>
+      </h2>
       <p className="mt-1 mb-4 text-secondary">
         Results of single cases that are not the best possible, or that have no score. Metrics of
         the whole set, such as requirements.f1_macro, have no case, so they are not here.

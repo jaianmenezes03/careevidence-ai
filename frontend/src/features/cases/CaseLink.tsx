@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 
 import { CASE_PARAM } from "../../app/screens";
+import { LongId } from "../../shared/ui/LongId";
 import { caseLinkId } from "./selection";
 
 /** Opens the details of a case and keeps the filters in the address. */
@@ -16,7 +17,7 @@ export function CaseLink({ caseId, selected }: { caseId: string; selected: boole
       {...(selected && { "aria-current": "true" as const })}
       className="inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4"
     >
-      {caseId}
+      <LongId>{caseId}</LongId>
     </Link>
   );
 }

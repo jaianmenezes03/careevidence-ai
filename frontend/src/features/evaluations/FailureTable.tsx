@@ -1,6 +1,7 @@
 import type { Failure } from "../../api/proposed/evaluationFailures";
 import { Badge } from "../../shared/ui/Badge";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { failureReason, failureStatuses } from "./failureLabels";
 import { formatScore } from "./labels";
@@ -34,12 +35,16 @@ export function FailureTable({ items, selectedId, onSelect }: FailureTableProps)
                 }}
                 className={`${inlineLink} cursor-pointer text-left`}
               >
-                {item.case_id}
+                <LongId>{item.case_id}</LongId>
               </button>
               {item.query_id !== null && (
-                <p className="wrap-anywhere text-secondary">Query {item.query_id}</p>
+                <p className="text-secondary">
+                  Query <LongId>{item.query_id}</LongId>
+                </p>
               )}
-              <p className="wrap-anywhere text-secondary">{item.metric_id}</p>
+              <p className="text-secondary">
+                <LongId>{item.metric_id}</LongId>
+              </p>
             </TableCell>
             <TableCell>
               <Badge tone={failureStatuses[item.status].tone}>

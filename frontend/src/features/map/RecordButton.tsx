@@ -1,6 +1,7 @@
 import type { GraphNode } from "../../api/proposed/evidenceGraph";
 import { requirementStatuses } from "../../shared/requirementStatuses";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { recordName, recordType } from "./recordNames";
 
 interface RecordButtonProps {
@@ -21,7 +22,8 @@ export function RecordButton({ node, selected = false, onSelect }: RecordButtonP
         }}
         className="min-h-6 rounded-sm text-left break-words text-forest underline underline-offset-4 aria-pressed:bg-sage pointer-coarse:min-h-11"
       >
-        <span className="text-secondary">{recordType(node)}</span> {recordName(node)}
+        <span className="text-secondary">{recordType(node)}</span>{" "}
+        <LongId>{recordName(node)}</LongId>
       </button>
       {node.kind === "requirement" && (
         <Badge tone={requirementStatuses[node.status].tone}>

@@ -1,5 +1,6 @@
 import type { GraphEdge } from "../../api/proposed/evidenceGraph";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { relationLabels } from "./relations";
 
 function Support({ supported }: { supported: boolean | null }) {
@@ -17,7 +18,9 @@ export function RelationText({ edge }: { edge: GraphEdge }) {
       {relationLabels[edge.kind]}
       {edge.kind === "cites" && <Support supported={edge.supported} />}
       {edge.kind === "linked_to" && (
-        <span className="break-all text-secondary">({edge.relation})</span>
+        <span className="text-secondary">
+          (<LongId>{edge.relation}</LongId>)
+        </span>
       )}
     </span>
   );

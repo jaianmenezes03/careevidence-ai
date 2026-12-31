@@ -154,10 +154,11 @@ it("keeps the last state and says that it may be old when offline", async () => 
 it.each([401, 404])("removes the run from the screen when access ends with %i", async (status) => {
   const app = open(RUNNING_RUN);
   await events();
+  expect(screen.getByText(RUNNING_RUN_ID, { selector: "dd *" })).toBeInTheDocument();
   server.use(http.get("*/v1/runs/:id", () => problem(status, "Title", "Internal")));
   await refetch(app);
   expect(screen.getByRole("alert")).toHaveTextContent("No access");
-  expect(screen.queryByText(RUNNING_RUN_ID, { selector: "dd" })).not.toBeInTheDocument();
+  expect(screen.queryByText(RUNNING_RUN_ID, { selector: "dd *" })).not.toBeInTheDocument();
   expect(screen.queryByRole("list", { name: "Events" })).not.toBeInTheDocument();
 });
 

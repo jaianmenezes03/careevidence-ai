@@ -1,5 +1,6 @@
 import { HELD_OUT_SPLIT } from "../../api/proposed/evaluationParts";
 import type { Evaluation } from "../../api/proposed/evaluations";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { DecisionBadges } from "./DecisionBadges";
 import { blockerTexts, decisionTexts } from "./labels";
@@ -11,7 +12,7 @@ export function DecisionSummary({ evaluation }: { evaluation: Evaluation }) {
   return (
     <section aria-labelledby="decision" className="mb-8">
       <h2 id="decision" className="mb-2 break-words">
-        {decision.candidate_id}
+        <LongId>{decision.candidate_id}</LongId>
       </h2>
       <DecisionBadges status={decision.status} origin={decision.origin} />
       <p className="my-3">{decisionTexts[decision.status]}</p>

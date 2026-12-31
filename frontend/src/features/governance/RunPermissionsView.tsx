@@ -6,6 +6,7 @@ import type { PermissionsApi, RunPermissions } from "../../api/proposed/permissi
 import { RUN_PATH } from "../../app/screens";
 import { QueryView } from "../../shared/QueryView";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { ActionList } from "./ActionList";
@@ -49,11 +50,13 @@ function Permissions({ permissions }: { permissions: RunPermissions }) {
         <dt>Run</dt>
         <dd>
           <Link to={generatePath(RUN_PATH, { runId: run_id })} className={inlineLink}>
-            {run_id}
+            <LongId>{run_id}</LongId>
           </Link>
         </dd>
         <dt>Case</dt>
-        <dd>{case_id}</dd>
+        <dd>
+          <LongId>{case_id}</LongId>
+        </dd>
         <dt>Your role</dt>
         <dd>{roles.map(describeCode).join(", ") || "None"}</dd>
         <dt>State at</dt>

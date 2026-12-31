@@ -1,5 +1,6 @@
 import type { EvaluationComparison } from "../../api/proposed/evaluationComparison";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { blockerTexts, formatScore, originLabels } from "./labels";
 
 /** A challenger is confirmed only on this split (ADR-012). */
@@ -24,7 +25,7 @@ export function ComparisonSummary({ comparison }: { comparison: EvaluationCompar
           <div key={label} className="contents">
             <dt>{label}</dt>
             <dd>
-              {side.candidate_id}{" "}
+              <LongId>{side.candidate_id}</LongId>{" "}
               <Badge tone={side.origin === "simulated" ? "info" : "neutral"}>
                 {originLabels[side.origin]}
               </Badge>

@@ -1,5 +1,6 @@
 import type { AuditEvent, AuditOutcome } from "../../api/proposed/audit";
 import { Badge, type BadgeTone } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { outcomeLabels } from "./auditAddress";
@@ -26,8 +27,12 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
           <TableRow key={event.audit_id}>
             <TableCell>
               <p className="font-medium wrap-anywhere">{describeCode(event.action)}</p>
-              <p className="wrap-anywhere">{event.resource_ref}</p>
-              <p className="wrap-anywhere text-secondary">By {event.actor_id}</p>
+              <p>
+                <LongId>{event.resource_ref}</LongId>
+              </p>
+              <p className="text-secondary">
+                By <LongId>{event.actor_id}</LongId>
+              </p>
             </TableCell>
             <TableCell>
               <Badge tone={tones[event.outcome]}>{outcomeLabels[event.outcome]}</Badge>
@@ -37,7 +42,9 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
               <p>
                 <Timestamp value={event.created_at} precise />
               </p>
-              <p className="wrap-anywhere text-secondary">Request {event.correlation_id}</p>
+              <p className="text-secondary">
+                Request <LongId>{event.correlation_id}</LongId>
+              </p>
             </TableCell>
           </TableRow>
         ))}

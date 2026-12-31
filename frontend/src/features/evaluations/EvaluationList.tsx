@@ -5,6 +5,7 @@ import { useApi } from "../../api/ApiContext";
 import type { EvaluationsApi, EvaluationSummary } from "../../api/proposed/evaluations";
 import { QueryView } from "../../shared/QueryView";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { evaluationSearch } from "./evaluationAddress";
@@ -42,7 +43,7 @@ function EvaluationTable({ items }: { items: EvaluationSummary[] }) {
           <TableRow key={item.evaluation_id}>
             <TableCell>
               <Link to={{ search: evaluationSearch(item.evaluation_id) }} className={inlineLink}>
-                {item.candidate_id}
+                <LongId>{item.candidate_id}</LongId>
               </Link>
               <p className="text-secondary">
                 <Timestamp value={item.evaluated_at} />

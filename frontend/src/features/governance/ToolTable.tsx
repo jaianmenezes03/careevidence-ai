@@ -1,5 +1,6 @@
 import type { ToolPermission } from "../../api/proposed/permissions";
 import { Badge } from "../../shared/ui/Badge";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { describeCode } from "./labels";
 
@@ -25,7 +26,9 @@ export function ToolTable({ tools }: { tools: ToolPermission[] }) {
             {tools.map((tool) => (
               <TableRow key={tool.name}>
                 <TableCell>
-                  <p className="font-medium wrap-anywhere">{tool.name}</p>
+                  <p className="font-medium">
+                    <LongId>{tool.name}</LongId>
+                  </p>
                   <p>{tool.description}</p>
                   <p className="wrap-anywhere text-secondary">
                     Version {tool.version}, definition {tool.definition_sha256.slice(0, 12)}

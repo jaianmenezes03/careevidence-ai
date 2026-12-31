@@ -24,6 +24,7 @@ import { isDenied, isRefused } from "../../shared/QueryView";
 import { hasEnded } from "../../shared/runStatuses";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { AcceptedRun } from "./AcceptedRun";
 
@@ -139,7 +140,9 @@ export function StartRun({ item }: { item: Case }) {
         {command && (
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-words [&_dt]:text-secondary">
             <dt>Case</dt>
-            <dd>{command.caseId}</dd>
+            <dd>
+              <LongId>{command.caseId}</LongId>
+            </dd>
             <dt>Policy</dt>
             <dd>{command.request.policy_id}</dd>
             <dt>Records as of</dt>

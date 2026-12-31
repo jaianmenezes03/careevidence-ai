@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import type { Evaluation, GateCheck } from "../../api/proposed/evaluations";
 import { Badge } from "../../shared/ui/Badge";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { EVALUATION_PARAM } from "./evaluationAddress";
 import { failuresSearch } from "./failureAddress";
@@ -28,7 +29,9 @@ export function CheckTable({ gateId, checks, directions }: CheckTableProps) {
           // One metric can be checked more than once, for other queries or another rule.
           <TableRow key={JSON.stringify([check.metric_id, check.rule, check.queries])}>
             <TableCell>
-              <p className="font-medium wrap-anywhere">{check.metric_id}</p>
+              <p className="font-medium">
+                <LongId>{check.metric_id}</LongId>
+              </p>
               <p className="text-secondary">{ruleText(check, directions[check.metric_id])}</p>
               <QueryChoice check={check} />
             </TableCell>
@@ -76,7 +79,9 @@ function CheckResult({ check }: { check: GateCheck }) {
       {reason && <p>{reasonTexts[reason]}</p>}
       {imperfect.length > 0 && (
         <>
-          <p className="wrap-anywhere">Below the best score: {imperfect.join(", ")}</p>
+          <p>
+            Below the best score: <LongId>{imperfect.join(", ")}</LongId>
+          </p>
           <FailuresLink metricId={check.metric_id} />
         </>
       )}

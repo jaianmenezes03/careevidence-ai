@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Evidence } from "../../api/proposed/recordEvidence";
 import { Button } from "../../shared/ui/Button";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { LocatorText } from "./LocatorText";
 import { sourceName } from "./sourceName";
@@ -11,7 +12,7 @@ const date = (value: string | null) => (value ? <Timestamp value={value} /> : "N
 const rows: { label: string; value: (evidence: Evidence) => ReactNode }[] = [
   { label: "Exact excerpt", value: ({ quote }) => <q>{quote}</q> },
   { label: "Place", value: ({ locator }) => <LocatorText locator={locator} /> },
-  { label: "Source", value: ({ source_id: id }) => id },
+  { label: "Source", value: ({ source_id: id }) => <LongId>{id}</LongId> },
   {
     label: "Version",
     value: ({ source_version: version, supersedes }) =>

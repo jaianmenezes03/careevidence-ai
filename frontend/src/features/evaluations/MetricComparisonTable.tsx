@@ -1,4 +1,5 @@
 import type { EvaluationComparison } from "../../api/proposed/evaluationComparison";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { findLimit } from "./intervalScale";
 import { countsText, formatGain } from "./labels";
@@ -31,7 +32,9 @@ export function MetricComparisonTable({ comparison }: { comparison: EvaluationCo
               {metrics.map((metric) => (
                 <TableRow key={metric.metric_id}>
                   <TableCell>
-                    <p className="font-medium wrap-anywhere">{metric.metric_id}</p>
+                    <p className="font-medium">
+                      <LongId>{metric.metric_id}</LongId>
+                    </p>
                     <p className="text-secondary">
                       {metric.direction === "lower" ? "Lower" : "Higher"} is better
                     </p>

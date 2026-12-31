@@ -91,9 +91,11 @@ it("opens the failure of the address with its counts, reasons and codes, also wh
   open(`${address}&status=error&result=result_syn_fixture_partial_recall`);
   await rows();
   expect(panel().getByText("0.5, which is 1 of 2")).toBeInTheDocument();
-  expect(panel().getByText("(not_retrieved)")).toBeInTheDocument();
-  expect(panel().getByText("Item need_syn_fixture_2")).toBeInTheDocument();
-  expect(panel().getByText("retrieval.recall_at_k, higher is better")).toBeInTheDocument();
+  expect(panel().getByText("not_retrieved")).toBeInTheDocument();
+  expect(panel().getByText("need_syn_fixture_2")).toBeInTheDocument();
+  expect(panel().getByText("retrieval.recall_at_k").parentElement).toHaveTextContent(
+    "retrieval.recall_at_k, higher is better",
+  );
 });
 
 it("never shows another failure for an address that does not exist", async () => {
@@ -121,7 +123,7 @@ it("says that an error has no score, and shows a skip, a query and a new code", 
   expect(panel().getByText("Skipped, no score")).toBeInTheDocument();
   expect(panel().getByText("None. This is not a low score")).toBeInTheDocument();
   expect(panel().getByText("query_two")).toBeInTheDocument();
-  expect(panel().getByText("(brand_new)")).toBeInTheDocument();
+  expect(panel().getByText("brand_new")).toBeInTheDocument();
 });
 
 it("says that the scorer gave no reason", async () => {

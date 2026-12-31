@@ -4,6 +4,7 @@ import type { RunUsage } from "../../api/proposed/usage";
 import { RUN_PATH } from "../../app/screens";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { countCalls, type CostSummary } from "./costs";
 
@@ -19,7 +20,7 @@ export function UsageFacts({ usage, summary: { calls, repeated } }: UsageFactsPr
       <dt>Run</dt>
       <dd>
         <Link to={generatePath(RUN_PATH, { runId: usage.run_id })} className={inlineLink}>
-          {usage.run_id}
+          <LongId>{usage.run_id}</LongId>
         </Link>
       </dd>
       <dt>Status</dt>
