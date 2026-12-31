@@ -5,6 +5,7 @@ import type { Draft } from "../api/proposed/drafts";
 import type { RunStatus } from "../api/proposed/worklist";
 import { createDraftHandlers } from "./drafts";
 import { createEvidenceGraphHandlers } from "./evidenceGraph";
+import { retrievalHandlers } from "./retrieval";
 import { createRunFixtures } from "./runs";
 import { createWorklistHandlers } from "./worklist";
 
@@ -29,6 +30,7 @@ export async function startFixtures(): Promise<void> {
       runs.updateDraft(draft);
     }, runs.isCancelled),
     ...createEvidenceGraphHandlers(changedDrafts),
+    ...retrievalHandlers,
     ...createWorklistHandlers(statuses, runs.accept),
     ...runs.handlers,
     // An API call without a fixture must fail, never reach a real server.

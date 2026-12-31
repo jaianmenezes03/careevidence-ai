@@ -33,6 +33,7 @@ export const RUN_PATH = "/ai-lab/runs/:runId";
 export const CHOOSE_CASE_PATH = "/knowledge/evidence";
 export const CHOOSE_RUN_PATH = "/ai-lab/runs";
 export const REPLAY_PATH = "/ai-lab/replay";
+export const RETRIEVAL_PATH = "/ai-lab/retrieval";
 
 export const navigation: NavigationGroup[] = [
   {
@@ -66,7 +67,7 @@ export const navigation: NavigationGroup[] = [
     landing: CHOOSE_RUN_PATH,
     links: [
       { label: "Live execution", to: CHOOSE_RUN_PATH },
-      { label: "Retrieval", to: "/ai-lab/retrieval" },
+      { label: "Retrieval", to: RETRIEVAL_PATH },
       { label: "Evaluations", to: "/ai-lab/evaluations" },
       { label: "Routing", to: "/ai-lab/routing" },
     ],
@@ -78,7 +79,7 @@ export const navigation: NavigationGroup[] = [
       },
       {
         title: "Retrieval laboratory",
-        path: "/ai-lab/retrieval",
+        path: RETRIEVAL_PATH,
         unavailable: "The API does not provide retrieval comparisons yet.",
       },
       {

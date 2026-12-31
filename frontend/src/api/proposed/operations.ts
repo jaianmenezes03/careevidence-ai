@@ -11,6 +11,8 @@ export const proposedOperations = [
   { gap: "GAP-40", method: "get", path: "/v1/runs/{run_id}/events" },
   { gap: "GAP-41", method: "post", path: "/v1/runs/{run_id}/cancel" },
   { gap: "GAP-50", method: "post", path: "/v1/sandbox/runs" },
+  { gap: "GAP-51", method: "get", path: "/v1/sandbox/retrieval" },
+  { gap: "GAP-51", method: "get", path: "/v1/sandbox/retrieval/result" },
   { gap: "GAP-60", method: "get", path: "/v1/evaluations" },
   { gap: "GAP-60", method: "get", path: "/v1/evaluations/{eval_id}" },
   { gap: "GAP-70", method: "get", path: "/v1/ops/usage" },

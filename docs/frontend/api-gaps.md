@@ -42,7 +42,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-43 | S04 | Bounded steering commands and replay branches. Left out of F3 by the owner on 2026-12-29: the UI shows no control for them until there is a contract | New | To be agreed |
 | GAP-44 | S04 | Known total of tasks of a run, needed for a progress percentage. Left out of F3 by the owner on 2026-12-29: the UI shows how many tasks are done, without a percentage | New | To be agreed |
 | GAP-50 | S05, S07 | `POST /v1/sandbox/runs` with allowed cases and configurations | Spec | To be agreed |
-| GAP-51 | S05 | Candidate ranks per stage, with stable IDs, versions and latency | New | H3 |
+| GAP-51 | S05 | `GET /v1/sandbox/retrieval` with the allowed choices, and `GET /v1/sandbox/retrieval/result` with the ranks of one variant, the ranks per stage, stable IDs and versions. The latency of each stage is missing, because the backend only measures a reranker that failed | New | H3 |
 | GAP-60 | S06 | `GET /v1/evaluations` and `GET /v1/evaluations/{eval_id}` | Spec | H6 |
 | GAP-70 | S07 | `GET /v1/ops/usage`, per-run usage ledger and route decisions | Spec; ledger and routes are new | H8 |
 | GAP-80 | S08 | Effective policy and capabilities of the current actor | New | H5 |
@@ -116,6 +116,22 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - A link from a document to a practitioner keeps its neutral name. It is never shown as a signature
 - There is no edge "contradicts", because the draft does not say which citation contradicts which. The status of the requirement says that they disagree
 - IDs are unique and every edge joins two nodes of the answer. The UI refuses the whole graph otherwise
+
+## Proposal for the retrieval laboratory (GAP-51)
+
+`frontend/src/api/proposed/retrieval.ts` has the shape, for the backend to accept or change. The backend has not seen it yet. The names follow `src/careevidence/retrieval/`.
+
+- `GET /v1/sandbox/retrieval` answers with the cases, the queries of each case and the variants that the person can choose. The browser sends only their IDs, never the text of a query
+- `GET /v1/sandbox/retrieval/result?case_id=&query_id=&variant=` answers with one recorded result. Nothing runs, so it is a read. Starting a new search stays in GAP-50
+- `inputs` has everything that must be equal in a fair comparison: case, query, `as_of`, engine, index, splitter, access filter and `pool_limit`. When one differs, the UI shows both lists without a change of rank and says what differs
+- `variant` and `config_sha256` identify the file in `config/retrieval/`
+- Each candidate has a `chunk_id`, its `rank` from 1, a `score` or null, its source version and its quote. `score_method` says what the scores are. The UI never compares the scores of two results
+- `placements` has the rank and score of the passage in each leg that found it, `pool_rank` is its rank after the fusion, and `context` says if it went into the context or which limit left it out (`chunk_limit` or `token_limit`)
+- `degradation` has the reason and the time of a reranker that failed. The list then keeps the order of the fusion, and `score_method` is `rrf`
+- `evidence_id` opens the citation, or is null. `EvidenceRef` exists only for the passages of the context today, so the backend has to say if the others get one
+- The laboratory sends one query for each result, so the sub-queries of `RetrievalService` are not in the shape
+- The UI refuses stages that do not fit the final order, such as a leg that the variant does not use
+- The UI refuses a ranking with a repeated passage, a rank out of order or more passages than `pool_limit`
 
 ## Names that differ from the handoff
 
