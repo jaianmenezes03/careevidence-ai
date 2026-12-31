@@ -98,7 +98,10 @@ def test_every_patient_table_has_forced_security_and_one_full_policy(
             )
         ).all()
         policies = connection.execute(
-            text("SELECT tablename, cmd, permissive, qual, with_check FROM pg_policies")
+            text(
+                "SELECT tablename, cmd, permissive, qual, with_check FROM pg_policies"
+                " WHERE tablename <> 'audit_event'"  # it has no patient, and its own test below
+            )
         ).all()
     names = {table.name for table in PATIENT_TABLES}
     assert {row.relname for row in with_patient} - H0_TABLES_UNTIL_H5 == names
@@ -227,23 +230,28 @@ def test_an_unfiltered_delete_of_the_application_removes_only_the_graph_in_scope
     assert left() == before
 
 
-def test_the_application_only_appends_to_the_audit(postgres: PostgresDatabase) -> None:
-    event = AuditEvent(
+def _audit_event(run_id: str | None, tenant_id: str = "tenant_alpha") -> AuditEvent:
+    return AuditEvent(
         audit_id=f"aud_{uuid.uuid4().hex}",
-        tenant_id="tenant_alpha",
+        tenant_id=tenant_id,
         actor_id="actor_1",
         action=AuditAction.READ_EVIDENCE,
         resource_ref="ev_1",
         outcome=AuditOutcome.ALLOWED,
         correlation_id="req_1",
         created_at=NOW,
+        run_id=run_id,
     )
+
+
+def test_the_application_only_appends_to_the_audit(postgres: PostgresDatabase) -> None:
+    event = _audit_event("run_1")
     SqlAuditLog(postgres.app).record(event)
     with postgres.admin.connect() as connection:
         query = select(audit_event_table).where(audit_event_table.c.audit_id == event.audit_id)
         assert dict(connection.execute(query).mappings().one()) == asdict(event)
     table = audit_event_table
-    for statement in (select(table), update(table).values(outcome="denied"), table.delete()):
+    for statement in (update(table).values(outcome="denied"), table.delete()):
         with (
             pytest.raises(ProgrammingError, match="permission denied"),
             postgres.app.begin() as connection,
@@ -251,6 +259,35 @@ def test_the_application_only_appends_to_the_audit(postgres: PostgresDatabase) -
             connection.execute(statement)
     with pytest.raises(ValidationError):  # an event is never replaced
         SqlAuditLog(postgres.app).record(event)
+
+
+def test_the_application_reads_the_audit_of_one_run_at_a_time(postgres: PostgresDatabase) -> None:
+    """The query has no filter, so only the policy can hide the other events."""
+    mine, other = f"run_{uuid.uuid4().hex}", f"run_{uuid.uuid4().hex}"
+    event = _audit_event(mine)
+    for stored in (
+        event,
+        _audit_event(other),
+        _audit_event(None),
+        _audit_event(mine, "tenant_beta"),
+    ):
+        SqlAuditLog(postgres.app).record(stored)
+
+    def visible(engine: Engine, tenant_id: str, run_id: str) -> set[str]:
+        setting = text(
+            "SELECT set_config('careevidence.tenant_id', :tenant_id, true),"
+            " set_config('careevidence.run_id', :run_id, true)"
+        )
+        with engine.begin() as connection:
+            connection.execute(setting, {"tenant_id": tenant_id, "run_id": run_id})
+            return set(connection.execute(select(audit_event_table.c.audit_id)).scalars())
+
+    for engine in (postgres.app, postgres.owner):
+        assert visible(engine, "tenant_alpha", mine) == {event.audit_id}
+        for scope in (("tenant_alpha", ""), ("", mine), ("tenant_alpha", "run_missing")):
+            assert visible(engine, *scope) == set()
+        with engine.connect() as connection:
+            assert connection.execute(select(audit_event_table)).all() == []
 
 
 def test_the_application_updates_only_its_columns_and_deletes_no_document(

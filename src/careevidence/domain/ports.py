@@ -15,7 +15,7 @@ from careevidence.domain.documents import (
 )
 from careevidence.domain.entities import CaseRun, SyntheticCase
 from careevidence.domain.errors import QuarantineReason
-from careevidence.domain.evidence import EvidenceRef
+from careevidence.domain.evidence import CitedSource, EvidenceRef, FhirLocator, PolicyLocator
 from careevidence.domain.fhir import (
     DocumentFilters,
     FhirReference,
@@ -76,6 +76,10 @@ class RunRepository(Protocol):
     ) -> CaseRun | None: ...
 
     def save(self, run: CaseRun) -> None: ...
+
+    def list_by_cases(self, *, tenant_id: str, case_ids: frozenset[str]) -> list[CaseRun]:
+        """Return the runs of those cases, in the order they were created."""
+        ...
 
     def get_by_id(self, *, tenant_id: str, run_id: str) -> CaseRun | None: ...
 
@@ -195,6 +199,32 @@ class DocumentRepository(Protocol):
     def add_evidence(self, scope: FhirScope, evidence: EvidenceRef) -> None: ...
 
     def get_evidence(self, scope: FhirScope, evidence_id: str) -> EvidenceRef: ...
+
+    def list_evidence(
+        self, scope: FhirScope, after: str | None, limit: int
+    ) -> tuple[EvidenceRef, ...]:
+        """Return the citations after an ID, in ID order. Those of an unusable document are out."""
+        ...
+
+
+class PatientContextPort(Protocol):
+    """The part of ``FhirReadPort`` that a reader of whole cases needs."""
+
+    def get_patient_context(
+        self, scope: FhirScope, request_id: str, as_of: datetime
+    ) -> PatientContext: ...
+
+
+class RecordCitationPort(Protocol):
+    """Reads the value a citation of a FHIR record points to, for one patient."""
+
+    def read_cited(self, scope: FhirScope, locator: FhirLocator) -> CitedSource: ...
+
+
+class PolicyCitationPort(Protocol):
+    """Reads the section a citation of a policy points to. Policies belong to no patient."""
+
+    def read_cited(self, locator: PolicyLocator) -> CitedSource: ...
 
 
 class IngestionRunStore(Protocol):

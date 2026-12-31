@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 from careevidence.domain.documents import DocumentVersion, ParsedDocument
-from careevidence.domain.errors import UpstreamDataError
-from careevidence.domain.evidence import EvidenceRef, PageLocator
+from careevidence.domain.errors import UpstreamDataError, ValidationError
+from careevidence.domain.evidence import (
+    CitedSource,
+    EvidenceRef,
+    FhirLocator,
+    PageLocator,
+    PolicyLocator,
+)
+from careevidence.domain.fhir import from_fhir_id
 from careevidence.evidence.locator import resolves
 
 
@@ -30,3 +37,23 @@ def require_verified(
     if cited != stored or not isinstance(locator, PageLocator) or not resolves(parsed, locator):
         raise UpstreamDataError("The stored citation does not match its source.")
     return locator
+
+
+def require_same_source(
+    evidence: EvidenceRef, locator: FhirLocator | PolicyLocator, source: CitedSource
+) -> CitedSource:
+    """Return the source when it is the one that was cited, with the same content."""
+    if isinstance(locator, FhirLocator):
+        reference = locator.reference
+        try:
+            named = (from_fhir_id(reference.resource_id), reference.version)
+        except ValidationError as exc:
+            raise UpstreamDataError from exc
+    else:
+        named = (locator.policy_id, locator.revision)
+    if (evidence.source_id, evidence.source_version, evidence.source_sha256) != (
+        *named,
+        source.sha256,
+    ):
+        raise UpstreamDataError("The stored citation does not match its source.")
+    return source
