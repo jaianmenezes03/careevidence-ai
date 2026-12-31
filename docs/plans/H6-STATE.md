@@ -1,13 +1,15 @@
 # H6 EvalOps Lane — State
 
 - **Plan:** `docs/plans/H6-plan.md`, approved by the orchestrator on 2026-12-28 and merged (pull request 23)
-- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. **Next:** no open task. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
+- **Now:** the decisions of Jaian of 2026-12-30 are recorded, in the ADRs and here. T1 to T23 are merged. T24, the agreement measures of the calibration, and T25, the test that holds the frozen hard gates, wait for review. T26, the proof of the acceptance criteria, is in progress. The rest of H6-C waits for the open points of Jaian, the LiteLLM Proxy and outputs of H5
 - **Implemented:** the evaluation contract, the split reader, the audits, the retrieval and requirement metrics, and the citation, scope, temporal, policy, schema and abstention scorers, and the paired statistics (ADR-037) in `careevidence.evaluation`. The release gates and the promotion rule (ADR-038) ran only on five simulated candidates and on values written by hand. No evaluation result of a real candidate exists
 - **Merges and labels:** done by the orchestrator only
 
 ## Next Action
 
-T24 is stacked on the pull request of the decisions (170), so it is merged after it. T25 is stacked on T24 (172) and needs `gate-change`, applied by the orchestrator. Next exact step: wait for the review of 170, 172 and T25, in that order. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`. Start no other task until the orchestrator answers.
+T26 is in progress on `test/h6-acceptance-proof`, stacked on T25 (176). Next exact step: remove each safeguard in a temporary copy, one criterion at a time, starting with criterion 1 of the Acceptance section of the plan.
+
+The merge order is 170, 172, 176 and then T26. All checks of the first three were green on 2026-12-30, and 176 already has `gate-change`. If `main` changes `evals/gates/release.yaml` first, copy the hard gates again to `hard-gates.frozen.yaml`.
 
 ## Tasks
 
@@ -38,6 +40,7 @@ T24 is stacked on the pull request of the decisions (170), so it is merged after
 - [x] T22 contract test of the CareEvidenceBench label format
 - [x] T24 agreement measures for the calibration
 - [x] T25 a test that holds the frozen hard gates
+- [ ] T26 proof of the acceptance criteria
 
 ## Decisions of Jaian (2026-12-30)
 

@@ -209,6 +209,12 @@ T15 does not depend on T13. T14 runs after T13 is merged.
 - **Proof:** each of these changes, made in a copy of the policy, is refused. A stricter copy is accepted.
 - **Label:** `gate-change`, because the reference and the comment are in `evals/gates/`.
 
+### T26. Proof of the acceptance criteria (approved by Jaian on 2026-12-30)
+- **Files:** `docs/evaluation/acceptance.md`, matching tests in `tests/evaluation`, the Acceptance section below, and `src/careevidence/evaluation/` where a gap needs a fix
+- **Work:** link each criterion of the Acceptance section to the tests that prove it. Each safeguard is removed in a temporary copy and a test has to fail. A gap becomes a fix with a test that failed before.
+- **Proof:** the list of removed safeguards and the test that noticed each one. Only a criterion that passes is ticked. No model and no cost.
+- **Label:** none expected, because `evals/gates/` does not change.
+
 ## What the Statistics Will Allow
 
 Computed for this plan with a normal approximation, two-sided 5% error and 80% power. The spreads are assumptions; no candidate has been measured.
