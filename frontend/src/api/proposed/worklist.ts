@@ -1,7 +1,7 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { type Case, caseSchema, unwrap } from "../cases";
+import { z } from "../zod";
 
 // What the inbox needs from GET /v1/cases and GET /v1/cases/{case_id} and the API does not send
 // yet: GAP-10 to GAP-13 in docs/frontend/api-gaps.md. Only the fixture build creates this client.

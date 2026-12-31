@@ -9,6 +9,8 @@
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
+    /* A word longer than its line breaks, so no text of the API widens the page. */
+    overflow-wrap: break-word;
   }
 
   h1,

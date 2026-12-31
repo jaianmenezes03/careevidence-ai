@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 
 // Recorded searches of the retrieval laboratory (GAP-51). The browser only chooses from a closed
 // list, and never sends the text of a query. Only the fixture build creates this client.
