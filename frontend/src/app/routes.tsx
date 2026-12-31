@@ -2,13 +2,16 @@ import type { ComponentType } from "react";
 import { Link, Navigate, type RouteObject } from "react-router";
 
 import { CasesScreen } from "../features/cases/CasesScreen";
+import { EvaluationsScreen } from "../features/evaluations/EvaluationsScreen";
 import { CitationScreen } from "../features/evidence/CitationScreen";
 import { EvidenceScreen } from "../features/evidence/EvidenceScreen";
+import { PermissionsScreen } from "../features/governance/PermissionsScreen";
 import { MapScreen } from "../features/map/MapScreen";
 import { RetrievalScreen } from "../features/retrieval/RetrievalScreen";
 import { ChooseRun } from "../features/runs/ChooseRun";
 import { ReplayScreen } from "../features/runs/ReplayScreen";
 import { RunScreen } from "../features/runs/RunScreen";
+import { UsageScreen } from "../features/usage/UsageScreen";
 import { App } from "./App";
 import { ErrorScreen } from "./ErrorScreen";
 import { ScreenMessage } from "./ScreenMessage";
@@ -17,11 +20,14 @@ import {
   CHOOSE_CASE_PATH,
   CHOOSE_RUN_PATH,
   CITATION_PATH,
+  EVALUATIONS_PATH,
   EVIDENCE_PATH,
   MAP_PATH,
   navigation,
+  PERMISSIONS_PATH,
   REPLAY_PATH,
   RETRIEVAL_PATH,
+  ROUTING_PATH,
   RUN_PATH,
   type Screen,
 } from "./screens";
@@ -37,6 +43,9 @@ const builtScreens: Partial<Record<string, ComponentType<Screen>>> = {
   [RUN_PATH]: RunScreen,
   [REPLAY_PATH]: ReplayScreen,
   [RETRIEVAL_PATH]: RetrievalScreen,
+  [EVALUATIONS_PATH]: EvaluationsScreen,
+  [ROUTING_PATH]: UsageScreen,
+  [PERMISSIONS_PATH]: PermissionsScreen,
 };
 
 const goToCases = (
