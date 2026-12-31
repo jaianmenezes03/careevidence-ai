@@ -1,9 +1,8 @@
 # H4/H5 Agents Lane: State
 
-- **Updated:** 2026-12-29
-- **Now:** H4 is complete. T9 is merged (pull request 86). H5 has not started: its plan (pull request 59) waits for Jaian on D2 and D4.
-- **Meanwhile:** contradiction fixtures written by hand, on `test/h5-contradiction-fixtures`. They depend on neither decision and add no production code.
-- **Next:** H5 T1 and T2, only after both decisions. The shared documents still need the text of R13.
+- **Updated:** 2026-12-30
+- **Now:** H4 is complete. T9 is merged (pull request 86). Jaian decided D2, D4 and the budget of H5 on 2026-12-30. The plan (pull request 59) has them and waits for the merge.
+- **Next:** after the merge of pull request 59, H5 T1 and T2, then T4 and T5. None needs a paid key. No paid model call until the LiteLLM Proxy runs and Jaian has added the key. The shared documents still need the text of R13, R22 and R24.
 - **Mutation tests:** done for T3 to T7 and T9 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
 
@@ -21,8 +20,8 @@
 | H4 T7 | Merged (pull request 76) |
 | H4 T8 | Merged (pull request 83) |
 | H4 T9 | Merged (pull request 86) |
-| H5 plan | In review (pull request 59), waiting for D2 and D4 |
-| Contradiction fixtures for H5 T4 | In review |
+| H5 plan | In review (pull request 59), with every decision settled |
+| Contradiction fixtures for H5 T4 | Merged (pull request 93) |
 
 ## Decisions by the Orchestrator (2026-12-28)
 
@@ -32,9 +31,21 @@
 - **D4:** the bounded corrective search moves to H5.
 - **D5:** aggregates count only the patients assigned to the actor.
 
+## Decisions on the H5 Plan (orchestrator, 2026-12-29 at 03:08)
+
+- **Approved as recommended:** D1 (file ownership), D3 (current statuses stay), D5 (limits of a run), D6 (OIDC in its own task, outside H5) and D7 (who starts a run may review it).
+
+## Decisions by Jaian for H5 (2026-12-30 at 23:00, UTC-3)
+
+- **D2:** the human review waits in Temporal, after the graph has ended. `interrupt()` only for a real need while the graph runs, and never two waits for one step. It changes ADR-007 (R22).
+- **D4:** two profiles. The default is a local model. The reference is a commercial model through OpenRouter, behind a LiteLLM Proxy that runs as an independent service. Model and effective provider are pinned, and fallback to an unlisted provider is blocked.
+- **Budget:** USD 15 for H5, reserved before a call and reconciled after it. More needs a new approval. Jaian adds the key, and nobody writes its name or value.
+- **LangGraph Studio (23:08):** the H5 graph also runs in Studio with `langgraph dev`, only in development, with synthetic data and no required paid key (H5 T13, R25).
+- The details, and how this lane reads them, are in `H5-plan.md`, under Decisions.
+
 ## Requests to the Orchestrator
 
-None blocks T6 or T7.
+R14 to R20 are in `H5-plan.md`. R22 to R25 are new and go to the backend. None blocks H5 T1, T2, T4 or T5.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -51,6 +62,10 @@ None blocks T6 or T7.
 | R9 | Done in pull request 30: the unstable coverage in CI is fixed. The cause is below | T1 merge |
 | R10 | FHIR adapter: expose the `issued` date of a `DiagnosticReport`. Policies speak of the issue date and `ResourceView` has only the effective date. They are equal in the imaging reports of H1, so no answer changes today | Records where the two dates differ |
 | R13 | Close H4 in the shared documents, with the text below | T9 |
+| R22 | ADR-007: the review waits in Temporal, with the text below | H5 T7, T8 |
+| R23 | LiteLLM Proxy in Compose, with the needs below | H5 T10a |
+| R24 | The other shared documents changed by D2, D4 and the budget, listed below | H5 T7, T10a |
+| R25 | LangGraph Studio: development dependency and `poe` task, with the needs below | H5 T13 |
 
 ### R13: text for the shared documents
 
@@ -58,6 +73,55 @@ None blocks T6 or T7.
 - **`docs/VERIFICATION.md`, REQ-06 and REQ-07:** the H4 parts are implemented: bounded multi-hop, three read tools and named aggregates, on the gateway and MCP. Missing: retrieval (H3), `search_evidence`, `get_evidence_source`, a durable audit and an identity provider.
 - **`docs/ROADMAP.md`, H4:** completed, with Neo4j measured and left out (ADR-032). The bounded corrective search moved to H5.
 - **`docs/LESSONS.md`:** compare a new structure with the simplest use of the data you already have. The graph beat a field filter, but for one hop it only tied with reading a link that was already in the record.
+
+### R22: proposed change to ADR-007
+
+Proposed text for D2. ADR-007 itself is not changed yet.
+
+- **Status line, add:** `human review wait moved to Temporal by owner decision (2026-12-30)`.
+- **Note at the top, replace the last sentence** ("The agents, bounded nodes and human review stay.") **with:** "The agents and bounded nodes stay. The human review stays too, but it waits in Temporal and not in the graph (owner decision, 2026-12-30, Section 9)."
+- **Decision, replace the first paragraph with:** "Orchestrate the agents with LangGraph bounded nodes, inside a Temporal workflow. The graph ends with a preliminary draft. The workflow then waits for an explicit human review, and nothing is final before it."
+- **Section 4, `interrupt()` row, replace the application with:** "Only when a person is really needed while the graph runs. Never for the review of the draft."
+- **Section 9, replace the text before "No agent may clinically approve" with:**
+
+  > The review of the draft waits in Temporal, after the graph has ended.
+  >
+  > - LangGraph coordinates the agents and produces the evidence. Temporal owns the life of the run and the wait. The backend checks identity, role, tenant, patient and the draft version under approval.
+  > - The decision is stored first, with its audit record. A Temporal Signal or Update then resumes the workflow and carries only the ID of that decision.
+  > - A repeated, stale or expired decision changes nothing.
+  > - A correction starts a new round, with a new draft revision that is checked again in full.
+  > - `interrupt()` is allowed only when a person is really needed while the graph runs. Each use is recorded in an ADR, with the reason. One step never has two waits.
+
+- **Section 14, item 9, replace with:** "Repeated review rounds in Temporal, and interrupt tests only if a node uses one."
+- **Verification, replace the first sentence with:** "Worker killed and server restarted during the review, repeated rounds and concurrent decisions, in H5."
+- **Alternatives, add:** "Waiting for the review in `interrupt()` (rejected: it gives the same step a second wait next to Temporal, and ADR-027 lists its limits)."
+
+### R23: LiteLLM Proxy
+
+- An independent service in its own Compose profile, with a pinned image version and digest, on localhost only, with memory limits and a health check.
+- It starts and passes its tests without any commercial key. The local route works alone.
+- The commercial key reaches only the proxy, never the workers or the API. Jaian adds it. The deny rules block the agents in `.env.example`, so that line is also for Jaian.
+- Only listed routes, with no wildcard model. Proxy retries off. Prompts and answers are not written to its logs, and outside telemetry is off.
+- A spending limit of USD 15 on the credential that H5 uses, separate from the one of H6.
+- The spending records survive a restart, so they can be compared with the Cost Ledger. If the proxy needs a database for this, it is not the one of the application.
+- This lane delivers the list of routes and the tests of the adapter. The local model and its runtime are a second request, after the ADR of T10a.
+
+### R24: other shared documents
+
+- **`docs/adr/README.md`:** the ADR-007 row, "human review waits in Temporal (2026-12-30)".
+- **ADR-011:** the proxy starts in H5 and not in H8, with the two profiles, the closed list of providers and the limits of USD 15 (H5) and USD 25 (H6). Routing by difficulty and the circuit breaker stay in H8.
+- **`docs/VERIFICATION.md`, LG-09:** "Repeated review rounds in Temporal, with identity, role, tenant and draft version checked; repeated and stale reviews blocked. Interrupt cycles only if a node uses one."
+- **`docs/ROADMAP.md`, H5 and H8:** the LiteLLM Proxy moves to H5.
+- **`docs/STATE.md`, Owner Decisions in Force:** the decisions of 2026-12-30. The source is outside the repository, so they need a place in it.
+
+### R25: LangGraph Studio
+
+- **Dependency:** `langgraph-cli[inmem]`, pinned, in its own optional group, so that the application, the images and the normal `uv sync` never install it. It needs `langgraph` (R17). On 2026-12-30 PyPI shows `langgraph-cli` 0.5.2 (MIT) with `langgraph-api` 0.20.7 and `langgraph-runtime-inmem` 0.39.1.
+- **License, to decide before adding it:** those last two are under Elastic License 2.0, which is not an open source license. Use as a local tool looks compatible to us, but this is our reading. It must be recorded with the dependency decision.
+- **Known conflict:** `langgraph-api` 0.20.7 needs `protobuf` below 7, and `uv.lock` has 7.37.1. We suggest a separate environment for the tool, instead of an older `protobuf` for the application. Resolution was not tried.
+- **Task:** `poe graph-studio`, which runs `langgraph dev --config langgraph.json --host 127.0.0.1 --port 2024 --no-browser` with `LANGSMITH_TRACING=false`. Never `--tunnel`, and never in CI or Compose.
+- **Ignore file:** the local folder where `langgraph dev` keeps its state, and any local file with the free LangSmith key. Jaian creates that key.
+- **`AGENTS.md`, section 3:** a row for the command. The change in `pyproject.toml` needs the `gate-change` label.
 
 ### R21: every new MCP tool, a request to the evaluation lane (E)
 
@@ -79,11 +143,11 @@ None blocks T6 or T7.
 
 ## Independent Work While H5 Waits
 
-H5 has not started. D2 and D4 belong to Jaian, in pull request 59, and nothing here depends on them.
+This work was done before the decisions of 2026-12-30, and nothing here depends on them.
 
 | Task | Branch | Status |
 |---|---|---|
-| Prove that the H4 graph, tools and MCP server run without external tracing and without network | `test/h4-no-egress` | In review |
+| Prove that the H4 graph, tools and MCP server run without external tracing and without network | `test/h4-no-egress` | Merged (pull request 102) |
 | Mutation tests of the rules of T8 and T9 | `test/h4-no-egress` | T9 done, T8 inconclusive |
 
 - **No egress, 2026-12-29:** `pytest -n 2 tests/agents/test_no_egress.py`, 18 passed on Windows. A new process runs the graph, the tools, the SQL stores on SQLite and the MCP app, once with no tracing variable and once with those of LangSmith, OpenTelemetry and Sentry turned on. It made no attempt to connect, resolve a name or start a process, and loaded no tracing client. A connection was planted in 10 H4 modules, one at a time, with its error hidden, and the test failed each time.

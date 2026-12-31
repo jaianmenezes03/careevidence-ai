@@ -9,6 +9,7 @@ import type { CasesApi } from "../api/cases";
 import type { EvidenceApi } from "../api/evidence";
 import type { DraftsApi } from "../api/proposed/drafts";
 import type { EvidenceGraphApi } from "../api/proposed/evidenceGraph";
+import type { RetrievalApi } from "../api/proposed/retrieval";
 import type { RunsApi } from "../api/proposed/runs";
 import type { WorklistApi } from "../api/proposed/worklist";
 import type { Recording } from "../api/proposed/runEvents";
@@ -39,6 +40,7 @@ interface OpenOptions {
   /** As in the fixture build. Without one, the screens work as in the live build. */
   drafts?: DraftsApi;
   evidenceGraph?: EvidenceGraphApi;
+  retrieval?: RetrievalApi;
   runs?: RunsApi;
   worklist?: WorklistApi;
   recording?: Recording;
@@ -54,6 +56,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
     evidence = silentEvidence,
     drafts,
     evidenceGraph,
+    retrieval,
     runs,
     worklist,
     recording,
@@ -74,6 +77,7 @@ export function openApp(path: string, options: OpenOptions = {}) {
           workspaceId: "test",
           ...(drafts && { drafts }),
           ...(evidenceGraph && { evidenceGraph }),
+          ...(retrieval && { retrieval }),
           ...(runs && { runs }),
           ...(worklist && { worklist }),
           ...(recording && { recording }),
