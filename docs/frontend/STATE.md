@@ -16,14 +16,60 @@ Progress of the frontend work only. The project state is in `docs/STATE.md`, whi
 - **In review, F4.3:** comparison of two variants, branch `feat/fe-retrieval-compare` (127), on top of 122. Status "fixture". Nobody has seen its CI screenshots yet: review them when the CI runs, and before the merge
 - **Request to the backend (lane B, H3), for the orchestrator to pass on:** accept or change the two reads of the retrieval laboratory (GAP-51, "Proposal for the retrieval laboratory" in `docs/frontend/api-gaps.md`)
 - **In review, F4.4, last task of F4:** stages and passage, branch `feat/fe-retrieval-stages`. Status "fixture". Nobody has seen its CI screenshots yet. It started on 2026-12-30 on top of `feat/fe-retrieval-compare` (127) at `a0bfa79`. The owner decided not to wait for the CI, because GitHub Actions is degraded. Merge order: 101, 110, 113, 116, 122, 127 and then this one
-- **F5 plan:** `docs/plans/FE-F5-plan.md`, proposed on 2026-12-30 in branch `docs/fe-f5-plan`, from `main`. It waits for the owner, with four questions. No code of F5 before the answers
-- **Next:** look at the CI screenshots of 127 and 128 when the CI runs. After the approval, F5.1 on top of 128
+- **F5 plan:** `docs/plans/FE-F5-plan.md` (129), approved by the owner on 2026-12-30. Decisions: only the cost of one run (F5.4) from S07, no chart library, the server computes the comparison (GAP-60), and the `test` split shows only the decision and the means
+- **In review, F5.1:** decision of one candidate, branch `feat/fe-evaluation-decision`, on top of 128 and with the plan of 129 in it. Status "fixture". Nobody has seen its CI screenshots yet
+- **In review, F5.2:** comparison of two candidates, branch `feat/fe-evaluation-comparison`, on top of 131. Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
+- **In review, F5.3:** failures by case, branch `feat/fe-evaluation-failures`, on top of F5.2 (136). Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
+- **In review, F5.4, last task of F5:** cost of one run, branch `feat/fe-run-costs`, on top of F5.3 (138). Status "fixture". Playwright has not run on it, and nobody has seen its CI screenshots yet
+- **Request to the backend (H8), for the orchestrator to pass on:** accept or change `GET /v1/runs/{run_id}/usage` (GAP-70, "Proposal for the cost of a run" in `docs/frontend/api-gaps.md`)
+- **Authorization for F5:** on 2026-12-30 the owner allowed push and pull request for F5.2, F5.3 and F5.4, with the `jaianmenezes03` account per command. One branch and one pull request per task, stacked
+- **Confirmed by the owner on 2026-12-30:** the `test` split never shows a gain, and the screen refuses an answer that has one
+- **After 132, 133 and 134 are merged:** run `npm run api:generate`. From that merge until then, `api:drift` and `operations.test.ts` fail (request from the backend, 2026-12-30)
+- **Request to the backend (H6), for the orchestrator to pass on:** accept or change the reads of the evaluation studio (GAP-60, "Proposal for the evaluation studio" in `docs/frontend/api-gaps.md`), above all the rule that no answer names a case of the `test` split, and that the comparison shows no gain on it
+- **Merge queue (only the orchestrator merges):** 101, 110, 113, 116, 122, 127, 128, 129, 131, 136, 138 and then F5.4. F5.1 is 131, F5.2 is 136 and F5.3 is 138
+- **CI:** no job of GitHub Actions has started since 16:55 on 2026-12-30, because of an incident of GitHub. When it is back, look at the checks of the queue and at the screenshots of 127, 128, 131, 136, 138 and F5.4, which nobody has seen. The commit `3f09c55` of F5.1 goes with the branch of F5.2, because only the orchestrator updates a branch of the queue
+- **F6 plan:** `docs/plans/FE-F6-plan.md`, branch `docs/fe-f6-plan`, on top of F5.4 (143), approved by the owner on 2026-12-30 with the four recommendations. S08 has no choice of agent and no autonomy mode, the decision stays in S02, and the audit is of one run
+- **Authorization for F6:** on 2026-12-30 the owner allowed push and pull request for the plan and the tasks of F6, with the `jaianmenezes03` account per command.
+- **Request to the backend (H5), for the orchestrator to pass on:** accept or change the two reads of S08 (GAP-80 and GAP-81, in `docs/frontend/api-gaps.md`)
+- **In review, F6:** F6.1 what a run may do, `feat/fe-run-permissions` (147), F6.2 state of the review gate, `feat/fe-review-gate` (148), and F6.3 audit of one run, `feat/fe-run-audit` (149), each one on top of the one before. Status "fixture". Playwright has not run on them
+- **F6 depends on 101:** the owner decided on 2026-12-30 to push without waiting for its CI, because GitHub Actions is down. The whole queue starts at 101, so a fix there has to go up through every branch, F6 included
+- **F7 plan:** `docs/plans/FE-F7-plan.md`, branch `docs/fe-f7-plan` (150), on top of F6.3 (149). Approved by the orchestrator on 2026-12-30: 260 kB gzip for the first file, no splitting by screen now, 16 images in the repository, and F7 closes as "tested only with fixture data", with the real API open until H5. Its section "Findings of Playwright" is empty on purpose: fill it when the CI is back
+- **Screen reader: not tested, pending Jaian.** F7.3 prepares the script for NVDA. No agent can do this pass
+- **Authorization for F7:** push and stacked pull requests, with the `jaianmenezes03` account per command. Only light checks on the PC
+- **Waits for the CI:** F7.0 (findings of Playwright) and F7.2 (images)
+- **Merge queue, continued:** 143, 144, 147, 148, 149, 150 and then F7.1
+- **In review, F7.1:** size budget, branch `feat/fe-size-budget`, on top of the F7 plan (150). `npm run bundles` fails when the first load passes 260,000 bytes in gzip, or when the graph or the PDF viewer enter it. It needs `gate-change`, which only the orchestrator applies
+- **Next:** F7.3 (accessibility beyond axe), then F7.5 and F7.4. At 21:34 UTC on 2026-12-30 every check of the queue was still waiting for a runner. When the CI is back, look at it and at the screenshots nobody has seen. F5.4 is 143, the last of the queue
+- **Answers of the backend, open on 2026-12-30:** 132 (GAP-25, GAP-26), 133 (GAP-30), 134 (GAP-51), 139 to 141 (inbox, GAP-10 to GAP-13 and GAP-16) and 142 (GAP-31). After each merge, run `npm run api:generate` and move the screen to the generated client. After 137, `cases.live.ts` uses two patients that the API no longer has
 - **Live evidence reads:** merged (125). The two reads of pull request 94 use the generated client. The live build opens one citation at `/evidence/:evidenceId`, because it has no draft yet (GAP-22) and no list of the citations of a case (GAP-26). Checked in a browser against the real API
 
 Notes for the evidence reads:
 - `src/api/evidence.ts` is the real contract. `src/api/proposed/recordEvidence.ts` adds the citations of records and policies (GAP-25), which only the fixture build accepts
 - `Api` always has `evidence`, so the components of the review take it from `useApi`, not from the drafts client
 - The API gives no title, so `sourceName.ts` shows the ID of the source instead
+
+Notes for F6:
+- S08 is at `/governance/permissions?run=`, reached from the run screen. `permissions.ts` in `src/api/proposed/` takes any state other than `allowed` for denied, and refuses a tool that writes
+- `labels.ts` in `src/features/governance/` names the known codes. A new code is shown as it is
+- `ReviewGate.tsx` only shows the draft and links to S02. `ReviewBlockers.tsx`, `ReviewOutcome.tsx` and `requirementCounts.ts` are in `src/shared/`, so S02 and S08 say the same
+- A draft that was never on screen and answers 404 is "no draft". One that was on screen and answers 404 is lost access. The API gives the same 404 for both
+- `RunAudit.tsx` loads page by page, with the filters in the address (`action`, `outcome`). The server filters, never the browser. `QueryView` now takes any query with its five fields, also a paged one
+- `src/fixtures/permissions.ts` copies the tools, limits and hashes that the backend pins in `tests/agents/`. No test compares them
+
+Notes for F5:
+- The decision is at `/ai-lab/evaluations?evaluation=`. The list is the same address without it. The gates and their names come from the answer, never from a list in the code
+- `src/fixtures/evaluations/*.json` is the output of the release command for two simulated candidates. The command to write them again is in `src/fixtures/evaluations.ts`
+- `formatScore` in `labels.ts` does not round, so a value just below its target never looks equal to it
+- The comparison is at `/ai-lab/evaluations?evaluation=&baseline=`, where `evaluation` is the challenger. An empty `baseline` only shows the choice. `evaluationComparison.ts` in `src/api/proposed/` refuses an answer that breaks the plan, and the browser never computes a gain
+- The failures are at `/ai-lab/evaluations?evaluation=&view=failures`, with `metric`, `status` and `result`. The reason codes are open: a new one is shown as it is, and a test keeps the known ones in agreement with the scorers
+- `partial.json` is the output of the release command for the results of `clean` with changes made by hand. That candidate is only in the fixtures of the frontend. A test keeps the failures in agreement with the counts of the decisions
+- `src/shared/SidePanel.tsx` is the panel beside a list, or the drawer on a narrow screen. The passages of the retrieval laboratory use it too
+- `src/fixtures/evaluationComparisons.ts` is written by hand, and its counts are larger than those of the two decisions on purpose
+
+Notes for F5.4:
+- The cost is at `/ai-lab/routing?run=`, reached from the run screen. Without a run, the screen asks for one. The routes and their comparison wait for H8
+- Amounts are whole billionths of a currency, so every sum is exact. `usage.ts` in `src/api/proposed/` refuses totals that its own calls do not explain
+- `src/fixtures/usage.ts` has the totals written by hand, so a test compares them with the sum of the client. `run_syn_fixture_review` has every kind of cost, and `run_syn_fixture_case_08` has two currencies
 
 Notes for F4:
 - The map is at `/knowledge/evidence/:caseId?run=`, reached from the evidence review. `relations.ts` in `src/features/map/` joins and filters the links, and `mapAddress.ts` keeps the filters and the chosen record in the address. The table and the graph draw the same `Relation[]`
