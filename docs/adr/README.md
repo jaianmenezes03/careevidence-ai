@@ -14,7 +14,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-008](ADR-008.md) | PostgreSQL Transactional Outbox/Leases and Redis/Celery At-Least-Once Execution | Superseded by ADR-027, except the outbox |
 | [ADR-009](ADR-009.md) | Typed Authorized Tools and Bounded Read-Only MCP Adapter | Accepted (Mandatory) |
 | [ADR-010](ADR-010.md) | OIDC Identity, RBAC + Patient Scope, PostgreSQL RLS, and Data-Minimized Telemetry | Accepted (H0 Mandatory) |
-| [ADR-011](ADR-011.md) | Provider-Neutral Model Routing via LiteLLM with Approved Allowlists and Budgets | Proposed (H8) |
+| [ADR-011](ADR-011.md) | Provider-Neutral Model Routing via LiteLLM with Approved Allowlists and Budgets | Accepted for the proxy, budgets and ledger (H5); routing by difficulty and circuit breaker proposed (H8) |
 | [ADR-012](ADR-012.md) | MLflow Evaluation Artifacts, DeepEval, Deterministic Scorers, and Langfuse Operations | Proposed (H6/H8) |
 | [ADR-013](ADR-013.md) | Freeze Dataset Splits and Release Criteria Before Held-Out Evaluation | Accepted (Mandatory) |
 | [ADR-014](ADR-014.md) | Model Specialization Promoted Only After Controlled Comparison | Proposed Experiment (H7) |
