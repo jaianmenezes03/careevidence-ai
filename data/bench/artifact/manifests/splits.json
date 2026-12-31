@@ -1,0 +1,4192 @@
+{
+ "schema_version": 2,
+ "corpus_sha256": "3ad8a04cea0a2f7972bbd5ef05e12231025ac776be636a65cbc6fcac6e297319",
+ "policies_sha256": "fd7104fe06d5365d43848fd8f877d756ddda1c56c777dd6663825989be85207e",
+ "grouped_by": [
+  "patient",
+  "template_family",
+  "source_group",
+  "identical_text"
+ ],
+ "near_duplicate_threshold": 0.5,
+ "max_cross_split_similarity": 0.1176,
+ "splits": {
+  "train": {
+   "groups": [
+    "cbg_0ff8c67ee5b1",
+    "cbg_10bdfa379b6a",
+    "cbg_212dcf4a726b",
+    "cbg_54a9060e968b",
+    "cbg_61218e1def4d",
+    "cbg_6959754582e0",
+    "cbg_b13a09ceace5",
+    "cbg_b85cceff3971",
+    "cbg_b91463daec1f",
+    "cbg_b9eb979c1635",
+    "cbg_be114c6a2255",
+    "cbg_f97076c31aa8"
+   ],
+   "patients": [
+    "cbp_03f692a27c37",
+    "cbp_06b8dddcb1b4",
+    "cbp_084af7b80a42",
+    "cbp_0b9447256f14",
+    "cbp_0deee370d951",
+    "cbp_108ed4be1979",
+    "cbp_1536e7271647",
+    "cbp_19c1efc4a1db",
+    "cbp_1ae6c806c915",
+    "cbp_1c5c64291cb3",
+    "cbp_1cc29b9c8165",
+    "cbp_20dd9f1b416b",
+    "cbp_21001ae8b2e8",
+    "cbp_21a63fb9d250",
+    "cbp_224e0c7273ac",
+    "cbp_23863e5e216a",
+    "cbp_2c58d0d24935",
+    "cbp_2f570a5e5474",
+    "cbp_318881ea2a44",
+    "cbp_3262351b13cc",
+    "cbp_332ddaacee7a",
+    "cbp_34a8cac18f96",
+    "cbp_34b5732b1150",
+    "cbp_36cbadbd663e",
+    "cbp_37101b1bd309",
+    "cbp_38378a414c31",
+    "cbp_38d340e7a3f3",
+    "cbp_3962af714472",
+    "cbp_3a94dfd78027",
+    "cbp_3b9b998825ec",
+    "cbp_3c273b3b2010",
+    "cbp_3c6a9da81e8a",
+    "cbp_43329b280077",
+    "cbp_4542ae21dacf",
+    "cbp_459dd3d21c8a",
+    "cbp_45e76aa5e60e",
+    "cbp_4c4f89bfd2c8",
+    "cbp_4c89208786e4",
+    "cbp_4f65b16741d8",
+    "cbp_506d2e8b11d7",
+    "cbp_50f50e928065",
+    "cbp_593ab8f8e4e8",
+    "cbp_5cf672465deb",
+    "cbp_66cc0744cb70",
+    "cbp_6779acb8de65",
+    "cbp_6c7659728719",
+    "cbp_707c3ab9333d",
+    "cbp_745ce3a7dbaf",
+    "cbp_75b374bacb0b",
+    "cbp_78ba2d94635d",
+    "cbp_7a17da2d657a",
+    "cbp_7c52d8a0856e",
+    "cbp_83c7aae9cb4f",
+    "cbp_86a775d688ec",
+    "cbp_8856e3a424be",
+    "cbp_896f84e27769",
+    "cbp_897e6773764a",
+    "cbp_8ab1123f84fe",
+    "cbp_8b6cb5a9905e",
+    "cbp_8bb3333d5540",
+    "cbp_90fba54c2695",
+    "cbp_91d6e77dec23",
+    "cbp_920554d7ff21",
+    "cbp_92b271fd3396",
+    "cbp_94fe2dc27d86",
+    "cbp_94ffddb10505",
+    "cbp_9572ead99e91",
+    "cbp_994b60231a7d",
+    "cbp_a1d14d417bcb",
+    "cbp_a4f1396aa871",
+    "cbp_a544701f0cb9",
+    "cbp_a59d885d5767",
+    "cbp_a8bff880e162",
+    "cbp_b24dd26528a5",
+    "cbp_b93db3d3f2ec",
+    "cbp_b9a5fb1a0f8f",
+    "cbp_bce7f6aa4c54",
+    "cbp_be24ad1d33e8",
+    "cbp_c09b5348685a",
+    "cbp_c0baf8cc5de4",
+    "cbp_c186bb163888",
+    "cbp_c2bd0a27729f",
+    "cbp_c54056ac3469",
+    "cbp_d118ab23272d",
+    "cbp_d64bc8e1b9ce",
+    "cbp_dc29422f6268",
+    "cbp_dcbbbc4c1169",
+    "cbp_e031088364a2",
+    "cbp_e1f04bfb31e3",
+    "cbp_e20cc16c32d6",
+    "cbp_e2a8b217fc77",
+    "cbp_e4715d1c5f11",
+    "cbp_e4cd62b1b726",
+    "cbp_e6090ec27c55",
+    "cbp_ea63ee2f8325",
+    "cbp_ef7e4326138e",
+    "cbp_f0fef2278374",
+    "cbp_f1c1b606977d",
+    "cbp_f380116fa2e4",
+    "cbp_f3fba80c36e4",
+    "cbp_f5b290bad7d4",
+    "cbp_fc76b8b54f0d"
+   ],
+   "template_families": [
+    "cbs_01",
+    "cbs_02",
+    "cbs_03",
+    "cbs_04",
+    "cbs_05",
+    "cbs_06",
+    "cbs_07",
+    "cbs_08",
+    "cbs_09",
+    "cbs_10",
+    "cbs_11",
+    "cbs_12"
+   ],
+   "cases": [
+    "cbc_c61e68344d8d",
+    "cbc_8e5bd6ebc236",
+    "cbc_e9b5b1efcebe",
+    "cbc_16b297eae98f",
+    "cbc_72069a867027",
+    "cbc_b113c255e753",
+    "cbc_4712eac34aca",
+    "cbc_98d7afd908bf",
+    "cbc_9ff96d6e4aa0",
+    "cbc_c078ecdd61c9",
+    "cbc_50d58010d44a",
+    "cbc_1f00cd7a2125",
+    "cbc_200c0d45f8dc",
+    "cbc_fbbee69345a6",
+    "cbc_f91c69fd1739",
+    "cbc_5189bfa8a7e2",
+    "cbc_3c9d3ece0362",
+    "cbc_e18bf4413fbb",
+    "cbc_306cbd63a1c1",
+    "cbc_f3354b80d2fa",
+    "cbc_03a4dc05cf84",
+    "cbc_fa0373fa7c53",
+    "cbc_f09ba0bdfbb5",
+    "cbc_37d84b3418eb",
+    "cbc_94f10dded429",
+    "cbc_992a5b542553",
+    "cbc_2ff110886f84",
+    "cbc_3551cb285c3d",
+    "cbc_45b273c24611",
+    "cbc_07532fb5ed07",
+    "cbc_c5ada6eac918",
+    "cbc_464ef8ffa310",
+    "cbc_89e0a69e4571",
+    "cbc_eeffc10fdda9",
+    "cbc_1fa8984f7ca3",
+    "cbc_c9697fdadaa2",
+    "cbc_55cdc105f9e1",
+    "cbc_a8667df9afbb",
+    "cbc_fb2c3da89a07",
+    "cbc_9a6739ea6c1b",
+    "cbc_b3211a95bcea",
+    "cbc_226d218f7319",
+    "cbc_0d8ba6cdd37b",
+    "cbc_81d2cafb6bfb",
+    "cbc_84d4275d4ae8",
+    "cbc_e74c1a3f35f5",
+    "cbc_2e7db251dd99",
+    "cbc_44b577a3e9ac",
+    "cbc_2e093818854f",
+    "cbc_48580f6a0b23",
+    "cbc_7d303d59acda",
+    "cbc_c68ba60a1e38",
+    "cbc_03c80082196c",
+    "cbc_166c0c143089",
+    "cbc_cda5ed1d95f0",
+    "cbc_b2380d989f8d",
+    "cbc_bab33977637b",
+    "cbc_149441aaa9ee",
+    "cbc_3376375df944",
+    "cbc_5649dd0d8da1",
+    "cbc_c473452fe71a",
+    "cbc_c42ff611f3db",
+    "cbc_44063e093149",
+    "cbc_a19962fda09a",
+    "cbc_f8ba0b47ddf5",
+    "cbc_b361bfe25224",
+    "cbc_d0e56f5901b3",
+    "cbc_dfe8bb8bb2f7",
+    "cbc_2685f4fbf45d",
+    "cbc_d981a789d8e8",
+    "cbc_8a1b55f72b6a",
+    "cbc_1f3769158df7",
+    "cbc_52a02a3dcf8f",
+    "cbc_a51e18810e54",
+    "cbc_79093b03feb0",
+    "cbc_d667f2c1eb63",
+    "cbc_4413d228b15b",
+    "cbc_1022d7e9c6f1",
+    "cbc_87b5f2f5cfab",
+    "cbc_80cf15bfd4c2",
+    "cbc_89dc18ae91c2",
+    "cbc_54f17b6c15df",
+    "cbc_e9e21045c9a7",
+    "cbc_48a7b72923ef",
+    "cbc_8f35626c06af",
+    "cbc_35b588c26399",
+    "cbc_2405711a3068",
+    "cbc_c85829f38c07",
+    "cbc_f9f67a65d8f5",
+    "cbc_8c490dd82490",
+    "cbc_bafd2ee746a0",
+    "cbc_a6b5db5c399a",
+    "cbc_eba9ec63fd8b",
+    "cbc_7487dfc53841",
+    "cbc_22177ae90d55",
+    "cbc_d426805734f1",
+    "cbc_2cf255da183d",
+    "cbc_6e26ba27a2cc",
+    "cbc_0d2dc02898d5",
+    "cbc_fa8be7098db5",
+    "cbc_50126fa73643",
+    "cbc_03e0928fb4cc",
+    "cbc_46aaa7ccdf28",
+    "cbc_abdd372bd71d",
+    "cbc_f367dc8c0778",
+    "cbc_d9f7938911eb",
+    "cbc_c81adb20d573",
+    "cbc_2659b96a2e0f"
+   ],
+   "oracle_sha256": "78cafff0f995c1d43dfacaddcbc305b931355084a05bf1c9b6414173ba5dd6d8",
+   "queries": {
+    "cbc_c61e68344d8d": [
+     "cbq_cef3afe52c89",
+     "cbq_92d3e8510b80",
+     "cbq_9f8d400042ed",
+     "cbq_5427fbdb13f9",
+     "cbq_6f652810b29e",
+     "cbq_4cf6c7cea246",
+     "cbq_6d99156121f6"
+    ],
+    "cbc_8e5bd6ebc236": [
+     "cbq_c1182997bada",
+     "cbq_56c7444a91d2",
+     "cbq_275f24d2312d",
+     "cbq_f3d56933c1dd"
+    ],
+    "cbc_e9b5b1efcebe": [
+     "cbq_78e7c8d69298",
+     "cbq_f772f32830c9",
+     "cbq_b4320b5c19ec"
+    ],
+    "cbc_16b297eae98f": [
+     "cbq_46b63909855b",
+     "cbq_cafedd922b78",
+     "cbq_bb15983a7bef"
+    ],
+    "cbc_72069a867027": [
+     "cbq_2222a691874a",
+     "cbq_be729aa99d99",
+     "cbq_f4738d174193"
+    ],
+    "cbc_b113c255e753": [
+     "cbq_a51b533981c1",
+     "cbq_8927e3f3cc86",
+     "cbq_eb73facae1c8"
+    ],
+    "cbc_4712eac34aca": [
+     "cbq_f43adbdb354d",
+     "cbq_5b297a34d8a1",
+     "cbq_8933c52b73ca"
+    ],
+    "cbc_c078ecdd61c9": [
+     "cbq_426356434e2a",
+     "cbq_6edb96bc2479",
+     "cbq_21166caf6207",
+     "cbq_98c3c3aa79ca",
+     "cbq_7bf5ba8d60a2",
+     "cbq_347ce4382ebb",
+     "cbq_e1f665d9d5b6"
+    ],
+    "cbc_50d58010d44a": [
+     "cbq_7666218b741f",
+     "cbq_216ab9e1ab9d",
+     "cbq_50f6f28d5163"
+    ],
+    "cbc_1f00cd7a2125": [
+     "cbq_c430635b3d45",
+     "cbq_844524fd16e4",
+     "cbq_37f14fc158ad"
+    ],
+    "cbc_fbbee69345a6": [
+     "cbq_7f0f4b8f00ad",
+     "cbq_3c98c713014a",
+     "cbq_172a8a88fef6"
+    ],
+    "cbc_5189bfa8a7e2": [
+     "cbq_652b918f9c40",
+     "cbq_dc2117dfeb88",
+     "cbq_6d29864163fc"
+    ],
+    "cbc_e18bf4413fbb": [
+     "cbq_604d20bce225",
+     "cbq_270767101905"
+    ],
+    "cbc_306cbd63a1c1": [
+     "cbq_f9efa41d47e3",
+     "cbq_f6b4b7c56c95",
+     "cbq_7e00753b36b9",
+     "cbq_ab5f1e0f098e",
+     "cbq_6588e3c85eee"
+    ],
+    "cbc_f3354b80d2fa": [
+     "cbq_8e29993e0d8d",
+     "cbq_86aa5c400523",
+     "cbq_f706dd2c9a09"
+    ],
+    "cbc_03a4dc05cf84": [
+     "cbq_c020c78a3d37",
+     "cbq_b157673bc3f2",
+     "cbq_16e3cdfd4157"
+    ],
+    "cbc_fa0373fa7c53": [
+     "cbq_58f52db89023",
+     "cbq_b38eafaac085",
+     "cbq_65adab0892ed"
+    ],
+    "cbc_37d84b3418eb": [
+     "cbq_b0e45d10dbfc",
+     "cbq_e80dde705cf5",
+     "cbq_221d47454e8f"
+    ],
+    "cbc_992a5b542553": [
+     "cbq_2e53cdb71e3a",
+     "cbq_c325ef810093"
+    ],
+    "cbc_2ff110886f84": [
+     "cbq_d858726628c5",
+     "cbq_ce2c7ed2274c",
+     "cbq_92817b23ca82"
+    ],
+    "cbc_3551cb285c3d": [
+     "cbq_5faf0bc2a40e",
+     "cbq_49e6a7d27de8",
+     "cbq_f008d556e133",
+     "cbq_ae90ff353014"
+    ],
+    "cbc_45b273c24611": [
+     "cbq_4fba90b7934f",
+     "cbq_f4ca6150c0e8",
+     "cbq_bba9c356f84d"
+    ],
+    "cbc_07532fb5ed07": [
+     "cbq_0974a934ac0b",
+     "cbq_96aab8efea06",
+     "cbq_10eb452cc5ac"
+    ],
+    "cbc_464ef8ffa310": [
+     "cbq_d0ec0bd54ab3",
+     "cbq_b8a597cde783",
+     "cbq_c1688803b84c"
+    ],
+    "cbc_eeffc10fdda9": [
+     "cbq_0e450d9e283b",
+     "cbq_9dd8b6aa6a4c"
+    ],
+    "cbc_1fa8984f7ca3": [
+     "cbq_d4ed232350ae",
+     "cbq_9d4f9e87d82d",
+     "cbq_ad74b003e27d"
+    ],
+    "cbc_c9697fdadaa2": [
+     "cbq_9b0347083fbf",
+     "cbq_60ee72e5feb7",
+     "cbq_af69c6f4565e"
+    ],
+    "cbc_55cdc105f9e1": [
+     "cbq_b1722dc57d58",
+     "cbq_7872f0827682",
+     "cbq_7cd408b504e6",
+     "cbq_814fc300f4f2",
+     "cbq_9e3660859334",
+     "cbq_f5dbdead6a7b",
+     "cbq_994a13f36eda"
+    ],
+    "cbc_a8667df9afbb": [
+     "cbq_5e5d4a2568c0",
+     "cbq_789e21a22f78",
+     "cbq_05c273b3dd12"
+    ],
+    "cbc_fb2c3da89a07": [
+     "cbq_e3fd4662d155",
+     "cbq_1f42e8d7b33e",
+     "cbq_3de6fe2853f2"
+    ],
+    "cbc_9a6739ea6c1b": [
+     "cbq_659fbac2e335",
+     "cbq_4a4a16da5f25",
+     "cbq_1865c50bb1dc"
+    ],
+    "cbc_226d218f7319": [
+     "cbq_0892abdb6140",
+     "cbq_2233963a2dcd"
+    ],
+    "cbc_0d8ba6cdd37b": [
+     "cbq_bf7248ef1755",
+     "cbq_64a67259233f",
+     "cbq_2b1f7d22c5f9"
+    ],
+    "cbc_81d2cafb6bfb": [
+     "cbq_dba4b42d6d6d",
+     "cbq_c50013551821",
+     "cbq_73a6dac163b4"
+    ],
+    "cbc_e74c1a3f35f5": [
+     "cbq_e0214fa515ea",
+     "cbq_aee9fd3cb080",
+     "cbq_3b35598b71ba",
+     "cbq_9282dbc2cda8",
+     "cbq_ec81581fa7b7"
+    ],
+    "cbc_2e7db251dd99": [
+     "cbq_e3b88b78b4be",
+     "cbq_b8db002e52eb",
+     "cbq_4a1f898142c4"
+    ],
+    "cbc_44b577a3e9ac": [
+     "cbq_67c62d542890",
+     "cbq_1862e7cba3a4",
+     "cbq_480515b4c5e5"
+    ],
+    "cbc_48580f6a0b23": [
+     "cbq_6c9c663f7968",
+     "cbq_7aa22d8a90a5"
+    ],
+    "cbc_7d303d59acda": [
+     "cbq_43f13649badc",
+     "cbq_f185f4c64564",
+     "cbq_1ee37a4326b1"
+    ],
+    "cbc_c68ba60a1e38": [
+     "cbq_370fe763a1f6",
+     "cbq_de3635636fd2",
+     "cbq_743aa6169c28"
+    ],
+    "cbc_166c0c143089": [
+     "cbq_bc09163bf7a2",
+     "cbq_4d737c951c56",
+     "cbq_d7b88aacc65b"
+    ],
+    "cbc_cda5ed1d95f0": [
+     "cbq_9dc072ae25bc",
+     "cbq_8aaacc3cd713",
+     "cbq_30c10c95faf0",
+     "cbq_06af81395eff",
+     "cbq_4762e85bf1fd"
+    ],
+    "cbc_b2380d989f8d": [
+     "cbq_c0cad56fa90d",
+     "cbq_63d5d77cb117",
+     "cbq_4509d0dde4e0"
+    ],
+    "cbc_bab33977637b": [
+     "cbq_cd2ba53329ea",
+     "cbq_e5eb79fbc7c6",
+     "cbq_c12552802949"
+    ],
+    "cbc_149441aaa9ee": [
+     "cbq_f5856196b57b",
+     "cbq_be2927bccaa4"
+    ],
+    "cbc_3376375df944": [
+     "cbq_bdaacc215d40",
+     "cbq_ceb29a880e2e",
+     "cbq_f88a550d87b5"
+    ],
+    "cbc_5649dd0d8da1": [
+     "cbq_289e6e1095a9",
+     "cbq_3e7ca220873d",
+     "cbq_8c2e9b2b0025"
+    ],
+    "cbc_c42ff611f3db": [
+     "cbq_dd7623ddfc54",
+     "cbq_a230afcea979",
+     "cbq_685893b293e2"
+    ],
+    "cbc_a19962fda09a": [
+     "cbq_ae58fd4f187d",
+     "cbq_40712a383b90",
+     "cbq_c68cbcdadfae",
+     "cbq_e9482b9dbf7d"
+    ],
+    "cbc_f8ba0b47ddf5": [
+     "cbq_fc9c7d5a7476",
+     "cbq_551ea29a71fe",
+     "cbq_cff952b350be"
+    ],
+    "cbc_b361bfe25224": [
+     "cbq_e78f2b836e59",
+     "cbq_fc1510b0cdc3",
+     "cbq_ef7e8d78a803"
+    ],
+    "cbc_d0e56f5901b3": [
+     "cbq_b0cd2beadc91",
+     "cbq_bf7eebf1000a",
+     "cbq_0a7997ff1c1d"
+    ],
+    "cbc_dfe8bb8bb2f7": [
+     "cbq_0b0facaaf6e6",
+     "cbq_d79d150cecbb",
+     "cbq_6a42378c5fb3"
+    ],
+    "cbc_d981a789d8e8": [
+     "cbq_dc199ad165e3",
+     "cbq_0ac741e0e38b",
+     "cbq_1bd61d76a687"
+    ],
+    "cbc_1f3769158df7": [
+     "cbq_dbf23917f1b2",
+     "cbq_e0c372ff0fc7",
+     "cbq_b183392d344d"
+    ],
+    "cbc_52a02a3dcf8f": [
+     "cbq_1d231154c428",
+     "cbq_24f443b8e0ed",
+     "cbq_aded923e9e90",
+     "cbq_73321eaed0df",
+     "cbq_9d1781e554e6"
+    ],
+    "cbc_a51e18810e54": [
+     "cbq_8a382e2eb981",
+     "cbq_499b898bd8b7",
+     "cbq_37603d942941"
+    ],
+    "cbc_79093b03feb0": [
+     "cbq_a7c3c5c646cb",
+     "cbq_d9221d0e8972",
+     "cbq_c2fa6d087797"
+    ],
+    "cbc_d667f2c1eb63": [
+     "cbq_eb9a7c697874",
+     "cbq_c5d162e71471",
+     "cbq_80282fe67703"
+    ],
+    "cbc_1022d7e9c6f1": [
+     "cbq_2ef70ec560f1",
+     "cbq_f962ac430a5d",
+     "cbq_3a6e2a7e789b"
+    ],
+    "cbc_80cf15bfd4c2": [
+     "cbq_aabf852539f4",
+     "cbq_0b2c83cc3e9f",
+     "cbq_df11a5b941e1"
+    ],
+    "cbc_54f17b6c15df": [
+     "cbq_7d3c95a60345",
+     "cbq_d8662379f4b8",
+     "cbq_c4e0c5feb01f",
+     "cbq_c2344a173e61",
+     "cbq_94890e52bd92"
+    ],
+    "cbc_e9e21045c9a7": [
+     "cbq_d112dc364896",
+     "cbq_c6f9555d0744",
+     "cbq_b1221649ee7c"
+    ],
+    "cbc_48a7b72923ef": [
+     "cbq_5f19da0c0333",
+     "cbq_c80518df72ca",
+     "cbq_ea6fd61366e1"
+    ],
+    "cbc_35b588c26399": [
+     "cbq_f0ed244d85d7",
+     "cbq_e4619a51c111",
+     "cbq_e12afbdde80e"
+    ],
+    "cbc_c85829f38c07": [
+     "cbq_df874adfe0b3",
+     "cbq_00096c68570c",
+     "cbq_f37eff31ce25"
+    ],
+    "cbc_8c490dd82490": [
+     "cbq_7f743a062ab0",
+     "cbq_ea323a5466e9"
+    ],
+    "cbc_bafd2ee746a0": [
+     "cbq_5fb416ddec0e",
+     "cbq_18145436faf1",
+     "cbq_d55f74c3b72c",
+     "cbq_d04a81d787da",
+     "cbq_5e7824bf3c29",
+     "cbq_646f62938062",
+     "cbq_2ba4a700acd2"
+    ],
+    "cbc_a6b5db5c399a": [
+     "cbq_707c1d60180a",
+     "cbq_c09ccd7536f4",
+     "cbq_383ced8fcd7a"
+    ],
+    "cbc_eba9ec63fd8b": [
+     "cbq_61d6681ecacc",
+     "cbq_f27ca3157656",
+     "cbq_5a4d42d949c5"
+    ],
+    "cbc_7487dfc53841": [
+     "cbq_ab5fbadffce6",
+     "cbq_b91b9f640681",
+     "cbq_849077ca74bb"
+    ],
+    "cbc_d426805734f1": [
+     "cbq_37b039c66036",
+     "cbq_da8d3c313b52",
+     "cbq_2e6b0805b5e7"
+    ],
+    "cbc_6e26ba27a2cc": [
+     "cbq_190c1ef01d69",
+     "cbq_bfc21366a2c0"
+    ],
+    "cbc_0d2dc02898d5": [
+     "cbq_d6e308d0b244",
+     "cbq_7adee38576c8",
+     "cbq_810ae91f2ccf"
+    ],
+    "cbc_fa8be7098db5": [
+     "cbq_3c5b1e51834b",
+     "cbq_45cbe97c86f8",
+     "cbq_829acd2b2c89",
+     "cbq_0aec5b9b1c28",
+     "cbq_62a1dbb5c6e6",
+     "cbq_c1b9741b1158",
+     "cbq_0e1e635fc2dd"
+    ],
+    "cbc_50126fa73643": [
+     "cbq_4f322c344e65",
+     "cbq_7fc6a7be5537",
+     "cbq_3fdd18707eb4"
+    ],
+    "cbc_03e0928fb4cc": [
+     "cbq_714cfa986361",
+     "cbq_72b7c3b86244",
+     "cbq_1069541f6b7d"
+    ],
+    "cbc_abdd372bd71d": [
+     "cbq_f71f43e7da07",
+     "cbq_9ed5c16f349e",
+     "cbq_df4a53fb7e48"
+    ],
+    "cbc_d9f7938911eb": [
+     "cbq_573222638080",
+     "cbq_5ad3bb3286f2"
+    ],
+    "cbc_c81adb20d573": [
+     "cbq_13974b7dff94",
+     "cbq_73595c2e38bf",
+     "cbq_cef0d98440f4"
+    ],
+    "cbc_2659b96a2e0f": [
+     "cbq_0f862b9bebf4",
+     "cbq_b411a7a2fbaf",
+     "cbq_efccd82bcb82"
+    ]
+   },
+   "query_kinds": {
+    "cbq_cef3afe52c89": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_92d3e8510b80": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_9f8d400042ed": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_5427fbdb13f9": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6f652810b29e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4cf6c7cea246": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_6d99156121f6": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_c1182997bada": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_56c7444a91d2": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_275f24d2312d": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_f3d56933c1dd": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_78e7c8d69298": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f772f32830c9": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b4320b5c19ec": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_46b63909855b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_cafedd922b78": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bb15983a7bef": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2222a691874a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_be729aa99d99": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f4738d174193": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a51b533981c1": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_8927e3f3cc86": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_eb73facae1c8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f43adbdb354d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_5b297a34d8a1": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8933c52b73ca": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_426356434e2a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_6edb96bc2479": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_21166caf6207": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_98c3c3aa79ca": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7bf5ba8d60a2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_347ce4382ebb": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_e1f665d9d5b6": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_7666218b741f": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_216ab9e1ab9d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_50f6f28d5163": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c430635b3d45": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_844524fd16e4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_37f14fc158ad": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7f0f4b8f00ad": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3c98c713014a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_172a8a88fef6": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_652b918f9c40": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_dc2117dfeb88": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6d29864163fc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_604d20bce225": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_270767101905": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f9efa41d47e3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f6b4b7c56c95": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_7e00753b36b9": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_ab5f1e0f098e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6588e3c85eee": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8e29993e0d8d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_86aa5c400523": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f706dd2c9a09": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c020c78a3d37": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b157673bc3f2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_16e3cdfd4157": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_58f52db89023": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b38eafaac085": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_65adab0892ed": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b0e45d10dbfc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e80dde705cf5": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_221d47454e8f": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_2e53cdb71e3a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c325ef810093": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d858726628c5": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ce2c7ed2274c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_92817b23ca82": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_5faf0bc2a40e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_49e6a7d27de8": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_f008d556e133": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_ae90ff353014": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4fba90b7934f": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f4ca6150c0e8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bba9c356f84d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0974a934ac0b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_96aab8efea06": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_10eb452cc5ac": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d0ec0bd54ab3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b8a597cde783": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c1688803b84c": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0e450d9e283b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9dd8b6aa6a4c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d4ed232350ae": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9d4f9e87d82d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ad74b003e27d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9b0347083fbf": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_60ee72e5feb7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_af69c6f4565e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b1722dc57d58": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7872f0827682": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_7cd408b504e6": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_814fc300f4f2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_9e3660859334": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f5dbdead6a7b": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_994a13f36eda": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_5e5d4a2568c0": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_789e21a22f78": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_05c273b3dd12": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e3fd4662d155": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_1f42e8d7b33e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3de6fe2853f2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_659fbac2e335": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4a4a16da5f25": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1865c50bb1dc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0892abdb6140": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_2233963a2dcd": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bf7248ef1755": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_64a67259233f": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2b1f7d22c5f9": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_dba4b42d6d6d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c50013551821": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_73a6dac163b4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e0214fa515ea": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_aee9fd3cb080": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_3b35598b71ba": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_9282dbc2cda8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ec81581fa7b7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e3b88b78b4be": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b8db002e52eb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4a1f898142c4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_67c62d542890": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_1862e7cba3a4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_480515b4c5e5": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_6c9c663f7968": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7aa22d8a90a5": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_43f13649badc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f185f4c64564": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1ee37a4326b1": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_370fe763a1f6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_de3635636fd2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_743aa6169c28": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bc09163bf7a2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4d737c951c56": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d7b88aacc65b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9dc072ae25bc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_8aaacc3cd713": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_30c10c95faf0": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_06af81395eff": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4762e85bf1fd": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c0cad56fa90d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_63d5d77cb117": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4509d0dde4e0": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_cd2ba53329ea": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e5eb79fbc7c6": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c12552802949": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f5856196b57b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_be2927bccaa4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bdaacc215d40": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ceb29a880e2e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f88a550d87b5": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_289e6e1095a9": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3e7ca220873d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8c2e9b2b0025": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_dd7623ddfc54": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_a230afcea979": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_685893b293e2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ae58fd4f187d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_40712a383b90": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_c68cbcdadfae": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_e9482b9dbf7d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_fc9c7d5a7476": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_551ea29a71fe": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_cff952b350be": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e78f2b836e59": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_fc1510b0cdc3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ef7e8d78a803": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b0cd2beadc91": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_bf7eebf1000a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0a7997ff1c1d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0b0facaaf6e6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d79d150cecbb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6a42378c5fb3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_dc199ad165e3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0ac741e0e38b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1bd61d76a687": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_dbf23917f1b2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e0c372ff0fc7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b183392d344d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1d231154c428": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_24f443b8e0ed": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_aded923e9e90": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_73321eaed0df": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_9d1781e554e6": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8a382e2eb981": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_499b898bd8b7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_37603d942941": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a7c3c5c646cb": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d9221d0e8972": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c2fa6d087797": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_eb9a7c697874": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c5d162e71471": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_80282fe67703": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2ef70ec560f1": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f962ac430a5d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3a6e2a7e789b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_aabf852539f4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0b2c83cc3e9f": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_df11a5b941e1": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7d3c95a60345": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d8662379f4b8": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_c4e0c5feb01f": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_c2344a173e61": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_94890e52bd92": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d112dc364896": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c6f9555d0744": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b1221649ee7c": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_5f19da0c0333": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c80518df72ca": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ea6fd61366e1": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f0ed244d85d7": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e4619a51c111": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e12afbdde80e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_df874adfe0b3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_00096c68570c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f37eff31ce25": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7f743a062ab0": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ea323a5466e9": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_5fb416ddec0e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_18145436faf1": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d55f74c3b72c": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_d04a81d787da": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_5e7824bf3c29": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_646f62938062": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_2ba4a700acd2": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_707c1d60180a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c09ccd7536f4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_383ced8fcd7a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_61d6681ecacc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f27ca3157656": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_5a4d42d949c5": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ab5fbadffce6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b91b9f640681": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_849077ca74bb": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_37b039c66036": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_da8d3c313b52": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2e6b0805b5e7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_190c1ef01d69": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_bfc21366a2c0": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d6e308d0b244": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7adee38576c8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_810ae91f2ccf": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3c5b1e51834b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_45cbe97c86f8": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_829acd2b2c89": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_0aec5b9b1c28": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_62a1dbb5c6e6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c1b9741b1158": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_0e1e635fc2dd": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_4f322c344e65": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7fc6a7be5537": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3fdd18707eb4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_714cfa986361": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_72b7c3b86244": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1069541f6b7d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f71f43e7da07": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9ed5c16f349e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_df4a53fb7e48": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_573222638080": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_5ad3bb3286f2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_13974b7dff94": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_73595c2e38bf": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_cef0d98440f4": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0f862b9bebf4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b411a7a2fbaf": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_efccd82bcb82": {
+     "wording": "description",
+     "channel": "text"
+    }
+   }
+  },
+  "selection": {
+   "groups": [
+    "cbg_11b38d77bff9",
+    "cbg_1caa87b55f84",
+    "cbg_233bdb35301a",
+    "cbg_23c74e6ce6f0",
+    "cbg_56ba3ff45089",
+    "cbg_7fe4a1117dbd",
+    "cbg_80c3ec142d72",
+    "cbg_99dcb05bd50c",
+    "cbg_a42f4db05cdc",
+    "cbg_bf6ce361c78b",
+    "cbg_bf7dfa83f9e0",
+    "cbg_cdb8b94dbc1f",
+    "cbg_df8e4dbc07e5",
+    "cbg_e9b00aeb4727",
+    "cbg_ed9273e5d0bf",
+    "cbg_f7fdfdbff880"
+   ],
+   "patients": [
+    "cbp_02a4418d7c1a",
+    "cbp_05f10e277b56",
+    "cbp_073bbe2d5d66",
+    "cbp_0744bdf16254",
+    "cbp_0ab27ce55203",
+    "cbp_0c2368445a9a",
+    "cbp_0f416e9fddec",
+    "cbp_12fb54ade265",
+    "cbp_139adba44c4c",
+    "cbp_1f4568611d04",
+    "cbp_20914d284ee6",
+    "cbp_221926a8d429",
+    "cbp_227335cc3c3e",
+    "cbp_293870f48cc8",
+    "cbp_2bb23772ab0d",
+    "cbp_32efd57508fe",
+    "cbp_33055572a02a",
+    "cbp_39e23f641a2c",
+    "cbp_42d1fb2d49f9",
+    "cbp_43eb52fcdcc7",
+    "cbp_4e426b0c2b56",
+    "cbp_549e65fc586c",
+    "cbp_5575c879ac0b",
+    "cbp_58e21da5592c",
+    "cbp_5b2d86082808",
+    "cbp_5ff997fc69bb",
+    "cbp_6236a92accd8",
+    "cbp_62578c4a33fb",
+    "cbp_6823e20b2c99",
+    "cbp_6fbc6efa8dcf",
+    "cbp_7074ed792798",
+    "cbp_70ba91d405cb",
+    "cbp_712fd8dfc661",
+    "cbp_783cb62af565",
+    "cbp_7a6b10754477",
+    "cbp_7b97d3574c48",
+    "cbp_82ae541bb11e",
+    "cbp_89515a167724",
+    "cbp_8a927c756f41",
+    "cbp_8c6591e1894e",
+    "cbp_97ab95c07df7",
+    "cbp_9a9c81607a92",
+    "cbp_9c2768b23de0",
+    "cbp_9de09929170c",
+    "cbp_a0b71cb15d54",
+    "cbp_a21a4a6b9261",
+    "cbp_a3c756c75217",
+    "cbp_adb5dd223503",
+    "cbp_ae41322c266f",
+    "cbp_b30019833af2",
+    "cbp_b7bf4be24f95",
+    "cbp_ba88c058588c",
+    "cbp_bb9f81461ff0",
+    "cbp_bc58da902ed7",
+    "cbp_c4d23b98c9c1",
+    "cbp_c7e8a70e9289",
+    "cbp_cd8ecd5ae55e",
+    "cbp_e60b03b37299",
+    "cbp_eaa1a5f42f51",
+    "cbp_ee0104f5482a",
+    "cbp_f457630482d9",
+    "cbp_f56f3de7bddb",
+    "cbp_f913601e86bb",
+    "cbp_f937ff00eb9b"
+   ],
+   "template_families": [
+    "cbs_13",
+    "cbs_14",
+    "cbs_15",
+    "cbs_16",
+    "cbs_17",
+    "cbs_18",
+    "cbs_19",
+    "cbs_20",
+    "cbs_21",
+    "cbs_22",
+    "cbs_23",
+    "cbs_24",
+    "cbs_25",
+    "cbs_26",
+    "cbs_27",
+    "cbs_28"
+   ],
+   "cases": [
+    "cbc_6d1f1d3c6199",
+    "cbc_90ebf21b7014",
+    "cbc_04bfe6837630",
+    "cbc_824fd3aa25b0",
+    "cbc_f74f421b9fa8",
+    "cbc_16f9b22a8435",
+    "cbc_5f36eb9ce6b5",
+    "cbc_51e6174c8740",
+    "cbc_3eb173e57ff2",
+    "cbc_39ebafe2c65a",
+    "cbc_ae02f76db66d",
+    "cbc_74f2ef82bae1",
+    "cbc_dceba41b4cda",
+    "cbc_fcb30508a331",
+    "cbc_5faa8367ea9d",
+    "cbc_424d4ccf3612",
+    "cbc_8fe495f5ee41",
+    "cbc_8e6536f6bea8",
+    "cbc_db6a8bf66a92",
+    "cbc_7ffcdae5af83",
+    "cbc_d3efc7087068",
+    "cbc_667a32b6eb95",
+    "cbc_53b55d78c0dc",
+    "cbc_a60a82b60acd",
+    "cbc_8085134806d9",
+    "cbc_f67574fd3e65",
+    "cbc_f1d3ce710e71",
+    "cbc_426e02ae6957",
+    "cbc_984c1f7de045",
+    "cbc_1c8e3bb15c84",
+    "cbc_78af4b68df59",
+    "cbc_595c6772c8cf",
+    "cbc_75cf4f38d568",
+    "cbc_d0b5f626f286",
+    "cbc_ed424a0c51e8",
+    "cbc_d6ecafdf59a0",
+    "cbc_95c22677fd3e",
+    "cbc_747df22d9bea",
+    "cbc_7e9974bd3426",
+    "cbc_c1b0b9fc65b6",
+    "cbc_990de06bc6df",
+    "cbc_144f1a3a835a",
+    "cbc_ef30c2bf0f35",
+    "cbc_4e0091e7a43c",
+    "cbc_fca0eee69e68",
+    "cbc_5d14dd7ead27",
+    "cbc_a0124089510b",
+    "cbc_eb3859e088d0",
+    "cbc_f39b79984dd3",
+    "cbc_ddca919c8a6d",
+    "cbc_74413cfa762d",
+    "cbc_1df62c32531b",
+    "cbc_cb4352899a62",
+    "cbc_e1cd3b11ad82",
+    "cbc_137ed5ca2f9a",
+    "cbc_7b711936961c",
+    "cbc_4a1ac46298d2",
+    "cbc_3cb923c20e88",
+    "cbc_b4be81021546",
+    "cbc_69bfec4be097",
+    "cbc_cdd0afca023b",
+    "cbc_ca2eb1e3a3b8",
+    "cbc_506aacb6412f",
+    "cbc_a444ed559379"
+   ],
+   "oracle_sha256": "09c3c651ed420d5e7641cf40b4b5687457a517b13b3cac71426bdfbf5b36b839",
+   "queries": {
+    "cbc_6d1f1d3c6199": [
+     "cbq_30a4e4258938",
+     "cbq_f0ada903fb2c",
+     "cbq_e716e00be95d",
+     "cbq_2bf755d8cb0c",
+     "cbq_917e5da71b07",
+     "cbq_8bbc77114a4e",
+     "cbq_70c1938a3e39"
+    ],
+    "cbc_90ebf21b7014": [
+     "cbq_9f9258323c33",
+     "cbq_dddba1e1ce8a",
+     "cbq_0c4c61686245"
+    ],
+    "cbc_824fd3aa25b0": [
+     "cbq_1968e537f09c",
+     "cbq_3e0380bd28e5",
+     "cbq_cf45b1317f1c"
+    ],
+    "cbc_f74f421b9fa8": [
+     "cbq_f666711aa5fc",
+     "cbq_4e4ce870da5b",
+     "cbq_9e15929f9ef4",
+     "cbq_d90a7c47dc2a",
+     "cbq_302dc45a3cbc"
+    ],
+    "cbc_16f9b22a8435": [
+     "cbq_cf13d96c0b2d",
+     "cbq_018f20281d06",
+     "cbq_e1383f99d34b"
+    ],
+    "cbc_51e6174c8740": [
+     "cbq_b67f1c50e727",
+     "cbq_bd8a85f2c5f7",
+     "cbq_91f2d1d37e2d"
+    ],
+    "cbc_3eb173e57ff2": [
+     "cbq_c8b83defedcc",
+     "cbq_be08149c7816",
+     "cbq_0ddcd529ad83",
+     "cbq_6659001d2b57"
+    ],
+    "cbc_39ebafe2c65a": [
+     "cbq_2da730b420b3",
+     "cbq_4f1ca6650f49",
+     "cbq_6ee542f6e233"
+    ],
+    "cbc_74f2ef82bae1": [
+     "cbq_3db4f70bfc36",
+     "cbq_093accd426fb"
+    ],
+    "cbc_dceba41b4cda": [
+     "cbq_b96edacf7bd4",
+     "cbq_800d03085921",
+     "cbq_17a3886d2ab4",
+     "cbq_91ff093463f2",
+     "cbq_8e4fa6653d76",
+     "cbq_be25740a6e22",
+     "cbq_27547ab9e024"
+    ],
+    "cbc_fcb30508a331": [
+     "cbq_2a14f7a3e042",
+     "cbq_f95e2e1a5753",
+     "cbq_d96fecaa43f9"
+    ],
+    "cbc_5faa8367ea9d": [
+     "cbq_39a3d847c330",
+     "cbq_828a1da297ec",
+     "cbq_056ee9fe771b"
+    ],
+    "cbc_424d4ccf3612": [
+     "cbq_8401c9807530",
+     "cbq_e9879516ed6b",
+     "cbq_e469b65b5c3c"
+    ],
+    "cbc_8fe495f5ee41": [
+     "cbq_1b7dba3c2df2",
+     "cbq_503674102791",
+     "cbq_ab34c6c75973",
+     "cbq_689903bcab60",
+     "cbq_2aba560beb47"
+    ],
+    "cbc_8e6536f6bea8": [
+     "cbq_dc5c76639464",
+     "cbq_29d490778ae7",
+     "cbq_a0e6a549dda8"
+    ],
+    "cbc_7ffcdae5af83": [
+     "cbq_6c9e71d40441",
+     "cbq_3b71c341dbc6",
+     "cbq_e03c9f9c0da2"
+    ],
+    "cbc_d3efc7087068": [
+     "cbq_abb2212f80a8",
+     "cbq_2055419ba002",
+     "cbq_5221ec0336db",
+     "cbq_58619e02f3bd",
+     "cbq_bf6afc70cfff"
+    ],
+    "cbc_667a32b6eb95": [
+     "cbq_f578dd0b7ce4",
+     "cbq_0367c3b8643d",
+     "cbq_cd9028ffd133"
+    ],
+    "cbc_a60a82b60acd": [
+     "cbq_3ccbcd1a0aaa",
+     "cbq_4dc00df8ba57",
+     "cbq_96052bfeaf00"
+    ],
+    "cbc_8085134806d9": [
+     "cbq_fc6a0dd6a6fe",
+     "cbq_5e5c94a3f878",
+     "cbq_d4c2c1bf1883",
+     "cbq_a3caad3937f6"
+    ],
+    "cbc_f67574fd3e65": [
+     "cbq_d20e25367913",
+     "cbq_035d12a9dfbe",
+     "cbq_6f88b62a318e"
+    ],
+    "cbc_426e02ae6957": [
+     "cbq_a993e2dfb09a",
+     "cbq_c8ac4b31da38"
+    ],
+    "cbc_984c1f7de045": [
+     "cbq_6cd33871d7b6",
+     "cbq_d7a835b087e8",
+     "cbq_61ffe11d40f7",
+     "cbq_5bbf6567c6c7",
+     "cbq_d1482d1d5262"
+    ],
+    "cbc_1c8e3bb15c84": [
+     "cbq_ff87965ab319",
+     "cbq_0c98c5885f1c",
+     "cbq_8213096909cb"
+    ],
+    "cbc_78af4b68df59": [
+     "cbq_187f55d6b177",
+     "cbq_a9eeb90f15c3",
+     "cbq_11cb5a622224"
+    ],
+    "cbc_595c6772c8cf": [
+     "cbq_34de687751df",
+     "cbq_def77a3cd5d8",
+     "cbq_26e73648ffd7"
+    ],
+    "cbc_75cf4f38d568": [
+     "cbq_c482333f497e",
+     "cbq_a018748e23a9",
+     "cbq_31bd2f75a56a",
+     "cbq_db9bd4a2f326",
+     "cbq_a1dd0a0c3643"
+    ],
+    "cbc_d0b5f626f286": [
+     "cbq_27bdc070b618",
+     "cbq_e4580289633d",
+     "cbq_b72dc4beedb6"
+    ],
+    "cbc_d6ecafdf59a0": [
+     "cbq_62c58799f28b",
+     "cbq_3d389579ce77",
+     "cbq_89c7d0de6842"
+    ],
+    "cbc_95c22677fd3e": [
+     "cbq_8897b67df337",
+     "cbq_0823ec11ba2a",
+     "cbq_c7d19aee827d",
+     "cbq_96d681291cbb",
+     "cbq_e80b354c5e78",
+     "cbq_9c193428cbb1",
+     "cbq_26d1fd855b54"
+    ],
+    "cbc_747df22d9bea": [
+     "cbq_8d52dad5c641",
+     "cbq_ca0264975f2f",
+     "cbq_5b8dc7adc0e1"
+    ],
+    "cbc_c1b0b9fc65b6": [
+     "cbq_3f0bd1ece263",
+     "cbq_71544fdc07a3",
+     "cbq_bb364fa89673"
+    ],
+    "cbc_990de06bc6df": [
+     "cbq_8631fcdea0b2",
+     "cbq_722ef1892828",
+     "cbq_d1e4c2a41a1b",
+     "cbq_42586ea97403",
+     "cbq_0182c69e2e44",
+     "cbq_c86617879101",
+     "cbq_0fe64ec533eb"
+    ],
+    "cbc_144f1a3a835a": [
+     "cbq_e27536243a92",
+     "cbq_2298f0dc40b9",
+     "cbq_4883f070ea4b"
+    ],
+    "cbc_4e0091e7a43c": [
+     "cbq_e9b94d07fd54",
+     "cbq_09b4ff41d4c7"
+    ],
+    "cbc_fca0eee69e68": [
+     "cbq_acdcbe7c32ba",
+     "cbq_28f0d9c76ea8",
+     "cbq_c3148debf630",
+     "cbq_e3989a8c5d3b",
+     "cbq_90d565a47e43"
+    ],
+    "cbc_5d14dd7ead27": [
+     "cbq_809466b1d8fa",
+     "cbq_7ef7a012c84b",
+     "cbq_b0081ac638d3"
+    ],
+    "cbc_a0124089510b": [
+     "cbq_6213de4feee9",
+     "cbq_7d9c9bfb1d4c",
+     "cbq_a442558c30ee"
+    ],
+    "cbc_eb3859e088d0": [
+     "cbq_a21a64524431",
+     "cbq_7e003ca24b48",
+     "cbq_71f3af0053be"
+    ],
+    "cbc_f39b79984dd3": [
+     "cbq_0ac09e6561a7",
+     "cbq_f742060639d1",
+     "cbq_71fde30d01c0",
+     "cbq_f1fd3445eb85",
+     "cbq_0891164fa30e",
+     "cbq_648ac0fe8d7c",
+     "cbq_0129216a00fa"
+    ],
+    "cbc_ddca919c8a6d": [
+     "cbq_6e5a78bf8660",
+     "cbq_b7a89ac86f22",
+     "cbq_e0aeac9ed60a"
+    ],
+    "cbc_1df62c32531b": [
+     "cbq_0c41381aecf1",
+     "cbq_885b69d4b362",
+     "cbq_6d1a27b8b1e5"
+    ],
+    "cbc_cb4352899a62": [
+     "cbq_99da9eeb0883",
+     "cbq_412a15c51c2b",
+     "cbq_d88b82a8b610",
+     "cbq_3596bb6be1c3",
+     "cbq_b3b24af53351"
+    ],
+    "cbc_e1cd3b11ad82": [
+     "cbq_2c4400cb6d53",
+     "cbq_a1455b980deb",
+     "cbq_c5c722b6b9c3"
+    ],
+    "cbc_7b711936961c": [
+     "cbq_137273e58a2a",
+     "cbq_3c13b6b8bc83",
+     "cbq_7322c28795fb"
+    ],
+    "cbc_4a1ac46298d2": [
+     "cbq_aa57c1ea1d23",
+     "cbq_1faf7d79551d",
+     "cbq_59fb61e1fc7f",
+     "cbq_3424caa96396"
+    ],
+    "cbc_3cb923c20e88": [
+     "cbq_721a08919398",
+     "cbq_22fb6395a800",
+     "cbq_e6b2c4cdf4a4"
+    ],
+    "cbc_69bfec4be097": [
+     "cbq_fc904352d187",
+     "cbq_f4f535642875"
+    ],
+    "cbc_cdd0afca023b": [
+     "cbq_f01527e9a697",
+     "cbq_210c0b351111",
+     "cbq_8c6b867d97af",
+     "cbq_ab12d516b17f",
+     "cbq_6e9a92851600",
+     "cbq_bd4b9cb161ca",
+     "cbq_a6f816fc8e35"
+    ],
+    "cbc_ca2eb1e3a3b8": [
+     "cbq_af3427bfd0e4",
+     "cbq_32f89091bc44",
+     "cbq_650143513fc2"
+    ],
+    "cbc_506aacb6412f": [
+     "cbq_bdde37d4bf97",
+     "cbq_96b5d56ea041",
+     "cbq_a4f650e20912"
+    ],
+    "cbc_a444ed559379": [
+     "cbq_8a1c310aa965",
+     "cbq_99dea76ff788",
+     "cbq_99721db3efce"
+    ]
+   },
+   "query_kinds": {
+    "cbq_30a4e4258938": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f0ada903fb2c": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_e716e00be95d": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_2bf755d8cb0c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_917e5da71b07": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_8bbc77114a4e": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_70c1938a3e39": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_9f9258323c33": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_dddba1e1ce8a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0c4c61686245": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1968e537f09c": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3e0380bd28e5": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_cf45b1317f1c": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f666711aa5fc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4e4ce870da5b": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_9e15929f9ef4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_d90a7c47dc2a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_302dc45a3cbc": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_cf13d96c0b2d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_018f20281d06": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e1383f99d34b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b67f1c50e727": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_bd8a85f2c5f7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_91f2d1d37e2d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c8b83defedcc": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_be08149c7816": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_0ddcd529ad83": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_6659001d2b57": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2da730b420b3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4f1ca6650f49": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6ee542f6e233": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3db4f70bfc36": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_093accd426fb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b96edacf7bd4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_800d03085921": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_17a3886d2ab4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_91ff093463f2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8e4fa6653d76": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_be25740a6e22": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_27547ab9e024": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_2a14f7a3e042": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f95e2e1a5753": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d96fecaa43f9": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_39a3d847c330": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_828a1da297ec": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_056ee9fe771b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8401c9807530": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e9879516ed6b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e469b65b5c3c": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_1b7dba3c2df2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_503674102791": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_ab34c6c75973": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_689903bcab60": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2aba560beb47": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_dc5c76639464": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_29d490778ae7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a0e6a549dda8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6c9e71d40441": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3b71c341dbc6": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e03c9f9c0da2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_abb2212f80a8": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_2055419ba002": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_5221ec0336db": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_58619e02f3bd": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bf6afc70cfff": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f578dd0b7ce4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0367c3b8643d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_cd9028ffd133": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3ccbcd1a0aaa": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4dc00df8ba57": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_96052bfeaf00": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_fc6a0dd6a6fe": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_5e5c94a3f878": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d4c2c1bf1883": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_a3caad3937f6": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d20e25367913": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_035d12a9dfbe": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6f88b62a318e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a993e2dfb09a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c8ac4b31da38": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6cd33871d7b6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d7a835b087e8": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_61ffe11d40f7": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_5bbf6567c6c7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d1482d1d5262": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ff87965ab319": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0c98c5885f1c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8213096909cb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_187f55d6b177": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_a9eeb90f15c3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_11cb5a622224": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_34de687751df": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_def77a3cd5d8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_26e73648ffd7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c482333f497e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_a018748e23a9": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_31bd2f75a56a": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_db9bd4a2f326": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a1dd0a0c3643": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_27bdc070b618": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e4580289633d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b72dc4beedb6": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_62c58799f28b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3d389579ce77": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_89c7d0de6842": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8897b67df337": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0823ec11ba2a": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_c7d19aee827d": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_96d681291cbb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e80b354c5e78": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9c193428cbb1": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_26d1fd855b54": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_8d52dad5c641": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ca0264975f2f": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_5b8dc7adc0e1": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3f0bd1ece263": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_71544fdc07a3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bb364fa89673": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_8631fcdea0b2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_722ef1892828": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d1e4c2a41a1b": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_42586ea97403": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0182c69e2e44": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c86617879101": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_0fe64ec533eb": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_e27536243a92": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_2298f0dc40b9": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4883f070ea4b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e9b94d07fd54": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_09b4ff41d4c7": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_acdcbe7c32ba": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_28f0d9c76ea8": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_c3148debf630": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_e3989a8c5d3b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_90d565a47e43": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_809466b1d8fa": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7ef7a012c84b": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b0081ac638d3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_6213de4feee9": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7d9c9bfb1d4c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a442558c30ee": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a21a64524431": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7e003ca24b48": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_71f3af0053be": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0ac09e6561a7": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f742060639d1": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_71fde30d01c0": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_f1fd3445eb85": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0891164fa30e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_648ac0fe8d7c": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_0129216a00fa": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_6e5a78bf8660": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b7a89ac86f22": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e0aeac9ed60a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0c41381aecf1": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_885b69d4b362": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6d1a27b8b1e5": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_99da9eeb0883": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_412a15c51c2b": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d88b82a8b610": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_3596bb6be1c3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b3b24af53351": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2c4400cb6d53": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_a1455b980deb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c5c722b6b9c3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_137273e58a2a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_3c13b6b8bc83": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7322c28795fb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_aa57c1ea1d23": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_1faf7d79551d": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_59fb61e1fc7f": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_3424caa96396": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_721a08919398": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_22fb6395a800": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e6b2c4cdf4a4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_fc904352d187": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f4f535642875": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f01527e9a697": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_210c0b351111": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_8c6b867d97af": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_ab12d516b17f": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6e9a92851600": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_bd4b9cb161ca": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_a6f816fc8e35": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_af3427bfd0e4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_32f89091bc44": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_650143513fc2": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bdde37d4bf97": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_96b5d56ea041": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a4f650e20912": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8a1c310aa965": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_99dea76ff788": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_99721db3efce": {
+     "wording": "description",
+     "channel": "text"
+    }
+   }
+  },
+  "confirmation": {
+   "groups": [
+    "cbg_00aa4ccfc291",
+    "cbg_03fe11e8844b",
+    "cbg_1045272d466e",
+    "cbg_25c7108d7a1e",
+    "cbg_295db6757a2b",
+    "cbg_37fc123cc43b",
+    "cbg_38f322e2c76b",
+    "cbg_39d20d0b9db1",
+    "cbg_3cd89a97d1a2",
+    "cbg_41877d6a91fb",
+    "cbg_44355c95e753",
+    "cbg_4cd1c8cf0dcf",
+    "cbg_63e46d0f4c6a",
+    "cbg_85aaa689dc82",
+    "cbg_888843fb23ae",
+    "cbg_8acdaec286c4",
+    "cbg_a3acd55c90f9",
+    "cbg_acdbe2fa59a8",
+    "cbg_aed29f9fad3a",
+    "cbg_afb4ed094329",
+    "cbg_afd3322686bc",
+    "cbg_bc5a5e5483f7",
+    "cbg_bdf57d7b11d0",
+    "cbg_bf2960b2072b",
+    "cbg_c0eb6808c62b",
+    "cbg_cb9c07caae68",
+    "cbg_d70be176a9ca",
+    "cbg_d78a8497f89f",
+    "cbg_e00f4828cfd5",
+    "cbg_e5af1e106c01",
+    "cbg_e9020b3a3bdc",
+    "cbg_fe0bec5bda82"
+   ],
+   "patients": [
+    "cbp_00866a8c4d24",
+    "cbp_00a5d0b58753",
+    "cbp_01628a2b9f70",
+    "cbp_02d6e29c2999",
+    "cbp_06f71860545a",
+    "cbp_077204781cda",
+    "cbp_0779c231e607",
+    "cbp_07f557825151",
+    "cbp_08e7948b7c5e",
+    "cbp_0a92139dcc24",
+    "cbp_0be47aaec83d",
+    "cbp_1a2ee8bc5ab0",
+    "cbp_1c092f9ddaf9",
+    "cbp_223372370977",
+    "cbp_23498bed3aab",
+    "cbp_250eec1cc87c",
+    "cbp_31661973fbb4",
+    "cbp_33b68588d618",
+    "cbp_35be6f7a76dc",
+    "cbp_395501ba0777",
+    "cbp_3b01ce64ae73",
+    "cbp_3e8ac34d9156",
+    "cbp_404729402e75",
+    "cbp_441da426a1e2",
+    "cbp_48ab8ab67314",
+    "cbp_4a2d19f3a1b5",
+    "cbp_531e19351c52",
+    "cbp_586162c73fc5",
+    "cbp_5c6de81960d1",
+    "cbp_619fe16850a1",
+    "cbp_6363737c9587",
+    "cbp_74de071cec0a",
+    "cbp_7754f0561eb3",
+    "cbp_79b3ecc4dd95",
+    "cbp_7da13f2d02fc",
+    "cbp_81f4f5cecef5",
+    "cbp_8333bb94af7d",
+    "cbp_86ddd1595c42",
+    "cbp_88062efd5f9d",
+    "cbp_88ad95833298",
+    "cbp_8d63eb68f33f",
+    "cbp_a9a851ff1b43",
+    "cbp_ab3e5ac7a348",
+    "cbp_ac47c91a08e2",
+    "cbp_ac6d23bf020e",
+    "cbp_ada08b4eab1c",
+    "cbp_b42bde94019b",
+    "cbp_c0d1aaeee2d5",
+    "cbp_c7eaa547b90b",
+    "cbp_cb1c92d3d9fa",
+    "cbp_cbecda50eeb3",
+    "cbp_cd34e2be6e38",
+    "cbp_cd59b924cfd1",
+    "cbp_ceae6d0bacdf",
+    "cbp_d20256ca6762",
+    "cbp_d34223033700",
+    "cbp_df63a43cbcc2",
+    "cbp_e2003097b500",
+    "cbp_e7502a9a5a93",
+    "cbp_e7f6aab842ce",
+    "cbp_ebe13f3489be",
+    "cbp_f2d7e0f59d5f",
+    "cbp_f33704aefaac",
+    "cbp_f5d178a40acb"
+   ],
+   "template_families": [
+    "cbs_29",
+    "cbs_30",
+    "cbs_31",
+    "cbs_32",
+    "cbs_33",
+    "cbs_34",
+    "cbs_35",
+    "cbs_36",
+    "cbs_37",
+    "cbs_38",
+    "cbs_39",
+    "cbs_40",
+    "cbs_41",
+    "cbs_42",
+    "cbs_43",
+    "cbs_44",
+    "cbs_45",
+    "cbs_46",
+    "cbs_47",
+    "cbs_48",
+    "cbs_49",
+    "cbs_50",
+    "cbs_51",
+    "cbs_52",
+    "cbs_53",
+    "cbs_54",
+    "cbs_55",
+    "cbs_56",
+    "cbs_57",
+    "cbs_58",
+    "cbs_59",
+    "cbs_60"
+   ],
+   "cases": [
+    "cbc_20b4bc04e190",
+    "cbc_be34c64dedd0",
+    "cbc_23cd836aacd8",
+    "cbc_8ecb7b1cc345",
+    "cbc_d133630e8339",
+    "cbc_0c72a6085781",
+    "cbc_12011baa0687",
+    "cbc_c240e3bb9a1e",
+    "cbc_4c23ff9e2a2f",
+    "cbc_c0fa31a0c993",
+    "cbc_a8b45c9c6dd7",
+    "cbc_0d9c8cb2571e",
+    "cbc_24619fb4238f",
+    "cbc_b1a7522a5b5c",
+    "cbc_e8165463c29e",
+    "cbc_7b5c14973bec",
+    "cbc_abae1f9e3ede",
+    "cbc_b8adfecc4539",
+    "cbc_d2ff0b105649",
+    "cbc_cfa637105d77",
+    "cbc_4f17b2ef2a4b",
+    "cbc_34fb344b6b21",
+    "cbc_139b002bb9ff",
+    "cbc_5205f788b6fe",
+    "cbc_98ef3d8c0ab4",
+    "cbc_82fabb9cae0a",
+    "cbc_b81520f8e5ea",
+    "cbc_b4a7b3e2b28d",
+    "cbc_fef58330aa65",
+    "cbc_3363b5be743d",
+    "cbc_0b4c4f644aae",
+    "cbc_308ae6abca38",
+    "cbc_9be5e7d4d8b6",
+    "cbc_379615352f43",
+    "cbc_e0e7070a967d",
+    "cbc_7bbfa28b4531",
+    "cbc_39f206ecd3d2",
+    "cbc_4e8277f3ba8f",
+    "cbc_7cacc9572c31",
+    "cbc_2a78d86756b4",
+    "cbc_a8f0544a73d8",
+    "cbc_1f0a9b6ad86e",
+    "cbc_b110fe3ed1de",
+    "cbc_2e9975981ea6",
+    "cbc_2a3605e513ee",
+    "cbc_f4c585cebdfe",
+    "cbc_c4746597d373",
+    "cbc_13e69fb7c1b7",
+    "cbc_32d5f803b130",
+    "cbc_5cee8ed32977",
+    "cbc_ee36a90cdf53",
+    "cbc_38144205e514",
+    "cbc_33d7d98603e8",
+    "cbc_2489384ec74c",
+    "cbc_4afb00d0d267",
+    "cbc_3f5bed01b04e",
+    "cbc_39ed55f8159c",
+    "cbc_d0887016b03e",
+    "cbc_31c83193ffd6",
+    "cbc_1d824aaec687",
+    "cbc_e3ebf72ef1ff",
+    "cbc_afc359088e28",
+    "cbc_32fd9aea85c6",
+    "cbc_4464b239fc0c"
+   ],
+   "oracle_sha256": "f86ade49a4f23a0f8ec90e69fa2165b85e795d3302ce8157f09241aa82061f16",
+   "queries": {
+    "cbc_20b4bc04e190": [
+     "cbq_5fda6aa0d0c3",
+     "cbq_336290ad4f78",
+     "cbq_34ddbdf1f572",
+     "cbq_12622d8318d3",
+     "cbq_bc08b214b91f"
+    ],
+    "cbc_23cd836aacd8": [
+     "cbq_b95457471201",
+     "cbq_b6197fb29215",
+     "cbq_79d6f3b31abe",
+     "cbq_6cafb39dcdfc",
+     "cbq_00db6c094614"
+    ],
+    "cbc_d133630e8339": [
+     "cbq_0891cf903047",
+     "cbq_cce2e317eab4",
+     "cbq_22726abf9694",
+     "cbq_c5b64c83a773",
+     "cbq_8f9f969494e1",
+     "cbq_b19234ea6ee4"
+    ],
+    "cbc_12011baa0687": [
+     "cbq_e7b0d09d9e33",
+     "cbq_57a49178571e",
+     "cbq_5f2d9d17ff10",
+     "cbq_9e8a9597449f"
+    ],
+    "cbc_c240e3bb9a1e": [
+     "cbq_533823edf7b0",
+     "cbq_d5cba36ca123",
+     "cbq_e6a99c4493cd"
+    ],
+    "cbc_4c23ff9e2a2f": [
+     "cbq_347ebcc5bace",
+     "cbq_1e12b39ceaa1",
+     "cbq_e8741509fb08",
+     "cbq_9eb91346cf72",
+     "cbq_4711b2da32d1"
+    ],
+    "cbc_a8b45c9c6dd7": [
+     "cbq_89f5d9d801f1",
+     "cbq_446774810a57",
+     "cbq_bd2501c6176b",
+     "cbq_ee28a7ab93fb"
+    ],
+    "cbc_24619fb4238f": [
+     "cbq_8f63d9809d06",
+     "cbq_42f5d258351e",
+     "cbq_ce5a7e6e2c48",
+     "cbq_7a3f7f63945d",
+     "cbq_198230eea009"
+    ],
+    "cbc_b1a7522a5b5c": [
+     "cbq_736c596e8188",
+     "cbq_4b5d23bd2557"
+    ],
+    "cbc_e8165463c29e": [
+     "cbq_3cede6226014",
+     "cbq_6545db03cce4",
+     "cbq_a638d48abe9a",
+     "cbq_902db4a364c0",
+     "cbq_67a3ce52886c",
+     "cbq_d94e8c2064c0"
+    ],
+    "cbc_abae1f9e3ede": [
+     "cbq_d9877c8713a5",
+     "cbq_e245841b88ea",
+     "cbq_d12924f12e8e",
+     "cbq_4c0853c59390",
+     "cbq_de81e8f75c81"
+    ],
+    "cbc_d2ff0b105649": [
+     "cbq_1d5a1deb999b",
+     "cbq_75ed3006735d",
+     "cbq_549cced1a7f7",
+     "cbq_2426608e826d",
+     "cbq_d277fe700166"
+    ],
+    "cbc_4f17b2ef2a4b": [
+     "cbq_d953a54f8bc8",
+     "cbq_9a9bdebc115d",
+     "cbq_7d6bb906b8ff",
+     "cbq_de7874f338b7",
+     "cbq_89541633e780",
+     "cbq_b7710961846c"
+    ],
+    "cbc_139b002bb9ff": [
+     "cbq_a8f101d7bdc3",
+     "cbq_c28a55463332",
+     "cbq_bb513173a8b9",
+     "cbq_fb89592a078c"
+    ],
+    "cbc_98ef3d8c0ab4": [
+     "cbq_980007cd72ee",
+     "cbq_65a698aa4ea5",
+     "cbq_6905302385ef",
+     "cbq_775e2f722cb4",
+     "cbq_79895d1e24e4"
+    ],
+    "cbc_82fabb9cae0a": [
+     "cbq_9a4b5b1ede59",
+     "cbq_76b40740d40c"
+    ],
+    "cbc_b81520f8e5ea": [
+     "cbq_3acabc81b220",
+     "cbq_d8f09406c5af",
+     "cbq_bf08dc0270a8",
+     "cbq_449aea999062"
+    ],
+    "cbc_fef58330aa65": [
+     "cbq_eb7f272defbf",
+     "cbq_577b73134107",
+     "cbq_1ce9064f775b",
+     "cbq_099d4a13e18e",
+     "cbq_313196203d83"
+    ],
+    "cbc_3363b5be743d": [
+     "cbq_260d12458bee",
+     "cbq_d0de072186fb",
+     "cbq_28a0329a7e0c"
+    ],
+    "cbc_0b4c4f644aae": [
+     "cbq_c21d962a177a",
+     "cbq_fc7d26fd5e66",
+     "cbq_6b45d9f4d382",
+     "cbq_1c34768c86b2",
+     "cbq_9492cdccd6f0",
+     "cbq_1ed93861c213"
+    ],
+    "cbc_9be5e7d4d8b6": [
+     "cbq_20c1995c13f7",
+     "cbq_716a2ff0ba8c",
+     "cbq_bb583fae518d",
+     "cbq_41266d4b171d",
+     "cbq_2fd74aa016ef"
+    ],
+    "cbc_e0e7070a967d": [
+     "cbq_6a1e0bf8fcc4",
+     "cbq_f35e8e0c21ae",
+     "cbq_54627eb21eab",
+     "cbq_8e71054573ce",
+     "cbq_dd24c90bb431"
+    ],
+    "cbc_39f206ecd3d2": [
+     "cbq_bd58dfc0733a",
+     "cbq_ac5311fcd8d2",
+     "cbq_c2b317aba91c",
+     "cbq_73a7b5623860",
+     "cbq_491bd36e6f58",
+     "cbq_d6e70e4298cd"
+    ],
+    "cbc_7cacc9572c31": [
+     "cbq_e0fcd9632a8b",
+     "cbq_f8888bcc53fa",
+     "cbq_4fc7589f0736",
+     "cbq_285bb081eb50"
+    ],
+    "cbc_a8f0544a73d8": [
+     "cbq_028ce451c696",
+     "cbq_0a27d5ef6525",
+     "cbq_c9f89f745463",
+     "cbq_005d7823b164",
+     "cbq_01990b6ca6ca"
+    ],
+    "cbc_1f0a9b6ad86e": [
+     "cbq_abc34feb2e16",
+     "cbq_ce67c4365f10"
+    ],
+    "cbc_b110fe3ed1de": [
+     "cbq_c706a48b03f3",
+     "cbq_296f8536abd9",
+     "cbq_e814a6412bef",
+     "cbq_8767f8e62866"
+    ],
+    "cbc_2a3605e513ee": [
+     "cbq_937fde67c826",
+     "cbq_f43ec3e31ef3",
+     "cbq_9ca1fb148bb9",
+     "cbq_902d37126e09",
+     "cbq_3bd383f20b61"
+    ],
+    "cbc_f4c585cebdfe": [
+     "cbq_35263f0fbb90",
+     "cbq_45dc5c34aadf",
+     "cbq_7955292efc6c"
+    ],
+    "cbc_c4746597d373": [
+     "cbq_f4cc09de2479",
+     "cbq_23ec7e000db4",
+     "cbq_3787073aaf54",
+     "cbq_86f231e13266",
+     "cbq_23df0cdf624c",
+     "cbq_d21243139d6b"
+    ],
+    "cbc_32d5f803b130": [
+     "cbq_2904123b0f02",
+     "cbq_2740a93e25d8",
+     "cbq_b8b16b2200ce",
+     "cbq_7a71cbd30325",
+     "cbq_febc36b49555"
+    ],
+    "cbc_ee36a90cdf53": [
+     "cbq_da0dbb129e38",
+     "cbq_83c1af857132",
+     "cbq_21799d5232b4",
+     "cbq_8ea3be31aa19",
+     "cbq_a4d0de307491"
+    ],
+    "cbc_33d7d98603e8": [
+     "cbq_4847be37bf31",
+     "cbq_54ad9e6d7cf2",
+     "cbq_82ea7c4f9718",
+     "cbq_d354c944fea3",
+     "cbq_39a8645a43ec",
+     "cbq_4d1b17978757"
+    ],
+    "cbc_4afb00d0d267": [
+     "cbq_f5cf4968e46e",
+     "cbq_f4d89c434aaf",
+     "cbq_b2a81a12fdcc",
+     "cbq_ab4d4fe29d91"
+    ],
+    "cbc_3f5bed01b04e": [
+     "cbq_91842b071e3f",
+     "cbq_302dfb46dc3c",
+     "cbq_49901f379b1a"
+    ],
+    "cbc_39ed55f8159c": [
+     "cbq_776071960504",
+     "cbq_e438ce97ba74",
+     "cbq_2b7f70bf3173",
+     "cbq_bf55d9db42c7",
+     "cbq_ce740a4b38f3"
+    ],
+    "cbc_d0887016b03e": [
+     "cbq_2677b5d6b404",
+     "cbq_cf11b877e48c"
+    ],
+    "cbc_31c83193ffd6": [
+     "cbq_54636b24d748",
+     "cbq_f0171c7aa6c0",
+     "cbq_89345f9c0f88",
+     "cbq_8f6f464e6d69"
+    ],
+    "cbc_e3ebf72ef1ff": [
+     "cbq_c7353bf4c089",
+     "cbq_513d206324fb",
+     "cbq_f70d306658fb",
+     "cbq_0480dbca6dd0",
+     "cbq_ffcbc803c693"
+    ],
+    "cbc_32fd9aea85c6": [
+     "cbq_f8de8088aa8b",
+     "cbq_b8ae688b8c39",
+     "cbq_5a91207736cc",
+     "cbq_e8c2b6378fb2",
+     "cbq_fbd8eaf45c2c",
+     "cbq_4fda0567a528"
+    ]
+   },
+   "query_kinds": {
+    "cbq_5fda6aa0d0c3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_336290ad4f78": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_34ddbdf1f572": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_12622d8318d3": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_bc08b214b91f": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_b95457471201": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b6197fb29215": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_79d6f3b31abe": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_6cafb39dcdfc": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_00db6c094614": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_0891cf903047": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_cce2e317eab4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_22726abf9694": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c5b64c83a773": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_8f9f969494e1": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_b19234ea6ee4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_e7b0d09d9e33": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_57a49178571e": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_5f2d9d17ff10": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_9e8a9597449f": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_533823edf7b0": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d5cba36ca123": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e6a99c4493cd": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_347ebcc5bace": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_1e12b39ceaa1": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e8741509fb08": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9eb91346cf72": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_4711b2da32d1": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_89f5d9d801f1": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_446774810a57": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_bd2501c6176b": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_ee28a7ab93fb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_8f63d9809d06": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_42f5d258351e": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_ce5a7e6e2c48": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7a3f7f63945d": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_198230eea009": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_736c596e8188": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4b5d23bd2557": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3cede6226014": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_6545db03cce4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_a638d48abe9a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_902db4a364c0": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_67a3ce52886c": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d94e8c2064c0": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_d9877c8713a5": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e245841b88ea": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d12924f12e8e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_4c0853c59390": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_de81e8f75c81": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_1d5a1deb999b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_75ed3006735d": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_549cced1a7f7": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_2426608e826d": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d277fe700166": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d953a54f8bc8": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9a9bdebc115d": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_7d6bb906b8ff": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_de7874f338b7": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_89541633e780": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_b7710961846c": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_a8f101d7bdc3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_c28a55463332": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_bb513173a8b9": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_fb89592a078c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_980007cd72ee": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_65a698aa4ea5": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_6905302385ef": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_775e2f722cb4": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_79895d1e24e4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_9a4b5b1ede59": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_76b40740d40c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_3acabc81b220": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d8f09406c5af": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_bf08dc0270a8": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_449aea999062": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_eb7f272defbf": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_577b73134107": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1ce9064f775b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_099d4a13e18e": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_313196203d83": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_260d12458bee": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_d0de072186fb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_28a0329a7e0c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c21d962a177a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_fc7d26fd5e66": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_6b45d9f4d382": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_1c34768c86b2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_9492cdccd6f0": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_1ed93861c213": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_20c1995c13f7": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_716a2ff0ba8c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bb583fae518d": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_41266d4b171d": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_2fd74aa016ef": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_6a1e0bf8fcc4": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f35e8e0c21ae": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_54627eb21eab": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_8e71054573ce": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_dd24c90bb431": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_bd58dfc0733a": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ac5311fcd8d2": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_c2b317aba91c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_73a7b5623860": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_491bd36e6f58": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d6e70e4298cd": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_e0fcd9632a8b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f8888bcc53fa": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_4fc7589f0736": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_285bb081eb50": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_028ce451c696": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0a27d5ef6525": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c9f89f745463": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_005d7823b164": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_01990b6ca6ca": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_abc34feb2e16": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_ce67c4365f10": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c706a48b03f3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_296f8536abd9": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_e814a6412bef": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_8767f8e62866": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_937fde67c826": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f43ec3e31ef3": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_9ca1fb148bb9": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_902d37126e09": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_3bd383f20b61": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_35263f0fbb90": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_45dc5c34aadf": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_7955292efc6c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f4cc09de2479": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_23ec7e000db4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_3787073aaf54": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_86f231e13266": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_23df0cdf624c": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_d21243139d6b": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_2904123b0f02": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_2740a93e25d8": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_b8b16b2200ce": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_7a71cbd30325": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_febc36b49555": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_da0dbb129e38": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_83c1af857132": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_21799d5232b4": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_8ea3be31aa19": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_a4d0de307491": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_4847be37bf31": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_54ad9e6d7cf2": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_82ea7c4f9718": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_d354c944fea3": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_39a8645a43ec": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_4d1b17978757": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_f5cf4968e46e": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f4d89c434aaf": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_b2a81a12fdcc": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_ab4d4fe29d91": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_91842b071e3f": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_302dfb46dc3c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_49901f379b1a": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_776071960504": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_e438ce97ba74": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_2b7f70bf3173": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_bf55d9db42c7": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_ce740a4b38f3": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_2677b5d6b404": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_cf11b877e48c": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_54636b24d748": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_f0171c7aa6c0": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_89345f9c0f88": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_8f6f464e6d69": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_c7353bf4c089": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_513d206324fb": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_f70d306658fb": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_0480dbca6dd0": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_ffcbc803c693": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_f8de8088aa8b": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_b8ae688b8c39": {
+     "wording": "paraphrase",
+     "channel": "text"
+    },
+    "cbq_5a91207736cc": {
+     "wording": "description",
+     "channel": "structured"
+    },
+    "cbq_e8c2b6378fb2": {
+     "wording": "description",
+     "channel": "text"
+    },
+    "cbq_fbd8eaf45c2c": {
+     "wording": "identifier",
+     "channel": "text"
+    },
+    "cbq_4fda0567a528": {
+     "wording": "paraphrase",
+     "channel": "text"
+    }
+   }
+  }
+ }
+}

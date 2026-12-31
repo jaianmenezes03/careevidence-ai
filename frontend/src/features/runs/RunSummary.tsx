@@ -6,7 +6,7 @@ import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Badge } from "../../shared/ui/Badge";
 import { inlineLink } from "../../shared/ui/inlineLink";
 import { Timestamp } from "../../shared/ui/Timestamp";
-import { DraftLink } from "./DraftLink";
+import { DraftLink } from "../../shared/DraftLink";
 import { pollingInterval } from "./runQueries";
 
 const openStatuses: RunTask["status"][] = ["QUEUED", "RUNNING", "RETRYING"];

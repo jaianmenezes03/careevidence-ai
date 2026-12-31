@@ -12,7 +12,7 @@ import { isWorking } from "../../shared/runStatuses";
 import { RunStatusBadge } from "../../shared/RunStatusBadge";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
-import { runQuery } from "./runQueries";
+import { runKey } from "./runQueries";
 
 const cancelMessages: Partial<Record<ApiErrorKind, string>> = {
   unauthorized: "You are not signed in, or your role cannot cancel runs.",
@@ -41,18 +41,14 @@ export function CancelRun({ api, run, fallbackFocus }: CancelRunProps) {
     onSuccess: async () => {
       void client.invalidateQueries({ queryKey: worklistKeys.all(workspaceId) });
       // Still pending until the state of the server is on screen.
-      await client.invalidateQueries({
-        queryKey: runQuery(api, workspaceId, run.run_id).queryKey,
-      });
+      await client.invalidateQueries({ queryKey: runKey(workspaceId, run.run_id) });
       setOpen(false);
     },
     onError: (failure) => {
       const kind = errorKind(failure);
       if (isDenied(kind)) void client.invalidateQueries({ queryKey: [workspaceId] });
       if (kind === "conflict") {
-        void client.invalidateQueries({
-          queryKey: runQuery(api, workspaceId, run.run_id).queryKey,
-        });
+        void client.invalidateQueries({ queryKey: runKey(workspaceId, run.run_id) });
       }
     },
   });
