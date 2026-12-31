@@ -1,6 +1,7 @@
 """Run R0, R1 and R2 over one open split on a real OpenSearch, and write what was measured.
 
-uv run --group search python -m tests.retrieval.evaluation.run_variants MODEL_DIR OUTPUT [SPLIT]
+git status --porcelain=v2 --branch | uv run --group search \\
+    python -m tests.retrieval.evaluation.run_variants MODEL_DIR OUTPUT [SPLIT]
 
 Run ``uv run poe search-up`` first. SPLIT is ``selection``, or ``train`` to try the command.
 It is never part of the gate. It uses its own indexes and removes them at the end.
@@ -10,7 +11,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -164,24 +164,22 @@ def _values(scores: Mapping[str, object]) -> dict[str, object]:
     return {name: getattr(score, "value", None) for name, score in scores.items()}
 
 
-def committed_code() -> str:
-    """Name the commit that runs. A changed tree has no commit, so its numbers are refused."""
-    changed = _git("status", "--porcelain")
-    require(not changed, "Commit the changes before a measurement.")
-    return _git("rev-parse", "HEAD")
+def committed_code(status: str) -> str:
+    """Read the commit from ``git status --porcelain=v2 --branch``.
 
-
-def _git(*arguments: str) -> str:
-    command = ["git", *arguments]
-    return subprocess.run(  # noqa: S603
-        command, cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    A changed tree has no commit, so its numbers are refused.
+    """
+    lines = status.splitlines()
+    require(all(line.startswith("# ") for line in lines), "Commit the changes first.")
+    found = [line.split()[-1] for line in lines if line.startswith("# branch.oid ")]
+    require(len(found) == 1, "Send the output of git status to this command.")
+    return found[0]
 
 
 def main(model_directory: Path, output: Path, split: DatasetSplit) -> None:
     require(split in MEASURED_SPLITS, "Only train and selection can be measured here.")
     require(not output.exists(), "The output exists. A measurement is never overwritten.")
-    source = RunSource(Origin.MEASURED, committed_code())
+    source = RunSource(Origin.MEASURED, committed_code(sys.stdin.read()))
     manifests = [load_manifest(ROOT / "config" / "retrieval" / f"{name}.json") for name in VARIANTS]
     bench = open_artifact(ROOT / "data", (split,))
     encoder = load_encoder(model_directory)

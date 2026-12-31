@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -69,7 +69,7 @@ TYPES = {
 PLACES = {reference: {"block_1": 0} for reference in TYPES}
 
 
-def catalog(**changed: object) -> SourceCatalog:
+def catalog(owner: Owner | None = None, recorded_at: datetime | None = None) -> SourceCatalog:
     sources = []
     for item in ITEMS:
         assert isinstance(item.source, PatientSource)
@@ -78,12 +78,12 @@ def catalog(**changed: object) -> SourceCatalog:
             found.reference.resource_id.replace(".", "_"),
             "1",
             found.content_sha256,
-            Owner(item.source.tenant_id, item.source.patient_id),
+            owner or Owner(item.source.tenant_id, item.source.patient_id),
             FhirContent(found.reference, {}),
-            found.recorded_at,
+            recorded_at or found.recorded_at,
             found.effective_at,
         )
-        sources.append(replace(source, **changed))  # type: ignore[arg-type]
+        sources.append(source)
     return SourceCatalog(sources)
 
 
@@ -235,16 +235,16 @@ def test_a_chunk_without_a_known_place_stops_the_run() -> None:
 
 
 @pytest.mark.parametrize(
-    "changed",
+    "sources",
     [
-        {"owner": Owner("tenant_a", "patient_other")},
-        {"owner": Owner("tenant_b", "patient_1")},
-        {"recorded_at": NOW + timedelta(days=9)},
+        catalog(owner=Owner("tenant_a", "patient_other")),
+        catalog(owner=Owner("tenant_b", "patient_1")),
+        catalog(recorded_at=NOW + timedelta(days=9)),
     ],
 )
-def test_a_wrong_owner_or_date_in_the_corpus_is_unsafe(changed: Mapping[str, object]) -> None:
+def test_a_wrong_owner_or_date_in_the_corpus_is_unsafe(sources: SourceCatalog) -> None:
     assert run().unsafe == 0
-    found = run(Reranker(), sources=catalog(**changed))
+    found = run(Reranker(), sources=sources)
     assert found.unsafe == CLUSTERS
     assert report(found).unsafe == CLUSTERS
 

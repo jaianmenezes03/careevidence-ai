@@ -8,7 +8,6 @@ import pytest
 
 from careevidence.domain.dataset import DatasetSplit
 from careevidence.domain.errors import ValidationError
-from tests.retrieval.evaluation import run_variants
 from tests.retrieval.evaluation.run_variants import committed_code, main
 
 
@@ -26,10 +25,11 @@ def test_a_measurement_is_never_overwritten(tmp_path: Path) -> None:
     assert output.read_text(encoding="utf-8") == "{}"
 
 
-def test_code_that_is_not_committed_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = {"status": "", "rev-parse": "a" * 40}
-    monkeypatch.setattr(run_variants, "_git", lambda *arguments: answers[arguments[0]])
-    assert committed_code() == "a" * 40
-    answers["status"] = " M src/changed.py"
-    with pytest.raises(ValidationError, match="Commit the changes"):
-        committed_code()
+def test_code_that_is_not_committed_is_refused() -> None:
+    clean = f"# branch.oid {'a' * 40}\n# branch.head feat/x\n"
+    assert committed_code(clean) == "a" * 40
+    for changed in ("1 .M N... 100644 100644 100644 a b src/changed.py\n", "? new.py\n"):
+        with pytest.raises(ValidationError, match="Commit the changes"):
+            committed_code(clean + changed)
+    with pytest.raises(ValidationError, match="output of git status"):
+        committed_code("")
