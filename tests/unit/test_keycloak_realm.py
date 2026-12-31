@@ -70,7 +70,8 @@ def test_a_person_cannot_change_the_own_tenant_or_patients() -> None:
     (component,) = REALM["components"]["org.keycloak.userprofile.UserProfileProvider"]
     (text,) = component["config"]["kc.user.profile.config"]
     profile = json.loads(text)
-    assert profile["unmanagedAttributePolicy"] == "DISABLED"
+    # Without the key, Keycloak ignores every other attribute. "DISABLED" is not a value it reads.
+    assert "unmanagedAttributePolicy" not in profile
     attributes = {entry["name"]: entry["permissions"] for entry in profile["attributes"]}
     used = {name for user in REALM["users"] for name in user["attributes"]}
     assert used == {"careevidence_tenant", "careevidence_patients"}
