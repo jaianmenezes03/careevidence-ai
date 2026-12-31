@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16-alpine
+        image: pgvector/pgvector:0.8.7-pg16-bookworm@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
         env:
           POSTGRES_DB: careevidence
           POSTGRES_USER: careevidence
@@ -121,6 +121,108 @@ jobs:
       - name: Stop Garage
         if: always()
         run: uv run poe objects-down
+
+  keycloak-login:
+    name: Keycloak Login
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Start Keycloak on localhost and wait until it is healthy
+        run: uv run poe identity-up
+
+      - name: Run the live suite
+        run: uv run poe test-identity
+
+      - name: Show Keycloak logs on failure
+        if: failure()
+        run: docker compose --profile identity logs --tail 200 keycloak
+
+      - name: Stop Keycloak
+        if: always()
+        run: uv run poe identity-down
+
+  model-proxy:
+    name: Model Proxy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Start the proxy with the local profile and no credential
+        run: uv run poe models-up
+
+      - name: Run the live suite of the local profile
+        run: uv run poe test-models-local
+
+      - name: Start the reference profile with a simulated provider
+        run: uv run poe models-test-up
+
+      - name: Run the live suite of the reference profile
+        run: uv run poe test-models
+
+      - name: Show the proxy logs on failure
+        if: failure()
+        run: docker compose --profile models --profile models-test logs --tail 200
+
+      - name: Stop the proxy
+        if: always()
+        run: uv run poe models-down
+
+  mongodb-projection:
+    name: MongoDB Projection Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group mongo
+
+      - name: Start MongoDB on localhost and wait until it is healthy
+        run: uv run poe mongo-up
+
+      - name: Run the live suite
+        run: uv run poe test-mongo
+
+      - name: Show MongoDB logs on failure
+        if: failure()
+        run: docker compose --profile mongo logs --tail 200
+
+      - name: Stop MongoDB
+        if: always()
+        run: uv run poe mongo-down
 
   opensearch:
     name: OpenSearch Engine

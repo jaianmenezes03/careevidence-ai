@@ -45,6 +45,10 @@ search-gpu = [
   "torch==2.14.1",
   "transformers==5.27.1",
 ]
+# The optional MongoDB projection, never installed by default (ADR-021).
+mongo = [
+  "pymongo>=4.20.3,<5.0.0",
+]
 dev = [
   { include-group = "docgen" },
   "httpx2==2.18.4",
@@ -112,7 +116,9 @@ packages = ["careevidence"]
 module = [
   "boto3.*",
   "botocore.*",
+  "bson.*",
   "onnxruntime.*",
+  "pymongo.*",
   "pypdfium2.*",
   "reportlab.*",
   "tokenizers.*",
@@ -166,6 +172,7 @@ forbidden_modules = [
   "fastapi",
   "sqlalchemy",
   "alembic",
+  "bson",
   "httpx",
   "jsonschema",
   "boto3",
@@ -179,6 +186,7 @@ forbidden_modules = [
   "onnxruntime",
   "PIL",
   "psycopg",
+  "pymongo",
   "pypdf",
   "pypdfium2",
   "reportlab",
@@ -202,6 +210,7 @@ forbidden_modules = [
   "fastapi",
   "sqlalchemy",
   "alembic",
+  "bson",
   "httpx",
   "jsonschema",
   "boto3",
@@ -215,6 +224,7 @@ forbidden_modules = [
   "onnxruntime",
   "PIL",
   "psycopg",
+  "pymongo",
   "pypdf",
   "pypdfium2",
   "reportlab",
@@ -282,7 +292,10 @@ test-security = "pytest tests/security"
 migrate-check = "pytest tests/unit/test_migrations.py"
 postgres-up = "docker compose --profile test up -d --wait postgres"
 postgres-down = "docker compose --profile test stop postgres"
-test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py tests/integration/test_postgres_projections.py -m integration -n 2 --dist loadfile"
+test-postgres = "pytest tests/integration/test_postgres_documents.py tests/integration/test_postgres_rls.py tests/integration/test_postgres_ingestion_runs.py tests/integration/test_postgres_graph.py tests/integration/test_postgres_projections.py tests/integration/test_postgres_cost_ledger.py -m integration -n 2 --dist loadfile"
+mongo-up = "docker compose --profile mongo up -d --wait mongot"
+mongo-down = "docker compose --profile mongo down"
+test-mongo = { cmd = "pytest tests/integration/test_mongo_projections.py -m integration", help = "Projection contract, isolation and recovery on real MongoDB; run uv sync --group mongo and mongo-up first. Stops and starts the local server" }
 hooks-install = "python tools/install_hooks.py"
 data-fixture = "careevidence generate-fixture"
 data-generate = "careevidence generate-dataset"
@@ -303,6 +316,16 @@ temporal-record-history = "python scripts/temporal/record_history.py"
 test-temporal = { sequence = [{ cmd = "pytest tests/integration/test_temporal_recovery.py tests/integration/test_outbox_dispatch.py -m integration -k 'not restart' -n 2" }, { cmd = "pytest tests/integration/test_temporal_recovery.py -m integration -k restart" }], help = "Recovery suite on real Temporal; run temporal-up first. Restarts the local server" }
 # One at a time: the document queue has a fixed name, and one test restarts the server
 test-ingestion = { cmd = "pytest tests/integration/test_ingestion_workflow.py -m integration", help = "Ingestion workflow on real Temporal, PostgreSQL and Garage; run temporal-up, postgres-up and objects-up first. Restarts the local server" }
+identity-up = "docker compose --profile identity up -d --wait keycloak"
+identity-down = "docker compose --profile identity down"
+test-identity = { cmd = "pytest tests/integration/test_identity.py -m integration", help = "Login on real Keycloak, from the form to the API; run identity-up first" }
+models-up = { sequence = [{ cmd = "docker compose --profile models up -d --wait llm-proxy" }, { cmd = "docker compose --profile models run --rm llm-keys" }], help = "LiteLLM Proxy and its two budget keys, with the profile in CAREEVIDENCE_MODEL_PROFILE (local by default)" }
+models-down = "docker compose --profile models --profile models-test down"
+# The reference profile against a simulated provider: no call leaves the PC
+models-test-up = { sequence = [{ cmd = "docker compose --profile models-test up -d --wait llm-stub" }, { ref = "models-up" }], env = { CAREEVIDENCE_MODEL_PROFILE = "reference", LLM_REFERENCE_URL = "http://llm-stub:4010/api/v1" } }
+test-models-local = { cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k 'Local or both'", help = "Live proxy with the local profile and no credential; run models-up first" }
+# The test that restarts the proxy runs alone, after the others
+test-models = { sequence = [{ cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k 'Reference or both'" }, { cmd = "pytest tests/integration/test_litellm_proxy.py -m integration -k restart" }], env = { CAREEVIDENCE_MODEL_PROFILE = "reference", LLM_REFERENCE_URL = "http://llm-stub:4010/api/v1" }, help = "Live proxy with a simulated provider; run models-test-up first. Restarts the proxy" }
 objects-up = "docker compose --profile objects up -d --wait object-store"
 objects-down = "docker compose --profile objects down"
 test-objects = "pytest tests/integration/test_object_store.py -m integration"

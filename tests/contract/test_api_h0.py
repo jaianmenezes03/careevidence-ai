@@ -11,7 +11,7 @@ from careevidence.api.app import create_app
 from careevidence.application.health import CheckHealthUseCase
 
 
-def _alpha_headers(patients: str = "patient_syn_a1,patient_syn_a2") -> dict[str, str]:
+def _alpha_headers(patients: str = "patient_syn_01,patient_syn_02") -> dict[str, str]:
     headers = {
         "X-Dev-Actor-Id": "rev_alpha_1",
         "X-Dev-Tenant-Id": "tenant_alpha",
@@ -50,13 +50,30 @@ def test_healthz_and_readyz_and_correlation_id() -> None:
 
 
 @pytest.mark.contract
+def test_a_chosen_projection_that_is_down_makes_the_api_not_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    down = StaticHealthProbe(name="projection", ready=False)
+    monkeypatch.setattr("careevidence.api.app.projection_probes", lambda _settings: [down])
+
+    ready = TestClient(create_app(Settings())).get("/readyz")
+
+    assert ready.status_code == 503
+    assert ready.json()["checks"] == {
+        "config": True,
+        "synthetic_fixture": True,
+        "projection": False,
+    }
+
+
+@pytest.mark.contract
 def test_cases_and_idempotent_run_creation_vertical_slice() -> None:
     client = TestClient(create_app(Settings()))
 
     listed = client.get("/v1/cases", headers=_alpha_headers())
     assert listed.status_code == 200
     data = listed.json()
-    assert data["count"] == 2
+    assert data["count"] == 4
     case_id = data["items"][0]["case_id"]
 
     fetched = client.get(f"/v1/cases/{case_id}", headers=_alpha_headers())

@@ -98,7 +98,7 @@ def test_an_unfinished_document_is_hidden(api: EvidenceApi) -> None:
 
 
 def test_a_citation_that_cannot_be_checked_yet_is_hidden(api: EvidenceApi) -> None:
-    """It names a stored document, so only its kind can hide it."""
+    """It names a stored document and a FHIR record that does not exist."""
     reference = FhirReference.parse("Observation/obs.1/_history/1")
     citation = EvidenceRef(
         SCOPE.tenant_id,
