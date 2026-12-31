@@ -310,3 +310,15 @@ This proof is local only, because no workflow starts the API for the frontend.
 Pending: the full gate, both builds and Playwright at the four widths, in GitHub Actions.
 
 Not covered: PostgreSQL and Garage behind the screen, a document of many pages from the API, and screen readers.
+
+## F4.3 Comparison of two variants (2026-12-30)
+
+Status: **fixture**. The API has no search results (GAP-51), and no search ran: the ranks are hand-written. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/retrieval`, `src/api/proposed/retrieval.test.ts`, `src/app` and `src/fixtures`: 76 tests passed
+- They cover a passage in one list only, each input that can differ, a comparison blocked with its reason, a missing score, a variant that found nothing, broken rankings, an address with a value that is not in the list, one result that fails and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, and a list with 50 passages.
