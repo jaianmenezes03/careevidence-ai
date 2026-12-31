@@ -6,7 +6,7 @@ import type { RunSnapshot } from "../../api/proposed/runEvents";
 import { parseRunEvent } from "../../api/proposed/runEvents";
 import type { RunsApi } from "../../api/proposed/runs";
 import { recordedEvents, recordedStart } from "../../fixtures/runEvents";
-import { loadRun } from "./loadRun";
+import { addLaterEvents, loadRun } from "./loadRun";
 import { nextCheck, pollingInterval } from "./runQueries";
 import { createRunState, receiveEvent } from "./runState";
 
@@ -98,4 +98,21 @@ it.each([
 ] as const)("after a failure of type %s, the next check is %s", async (kind, expected) => {
   const data = await loadRun(serve(12), RUN);
   expect(nextCheck(data, new ApiError(kind))).toBe(expected);
+});
+
+it("keeps the events that arrived while a slower answer was on its way", async () => {
+  const loaded = await loadRun(serve(12), RUN);
+  const live = recordedEvents.slice(12, 14).map(parseRunEvent).reduce(receiveEvent, loaded);
+  const merged = addLaterEvents(await loadRun(serve(12), RUN, loaded), live);
+  expect(merged).toEqual(live);
+  expect(addLaterEvents(live, loaded)).toEqual(live);
+  expect(addLaterEvents(loaded, undefined)).toEqual(loaded);
+});
+
+it("checks slowly while the events arrive live, and at the usual pace otherwise", async () => {
+  const running = await loadRun(serve(12), RUN);
+  expect(nextCheck(running, null, true)).toBe(30_000);
+  expect(nextCheck(running, null, false)).toBe(5_000);
+  const waiting = await loadRun(serve(recordedEvents.length), RUN);
+  expect(nextCheck(waiting, null, true)).toBe(30_000);
 });
