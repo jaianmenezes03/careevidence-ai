@@ -33,7 +33,7 @@ What the screens need and the API does not offer yet. Checked against the OpenAP
 | GAP-24 | S02 | `GET /v1/runs/{run_id}/export` | Spec | H5 |
 | GAP-25 | S02 | Citations of a FHIR record or a policy, and `source_title`, in `GET /v1/evidence/{evidence_id}`. The real answer has only citations of a page, and its title is always null | Spec for the records | To be agreed |
 | GAP-26 | S02 | The evidence IDs of a case. Until the draft exists (GAP-22), the live build opens a citation only from an address with its ID | New | To be agreed |
-| GAP-30 | S03 | Authorized graph of claims, evidence and sources | New | H4 |
+| GAP-30 | S03 | `GET /v1/runs/{run_id}/evidence-graph`, the authorized graph of requirements, citations and sources | New | H4 for the links between records, H5 for the draft |
 | GAP-31 | S03 | Source revision list and comparison | New | To be agreed |
 | GAP-32 | S03 | `GET /v1/admin/indexes` | Spec | H3 |
 | GAP-40 | S04 | `GET /v1/runs/{run_id}/events` (SSE) with a versioned event schema | Spec | H5 |
@@ -103,6 +103,19 @@ Steering, replay branches (GAP-43) and the total of tasks (GAP-44) are not part 
 - A run that already has a request gets the same 202, whatever the key, and no second event
 - A run that is neither queued nor running gets 409. While a person reviews the draft, rejecting it is the way to end the run, because that decision has a reason
 - When the run stops, its open attempts end as `CANCELLED` and its queued tasks are skipped, both with a reason code. Then the status changes. Nobody can review or export its draft after that
+
+## Proposal for the evidence map (GAP-30)
+
+`frontend/src/api/proposed/evidenceGraph.ts` has the shape, for the backend to accept or change. The fixture rules are in `frontend/src/fixtures/evidenceGraph.ts`. The orchestrator approved the proposal on 2026-12-29; the backend has not accepted it yet.
+
+- `GET /v1/runs/{run_id}/evidence-graph` answers with `run_id`, `case_id`, `draft_revision`, `as_of`, `nodes` and `edges`. One request brings the whole graph. The server decides every link and the access to it, and the browser never adds one
+- Another case, tenant or run without access gets the usual 404. A graph above the limit of the server is an error, never a shorter graph
+- The nodes are the `request`, each `requirement` with its status, each `evidence` with its exact quote, and each `source` in one exact version, with its dates. A source has a type: document, FHIR record or policy
+- The edges are `requires` (request to requirement), `cites` (requirement to evidence, with `supported` as in the draft), `quoted_from` (evidence to source), `replaces` (source to the version it replaced) and `linked_to` (source to source, with the `relation` name of the case graph of ADR-032)
+- A source with `in_case: false` is named by a record and is not in the case. It has only its reference
+- A link from a document to a practitioner keeps its neutral name. It is never shown as a signature
+- There is no edge "contradicts", because the draft does not say which citation contradicts which. The status of the requirement says that they disagree
+- IDs are unique and every edge joins two nodes of the answer. The UI refuses the whole graph otherwise
 
 ## Names that differ from the handoff
 
