@@ -10,6 +10,7 @@ import { hasEnded, isWorking } from "../shared/runStatuses";
 import { addEvent, after, createCaseRuns, type RunEntry } from "./caseRuns";
 import { problem } from "./handlers";
 import { recordedEvents, recordedStart } from "./runEvents";
+import { streamEvents } from "./runStream";
 
 const PAGE_SIZE = 20;
 
@@ -25,10 +26,10 @@ interface Options {
 /** The rules proposed to the backend for the state, the events and the cancellation of a run. */
 export function createRunFixtures({ onCancelRequested, onCancelled }: Options = {}) {
   const runs = new Map<string, RunEntry>(
-    [{ start: recordedStart, events: [...recordedEvents] }, ...createCaseRuns()].map((entry) => [
-      entry.start.run_id,
-      entry,
-    ]),
+    [
+      { start: recordedStart, events: [...recordedEvents], listeners: new Set<() => void>() },
+      ...createCaseRuns(),
+    ].map((entry) => [entry.start.run_id, entry]),
   );
   /** The run of each cancel request, by its key. */
   const cancelKeys = new Map<string, string>();
@@ -41,7 +42,7 @@ export function createRunFixtures({ onCancelRequested, onCancelled }: Options = 
     accept: (run: RunAccepted) => {
       const { run_id, case_id } = run;
       const start = { ...recordedStart, run_id, case_id, observed_at: new Date().toISOString() };
-      runs.set(run_id, { start, events: [] });
+      runs.set(run_id, { start, events: [], listeners: new Set() });
     },
     /** Keeps the run in agreement with a decision about its draft. */
     updateDraft: ({ run_id, status, draft_revision }: Draft) => {
@@ -95,6 +96,10 @@ export function createRunFixtures({ onCancelRequested, onCancelled }: Options = 
       http.get("*/v1/runs/:runId/events", ({ params, request }) => {
         const entry = runs.get(String(params.runId));
         if (!entry) return notFound();
+        if (request.headers.get("Accept") === "text/event-stream") {
+          const hasRunEnded = () => hasEnded(stateOf(entry).status);
+          return streamEvents(entry, request, hasRunEnded);
+        }
         const last = Number(new URL(request.url).searchParams.get("after"));
         const body: RunEventPage = {
           items: entry.events.slice(last, last + PAGE_SIZE),

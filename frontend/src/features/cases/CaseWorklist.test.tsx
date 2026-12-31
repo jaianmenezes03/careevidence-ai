@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { type CasesApi, createCasesApi } from "../../api/cases";
 import { createRunsApi } from "../../api/proposed/runs";
 import { createWorklistApi, type RunStatus, type WorklistApi } from "../../api/proposed/worklist";
-import { openApp } from "../../app/testing";
+import { openApp, withoutStream } from "../../app/testing";
 import { problem } from "../../fixtures/handlers";
 import { createRunFixtures } from "../../fixtures/runs";
 import { createWorklistHandlers } from "../../fixtures/worklist";
@@ -189,7 +189,7 @@ describe("from a case to its run and back", () => {
     openApp(path, {
       cases,
       worklist,
-      runs: createRunsApi("http://api.test"),
+      runs: withoutStream(createRunsApi("http://api.test")),
       fixture: true,
       desktop,
     });

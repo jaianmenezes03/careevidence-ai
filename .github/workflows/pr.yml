@@ -38,6 +38,9 @@ jobs:
       - name: Verify deterministic synthetic fixture CLI
         run: uv run poe data-fixture
 
+      - name: Rebuild CareEvidenceBench and compare it with the committed hashes
+        run: uv run poe bench-check
+
       - name: Verify worker skeleton heartbeat
         run: uv run poe worker-ping
 
