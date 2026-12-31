@@ -14,6 +14,17 @@ const beforeFirstEvent = (run: RunSnapshot): RunSnapshot => ({
 });
 
 /**
+ * Adds what the stream brought to the newer state "current" while "loaded" was on its way, so a
+ * slow answer never takes the screen back in time.
+ */
+export function addLaterEvents(loaded: RunState, current: RunState | undefined): RunState {
+  const later = [...(current?.events ?? []), ...(current?.pending ?? [])].filter(
+    (event) => event.sequence > loaded.run.last_sequence,
+  );
+  return later.reduce(receiveEvent, loaded);
+}
+
+/**
  * One round of polling. The state comes first and the events after it, so the events are never
  * older than the state. The state is applied last: it settles a gap or an event that this version
  * cannot read, without asking again.

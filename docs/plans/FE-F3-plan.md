@@ -24,8 +24,7 @@
 2. **No steering and no branches in F3.** No backend phase has a contract for them (GAP-43), and a disabled control would promise something that may not come
 3. **No progress percentage.** The total of tasks is not known while a run can add them (GAP-44), so the number would be invented
 
-## Still open, for F3.5
-`EventSource` hides the HTTP status, so a 401 looks like a lost connection. Recommended: `fetch` with the small library `eventsource-parser`, after its license is checked and the owner agrees.
+4. **`eventsource-parser` for F3.5.** `EventSource` hides the HTTP status, so a 401 looks like a lost connection. The screen uses `fetch` with this small library instead. Approved on two conditions: its license is MIT and `npm audit` is clean. Both were checked on 2026-12-29 for version 4.1.4
 
 ## Left out
 Steering, branches, progress percentage, cost, "Logs" and "Configuration" tabs, trace link and animations beyond the status change. None has a source today.

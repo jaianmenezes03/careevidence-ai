@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { generatePath, Link } from "react-router";
 
-import type { RunSnapshot } from "../../api/proposed/runEvents";
-import { CITATION_PARAM, EVIDENCE_PATH, REQUIREMENT_PARAM, RUN_PARAM } from "../../app/screens";
-import { inlineLink } from "../../shared/ui/inlineLink";
+import { CITATION_PARAM, EVIDENCE_PATH, REQUIREMENT_PARAM, RUN_PARAM } from "../app/screens";
+import { inlineLink } from "./ui/inlineLink";
 
 interface DraftLinkProps {
-  run: RunSnapshot;
+  run: { run_id: string; case_id: string };
   requirementId?: string;
   evidenceId?: string;
   children: ReactNode;
