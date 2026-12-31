@@ -4,7 +4,7 @@
 - **Plan:** `docs/plans/H3-plan.md`
 - **Done:** T1 (pull request 26), T2 (63), the T9 plan (65), the pure part of T7 (37), T8 without its baseline comparison (70, 72), T5 (75), T4 (78), T6 (82) and T3 (123).
 - **Also merged:** the adapter of T7 (88), the evaluation bridge (90), the variant manifests (91) and the variant guards (99) of T3.
-- **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`).
+- **Now:** T9. The minimum gain is recorded in ADR-031 (`docs/h3-minimum-gain`, pull request 169). The comparison code is in `feat/h3-variant-comparison`, stacked on it. Merge 169 first.
 - **Next:** the runs of T9 on `selection`. `confirmation` stays closed. The runs with real reranker weights need a free PC.
 - **Waiting for other lanes:** T10 (request 8).
 
@@ -62,6 +62,14 @@ Exact versions come from the T2 measurements (ADR-028, ADR-029).
 13. **Backend generator, `parsed_page` in `ingestion/bench/pages.py`:** the line just before a table is lost when no blank line is between them, because the test is `first <= start + len(line)` and should be `<`. It happens in one document, in cluster 27, where the title "ARTICLE TO BE ISSUED" disappears. The chunks of that page then miss a line that the page shows. With `<`, in memory only, no label changes. Until it is fixed, `page_places` refuses that page. The same line is on `feat/h2-bench-artifact` (pull request 117). **Wider in version 0.2, and now it blocks T9:** 20 pages, one in cluster 27 (`selection`) and 19 in clusters 30, 36, 38, 46, 52, 54 and 60 (`confirmation`). Three queries of `selection` need the page of cluster 27. With `<`, in memory only, no page is refused, all the quotes of `train` and `selection` are in reach, and the records hash and chart sizes stay equal. **Done in pull request 111 (`b33df0e`).** The old line cut 29 pages and not 20: in nine more, the lost title was the first line of the page, and `page_places` did not notice.
 14. **Backend, before pull request 108 is merged:** `tests/agents/test_contradiction_fixtures.py` builds the review record of `oracle.py` by hand. Pull request 103 renames `_Review` to `Review` and corrects the test. Pull request 108 then adds the mandatory field `encounter`, and nobody passes it there. The checks of 108 are green only because that test is not in its branch yet. 13 cases fail in `Quality Gates` of pull request 123, and will fail in 117, 119 and `main`. With the new name and an `encounter` in the test, all of them pass. This lane tried it and did not keep it. **Done in pull request 108 (`964bfb9`).**
 15. **`docs/adr/README.md` (shared):** the row of ADR-031 still says that the minimum gain is open. New text: "Proposed (H3); minimum gain of 0.05 in nDCG@10, nothing has run".
+
+## T9 Progress (2026-12-30)
+- **Measured:** nothing yet. No quality number exists, and `confirmation` and `test` were not opened.
+- **Code:** in `tests/retrieval/evaluation/`. `quality.py` asks the bench questions to one variant and compares two, with the metrics of H6. `selection.py` is the rule of ADR-031, steps 1 to 4: a model without speed, cost and safety cannot be chosen, whatever its gain. `run_variants.py` runs R0, R1 and R2 on OpenSearch with the real encoder.
+- **Degraded runs** are counted apart in every comparison, which was the open part of T7. T7 is ticked when the report has them.
+- **Proof:** 32 new tests without an engine. Each of 24 safeguards was removed or weakened once. The first round missed two (the cutoffs 8 and 50), and a new test covers them. One live test runs the whole path in `integration.yml`, with vectors that mean nothing.
+- **To run it:** `uv run poe search-up`, then `uv run --group search python -m tests.retrieval.evaluation.run_variants MODEL_DIR OUTPUT selection`. It needs Docker, so not after 21:20 BRT, and the answer of Jaian about small charts first.
+- **Missing for T9:** step 1 (depth by speed), the rerankers in the command, the report from the results, and step 5.
 
 ## T3 Bench Labels (2026-12-29)
 - **Reader:** `tests/retrieval/evaluation/bench.py` reads the label files of CareEvidenceBench, pinned by the hash of `splits.json`, and turns every query into a question with its relevance label. It computes no metric.
