@@ -1,10 +1,17 @@
 # H4/H5 Agents Lane: State
 
 - **Updated:** 2026-12-30
-- **Now:** H4 is complete. T9 is merged (pull request 86). Jaian decided D2, D4 and the budget of H5 on 2026-12-30. The plan (pull request 59) has them and waits for the merge.
-- **Next:** after the merge of pull request 59, H5 T1 and T2, then T4 and T5. None needs a paid key. No paid model call until the LiteLLM Proxy runs and Jaian has added the key. The shared documents still need the text of R13, R22 and R24.
+- **Now:** H4 is complete. H5 T1 and T2 are in progress on `feat/h5-graph-check-and-draft-rules`.
+- **Next:** see Resume H5 Here. No paid model call until the LiteLLM Proxy runs and Jaian has added the key. The shared documents still need the text of R13, R22 and R24.
 - **Mutation tests:** done for T3 to T7 and T9 on 2026-12-29. Heavy work still uses at most 2 workers.
 - **Merge rule:** this lane opens pull requests and confirms the checks. Only the orchestrator applies labels and merges.
+
+## Resume H5 Here
+
+- **Rule (Jaian, 2026-12-30):** small subtasks. After each one: commit, push and write the exact next step here, so that nothing is lost if the session stops.
+- **CPU:** only quick checks on the PC, with at most 2 workers. Docker stays off.
+- **T1 lab, outside the repository:** `C:/Users/User/Documents/careevidence-lab/h5-t1-langgraph-temporal`. It uses the development server of the Temporal CLI, a small program without Docker.
+- **Next step:** T1 and T2 are in review in the pull request of this branch. When Jaian says to go on, start T4 (evidence verifier) and T5 (model port with a scripted model), one small subtask at a time.
 
 ## Tasks
 
@@ -20,7 +27,9 @@
 | H4 T7 | Merged (pull request 76) |
 | H4 T8 | Merged (pull request 83) |
 | H4 T9 | Merged (pull request 86) |
-| H5 plan | In review (pull request 59), with every decision settled |
+| H5 plan | Merged (pull request 59) |
+| H5 T1 | Done, in review with T2. The plugin is used (ADR-035) |
+| H5 T2 | Done, in review with T1 (ADR-034) |
 | Contradiction fixtures for H5 T4 | Merged (pull request 93) |
 
 ## Decisions by the Orchestrator (2026-12-28)
@@ -41,11 +50,13 @@
 - **D4:** two profiles. The default is a local model. The reference is a commercial model through OpenRouter, behind a LiteLLM Proxy that runs as an independent service. Model and effective provider are pinned, and fallback to an unlisted provider is blocked.
 - **Budget:** USD 15 for H5, reserved before a call and reconciled after it. More needs a new approval. Jaian adds the key, and nobody writes its name or value.
 - **LangGraph Studio (23:08):** the H5 graph also runs in Studio with `langgraph dev`, only in development, with synthetic data and no required paid key (H5 T13, R25).
+- **Fallback, confirmed on 2026-12-30:** only between listed routes, always marked, and never counted as a result of the main model.
+- **T13 waits for Jaian:** the LangSmith account and the Elastic 2.0 license of the Studio server. No work on it before the answer.
 - The details, and how this lane reads them, are in `H5-plan.md`, under Decisions.
 
 ## Requests to the Orchestrator
 
-R14 to R20 are in `H5-plan.md`. R22 to R25 are new and go to the backend. None blocks H5 T1, T2, T4 or T5.
+R14 to R20 are in `H5-plan.md`. R22 to R26 are new and go to the backend. None blocks H5 T1, T2, T4 or T5.
 
 | ID | Request | Needed by |
 |---|---|---|
@@ -65,6 +76,7 @@ R14 to R20 are in `H5-plan.md`. R22 to R25 are new and go to the backend. None b
 | R22 | ADR-007: the review waits in Temporal, with the text below | H5 T7, T8 |
 | R23 | LiteLLM Proxy in Compose, with the needs below | H5 T10a |
 | R24 | The other shared documents changed by D2, D4 and the budget, listed below | H5 T7, T10a |
+| R26 | ADR-027 and `docs/adr/README.md`: the result of H5 T1, with the text below | H5 T7 |
 | R25 | LangGraph Studio: development dependency and `poe` task, with the needs below | H5 T13 |
 
 ### R13: text for the shared documents
@@ -113,6 +125,12 @@ Proposed text for D2. ADR-007 itself is not changed yet.
 - **`docs/VERIFICATION.md`, LG-09:** "Repeated review rounds in Temporal, with identity, role, tenant and draft version checked; repeated and stale reviews blocked. Interrupt cycles only if a node uses one."
 - **`docs/ROADMAP.md`, H5 and H8:** the LiteLLM Proxy moves to H5.
 - **`docs/STATE.md`, Owner Decisions in Force:** the decisions of 2026-12-30. The source is outside the repository, so they need a place in it.
+
+### R26: the result of T1 in the shared documents
+
+- **ADR-027, section LangGraph (H5), replace the last paragraph with:** "The compatibility test passed on 2026-12-30 (ADR-035), so the plugin is used. A subgraph is called from a workflow node, and the streaming of the plugin is not used, because every item and every poll enters the history. Two recovery systems never run side by side."
+- **`docs/adr/README.md`, new rows:** ADR-034, "Draft, Review and Control Rules of a Run", Accepted for the domain rules (H5). ADR-035, "LangGraph on Temporal", Accepted for the compatibility result (H5).
+- **`docs/LESSONS.md`:** a search for leaked text must also look inside base64, and must first find the text where it is known to be. Our first search said that a streamed text was not in the history, and it was.
 
 ### R25: LangGraph Studio
 
@@ -179,3 +197,5 @@ This work was done before the decisions of 2026-12-30, and nothing here depends 
 - H4 T8, 2026-12-29: `T8_WINDOW=open bash run_window.sh trial` and then `measure`, both with exit 0, in `C:/Users/User/Documents/careevidence-lab/h4-t8-neo4j`, outside the repository. The T2 suite passes on Neo4j (27 tests, with 3 that need no server). No wrong answer in 2,808 questions on either database. Other work was running on the PC, and `results/load.txt` shows how much. The numbers and their limits are in ADR-032.
 - H4 T9, 2026-12-29: lint, format, types, import rules and `pytest -n 2 tests/agents` pass locally. Eight changes that break a rule of the comparison were tried one at a time, and all made a test fail. `confirmation` was read once with the fixed methods. After that, its one wrong answer was opened to explain it, and no rule changed.
 - Contradiction fixtures, 2026-12-29: `pytest -n 2 tests/agents/test_contradiction_fixtures.py`, 67 passed. The H1 labeler gives the expected answer in 13 of the 14 cases. The other one has two claims in one document, which it cannot express. Eighteen changes were tried one at a time, 11 in the rules of the labeler, 1 in the patient filter of the test and 6 in the fixtures, and all made a test fail. The labels were written with the H1 rules already read, so the agreement shows consistency, not an independent opinion.
+- H5 T1, 2026-12-30: `python check.py` in the lab, exit 0, 10 of 10 checks, with a real worker killed and a real server restarted. `python codec_check.py`, exit 0. The numbers and the limits are in ADR-035. It ran on Temporal Server 1.33.0 with SQLite, not on the server of the project.
+- H5 T2, 2026-12-30: lint, format, types, import rules and `pytest -n 2 tests/agents/test_draft_rules.py` pass locally, 115 tests. Forty changes that remove or break a safeguard were tried one at a time: 39 were caught at once. The last one, a citation written twice, is caught now that the test uses equal evidence instead of the same object.

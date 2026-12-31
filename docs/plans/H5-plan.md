@@ -64,7 +64,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Stop:** if one needed item fails, the graph runs behind explicit activities. T7 changes and the others do not.
 
 ### T2. Draft, proposals and state rules
-- **Files:** `docs/adr/ADR-034.md`, `src/careevidence/domain/{draft,review}.py`, `tests/agents/test_draft_rules.py`
+- **Files:** `docs/adr/ADR-034.md`, `src/careevidence/domain/{draft,draft_output,review}.py`, `tests/agents/test_draft_rules.py`
 - **Work:** pure types for draft, requirement result, checks, blocker, review decision and export. The run transition table. The draft hash. A converter to the H6 draft schema.
 - **Proof:** every pair of states is tested; each part of a draft changes its hash; a contradiction with one source is refused; a policy gap gives `abstained` with no requirement; the converted output passes `draft_output.v1.json`.
 
@@ -129,6 +129,7 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 - **Proof:** each denial leaves the state unchanged and has its audit record. The results name the profile that produced them. BC-03 and BC-06 are prepared here and closed in H6.
 
 ### T13. Graph in LangGraph Studio, development only [DOWNLOAD]
+- **On hold:** waits for the answer of Jaian on the LangSmith account and on the license of the Studio server.
 - **Files:** `langgraph.json`, `src/careevidence/agents/case_graph.py` (the graph builder, also used by T7), `src/careevidence/agents/studio.py` (the development entry), `tests/agents/test_studio_entry.py`; dependency and `poe` task by request (R25)
 - **Command:** `uv run poe graph-studio`, which runs `langgraph dev --config langgraph.json --host 127.0.0.1 --port 2024 --no-browser` with `LANGSMITH_TRACING=false`. Then open `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`. This is the planned command and has not run yet.
 - **Work:** `langgraph.json` points to the same graph that T7 runs, never to a copy. The entry uses synthetic `train` cases, stores in memory and the scripted model. The local profile can be chosen after T10a. It has no commercial route and refuses to start in `staging`, `public` and `demo-full`.
@@ -137,8 +138,8 @@ Local proof is lint, types and the tests of the changed files. The full proof is
 
 ## Order
 
-- [ ] T1 compatibility test of LangGraph on Temporal
-- [ ] T2 draft, proposals and state rules
+- [x] T1 compatibility test of LangGraph on Temporal
+- [x] T2 draft, proposals and state rules
 - [ ] T3 durable run, ledger and allowlist
 - [ ] T4 evidence verifier and draft assembly
 - [ ] T5 model port and structured calls
@@ -172,6 +173,7 @@ The numbers continue the list in `H45-STATE.md`. Each one is sent when its task 
 | R22 | ADR-007: the review waits in Temporal. The text is in `H45-STATE.md` | T7, T8 |
 | R23 | LiteLLM Proxy as its own service in Compose. The needs are in `H45-STATE.md` | T10a |
 | R24 | The other shared documents that D2, D4 and the budget change, listed in `H45-STATE.md` | T7, T10a |
+| R26 | ADR-027 and the ADR index: the result of T1 | T7 |
 | R25 | Development dependency and `poe` task for LangGraph Studio. The needs are in `H45-STATE.md` | T13 |
 
 R21 is about new MCP tools and is in `H45-STATE.md`.
@@ -242,7 +244,7 @@ R21 is about new MCP tools and is in `H45-STATE.md`.
 
 - **LangGraph Studio:** the H5 graph also runs in Studio with `langgraph dev`, only in development, only with synthetic data and with no required paid key (T13).
 
-**How this lane applies D4 (our reading, to confirm in review)**
+**How this lane applies D4 (the fallback rule was confirmed on 2026-12-30)**
 
 - **Fallback and a pinned model:** the manifest pins an ordered list. An answer from a fallback names the model and provider that gave it, and does not count as a result of the main model. If the provider that answered is not reported or not listed, the result is refused, and its cost still counts.
 - **Two places can switch provider.** OpenRouter uses backup providers by default. Each request must send `only` with the listed providers and `allow_fallbacks: false`. The fallback then happens only in the proxy, between listed routes.
