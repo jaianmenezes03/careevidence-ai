@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { checkSize, FIRST_LOAD_LIMIT, measureFirstLoad } from "./bundle-size.mjs";
+
 const FIXTURE_MARKERS = ["mockServiceWorker", "case_syn_fixture"];
 const IDENTITY_MARKERS = ["x-dev-actor-id", "x-dev-tenant-id", "x-dev-roles", "x-dev-patients"];
 
@@ -27,8 +29,10 @@ export function checkBundles(live, fixture) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const problems = checkBundles("dist", "dist-fixture");
+  const problems = [...checkBundles("dist", "dist-fixture"), ...checkSize("dist")];
   for (const problem of problems) console.error(`bundle check: ${problem}`);
-  console.log(`bundle check: ${problems.length} problem(s)`);
+  console.log(
+    `bundle check: ${problems.length} problem(s), first load ${measureFirstLoad("dist")} of ${FIRST_LOAD_LIMIT} bytes in gzip`,
+  );
   process.exitCode = problems.length ? 1 : 0;
 }

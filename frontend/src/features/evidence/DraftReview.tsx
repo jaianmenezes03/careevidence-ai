@@ -10,7 +10,8 @@ import { inlineLink } from "../../shared/ui/inlineLink";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { RequirementChecklist } from "./RequirementChecklist";
 import { ReviewPanel } from "./ReviewPanel";
-import { countByStatus } from "./requirementCounts";
+import { countByStatus } from "../../shared/requirementCounts";
+import { LongId } from "../../shared/ui/LongId";
 import { SourceArea } from "./SourceArea";
 import { useReview } from "./useReview";
 
@@ -38,9 +39,13 @@ export function DraftReview({ api, title, caseId, runId }: DraftReviewProps) {
           <>
             <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-all [&_dt]:text-secondary">
               <dt>Case</dt>
-              <dd>{draft.case_id}</dd>
+              <dd>
+                <LongId>{draft.case_id}</LongId>
+              </dd>
               <dt>Run</dt>
-              <dd>{draft.run_id}</dd>
+              <dd>
+                <LongId>{draft.run_id}</LongId>
+              </dd>
               <dt>Draft revision</dt>
               <dd>{draft.draft_revision}</dd>
               {evidenceGraph && (

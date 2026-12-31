@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import type { components } from "./generated/schema";
+import { z } from "./zod";
 
 export type ProblemDetails = components["schemas"]["ProblemDetails"];
 

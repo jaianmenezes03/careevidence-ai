@@ -3,6 +3,7 @@ import { generatePath, Link } from "react-router";
 import type { RetrievalResult } from "../../api/proposed/retrieval";
 import { CITATION_PATH } from "../../app/screens";
 import { inlineLink } from "../../shared/ui/inlineLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Table, TableCell, TableHeader, TableRow } from "../../shared/ui/Table";
 import { type StageName, stageNames, readStages } from "./stages";
 import { StageOutcomeText } from "./StageOutcomeText";
@@ -34,15 +35,19 @@ export function PassageDetails({ chunkId, results, comparable }: PassageDetailsP
   }));
   return (
     <>
-      <p className="font-medium break-words">{passage.source_title ?? passage.source_id}</p>
+      <p className="font-medium break-words">
+        <LongId>{passage.source_title ?? passage.source_id}</LongId>
+      </p>
       <blockquote className="my-2 break-words">“{passage.quote}”</blockquote>
       <dl className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-secondary [&_dd]:wrap-anywhere">
         <dt>Source</dt>
         <dd>
-          {passage.source_id}, version {passage.source_version}
+          <LongId>{passage.source_id}</LongId>, version {passage.source_version}
         </dd>
         <dt>Passage</dt>
-        <dd>{passage.chunk_id}</dd>
+        <dd>
+          <LongId>{passage.chunk_id}</LongId>
+        </dd>
       </dl>
       <p className="mb-4">
         {passage.evidence_id ? (

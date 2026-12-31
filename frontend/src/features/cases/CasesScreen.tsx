@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { useApi } from "../../api/ApiContext";
 import { CASE_PARAM } from "../../app/screens";
 import { Drawer } from "../../shared/ui/Drawer";
+import { LongId } from "../../shared/ui/LongId";
 import { useDocumentTitle } from "../../shared/useDocumentTitle";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { CaseDetails } from "./CaseDetails";
@@ -52,7 +53,9 @@ export function CasesScreen({ title }: { title: string }) {
           <h2 id="case-details">Case details</h2>
           {selectedId ? (
             <>
-              <p className="mb-4 break-all text-secondary">{selectedId}</p>
+              <p className="mb-4 text-secondary">
+                <LongId>{selectedId}</LongId>
+              </p>
               <CaseDetails key={selectedId} caseId={selectedId} />
             </>
           ) : (

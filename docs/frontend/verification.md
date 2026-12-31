@@ -334,3 +334,158 @@ Status: **fixture**, as F4.3. Local (Windows 11), only light checks:
 Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions, which was degraded on this day. The screen has not run in a browser yet, and neither has F4.3.
 
 Not covered: screen readers, a list with 50 passages, and a result with sub-queries.
+
+## F5.1 Decision of one candidate (2026-12-30)
+
+Status: **fixture**. The API has no evaluations (GAP-60), and no real candidate was evaluated. The two decisions are the output of `python -m careevidence.evaluation.release` for the simulated candidates `clean` (exit 3, inconclusive) and `late_context` (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 78 tests passed
+- They cover the unchanged output of the command, the three states, the mark of a simulated result, a missing value, a metric where lower is better, a value just below or above its target, a provisional policy that cannot approve, a named case of the `test` split that is refused, the filter in the address and access that ended
+
+Pending: the full gate, both builds, Playwright at the four widths and a look at the screenshots, in GitHub Actions. The screen has not run in a browser yet.
+
+Not covered: screen readers, a real evaluation, and a long list of evaluations.
+
+## F5.2 Comparison of two candidates (2026-12-30)
+
+Status: **fixture**. The API has no comparison (GAP-60). The numbers are written by hand and illustrative, between the two simulated candidates of F5.1. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, the proposed client, `src/app` and `src/fixtures`: 111 tests passed
+- They cover both reasons for no estimate, sides that cannot be compared, a metric where lower is better, a gain that the correction takes away, no drawing without an interval, the numbers of the drawing against the text, and 15 answers that the client refuses, among them a gain on the `test` split
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px, four drawings and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real comparison, and a long list of candidates.
+
+## F5.3 Failures by case (2026-12-30)
+
+Status: **fixture**. The API has no list of failures (GAP-60). The failures of `late_context` are those of its results file. A third simulated candidate, `partial`, was made for this screen: the results of `clean` with one passage not found and one output that nobody could read. The release command gave its decision (exit 1, fail). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/evaluations`, `src/features/retrieval`, the proposed client, `src/app` and `src/fixtures`: 174 tests passed. After a last change of style, the 12 tests of the screen ran again and passed
+- They cover an error told apart from a low score, a case of the `test` split that is refused, the locked split not taken for a clean result, the filters and the chosen failure in the address, a failure that does not exist, a new reason code, the drawer with the focus given back, access that ended, and the failures against the counts of each decision
+- One look in Chromium with the fixture development server, at 360 and 1440 px: no sideways scroll at 360 px and no console error. The badge was stretched in the drawer. That was fixed, and a second look at 360 px showed it right
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real evaluation, and a list with hundreds of failures.
+
+## F5.4 Cost of one run (2026-12-30)
+
+Status: **fixture**. The API has no usage ledger (GAP-70). The calls and the prices are written by hand and illustrative, and no model was called. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on `src` and `e2e`, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/usage`, `src/features/runs`, `src/fixtures`, `src/app` and the client of the usage and its list of operations: every test passed
+- They cover a repeated event that changes nothing, a retry as a call of its own, a cached call, an unknown cost that makes the total partial, two currencies that are never added, a run without calls that is not shown as free, access that ended, and 13 answers that the client refuses
+- One look in Chromium with the fixture development server, at 360 and 1440 px, on three runs: no sideways scroll, no table cut, no axe violation and no console error. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real ledger, and a run with hundreds of calls.
+
+## F6.1 What a run may do (2026-12-30)
+
+Status: **fixture**. The API has no permissions of a run (GAP-80). The tools, limits and hashes copy the definitions on `main`. The rest is illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the run screen, the client of the permissions and its list of operations, `src/app` and `src/fixtures`: 100 tests passed. After a last change of text, the tests of `src/features/governance` ran again and passed
+- They cover an unknown state taken for denied, a tool that writes and seven other answers that the client refuses, a new code shown as it is, empty lists that are not shown as a permission, no control on the screen, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px: no sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real answer of the backend, and a role that may use no tool.
+
+## F6.2 State of the review gate (2026-12-30)
+
+Status: **fixture**. The API has no draft of a run (GAP-22). Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files and `tsc --noEmit`: exit 0
+- Vitest, 2 workers, on `src/features/governance`, the review panel and the evidence screen: 38 tests passed. After two small changes, `src/features/governance` and `src/app` ran again and passed
+- They cover the same blockers in S02 and S08 for one draft, a new revision that replaces the old one, a run without a draft, a failure not taken for a missing draft, each way a draft can end, a person who may not accept, access that ended, and no button in the gate
+- One look in Chromium with the fixture development server, on a blocked draft at 360, 390, 1280 and 1440 px, and at 360 px on a finalized draft and a run without one: no sideways scroll and no axe violation. The only console error was the expected 404 of the run without a draft. The link opened the evidence review with its buttons. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, and a real draft.
+
+## F6.3 Audit of one run (2026-12-30)
+
+Status: **fixture**. The API has no audit events to read (GAP-81). The events are written by hand and illustrative. Local (Windows 11), only light checks:
+
+- ESLint and Prettier on the changed files, `tsc --noEmit` and `api:drift`: exit 0
+- Vitest, 2 workers: 56 tests passed on `src/features/governance`, the client of the audit and the list of operations. After the change of the label, 85 passed on `src/features/governance`, the run screen, `src/app` and `src/fixtures`
+- They cover allowed, denied and invalid told apart, a partial list that says so, the filters sent to the server and kept in the address, an extra field that is dropped, a sentence refused where a code belongs, an empty audit not taken for a proof, an older page that fails, and access that ended
+- One look in Chromium with the fixture development server, at 360, 390, 1280 and 1440 px, with the keyboard: the second page loaded, the focus went to the heading and the filter worked. No sideways scroll, no table cut, no axe violation and no console error. The screenshots of 360 and 1440 px were reviewed. It does not replace the Playwright run
+
+Pending: the full gate, both builds, Playwright with axe at the four widths and a look at the screenshots, in GitHub Actions.
+
+Not covered: screen readers, a real audit, and a run with hundreds of events.
+
+## F7.1 Size budget (2026-12-30)
+
+`frontend/scripts/bundle-size.mjs` runs inside `npm run bundles`. Local (Windows 11, Node 24.13.0), only light checks:
+
+- The live build of `5356fad`: one file at the first load, 218,667 bytes in gzip, no problem. Vite reports 220.74 kB for the same file, because it compresses with another setting
+- A planted defect, with the graph imported at once in `MapExplorer.tsx`: 305,107 bytes, and both checks failed. The change was undone
+- ESLint and Prettier on `frontend/scripts`: exit 0. Vitest on the two scripts of the build: 7 tests passed, with the exact limit, one byte over it, and a page where nothing is found
+
+Pending: `npm run bundles` as a whole, in GitHub Actions. Fonts, CSS and the worker of the PDF viewer are not in the budget.
+
+## F7.3 Accessibility beyond axe (2026-12-30)
+
+`frontend/e2e/accessibility.spec.ts` opens the eight screens and three more states of them. Local (Windows 11, Node 24.13.0), only light checks. The spec itself runs in GitHub Actions; locally, a script used its helpers in one Chromium with the fixture server:
+
+- 640 x 400, which is 1280 x 800 at 200% zoom: no sideways scroll, axe clean, and 4 to 56 stops of the focus per page, all in sight, not covered and with an outline
+- 320 px with a word of 160 letters added to the free texts: no sideways scroll after the fixes
+- ESLint, Prettier and TypeScript: exit 0. Vitest on the two changed components: 21 passed
+
+Defects found and fixed:
+- A long word widened the evidence review (S02) and the permissions (S08) by 1,004 px at 320 px. The base style now breaks a word longer than its line, and the list of blockers does it inside flexible boxes too
+- "See why", in the checks of an evaluation (S06), had a spoken name without its visible text (WCAG 2.5.3)
+
+**Screen reader: not tested, pending Jaian.** The script is `docs/frontend/screen-reader-script.md`. The buttons, links and addresses of steps 2 to 7, 9 and 10 were found in the browser with those names; what NVDA says was not checked.
+
+## F7.5 Browser security (2026-12-30)
+
+`frontend/e2e/security.spec.ts` runs in GitHub Actions. Local (Windows 11, Node 24.13.0), a script repeated its steps in one Chromium, on the built files with `vite preview` and the headers of ADR-040:
+
+- Eight screens, the graph, the PDF viewer, a dialog and a drawer: no refusal of the policy and no console error
+- HTML, a script, an SVG and a `javascript:` link added to the free texts: shown as text on S02, S03, S05 and S08, nothing ran and no element was created. S01, S04, S06 and S07 have no free text in those fields, so there the test proves less. The lint rule against raw HTML covers them
+- A script and an image of another server, planted in the page: both refused
+- 26 PDF files of the H2 corpus, 10 of them hostile: the same image with the policy and without it. The files with a script and with a launch action were drawn and did nothing else. Four were refused with "This document could not be shown"
+- Live build: no refusal on the case list. The first load has 218,686 bytes in gzip
+- TypeScript and ESLint: exit 0. Vitest in `src/api`: 165 passed. Planted lines with `innerHTML`, `dangerouslySetInnerHTML` and a direct import of Zod: all refused by the lint
+
+Found on the way: the strict policy stopped the scroll lock of the dialogs and the compiled schemas of Zod. Setting Zod in `main.tsx` was not enough, because the build puts the schemas in a file that runs before it.
+
+## F7.4 A lot of data (2026-12-30)
+
+`frontend/e2e/large-data.spec.ts` opens four screens with 1,000 events, 200 graph records, 500 calls and 500 accesses, all generated in the test. It runs in GitHub Actions, where it also prints the times, the memory and the number of nodes. Locally only ESLint, Prettier and TypeScript: exit 0.
+
+**Measured in GitHub Actions** (`ubuntu-26.04`, 2 workers, four widths, lowest to highest). "Before" is F7.4 without `LongId`, runs 52868875786 (`e64e082`) and 52873399304 (`4fc01e3`). "After" is F7.0 with it, runs 52880650278 (`0faa37c`) and 52882531794 (`8d6c1c9`). All the tests of the four runs passed. "Open" is the time from the navigation until the first checks passed.
+
+| Screen | Open, before | Open, after | Action, before | Action, after | Heap, before and after |
+|---|---|---|---|---|---|
+| 1,000 events, then filter them | 422 to 600 ms | 596 to 946 ms | 71 to 264 ms | 103 to 473 ms | 10 and 10 MB |
+| 200 records in the graph, then choose one | 662 to 824 ms | 823 to 1,083 ms | 58 to 107 ms | 61 to 149 ms | 16 and 16 MB |
+| 500 calls | 346 to 522 ms | 546 to 749 ms | no action | no action | 10 and 11 MB |
+| 500 accesses, read to the end in 49 clicks | 321 to 427 ms | 409 to 596 ms | 8.8 to 10.7 s | 13.8 to 15.2 s | 14 and 20 MB |
+
+- **Decision: no list is virtualized.** The slowest screen opens in 1.1 s, and one more page of the audit takes about 0.3 s on average
+- **`LongId` has a cost in the audit:** 11,456 nodes became 20,991, because each ID is now several pieces of text. The graph has almost the same nodes and also got slower, so a part of the difference in time may be the machine and not the change
+- **If a real audit gets this long:** first try to keep the rows already shown from being drawn again at each page. That they are the cause is a hypothesis, from reading `RunAudit.tsx` and `AuditTable.tsx`, and was not measured
+
+Not covered: the longest block of the main thread in the CI, a slow computer or phone, and the real API.
+
+Preliminary numbers, from a script on the built fixtures (Chromium 161, Ryzen 5 7535HS, 32 GB, median of three, no CPU limit). Another lane was using the CPU, so the times are only an order of size. The normal data took 522 to 1,100 ms to open:
+
+- 1,000 events: 736 ms to open, longest block 126 ms, 10 MB of heap
+- 200 records: 1,114 ms in the graph, longest block 118 ms, 16 MB. 737 ms in the table, 60 ms, 9 MB
+- 500 calls: 748 ms, longest block 71 ms, 9 MB
+- 500 accesses: no valid number, because the script stopped before the last page
+
+All these numbers come from fixtures and say nothing about the API.

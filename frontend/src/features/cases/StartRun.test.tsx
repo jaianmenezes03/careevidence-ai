@@ -145,7 +145,7 @@ it.each([
 
   await userEvent.click(confirm.getByRole("button", { name: "Close" }));
   await userEvent.click(await screen.findByRole("link", { name: "case_syn_fixture_02" }));
-  expect(await screen.findByText("patient_syn_fixture_02", { selector: "dd" })).toBeVisible();
+  expect(await screen.findByText("patient_syn_fixture_02", { selector: "dd *" })).toBeVisible();
   await router.navigate(-1);
   await userEvent.click(within(await reopened()).getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("region", { name: "Run accepted" })).toBeInTheDocument();
@@ -154,7 +154,7 @@ it.each([
 });
 
 async function reopened() {
-  await screen.findByText("patient_syn_fixture_01", { selector: "dd" });
+  await screen.findByText("patient_syn_fixture_01", { selector: "dd *" });
   await userEvent.click(await button("Start run"));
   return dialog();
 }
@@ -199,7 +199,7 @@ it("explains a 401 when the role can read the case but not start a run", async (
   await userEvent.click(confirm.getByRole("button", { name: "Start run" }));
   expect(await confirm.findByRole("alert")).toHaveTextContent("your role cannot start runs");
   expect(confirm.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
-  expect(screen.getByText("patient_syn_fixture_01", { selector: "dd" })).toBeInTheDocument();
+  expect(screen.getByText("patient_syn_fixture_01", { selector: "dd *" })).toBeInTheDocument();
 });
 
 it("shows the accepted run again instead of offering a second one", async () => {

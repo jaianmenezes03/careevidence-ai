@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useApi } from "../../api/ApiContext";
 import { caseQueries } from "../../api/queries";
 import { QueryView } from "../../shared/QueryView";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { CaseProgress } from "./CaseProgress";
 import { ReviewLink } from "./ReviewLink";
@@ -21,9 +22,13 @@ export function CaseDetails({ caseId }: { caseId: string }) {
             <dt>Policy family</dt>
             <dd>{item.policy_family}</dd>
             <dt>Patient</dt>
-            <dd>{item.patient_id}</dd>
+            <dd>
+              <LongId>{item.patient_id}</LongId>
+            </dd>
             <dt>Tenant</dt>
-            <dd>{item.tenant_id}</dd>
+            <dd>
+              <LongId>{item.tenant_id}</LongId>
+            </dd>
             <dt>Created</dt>
             <dd>
               <Timestamp value={item.created_at} />

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { EvidenceGraph, GraphNode } from "../../api/proposed/evidenceGraph";
 import { DraftLink } from "../../shared/DraftLink";
+import { LongId } from "../../shared/ui/LongId";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { RecordButton } from "./RecordButton";
 import { recordName, recordType } from "./recordNames";
@@ -22,9 +23,15 @@ export function RecordDetails({ node, graph, relations, onSelect }: RecordDetail
   return (
     <>
       <p className="text-secondary">{recordType(node)}</p>
-      <h3 className="mb-3 break-words">{recordName(node)}</h3>
+      <h3 className="mb-3 break-words">
+        <LongId>{recordName(node)}</LongId>
+      </h3>
       <dl className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:wrap-anywhere [&_dt]:text-secondary">
-        {node.kind === "evidence" && <Field name="ID">{node.evidence_id}</Field>}
+        {node.kind === "evidence" && (
+          <Field name="ID">
+            <LongId>{node.evidence_id}</LongId>
+          </Field>
+        )}
         {node.kind === "source" && <SourceFields source={node} />}
       </dl>
       {node.kind === "requirement" && (

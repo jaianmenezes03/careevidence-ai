@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
+import { z } from "../zod";
 import { requirementStatusSchema } from "./drafts";
 
 // The evidence graph of a run (GAP-30): how its request, requirements, citations and source

@@ -7,6 +7,7 @@ import { Badge } from "../../shared/ui/Badge";
 import { inlineLink } from "../../shared/ui/inlineLink";
 import { Timestamp } from "../../shared/ui/Timestamp";
 import { DraftLink } from "../../shared/DraftLink";
+import { LongId } from "../../shared/ui/LongId";
 import { pollingInterval } from "./runQueries";
 
 const openStatuses: RunTask["status"][] = ["QUEUED", "RUNNING", "RETRYING"];
@@ -25,7 +26,9 @@ export function RunSummary({ run }: { run: RunSnapshot }) {
         </div>
       </dd>
       <dt>Run</dt>
-      <dd className="break-all">{run.run_id}</dd>
+      <dd>
+        <LongId>{run.run_id}</LongId>
+      </dd>
       <dt>Case</dt>
       <dd>
         <Link
@@ -35,7 +38,7 @@ export function RunSummary({ run }: { run: RunSnapshot }) {
           }}
           className={inlineLink}
         >
-          {run.case_id}
+          <LongId>{run.case_id}</LongId>
         </Link>
       </dd>
       <dt>Draft</dt>

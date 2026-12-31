@@ -5,6 +5,7 @@ import type { Draft, ReviewDecision } from "../../api/proposed/drafts";
 import { isDenied } from "../../shared/QueryView";
 import { Button } from "../../shared/ui/Button";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { LongId } from "../../shared/ui/LongId";
 import { CorrectionFields } from "./CorrectionFields";
 import { NoteField } from "./NoteField";
 import { ReviewFailure } from "./ReviewFailure";
@@ -92,9 +93,13 @@ export function ReviewDialog({ draft, review, onClosed }: ReviewDialogProps) {
     >
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-all [&_dt]:text-secondary">
         <dt>Case</dt>
-        <dd>{draft.case_id}</dd>
+        <dd>
+          <LongId>{draft.case_id}</LongId>
+        </dd>
         <dt>Run</dt>
-        <dd>{draft.run_id}</dd>
+        <dd>
+          <LongId>{draft.run_id}</LongId>
+        </dd>
         <dt>Draft revision</dt>
         <dd>{readRevision}</dd>
       </dl>

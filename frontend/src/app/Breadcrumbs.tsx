@@ -2,6 +2,7 @@ import { CaretRightIcon } from "@phosphor-icons/react";
 import { Link } from "react-router";
 
 import type { NavigationGroup, Screen } from "./screens";
+import { LongId } from "../shared/ui/LongId";
 
 interface BreadcrumbsProps {
   group: NavigationGroup;
@@ -31,7 +32,9 @@ export function Breadcrumbs({ group, screen, recordId }: BreadcrumbsProps) {
             {...(index === trail.length - 1 ? { "aria-current": "page" as const } : {})}
           >
             <CaretRightIcon aria-hidden size={12} className="shrink-0" />
-            <span className="min-w-0 break-all">{label}</span>
+            <span className="min-w-0">
+              <LongId>{label}</LongId>
+            </span>
           </li>
         ))}
       </ol>

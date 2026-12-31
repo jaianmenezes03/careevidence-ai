@@ -1,9 +1,9 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { unwrap } from "../cases";
 import { ApiError } from "../errors";
 import { contentSchema } from "../evidence";
+import { z } from "../zod";
 import { runStatusSchema } from "./worklist";
 
 // The draft of a run (GAP-22), its review (GAP-23) and export (GAP-24). The shapes follow spec 6.3

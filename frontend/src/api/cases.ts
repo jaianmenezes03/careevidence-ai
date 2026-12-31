@@ -1,8 +1,8 @@
 import createClient from "openapi-fetch";
-import { z } from "zod";
 
 import { ApiError, errorFromResponse } from "./errors";
 import type { components, paths } from "./generated/schema";
+import { z } from "./zod";
 
 export type Case = components["schemas"]["CaseDTO"];
 export type CaseList = components["schemas"]["CaseListResponse"];

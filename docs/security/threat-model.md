@@ -66,7 +66,7 @@
 ## 4. OWASP LLM Top 10 Mitigations
 
 - **LLM01 Prompt Injection**: Retrieved documents are strictly untrusted data, never system/tool instructions; deterministic verifier validates citations and scope independently of the LLM.
-- **LLM02 Insecure Output Handling**: Structured Pydantic schemas validate all model outputs; frontend sanitizes rendered content.
+- **LLM02 Insecure Output Handling**: Structured Pydantic schemas validate all model outputs; the frontend shows text as text, never as HTML, under the policy of ADR-040.
 - **LLM06 Sensitive Information Disclosure**: Redaction before telemetry/log export; synthetic-only outbound policy; no raw prompt/completion capture in public mode.
 - **LLM08 Excessive Agency**: Model cannot approve/deny coverage, mutate EHR records, submit to payers, or query outside authorized tenant/patient scope.
 - **LLM09 Overreliance**: Outputs explicitly labeled as synthetic administrative drafts requiring human review; missing/contradictory evidence surfaced explicitly.
