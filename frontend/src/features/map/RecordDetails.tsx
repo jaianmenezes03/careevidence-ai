@@ -23,7 +23,7 @@ export function RecordDetails({ node, graph, relations, onSelect }: RecordDetail
     <>
       <p className="text-secondary">{recordType(node)}</p>
       <h3 className="mb-3 break-words">{recordName(node)}</h3>
-      <dl className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:break-all [&_dt]:text-secondary">
+      <dl className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dd]:wrap-anywhere [&_dt]:text-secondary">
         {node.kind === "evidence" && <Field name="ID">{node.evidence_id}</Field>}
         {node.kind === "source" && <SourceFields source={node} />}
       </dl>
