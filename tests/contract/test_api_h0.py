@@ -11,7 +11,7 @@ from careevidence.api.app import create_app
 from careevidence.application.health import CheckHealthUseCase
 
 
-def _alpha_headers(patients: str = "patient_syn_a1,patient_syn_a2") -> dict[str, str]:
+def _alpha_headers(patients: str = "patient_syn_01,patient_syn_02") -> dict[str, str]:
     headers = {
         "X-Dev-Actor-Id": "rev_alpha_1",
         "X-Dev-Tenant-Id": "tenant_alpha",
@@ -56,7 +56,7 @@ def test_cases_and_idempotent_run_creation_vertical_slice() -> None:
     listed = client.get("/v1/cases", headers=_alpha_headers())
     assert listed.status_code == 200
     data = listed.json()
-    assert data["count"] == 2
+    assert data["count"] == 4
     case_id = data["items"][0]["case_id"]
 
     fetched = client.get(f"/v1/cases/{case_id}", headers=_alpha_headers())

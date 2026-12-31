@@ -179,6 +179,10 @@ def version_as_of(
     return max(current, key=lambda v: (v.recorded_at, v.version_id), default=None)
 
 
+# Chunked and complete. A quarantined or unfinished document is not evidence of anything.
+CITABLE_STATES = frozenset({DocumentState.UNEMBEDDED, DocumentState.READY})
+
+
 class BlockKind(StrEnum):
     """Layout block types kept from the parser."""
 

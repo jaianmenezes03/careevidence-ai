@@ -23,7 +23,7 @@
 
 | Threat | Scenario | Control | Phase |
 |---|---|---|---|
-| **Spoofing** | Forged dev identity headers or unsigned JWT | Dev identity disabled & rejected at startup in `staging`/`public`/`demo-full`; OIDC JWT signature/iss/aud/exp validation in full profile | H0 / H5 |
+| **Spoofing** | Forged dev identity headers or unsigned JWT | Dev identity disabled & rejected at startup in `staging`/`public`/`demo-full`; OIDC JWT signature/iss/aud/exp validation and signed scope in the API, which does not start there without it (ADR-041) | H0 / H2 |
 | **Tampering** | Reusing `Idempotency-Key` with altered payload; modifying policy rules via public doc | Request SHA-256 fingerprint returns `409`; versioned policy registry isolated from public corpus | H0 / H1 |
 | **Repudiation** | Disputed reviewer approval or unattributed run creation | Append-only `audit_event` schema with actor, action, resource ref, outcome, correlation ID, UTC timestamp | H0 / H5 |
 | **Information Disclosure** | Cross-tenant case read; PII/tokens in logs or stack traces | Tenant + patient scope checks returning consistent `404`; RFC 9457 sanitized errors; automatic `structlog` redaction; planned Postgres RLS | H0 / H1 |
