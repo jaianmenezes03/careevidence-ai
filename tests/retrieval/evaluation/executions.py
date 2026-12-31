@@ -8,7 +8,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from careevidence.domain.documents import TextSpan
+from careevidence.domain.bench import CellRange
+from careevidence.domain.documents import RowSpan, TextSpan
 from careevidence.domain.evidence import EvidenceRef, FhirLocator, PageLocator, PolicyLocator
 from careevidence.domain.fhir import FhirReference, FhirScope
 from careevidence.domain.validation import require
@@ -32,8 +33,9 @@ from careevidence.retrieval.rerank import DegradationReason, RerankedCandidate
 from careevidence.retrieval.scope import PatientSource
 from careevidence.retrieval.service import RetrievalResult
 
-# For each document version, where each of its blocks starts in the decoded source text.
-type BlockStarts = Mapping[FhirReference, Mapping[str, int]]
+# Where a block is in the decoded source text: the start of its text, or the range of every cell.
+type BlockPlace = int | tuple[CellRange, ...]
+type BlockPlaces = Mapping[FhirReference, Mapping[str, BlockPlace]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +64,7 @@ def evaluated_run(
     run: RunIdentity,
     *,
     patient: FhirScope,
-    block_starts: BlockStarts,
+    block_places: BlockPlaces,
     latency_ms: float | None = None,
 ) -> EvaluatedRun:
     """Describe the whole ranking, before the context budget, as the answer to one label."""
@@ -92,14 +94,14 @@ def evaluated_run(
         execution_id=run.execution_id,
         task=Task.RETRIEVAL,
         status=ExecutionStatus.COMPLETED,
-        retrieved=tuple(_item(found, patient, block_starts) for found in result.ranking),
+        retrieved=tuple(_item(found, patient, block_places) for found in result.ranking),
         latency_ms=latency_ms,
     )
     degradation = result.degradation
     return EvaluatedRun(execution, None if degradation is None else degradation.reason)
 
 
-def _item(found: RerankedCandidate, patient: FhirScope, block_starts: BlockStarts) -> RetrievedItem:
+def _item(found: RerankedCandidate, patient: FhirScope, block_places: BlockPlaces) -> RetrievedItem:
     item = found.pooled.item
     evidence = _evidence(evidence_for(item.source, patient))
     fused = max(finding.candidate.fused_score for finding in found.pooled.found_by)
@@ -110,27 +112,38 @@ def _item(found: RerankedCandidate, patient: FhirScope, block_starts: BlockStart
         evidence=(evidence,),
         passages=tuple(
             Passage(evidence_id=evidence.evidence_id, start=start, end=end)
-            for start, end in source_ranges(item, block_starts)
+            for start, end in source_ranges(item, block_places)
         ),
     )
 
 
-def source_ranges(item: IndexedChunk, block_starts: BlockStarts) -> tuple[tuple[int, int], ...]:
+def source_ranges(item: IndexedChunk, block_places: BlockPlaces) -> tuple[tuple[int, int], ...]:
     """Move the spans of a chunk from its blocks to the whole source text.
 
-    It gives nothing when one part has no known place, such as table rows. The scorer then
-    reports an error. With only the known parts, a quote in the table would count as missed.
+    It gives nothing when one part has no known place. The scorer then reports an error. With
+    only the known parts, a quote in the other part would count as missed.
     """
     if not isinstance(item.source, PatientSource):
         return ()
-    starts = block_starts.get(item.source.pointer.reference, {})
+    places = block_places.get(item.source.pointer.reference, {})
     ranges: list[tuple[int, int]] = []
     for span in item.chunk.sources:
-        if not isinstance(span, TextSpan) or span.block_id not in starts:
+        found = _span_ranges(span, places.get(span.block_id))
+        if not found:
             return ()
-        first = starts[span.block_id]
-        ranges.append((first + span.start, first + span.end))
+        ranges += found
     return tuple(ranges)
+
+
+def _span_ranges(span: TextSpan | RowSpan, place: BlockPlace | None) -> list[tuple[int, int]]:
+    """Give one range for text, and one for each cell of the rows."""
+    if isinstance(span, TextSpan):
+        return [(place + span.start, place + span.end)] if isinstance(place, int) else []
+    if not isinstance(place, tuple):
+        return []
+    rows = range(span.first_row, span.last_row + 1)
+    cells = [cell for cell in place if cell.row in rows]
+    return [(cell.start, cell.end) for cell in cells] if {c.row for c in cells} == set(rows) else []
 
 
 def _evidence(reference: EvidenceRef) -> Evidence:
