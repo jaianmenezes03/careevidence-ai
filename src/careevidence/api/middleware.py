@@ -39,9 +39,11 @@ def _problem_response(
     title: str,
     detail: str,
     error_type: str,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
+        headers=headers,
         media_type=PROBLEM_MEDIA_TYPE,
         content=ProblemDetails(
             type=f"https://careevidence.local/problems/{error_type}",
@@ -63,6 +65,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             title="Unauthorized",
             detail=exc.message,
             error_type=exc.code,
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     @app.exception_handler(NotFoundError)
