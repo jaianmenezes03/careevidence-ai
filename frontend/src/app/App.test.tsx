@@ -1,5 +1,6 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import screensContract from "../../../docs/frontend/handoff/contracts/screens.yaml?raw";
@@ -89,6 +90,26 @@ it("moves focus to the content after a navigation, but not on the first load", a
   await userEvent.click(within(main).getByRole("link", { name: "AI Lab" }));
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Live execution");
   expect(screen.getByRole("main")).toHaveFocus();
+});
+
+it("moves focus before the new screen can be used, so it never takes it from a button", async () => {
+  let focused: Element | null = null;
+  const Target = () => {
+    // Runs after the new screen is in the page, and before any effect of the shell.
+    useEffect(() => {
+      focused = document.activeElement;
+    }, []);
+    return <p>Target</p>;
+  };
+  const router = open("/cases", {
+    screens: [
+      { path: "/cases", element: <p>Start</p> },
+      { path: "/target", element: <Target /> },
+    ],
+  });
+  await act(() => router.navigate("/target"));
+  expect(screen.getByText("Target")).toBeInTheDocument();
+  expect(focused).toBe(screen.getByRole("main"));
 });
 
 describe("mobile menu", () => {
