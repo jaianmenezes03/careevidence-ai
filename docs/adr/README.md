@@ -7,7 +7,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-001](ADR-001.md) | Independent Repository, Modular Monolith, Separate API/Worker/Research | Accepted (H0) |
 | [ADR-002](ADR-002.md) | Synthetic-Only Patient Data and Fictional Policy Oracle vs Public Reference Corpus | Accepted (Mandatory) |
 | [ADR-003](ADR-003.md) | FHIR R4 with HAPI Adapter and Fixture Parity | Accepted (H1) |
-| [ADR-004](ADR-004.md) | Immutable Originals, Evidence Provenance, and Versioned Indexes | Proposed (H2) |
+| [ADR-004](ADR-004.md) | Immutable Originals, Evidence Provenance, and Versioned Indexes | Accepted for what H2 proved; indexes (H3), allowlist (H5) and contextual retrieval (H7) proposed |
 | [ADR-005](ADR-005.md) | OpenSearch Hybrid Search and Measured Reranking | Proposed (H3) |
 | [ADR-006](ADR-006.md) | SQL Typed Relationship Baseline Before Neo4j Challenger | Proposed Experiment (H4) |
 | [ADR-007](ADR-007.md) | LangGraph Bounded Nodes, PostgreSQL Checkpointer, and Human Interrupt; extended with the LangGraph 1.x Native Multi-Agent Architecture | Proposed (H5); extension approved 2026-12-28 |
@@ -30,7 +30,7 @@ This register implements Section 17 of the CareEvidence AI specification. ADRs m
 | [ADR-024](ADR-024.md) | FHIR Validation, Identity Mapping, Point-in-Time Reads, and H1 Dependencies | Accepted (H1) |
 | [ADR-025](ADR-025.md) | Document Parser, OCR Engine, Object Store and H2 Dependencies | Accepted (H2) |
 | [ADR-026](ADR-026.md) | Frontend Stack and Early Start | Accepted |
-| [ADR-027](ADR-027.md) | Temporal as the Durable Execution Engine | Accepted; server, recovery proof and outbox dispatch implemented (H2), no business workflow yet |
+| [ADR-027](ADR-027.md) | Temporal as the Durable Execution Engine | Accepted; server, recovery proof, outbox dispatch and document ingestion implemented (H2) |
 | [ADR-028](ADR-028.md) | Retrieval Port, Scoped Search Contracts and Rank Fusion | Accepted (H3) |
 | [ADR-029](ADR-029.md) | Retrieval Models and Runtimes | Accepted for the encoder and the CPU profile (H3); reranker open until T9 |
 | [ADR-030](ADR-030.md) | Search Index Lifecycle | Accepted (H3) |
