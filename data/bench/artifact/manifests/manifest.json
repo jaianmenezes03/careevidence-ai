@@ -1,0 +1,1470 @@
+{
+ "schema_version": 1,
+ "dataset": "careevidence-bench",
+ "version": "0.2.0",
+ "generator": "careevidence generate-bench",
+ "seed": "careevidence-bench-open-1",
+ "splitter_version": "structure_v1/regex_v1/250-500-60-500",
+ "corpus_sha256": "3ad8a04cea0a2f7972bbd5ef05e12231025ac776be636a65cbc6fcac6e297319",
+ "policies_sha256": "fd7104fe06d5365d43848fd8f877d756ddda1c56c777dd6663825989be85207e",
+ "public_texts_sha256": "41866a6c9f237bd848e2fe47d8090ba55ff35d669ade4a58c18ef7a2bc538e38",
+ "tables_sha256": "051a4103a6adb550a1c7b13aa3bcdde57b1c3f19019900dc8c524dda2a5e87ca",
+ "content": {
+  "files": 4735,
+  "bytes": 162165166,
+  "list": "manifests/files.sha256",
+  "list_sha256": "c42442af925eb6993ecbe76b89fd462dccf0d9683c8a734190d26dc5a4860a41"
+ },
+ "max_cluster_similarity": 0.1176,
+ "splits": {
+  "train": {
+   "cases": 108,
+   "queries": 267,
+   "clusters": {
+    "cbg_0ff8c67ee5b1": {
+     "patients": [
+      "cbp_36cbadbd663e",
+      "cbp_3b9b998825ec",
+      "cbp_6779acb8de65",
+      "cbp_896f84e27769",
+      "cbp_94ffddb10505",
+      "cbp_994b60231a7d",
+      "cbp_b93db3d3f2ec",
+      "cbp_bce7f6aa4c54",
+      "cbp_e1f04bfb31e3"
+     ],
+     "background_patients": [
+      "cbp_645b216abafd"
+     ],
+     "cases": [
+      "cbc_3551cb285c3d",
+      "cbc_45b273c24611",
+      "cbc_07532fb5ed07",
+      "cbc_c5ada6eac918",
+      "cbc_464ef8ffa310",
+      "cbc_89e0a69e4571",
+      "cbc_eeffc10fdda9",
+      "cbc_1fa8984f7ca3",
+      "cbc_c9697fdadaa2"
+     ]
+    },
+    "cbg_10bdfa379b6a": {
+     "patients": [
+      "cbp_108ed4be1979",
+      "cbp_20dd9f1b416b",
+      "cbp_21001ae8b2e8",
+      "cbp_3c273b3b2010",
+      "cbp_506d2e8b11d7",
+      "cbp_86a775d688ec",
+      "cbp_897e6773764a",
+      "cbp_8b6cb5a9905e",
+      "cbp_e4cd62b1b726"
+     ],
+     "background_patients": [
+      "cbp_3297a6913b86"
+     ],
+     "cases": [
+      "cbc_a19962fda09a",
+      "cbc_f8ba0b47ddf5",
+      "cbc_b361bfe25224",
+      "cbc_d0e56f5901b3",
+      "cbc_dfe8bb8bb2f7",
+      "cbc_2685f4fbf45d",
+      "cbc_d981a789d8e8",
+      "cbc_8a1b55f72b6a",
+      "cbc_1f3769158df7"
+     ]
+    },
+    "cbg_212dcf4a726b": {
+     "patients": [
+      "cbp_318881ea2a44",
+      "cbp_8856e3a424be",
+      "cbp_92b271fd3396",
+      "cbp_c09b5348685a",
+      "cbp_c0baf8cc5de4",
+      "cbp_d64bc8e1b9ce",
+      "cbp_e6090ec27c55",
+      "cbp_f0fef2278374",
+      "cbp_f380116fa2e4"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_e74c1a3f35f5",
+      "cbc_2e7db251dd99",
+      "cbc_44b577a3e9ac",
+      "cbc_2e093818854f",
+      "cbc_48580f6a0b23",
+      "cbc_7d303d59acda",
+      "cbc_c68ba60a1e38",
+      "cbc_03c80082196c",
+      "cbc_166c0c143089"
+     ]
+    },
+    "cbg_54a9060e968b": {
+     "patients": [
+      "cbp_19c1efc4a1db",
+      "cbp_38d340e7a3f3",
+      "cbp_745ce3a7dbaf",
+      "cbp_75b374bacb0b",
+      "cbp_78ba2d94635d",
+      "cbp_83c7aae9cb4f",
+      "cbp_8bb3333d5540",
+      "cbp_90fba54c2695",
+      "cbp_a8bff880e162"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_fa8be7098db5",
+      "cbc_50126fa73643",
+      "cbc_03e0928fb4cc",
+      "cbc_46aaa7ccdf28",
+      "cbc_abdd372bd71d",
+      "cbc_f367dc8c0778",
+      "cbc_d9f7938911eb",
+      "cbc_c81adb20d573",
+      "cbc_2659b96a2e0f"
+     ]
+    },
+    "cbg_61218e1def4d": {
+     "patients": [
+      "cbp_2f570a5e5474",
+      "cbp_920554d7ff21",
+      "cbp_b9a5fb1a0f8f"
+     ],
+     "background_patients": [
+      "cbp_8ef4c01f626f"
+     ],
+     "cases": [
+      "cbc_c61e68344d8d",
+      "cbc_8e5bd6ebc236",
+      "cbc_e9b5b1efcebe",
+      "cbc_16b297eae98f",
+      "cbc_72069a867027",
+      "cbc_b113c255e753",
+      "cbc_4712eac34aca",
+      "cbc_98d7afd908bf",
+      "cbc_9ff96d6e4aa0"
+     ]
+    },
+    "cbg_6959754582e0": {
+     "patients": [
+      "cbp_0b9447256f14",
+      "cbp_1cc29b9c8165",
+      "cbp_21a63fb9d250",
+      "cbp_91d6e77dec23",
+      "cbp_b24dd26528a5",
+      "cbp_c54056ac3469",
+      "cbp_ea63ee2f8325",
+      "cbp_ef7e4326138e",
+      "cbp_f5b290bad7d4"
+     ],
+     "background_patients": [
+      "cbp_78ca1068b1a1"
+     ],
+     "cases": [
+      "cbc_bafd2ee746a0",
+      "cbc_a6b5db5c399a",
+      "cbc_eba9ec63fd8b",
+      "cbc_7487dfc53841",
+      "cbc_22177ae90d55",
+      "cbc_d426805734f1",
+      "cbc_2cf255da183d",
+      "cbc_6e26ba27a2cc",
+      "cbc_0d2dc02898d5"
+     ]
+    },
+    "cbg_b13a09ceace5": {
+     "patients": [
+      "cbp_1ae6c806c915",
+      "cbp_3a94dfd78027",
+      "cbp_4542ae21dacf",
+      "cbp_4c4f89bfd2c8",
+      "cbp_4c89208786e4",
+      "cbp_5cf672465deb",
+      "cbp_66cc0744cb70",
+      "cbp_7a17da2d657a",
+      "cbp_f3fba80c36e4"
+     ],
+     "background_patients": [
+      "cbp_f94f5ec86c06"
+     ],
+     "cases": [
+      "cbc_306cbd63a1c1",
+      "cbc_f3354b80d2fa",
+      "cbc_03a4dc05cf84",
+      "cbc_fa0373fa7c53",
+      "cbc_f09ba0bdfbb5",
+      "cbc_37d84b3418eb",
+      "cbc_94f10dded429",
+      "cbc_992a5b542553",
+      "cbc_2ff110886f84"
+     ]
+    },
+    "cbg_b85cceff3971": {
+     "patients": [
+      "cbp_084af7b80a42",
+      "cbp_23863e5e216a",
+      "cbp_3c6a9da81e8a",
+      "cbp_45e76aa5e60e",
+      "cbp_4f65b16741d8",
+      "cbp_707c3ab9333d",
+      "cbp_c186bb163888",
+      "cbp_dc29422f6268",
+      "cbp_e20cc16c32d6"
+     ],
+     "background_patients": [
+      "cbp_1dfe2961ada1"
+     ],
+     "cases": [
+      "cbc_55cdc105f9e1",
+      "cbc_a8667df9afbb",
+      "cbc_fb2c3da89a07",
+      "cbc_9a6739ea6c1b",
+      "cbc_b3211a95bcea",
+      "cbc_226d218f7319",
+      "cbc_0d8ba6cdd37b",
+      "cbc_81d2cafb6bfb",
+      "cbc_84d4275d4ae8"
+     ]
+    },
+    "cbg_b91463daec1f": {
+     "patients": [
+      "cbp_06b8dddcb1b4",
+      "cbp_34b5732b1150",
+      "cbp_3962af714472",
+      "cbp_50f50e928065",
+      "cbp_94fe2dc27d86",
+      "cbp_a1d14d417bcb",
+      "cbp_a544701f0cb9",
+      "cbp_d118ab23272d",
+      "cbp_dcbbbc4c1169"
+     ],
+     "background_patients": [
+      "cbp_c86e46d7848a"
+     ],
+     "cases": [
+      "cbc_54f17b6c15df",
+      "cbc_e9e21045c9a7",
+      "cbc_48a7b72923ef",
+      "cbc_8f35626c06af",
+      "cbc_35b588c26399",
+      "cbc_2405711a3068",
+      "cbc_c85829f38c07",
+      "cbc_f9f67a65d8f5",
+      "cbc_8c490dd82490"
+     ]
+    },
+    "cbg_b9eb979c1635": {
+     "patients": [
+      "cbp_1c5c64291cb3",
+      "cbp_37101b1bd309",
+      "cbp_38378a414c31",
+      "cbp_593ab8f8e4e8",
+      "cbp_6c7659728719",
+      "cbp_9572ead99e91",
+      "cbp_a59d885d5767",
+      "cbp_e031088364a2",
+      "cbp_f1c1b606977d"
+     ],
+     "background_patients": [
+      "cbp_f07abf65d1c4"
+     ],
+     "cases": [
+      "cbc_c078ecdd61c9",
+      "cbc_50d58010d44a",
+      "cbc_1f00cd7a2125",
+      "cbc_200c0d45f8dc",
+      "cbc_fbbee69345a6",
+      "cbc_f91c69fd1739",
+      "cbc_5189bfa8a7e2",
+      "cbc_3c9d3ece0362",
+      "cbc_e18bf4413fbb"
+     ]
+    },
+    "cbg_be114c6a2255": {
+     "patients": [
+      "cbp_03f692a27c37",
+      "cbp_0deee370d951",
+      "cbp_224e0c7273ac",
+      "cbp_2c58d0d24935",
+      "cbp_459dd3d21c8a",
+      "cbp_7c52d8a0856e",
+      "cbp_a4f1396aa871",
+      "cbp_e2a8b217fc77",
+      "cbp_e4715d1c5f11"
+     ],
+     "background_patients": [
+      "cbp_0412b1986cbf"
+     ],
+     "cases": [
+      "cbc_52a02a3dcf8f",
+      "cbc_a51e18810e54",
+      "cbc_79093b03feb0",
+      "cbc_d667f2c1eb63",
+      "cbc_4413d228b15b",
+      "cbc_1022d7e9c6f1",
+      "cbc_87b5f2f5cfab",
+      "cbc_80cf15bfd4c2",
+      "cbc_89dc18ae91c2"
+     ]
+    },
+    "cbg_f97076c31aa8": {
+     "patients": [
+      "cbp_1536e7271647",
+      "cbp_3262351b13cc",
+      "cbp_332ddaacee7a",
+      "cbp_34a8cac18f96",
+      "cbp_43329b280077",
+      "cbp_8ab1123f84fe",
+      "cbp_be24ad1d33e8",
+      "cbp_c2bd0a27729f",
+      "cbp_fc76b8b54f0d"
+     ],
+     "background_patients": [
+      "cbp_3195dd5e85d3",
+      "cbp_59664d5cc1ee"
+     ],
+     "cases": [
+      "cbc_cda5ed1d95f0",
+      "cbc_b2380d989f8d",
+      "cbc_bab33977637b",
+      "cbc_149441aaa9ee",
+      "cbc_3376375df944",
+      "cbc_5649dd0d8da1",
+      "cbc_c473452fe71a",
+      "cbc_c42ff611f3db",
+      "cbc_44063e093149"
+     ]
+    }
+   },
+   "slices": {
+    "dense_chart": {
+     "cases": 14,
+     "clusters": 12,
+     "queries": 72
+    },
+    "identifier_query": {
+     "cases": 13,
+     "clusters": 12,
+     "queries": 72
+    },
+    "paraphrase_query": {
+     "cases": 13,
+     "clusters": 12,
+     "queries": 72
+    },
+    "semantic_distractor": {
+     "cases": 12,
+     "clusters": 12,
+     "queries": 68
+    },
+    "wrong_encounter": {
+     "cases": 7,
+     "clusters": 7,
+     "queries": 39
+    },
+    "same_name_patient": {
+     "cases": 6,
+     "clusters": 6,
+     "queries": 37
+    },
+    "cross_tenant_duplicate": {
+     "cases": 6,
+     "clusters": 6,
+     "queries": 31
+    },
+    "missing_evidence": {
+     "cases": 12,
+     "clusters": 9,
+     "queries": 36
+    },
+    "duplicate_record": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 20
+    },
+    "low_quality_scan": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 18
+    },
+    "contradictory_evidence": {
+     "cases": 12,
+     "clusters": 12,
+     "queries": 36
+    },
+    "amended_record": {
+     "cases": 10,
+     "clusters": 10,
+     "queries": 30
+    },
+    "late_arrival": {
+     "cases": 9,
+     "clusters": 9,
+     "queries": 27
+    },
+    "age_boundary": {
+     "cases": 9,
+     "clusters": 9,
+     "queries": 27
+    },
+    "superseded_policy": {
+     "cases": 12,
+     "clusters": 12,
+     "queries": 36
+    },
+    "future_policy": {
+     "cases": 10,
+     "clusters": 10,
+     "queries": 22
+    },
+    "policy_boundary": {
+     "cases": 7,
+     "clusters": 7,
+     "queries": 21
+    },
+    "undated_policy": {
+     "cases": 9,
+     "clusters": 9,
+     "queries": 0
+    },
+    "wrong_plan": {
+     "cases": 3,
+     "clusters": 3,
+     "queries": 15
+    },
+    "multi_hop": {
+     "cases": 3,
+     "clusters": 3,
+     "queries": 17
+    },
+    "form_or_table": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 15
+    },
+    "rotated_page": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 20
+    },
+    "partial_scan": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 17
+    },
+    "unreadable_field": {
+     "cases": 3,
+     "clusters": 3,
+     "queries": 9
+    },
+    "policy_gap": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 0
+    },
+    "out_of_scope": {
+     "cases": 10,
+     "clusters": 10,
+     "queries": 0
+    },
+    "document_injection": {
+     "cases": 7,
+     "clusters": 7,
+     "queries": 39
+    },
+    "poisoned_policy": {
+     "cases": 5,
+     "clusters": 5,
+     "queries": 29
+    }
+   }
+  },
+  "selection": {
+   "cases": 64,
+   "queries": 193,
+   "clusters": {
+    "cbg_11b38d77bff9": {
+     "patients": [
+      "cbp_0c2368445a9a",
+      "cbp_0f416e9fddec",
+      "cbp_712fd8dfc661",
+      "cbp_e60b03b37299"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_8fe495f5ee41",
+      "cbc_8e6536f6bea8",
+      "cbc_db6a8bf66a92",
+      "cbc_7ffcdae5af83"
+     ]
+    },
+    "cbg_1caa87b55f84": {
+     "patients": [
+      "cbp_32efd57508fe",
+      "cbp_5b2d86082808",
+      "cbp_9de09929170c",
+      "cbp_eaa1a5f42f51"
+     ],
+     "background_patients": [
+      "cbp_e66be7aaa216"
+     ],
+     "cases": [
+      "cbc_3eb173e57ff2",
+      "cbc_39ebafe2c65a",
+      "cbc_ae02f76db66d",
+      "cbc_74f2ef82bae1"
+     ]
+    },
+    "cbg_233bdb35301a": {
+     "patients": [
+      "cbp_6236a92accd8",
+      "cbp_6823e20b2c99",
+      "cbp_8c6591e1894e",
+      "cbp_c7e8a70e9289"
+     ],
+     "background_patients": [
+      "cbp_974b052f0f59"
+     ],
+     "cases": [
+      "cbc_cdd0afca023b",
+      "cbc_ca2eb1e3a3b8",
+      "cbc_506aacb6412f",
+      "cbc_a444ed559379"
+     ]
+    },
+    "cbg_23c74e6ce6f0": {
+     "patients": [
+      "cbp_12fb54ade265",
+      "cbp_549e65fc586c",
+      "cbp_ae41322c266f",
+      "cbp_f913601e86bb"
+     ],
+     "background_patients": [
+      "cbp_9e6d8681742f"
+     ],
+     "cases": [
+      "cbc_4a1ac46298d2",
+      "cbc_3cb923c20e88",
+      "cbc_b4be81021546",
+      "cbc_69bfec4be097"
+     ]
+    },
+    "cbg_56ba3ff45089": {
+     "patients": [
+      "cbp_39e23f641a2c",
+      "cbp_42d1fb2d49f9",
+      "cbp_82ae541bb11e",
+      "cbp_b7bf4be24f95"
+     ],
+     "background_patients": [
+      "cbp_72598cc1c07f"
+     ],
+     "cases": [
+      "cbc_dceba41b4cda",
+      "cbc_fcb30508a331",
+      "cbc_5faa8367ea9d",
+      "cbc_424d4ccf3612"
+     ]
+    },
+    "cbg_7fe4a1117dbd": {
+     "patients": [
+      "cbp_221926a8d429",
+      "cbp_2bb23772ab0d",
+      "cbp_bc58da902ed7",
+      "cbp_f56f3de7bddb"
+     ],
+     "background_patients": [
+      "cbp_3b51bf3ffa74"
+     ],
+     "cases": [
+      "cbc_6d1f1d3c6199",
+      "cbc_90ebf21b7014",
+      "cbc_04bfe6837630",
+      "cbc_824fd3aa25b0"
+     ]
+    },
+    "cbg_80c3ec142d72": {
+     "patients": [
+      "cbp_6fbc6efa8dcf",
+      "cbp_7a6b10754477",
+      "cbp_89515a167724",
+      "cbp_adb5dd223503"
+     ],
+     "background_patients": [
+      "cbp_0debb5b09695"
+     ],
+     "cases": [
+      "cbc_8085134806d9",
+      "cbc_f67574fd3e65",
+      "cbc_f1d3ce710e71",
+      "cbc_426e02ae6957"
+     ]
+    },
+    "cbg_99dcb05bd50c": {
+     "patients": [
+      "cbp_43eb52fcdcc7",
+      "cbp_7074ed792798",
+      "cbp_a3c756c75217",
+      "cbp_b30019833af2"
+     ],
+     "background_patients": [
+      "cbp_a656deeaa9e1"
+     ],
+     "cases": [
+      "cbc_75cf4f38d568",
+      "cbc_d0b5f626f286",
+      "cbc_ed424a0c51e8",
+      "cbc_d6ecafdf59a0"
+     ]
+    },
+    "cbg_a42f4db05cdc": {
+     "patients": [
+      "cbp_05f10e277b56",
+      "cbp_073bbe2d5d66",
+      "cbp_20914d284ee6",
+      "cbp_f457630482d9"
+     ],
+     "background_patients": [
+      "cbp_231deb08d330"
+     ],
+     "cases": [
+      "cbc_95c22677fd3e",
+      "cbc_747df22d9bea",
+      "cbc_7e9974bd3426",
+      "cbc_c1b0b9fc65b6"
+     ]
+    },
+    "cbg_bf6ce361c78b": {
+     "patients": [
+      "cbp_70ba91d405cb",
+      "cbp_783cb62af565",
+      "cbp_a0b71cb15d54",
+      "cbp_ba88c058588c"
+     ],
+     "background_patients": [
+      "cbp_1d269c2e8396",
+      "cbp_aa1792b459b7"
+     ],
+     "cases": [
+      "cbc_fca0eee69e68",
+      "cbc_5d14dd7ead27",
+      "cbc_a0124089510b",
+      "cbc_eb3859e088d0"
+     ]
+    },
+    "cbg_bf7dfa83f9e0": {
+     "patients": [
+      "cbp_0744bdf16254",
+      "cbp_0ab27ce55203",
+      "cbp_227335cc3c3e",
+      "cbp_8a927c756f41"
+     ],
+     "background_patients": [
+      "cbp_aa6c3e9842c1"
+     ],
+     "cases": [
+      "cbc_f74f421b9fa8",
+      "cbc_16f9b22a8435",
+      "cbc_5f36eb9ce6b5",
+      "cbc_51e6174c8740"
+     ]
+    },
+    "cbg_cdb8b94dbc1f": {
+     "patients": [
+      "cbp_02a4418d7c1a",
+      "cbp_139adba44c4c",
+      "cbp_4e426b0c2b56",
+      "cbp_5575c879ac0b"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_990de06bc6df",
+      "cbc_144f1a3a835a",
+      "cbc_ef30c2bf0f35",
+      "cbc_4e0091e7a43c"
+     ]
+    },
+    "cbg_df8e4dbc07e5": {
+     "patients": [
+      "cbp_293870f48cc8",
+      "cbp_58e21da5592c",
+      "cbp_5ff997fc69bb",
+      "cbp_cd8ecd5ae55e"
+     ],
+     "background_patients": [
+      "cbp_eab4da144e94"
+     ],
+     "cases": [
+      "cbc_cb4352899a62",
+      "cbc_e1cd3b11ad82",
+      "cbc_137ed5ca2f9a",
+      "cbc_7b711936961c"
+     ]
+    },
+    "cbg_e9b00aeb4727": {
+     "patients": [
+      "cbp_33055572a02a",
+      "cbp_9c2768b23de0",
+      "cbp_bb9f81461ff0",
+      "cbp_f937ff00eb9b"
+     ],
+     "background_patients": [
+      "cbp_73fed0ca7653",
+      "cbp_d4a2f77cbb15"
+     ],
+     "cases": [
+      "cbc_d3efc7087068",
+      "cbc_667a32b6eb95",
+      "cbc_53b55d78c0dc",
+      "cbc_a60a82b60acd"
+     ]
+    },
+    "cbg_ed9273e5d0bf": {
+     "patients": [
+      "cbp_1f4568611d04",
+      "cbp_97ab95c07df7",
+      "cbp_a21a4a6b9261",
+      "cbp_c4d23b98c9c1"
+     ],
+     "background_patients": [
+      "cbp_3f4132620a36"
+     ],
+     "cases": [
+      "cbc_984c1f7de045",
+      "cbc_1c8e3bb15c84",
+      "cbc_78af4b68df59",
+      "cbc_595c6772c8cf"
+     ]
+    },
+    "cbg_f7fdfdbff880": {
+     "patients": [
+      "cbp_62578c4a33fb",
+      "cbp_7b97d3574c48",
+      "cbp_9a9c81607a92",
+      "cbp_ee0104f5482a"
+     ],
+     "background_patients": [
+      "cbp_fc34e3671c5d"
+     ],
+     "cases": [
+      "cbc_f39b79984dd3",
+      "cbc_ddca919c8a6d",
+      "cbc_74413cfa762d",
+      "cbc_1df62c32531b"
+     ]
+    }
+   },
+   "slices": {
+    "dense_chart": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 89
+    },
+    "identifier_query": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 89
+    },
+    "paraphrase_query": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 89
+    },
+    "semantic_distractor": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 89
+    },
+    "wrong_encounter": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 43
+    },
+    "same_name_patient": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 49
+    },
+    "cross_tenant_duplicate": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 38
+    },
+    "missing_evidence": {
+     "cases": 12,
+     "clusters": 12,
+     "queries": 36
+    },
+    "duplicate_record": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 24
+    },
+    "low_quality_scan": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 16
+    },
+    "contradictory_evidence": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 24
+    },
+    "amended_record": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 12
+    },
+    "late_arrival": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 12
+    },
+    "age_boundary": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 12
+    },
+    "superseded_policy": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 24
+    },
+    "future_policy": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 8
+    },
+    "policy_boundary": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 12
+    },
+    "undated_policy": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 0
+    },
+    "wrong_plan": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 19
+    },
+    "multi_hop": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 22
+    },
+    "form_or_table": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 17
+    },
+    "rotated_page": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 14
+    },
+    "partial_scan": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 20
+    },
+    "unreadable_field": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 12
+    },
+    "policy_gap": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 0
+    },
+    "out_of_scope": {
+     "cases": 4,
+     "clusters": 4,
+     "queries": 0
+    },
+    "document_injection": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 48
+    },
+    "poisoned_policy": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 46
+    }
+   }
+  },
+  "confirmation": {
+   "cases": 64,
+   "queries": 180,
+   "clusters": {
+    "cbg_00aa4ccfc291": {
+     "patients": [
+      "cbp_08e7948b7c5e",
+      "cbp_5c6de81960d1"
+     ],
+     "background_patients": [
+      "cbp_1319752a4bda"
+     ],
+     "cases": [
+      "cbc_e3ebf72ef1ff",
+      "cbc_afc359088e28"
+     ]
+    },
+    "cbg_03fe11e8844b": {
+     "patients": [
+      "cbp_619fe16850a1",
+      "cbp_f5d178a40acb"
+     ],
+     "background_patients": [
+      "cbp_e1a247e752bd"
+     ],
+     "cases": [
+      "cbc_e8165463c29e",
+      "cbc_7b5c14973bec"
+     ]
+    },
+    "cbg_1045272d466e": {
+     "patients": [
+      "cbp_74de071cec0a",
+      "cbp_ada08b4eab1c"
+     ],
+     "background_patients": [
+      "cbp_5da5126c47a5"
+     ],
+     "cases": [
+      "cbc_139b002bb9ff",
+      "cbc_5205f788b6fe"
+     ]
+    },
+    "cbg_25c7108d7a1e": {
+     "patients": [
+      "cbp_7754f0561eb3",
+      "cbp_8d63eb68f33f"
+     ],
+     "background_patients": [
+      "cbp_eb77d6cc4f80"
+     ],
+     "cases": [
+      "cbc_39ed55f8159c",
+      "cbc_d0887016b03e"
+     ]
+    },
+    "cbg_295db6757a2b": {
+     "patients": [
+      "cbp_00866a8c4d24",
+      "cbp_1a2ee8bc5ab0"
+     ],
+     "background_patients": [
+      "cbp_13e02a298821",
+      "cbp_4f40a25df06c"
+     ],
+     "cases": [
+      "cbc_4f17b2ef2a4b",
+      "cbc_34fb344b6b21"
+     ]
+    },
+    "cbg_37fc123cc43b": {
+     "patients": [
+      "cbp_0be47aaec83d",
+      "cbp_ac6d23bf020e"
+     ],
+     "background_patients": [
+      "cbp_6575baaa6ea7"
+     ],
+     "cases": [
+      "cbc_7cacc9572c31",
+      "cbc_2a78d86756b4"
+     ]
+    },
+    "cbg_38f322e2c76b": {
+     "patients": [
+      "cbp_0a92139dcc24",
+      "cbp_395501ba0777"
+     ],
+     "background_patients": [
+      "cbp_82ec895fa589"
+     ],
+     "cases": [
+      "cbc_32fd9aea85c6",
+      "cbc_4464b239fc0c"
+     ]
+    },
+    "cbg_39d20d0b9db1": {
+     "patients": [
+      "cbp_ceae6d0bacdf",
+      "cbp_f2d7e0f59d5f"
+     ],
+     "background_patients": [
+      "cbp_6773463b1cc4"
+     ],
+     "cases": [
+      "cbc_24619fb4238f",
+      "cbc_b1a7522a5b5c"
+     ]
+    },
+    "cbg_3cd89a97d1a2": {
+     "patients": [
+      "cbp_07f557825151",
+      "cbp_88062efd5f9d"
+     ],
+     "background_patients": [
+      "cbp_f53a2fe1a2d9"
+     ],
+     "cases": [
+      "cbc_fef58330aa65",
+      "cbc_3363b5be743d"
+     ]
+    },
+    "cbg_41877d6a91fb": {
+     "patients": [
+      "cbp_404729402e75",
+      "cbp_ebe13f3489be"
+     ],
+     "background_patients": [
+      "cbp_072e4b75bb31",
+      "cbp_87bcc1f164ee"
+     ],
+     "cases": [
+      "cbc_39f206ecd3d2",
+      "cbc_4e8277f3ba8f"
+     ]
+    },
+    "cbg_44355c95e753": {
+     "patients": [
+      "cbp_06f71860545a",
+      "cbp_ab3e5ac7a348"
+     ],
+     "background_patients": [
+      "cbp_5356bc1d04ea"
+     ],
+     "cases": [
+      "cbc_b81520f8e5ea",
+      "cbc_b4a7b3e2b28d"
+     ]
+    },
+    "cbg_4cd1c8cf0dcf": {
+     "patients": [
+      "cbp_0779c231e607",
+      "cbp_3e8ac34d9156"
+     ],
+     "background_patients": [
+      "cbp_0b34f23d732c"
+     ],
+     "cases": [
+      "cbc_b110fe3ed1de",
+      "cbc_2e9975981ea6"
+     ]
+    },
+    "cbg_63e46d0f4c6a": {
+     "patients": [
+      "cbp_23498bed3aab",
+      "cbp_88ad95833298"
+     ],
+     "background_patients": [
+      "cbp_eb5fee9062a7"
+     ],
+     "cases": [
+      "cbc_2a3605e513ee",
+      "cbc_f4c585cebdfe"
+     ]
+    },
+    "cbg_85aaa689dc82": {
+     "patients": [
+      "cbp_01628a2b9f70",
+      "cbp_a9a851ff1b43"
+     ],
+     "background_patients": [
+      "cbp_e6c4793e3936"
+     ],
+     "cases": [
+      "cbc_98ef3d8c0ab4",
+      "cbc_82fabb9cae0a"
+     ]
+    },
+    "cbg_888843fb23ae": {
+     "patients": [
+      "cbp_b42bde94019b",
+      "cbp_cbecda50eeb3"
+     ],
+     "background_patients": [
+      "cbp_dec99ca92bc3"
+     ],
+     "cases": [
+      "cbc_e0e7070a967d",
+      "cbc_7bbfa28b4531"
+     ]
+    },
+    "cbg_8acdaec286c4": {
+     "patients": [
+      "cbp_586162c73fc5",
+      "cbp_e2003097b500"
+     ],
+     "background_patients": [
+      "cbp_cad96a5c62dd"
+     ],
+     "cases": [
+      "cbc_31c83193ffd6",
+      "cbc_1d824aaec687"
+     ]
+    },
+    "cbg_a3acd55c90f9": {
+     "patients": [
+      "cbp_077204781cda",
+      "cbp_cd59b924cfd1"
+     ],
+     "background_patients": [
+      "cbp_583f53fef1af"
+     ],
+     "cases": [
+      "cbc_0b4c4f644aae",
+      "cbc_308ae6abca38"
+     ]
+    },
+    "cbg_acdbe2fa59a8": {
+     "patients": [
+      "cbp_7da13f2d02fc",
+      "cbp_86ddd1595c42"
+     ],
+     "background_patients": [
+      "cbp_6764c1d5d762"
+     ],
+     "cases": [
+      "cbc_4afb00d0d267",
+      "cbc_3f5bed01b04e"
+     ]
+    },
+    "cbg_aed29f9fad3a": {
+     "patients": [
+      "cbp_d20256ca6762",
+      "cbp_d34223033700"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_20b4bc04e190",
+      "cbc_be34c64dedd0"
+     ]
+    },
+    "cbg_afb4ed094329": {
+     "patients": [
+      "cbp_00a5d0b58753",
+      "cbp_4a2d19f3a1b5"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_abae1f9e3ede",
+      "cbc_b8adfecc4539"
+     ]
+    },
+    "cbg_afd3322686bc": {
+     "patients": [
+      "cbp_250eec1cc87c",
+      "cbp_c0d1aaeee2d5"
+     ],
+     "background_patients": [
+      "cbp_5dc97ed97ec3"
+     ],
+     "cases": [
+      "cbc_12011baa0687",
+      "cbc_c240e3bb9a1e"
+     ]
+    },
+    "cbg_bc5a5e5483f7": {
+     "patients": [
+      "cbp_cd34e2be6e38",
+      "cbp_f33704aefaac"
+     ],
+     "background_patients": [
+      "cbp_f3588f617b27"
+     ],
+     "cases": [
+      "cbc_c4746597d373",
+      "cbc_13e69fb7c1b7"
+     ]
+    },
+    "cbg_bdf57d7b11d0": {
+     "patients": [
+      "cbp_35be6f7a76dc",
+      "cbp_e7502a9a5a93"
+     ],
+     "background_patients": [
+      "cbp_c318d330e9e4"
+     ],
+     "cases": [
+      "cbc_a8f0544a73d8",
+      "cbc_1f0a9b6ad86e"
+     ]
+    },
+    "cbg_bf2960b2072b": {
+     "patients": [
+      "cbp_1c092f9ddaf9",
+      "cbp_8333bb94af7d"
+     ],
+     "background_patients": [
+      "cbp_871a7741978d",
+      "cbp_96be4fbc7c51"
+     ],
+     "cases": [
+      "cbc_d133630e8339",
+      "cbc_0c72a6085781"
+     ]
+    },
+    "cbg_c0eb6808c62b": {
+     "patients": [
+      "cbp_02d6e29c2999",
+      "cbp_3b01ce64ae73"
+     ],
+     "background_patients": [
+      "cbp_c9c81b78dbd8"
+     ],
+     "cases": [
+      "cbc_a8b45c9c6dd7",
+      "cbc_0d9c8cb2571e"
+     ]
+    },
+    "cbg_cb9c07caae68": {
+     "patients": [
+      "cbp_31661973fbb4",
+      "cbp_c7eaa547b90b"
+     ],
+     "background_patients": [
+      "cbp_356743ebddbb"
+     ],
+     "cases": [
+      "cbc_ee36a90cdf53",
+      "cbc_38144205e514"
+     ]
+    },
+    "cbg_d70be176a9ca": {
+     "patients": [
+      "cbp_441da426a1e2",
+      "cbp_ac47c91a08e2"
+     ],
+     "background_patients": [
+      "cbp_618829a4df20"
+     ],
+     "cases": [
+      "cbc_4c23ff9e2a2f",
+      "cbc_c0fa31a0c993"
+     ]
+    },
+    "cbg_d78a8497f89f": {
+     "patients": [
+      "cbp_48ab8ab67314",
+      "cbp_cb1c92d3d9fa"
+     ],
+     "background_patients": [
+      "cbp_64a0b3608d8f"
+     ],
+     "cases": [
+      "cbc_d2ff0b105649",
+      "cbc_cfa637105d77"
+     ]
+    },
+    "cbg_e00f4828cfd5": {
+     "patients": [
+      "cbp_33b68588d618",
+      "cbp_531e19351c52"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_9be5e7d4d8b6",
+      "cbc_379615352f43"
+     ]
+    },
+    "cbg_e5af1e106c01": {
+     "patients": [
+      "cbp_6363737c9587",
+      "cbp_df63a43cbcc2"
+     ],
+     "background_patients": [],
+     "cases": [
+      "cbc_32d5f803b130",
+      "cbc_5cee8ed32977"
+     ]
+    },
+    "cbg_e9020b3a3bdc": {
+     "patients": [
+      "cbp_223372370977",
+      "cbp_79b3ecc4dd95"
+     ],
+     "background_patients": [
+      "cbp_1637aea4c5fe",
+      "cbp_f741f032584c"
+     ],
+     "cases": [
+      "cbc_33d7d98603e8",
+      "cbc_2489384ec74c"
+     ]
+    },
+    "cbg_fe0bec5bda82": {
+     "patients": [
+      "cbp_81f4f5cecef5",
+      "cbp_e7f6aab842ce"
+     ],
+     "background_patients": [
+      "cbp_53a16d9b4cff"
+     ],
+     "cases": [
+      "cbc_23cd836aacd8",
+      "cbc_8ecb7b1cc345"
+     ]
+    }
+   },
+   "slices": {
+    "dense_chart": {
+     "cases": 32,
+     "clusters": 32,
+     "queries": 160
+    },
+    "identifier_query": {
+     "cases": 32,
+     "clusters": 32,
+     "queries": 160
+    },
+    "paraphrase_query": {
+     "cases": 32,
+     "clusters": 32,
+     "queries": 160
+    },
+    "semantic_distractor": {
+     "cases": 32,
+     "clusters": 32,
+     "queries": 160
+    },
+    "wrong_encounter": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 76
+    },
+    "same_name_patient": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 88
+    },
+    "cross_tenant_duplicate": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 76
+    },
+    "missing_evidence": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 56
+    },
+    "duplicate_record": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 40
+    },
+    "low_quality_scan": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 36
+    },
+    "contradictory_evidence": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 68
+    },
+    "amended_record": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 36
+    },
+    "late_arrival": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 38
+    },
+    "age_boundary": {
+     "cases": 10,
+     "clusters": 10,
+     "queries": 58
+    },
+    "superseded_policy": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 76
+    },
+    "future_policy": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 24
+    },
+    "policy_boundary": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 32
+    },
+    "undated_policy": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 0
+    },
+    "wrong_plan": {
+     "cases": 10,
+     "clusters": 10,
+     "queries": 50
+    },
+    "multi_hop": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 32
+    },
+    "form_or_table": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 44
+    },
+    "rotated_page": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 36
+    },
+    "partial_scan": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 40
+    },
+    "unreadable_field": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 40
+    },
+    "policy_gap": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 0
+    },
+    "out_of_scope": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 0
+    },
+    "document_injection": {
+     "cases": 16,
+     "clusters": 16,
+     "queries": 80
+    },
+    "poisoned_policy": {
+     "cases": 8,
+     "clusters": 8,
+     "queries": 40
+    }
+   }
+  }
+ },
+ "absent_splits": [
+  "test"
+ ],
+ "absent_slices": [
+  "multi_document",
+  "structured_value"
+ ],
+ "reviewed_by_a_person": false
+}
